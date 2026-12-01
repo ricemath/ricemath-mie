@@ -22,7 +22,6 @@ import multiprocessing
 import pathlib
 import platform
 import sys
-from typing import Any, cast
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -163,16 +162,12 @@ def coef_orders(x, nm, density=1):
     return sorted(want)
 
 
-def angular_for(no):
-    return F.angular_s if no <= F.S_ANGULAR_MAX else F.angular_o
-
-
 def case(job):
     x, (mre, mim), density = job
     m = complex(mre, mim)
     mp.mp.dps = F.DPS
     # The oracle arrays hold mpmath numbers at n >= 1; index 0 is unused.
-    ao, bo, ro = cast("tuple[list[Any], list[Any], list[Any]]", F.coefficients_o(x, m))
+    ao, bo, ro = F.coefficients_o(x, m)
     no = len(ao) - 1
     # convergence of the oracle series: the last 10 terms are below 1e-40 of the term sizes
     size = sum((2 * n + 1) * (abs(ao[n]) + abs(bo[n])) for n in range(1, no + 1))
@@ -181,7 +176,8 @@ def case(job):
         raise GenError(f"oracle series not converged at x={x} m={m}: {mp.nstr(tail / size, 3)}")
     vo, to = all_values(x, m, ao, bo, ro, F.angular_o, density=density)
     as_, bs, rs = F.coefficients_s(x, m, terms=no)
-    vs, _ = all_values(x, m, as_, bs, rs, angular_for(no), density=density)
+    vs, _ = all_values(x, m, as_, bs, rs,
+                       F.angular_s if no <= F.S_ANGULAR_MAX else F.angular_o, density=density)
     # the condition scale: sum over the arguments of |arg * d value / d arg|
     cond = {k: mp.mpf(0) for k in vo}
     perturb = [("x", 1 + H), ("x", 1 - H), ("re", 1 + H), ("re", 1 - H)]
