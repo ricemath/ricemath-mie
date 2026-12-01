@@ -106,10 +106,10 @@ Transcendental operations use `libm` in both modes.
 ## Accuracy and validation
 
 [The validation report](docs/validation-report.json) covers 23 functions in `f64` and `f32`: 46 entries.
-It records 16,075 successful route O rows, 522 input-error rows, and 15,121 route X comparisons across both types.
+It records 16,075 replay rows, including 522 input-error rows, and 15,121 route X comparisons across both types.
 Route O uses mpmath at 50 digits, cross-checked by route S using another algorithm; route X uses scipy and numpy in float64.
 Route P tests identities and limits, including the optical theorem and phase normalization; its counts are not in the report.
-The report records worst error in units of `eps * scale`, not relative error; bounds are per fixture row, not a universal accuracy guarantee.
+Worst error is measured in `eps * scale` (machine epsilon times the fixture scale), not relative error; per-row bounds give no universal accuracy guarantee.
 There is no comparison with another Mie package; see [the plan](PLAN.md) for validation limits and [the specs](spec/) for formulas.
 
 ## Citations
