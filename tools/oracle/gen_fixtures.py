@@ -24,12 +24,12 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
+import mpmath as mp
+import numpy as np
+import scipy
 
-import formulas as F  # noqa: E402
-import mirror as M  # noqa: E402
+import formulas as F
+import mirror as M
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent

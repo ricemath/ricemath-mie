@@ -13,9 +13,8 @@
 //! `Result<Complex<T>, Error>`; a function with a real value gives it with [`re`]. Example:
 //! `|a, _, _| q_ext(a[0], common::m(a), &mut common::work(a[0])).map(common::re)`.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
-#![allow(dead_code)]
+//! Items here are used by some test files and not by others. A test file whose build fires
+//! `dead_code` puts `#[expect(dead_code, reason = "...")]` on its `mod common;` line.
 
 use std::fs;
 use std::path::PathBuf;
