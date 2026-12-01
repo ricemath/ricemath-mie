@@ -1,8 +1,7 @@
 //! The amplitude functions `S1` and `S2` of a sphere at a scattering angle.
 //!
-//! Status: planned. Row `AMPLITUDE-FUNCTIONS-S1-S2` writes this module and its test file
-//! `tests/amplitude.rs`, and sets `status: implemented` in `spec/amplitude.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `AMPLITUDE-FUNCTIONS-S1-S2` writes this module and its test file
+//! `tests/amplitude.rs`, and sets `status: implemented` in `spec/amplitude.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -36,3 +35,110 @@
 //!
 //! (`T(k)` is `T::from_f64(k as f64)`.) `amplitudes` is crate-internal: the rows of the
 //! Mueller elements and of the phase function call it.
+
+use crate::coefficients::fill_work;
+use crate::complex::Complex;
+use crate::error::{Error, check_m, check_mu, check_x, complex_value};
+use crate::float::Float;
+
+/// The perpendicular amplitude `S1 = sum (2n+1)/(n(n+1)) (a_n pi_n + b_n tau_n)`.
+///
+/// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine of
+/// the scattering angle. The angular functions and summation method are in the module doc.
+/// `work` must contain at least `crate::coefficients::work_len(x)` complex elements.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
+/// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
+/// or outside `[-1, 1]`), then `"work"` (too short), in that order.
+/// [`Error::NoValue`] if either computed amplitude is not finite.
+///
+/// # Example
+///
+/// A small nonabsorbing sphere has a perpendicular amplitude with modulus below `1e-8`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let s1 = ricemath_mie::amplitude::amplitude_s1(
+///     x, Complex::new(1.5, 0.0), 0.5, &mut work,
+/// ).unwrap();
+/// assert!(s1.abs() < 1e-8);
+/// ```
+pub fn amplitude_s1<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    amplitudes(x, m, mu, work).map(|(s1, _)| s1)
+}
+
+/// The parallel amplitude `S2 = sum (2n+1)/(n(n+1)) (a_n tau_n + b_n pi_n)`.
+///
+/// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine of
+/// the scattering angle. The angular functions and summation method are in the module doc.
+/// `work` must contain at least `crate::coefficients::work_len(x)` complex elements.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
+/// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
+/// or outside `[-1, 1]`), then `"work"` (too short), in that order.
+/// [`Error::NoValue`] if either computed amplitude is not finite.
+///
+/// # Example
+///
+/// A small nonabsorbing sphere has a parallel amplitude with modulus below `1e-8`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let s2 = ricemath_mie::amplitude::amplitude_s2(
+///     x, Complex::new(1.5, 0.0), 0.5, &mut work,
+/// ).unwrap();
+/// assert!(s2.abs() < 1e-8);
+/// ```
+pub fn amplitude_s2<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    amplitudes(x, m, mu, work).map(|(_, s2)| s2)
+}
+
+/// Computes both amplitudes in one pass through the angular recurrence.
+pub(crate) fn amplitudes<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<(Complex<T>, Complex<T>), Error> {
+    check_x(x)?;
+    check_m(m)?;
+    check_mu(mu)?;
+    let n_max = fill_work(x, m, work)?;
+    let (mut pi_0, mut pi_1) = (T::ZERO, T::ONE);
+    let (mut s1, mut s2) = (Complex::real(T::ZERO), Complex::real(T::ZERO));
+    for n in 1..=n_max {
+        let order = T::from_f64(n as f64);
+        if n >= 2 {
+            (pi_0, pi_1) = (
+                pi_1,
+                (T::from_f64((2 * n - 1) as f64) * mu * pi_1 - order * pi_0)
+                    / T::from_f64((n - 1) as f64),
+            );
+        }
+        let tau = order * mu * pi_1 - T::from_f64((n + 1) as f64) * pi_0;
+        let c = T::from_f64((2 * n + 1) as f64 / (n * (n + 1)) as f64);
+        let a = work[n - 1];
+        let b = work[n_max + n - 1];
+        s1 = s1 + (a.scale(pi_1) + b.scale(tau)).scale(c);
+        s2 = s2 + (a.scale(tau) + b.scale(pi_1)).scale(c);
+    }
+    Ok((complex_value(s1)?, complex_value(s2)?))
+}

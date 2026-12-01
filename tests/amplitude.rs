@@ -70,7 +70,10 @@ fn optical_theorem_against_extinction_fixtures() {
         let s1 = amplitude_s1(x, common::m(&a), 1.0, &mut common::work(x)).unwrap();
         let want = common::num(&row[table.col("o_re")]);
         let got = 4.0 * s1.re / (x * x);
-        assert!((got - want).abs() <= 1e-10 * want.abs(), "{a:?}: {got} {want}");
+        assert!(
+            (got - want).abs() <= 1e-10 * want.abs(),
+            "{a:?}: {got} {want}"
+        );
         checked += 1;
     }
     assert!(checked > 0);
@@ -90,7 +93,11 @@ fn small_sphere_dipole_limit() {
         let s2 = amplitude_s2(x, m, mu, &mut work).unwrap();
         assert!((s1 - dipole).abs() <= 1e-5 * dipole.abs());
         // At mu = 0 the dipole S2 vanishes; measure its residual against |(3/2) a1|.
-        let scale = if mu == 0.0 { dipole.abs() } else { dipole.scale(mu).abs() };
+        let scale = if mu == 0.0 {
+            dipole.abs()
+        } else {
+            dipole.scale(mu).abs()
+        };
         assert!((s2 - dipole.scale(mu)).abs() <= 1e-5 * scale);
     }
 }
