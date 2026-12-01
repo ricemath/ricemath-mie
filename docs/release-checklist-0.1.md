@@ -36,6 +36,7 @@ added by cargo inside the package; they are not files of the repository.
 - `PROVENANCE.md`
 - `README.md`
 - `deny.toml`
+- `docs/release-checklist-0.1.md`
 - `docs/validation-report.json`
 - `docs/worker-notes/demand-2ee4754589424c7a80ff9bc913efc251.md`
 - `examples/validation_report.rs`
