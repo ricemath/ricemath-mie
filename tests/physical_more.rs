@@ -1,3 +1,5 @@
+//! Fixture replay and property checks for inverse physical helpers.
+
 use ricemath_mie::physical::{
     efficiency_from_cross_section, mass_extinction_coefficient, radius_from_size_parameter,
     wavelength_from_size_parameter,
