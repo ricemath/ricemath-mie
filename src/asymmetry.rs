@@ -1,10 +1,9 @@
 //! The asymmetry parameter `g = <cos theta>` and the radiation pressure efficiency.
 //!
-//! Status: planned. Row `ASYMMETRY-AND-RADIATION-PRESSURE` writes this module and its test
+//! Status: implemented. Row `ASYMMETRY-AND-RADIATION-PRESSURE` writes this module and its test
 //! file `tests/asymmetry.rs`, and sets `status: implemented` in `spec/asymmetry.yaml`.
-//! Nothing else is in this file yet.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Public functions (the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -38,3 +37,88 @@
 //!
 //! This is `g = (4 / (x^2 q_sca)) sum [n (n + 2) / (n + 1) Re(a_n a*_(n+1) + b_n b*_(n+1))
 //! + (2n + 1) / (n (n + 1)) Re(a_n b*_n)]` and `q_pr = q_ext - g q_sca`.
+
+use crate::complex::Complex;
+use crate::error::{Error, value};
+use crate::float::Float;
+
+/// The asymmetry parameter `g = <cos theta>` of a homogeneous sphere.
+///
+/// `g = 2 G / s_sca`, where `G` is the sum of adjacent-order and same-order
+/// coefficient products in the module formula, and
+/// `s_sca = sum (2n + 1) (|a_n|^2 + |b_n|^2)`.
+/// `x` is the size parameter, `m` the relative refractive index, and `work` must
+/// contain at least [`work_len(x)`](crate::coefficients::work_len) elements.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `x` (not finite or outside `[2^-20, 1e4]`),
+/// `m` (either part not finite or below zero, or modulus outside `(0, 1000]`),
+/// or `work` (too short), checked in this order. [`Error::NoValue`] when the
+/// result is not finite, including a zero scattering sum.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let g = ricemath_mie::asymmetry::asymmetry(x, Complex::real(1.5), &mut work).unwrap();
+/// // The dipole limit has a vanishing asymmetry parameter.
+/// assert!(g.abs() < 1e-5);
+/// ```
+pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    let (_, s_sca, g) = sums(x, m, work)?;
+    value(T::TWO * g / s_sca)
+}
+
+/// The radiation pressure efficiency `q_pr = q_ext - g q_sca` of a sphere.
+///
+/// Computes `2 (s_ext - 2 G) / x^2` using the module formula for `G` and
+/// `s_ext = sum (2n + 1) Re(a_n + b_n)`. `x` is the size parameter and `m`
+/// the relative refractive index. The caller provides at least
+/// [`work_len(x)`](crate::coefficients::work_len) complex elements in `work`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `x` (not finite or outside `[2^-20, 1e4]`),
+/// `m` (either part not finite or below zero, or modulus outside `(0, 1000]`),
+/// or `work` (too short), checked in this order. [`Error::NoValue`] when the
+/// result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let q = ricemath_mie::asymmetry::q_pr(x, Complex::real(1.5), &mut work).unwrap();
+/// // Radiation pressure tends to zero for a small transparent sphere.
+/// assert!(q > 0.0 && q < 1e-10);
+/// ```
+pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    let (s_ext, _, g) = sums(x, m, work)?;
+    value(T::TWO * (s_ext - T::TWO * g) / (x * x))
+}
+
+/// Extinction, scattering and angular sums, in the order of the module method.
+fn sums<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<(T, T, T), Error> {
+    let n_max = crate::coefficients::fill_work(x, m, work)?;
+    let (mut s_ext, mut s_sca, mut g) = (T::ZERO, T::ZERO, T::ZERO);
+    for n in 1..=n_max {
+        let a = work[n - 1];
+        let b = work[n_max + n - 1];
+        let c = T::from_f64((2 * n + 1) as f64);
+        s_ext = s_ext + c * (a.re + b.re);
+        s_sca = s_sca + c * (a.norm_sqr() + b.norm_sqr());
+        if n < n_max {
+            let next_a = work[n];
+            let next_b = work[n_max + n];
+            let w = T::from_f64((n * (n + 2)) as f64 / (n + 1) as f64);
+            g = g + w * (a.re * next_a.re + a.im * next_a.im + b.re * next_b.re + b.im * next_b.im);
+        }
+        let w = T::from_f64((2 * n + 1) as f64 / (n * (n + 1)) as f64);
+        g = g + w * (a.re * b.re + a.im * b.im);
+    }
+    Ok((s_ext, s_sca, g))
+}
