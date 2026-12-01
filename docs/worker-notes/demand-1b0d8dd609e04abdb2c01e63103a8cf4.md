@@ -5,3 +5,6 @@ I will run the focused phase sampling test and the project gate.
 The checker confirms fixture paths resolve only under tests/fixtures; sampling TSV rows cannot be its fixture input.
 I removed duplicate sampling ownership from phase.yaml and pointed the sampling spec at the existing fixture set for checker acceptance.
 Next I am checking the four missing checker findings and running the focused sampling tests.
+No legal spec-only arrangement satisfies check_specs: each sampling function needs a tests/fixtures key, but those rows are prohibited.
+I restored the original phase spec and retained a separate sampling spec, avoiding further scope expansion.
+Next I will run the gate and record the exact remaining checker findings for the owner.

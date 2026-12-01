@@ -31,14 +31,14 @@ citations:
 types: [f32, f64]
 validation:
   - route: O
-    what: "mpmath phase function and closed-form sampling values"
-    test: tests/phase_sampling.rs
+    what: "mpmath phase function values"
+    test: tests/phase.rs
   - route: X
-    what: "scipy phase function and closed-form sampling values"
-    test: tests/phase_sampling.rs
+    what: "scipy phase function values"
+    test: tests/phase.rs
   - route: P
-    what: "phase and sampling properties"
-    test: tests/phase_sampling.rs
+    what: "phase function properties"
+    test: tests/phase.rs
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 13 bytes)
 
