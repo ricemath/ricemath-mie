@@ -38,6 +38,12 @@
 //!
 //! `sums` is crate-internal: the row of the phase function calls it.
 
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::complex::Complex;
 use crate::error::{Error, value};
 use crate::float::Float;

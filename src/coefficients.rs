@@ -24,6 +24,14 @@
 //!    above `n_up` the ratio `psi_n = psi_(n-1) / (D_n(x) + n/x)` (the upward recurrence
 //!    loses about `log10(chi_n / psi_n)` digits there: at `x = 1e-6` all of them).
 
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::bessel::{log_derivative, log_derivative_real};
 use crate::complex::Complex;
 use crate::error::{Error, check_len, check_m, check_x};
@@ -121,7 +129,6 @@ pub fn coefficients<T: Float>(
 /// Checks `x`, `m` and the work slice (name `"work"`, at least `work_len(x)` elements, in
 /// this order), and writes `a_n` to `work[n - 1]` and `b_n` to `work[n_max + n - 1]`.
 /// Returns `n_max`. The function rows of `PLAN.md` call it.
-#[allow(dead_code)] // The function rows of PLAN.md call it.
 pub(crate) fn fill_work<T: Float>(
     x: T,
     m: Complex<T>,
@@ -220,7 +227,7 @@ mod tests {
         ));
     }
 
-    /// fill_work gives the same coefficients as coefficients.
+    /// `fill_work` gives the same coefficients as `coefficients`.
     #[test]
     fn work_layout() {
         let m = Complex::new(1.33_f32, 0.01);
@@ -233,7 +240,7 @@ mod tests {
         assert_eq!(&w[12..], &b);
     }
 
-    /// A sphere that does not absorb: |a_n - 1/2| = 1/2 (Re(a_n) = |a_n|^2), also for b_n.
+    /// A sphere that does not absorb: `|a_n - 1/2| = 1/2` (`Re(a_n) = |a_n|^2`), also for `b_n`.
     #[test]
     fn lossless_identity() {
         let m = Complex::new(1.5_f64, 0.0);

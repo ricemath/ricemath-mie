@@ -36,6 +36,7 @@
 //! assert_eq!(ricemath_mie::q_ext(x, m, &mut work).unwrap(), q);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
 
 mod bessel;
 mod complex;
@@ -74,7 +75,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 
     #[test]
