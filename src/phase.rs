@@ -151,6 +151,11 @@ pub fn linear_polarization<T: Float>(
 /// The normalized Henyey-Greenstein phase function, with mean cosine `g`.
 ///
 /// `g` must be finite and strictly between -1 and 1; `mu` must be finite in [-1, 1].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid `g` or `mu`, or [`Error::NoValue`]
+/// if the computed density is not finite.
 pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -164,6 +169,11 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 }
 
 /// Inverse-CDF sample of `mu` for the normalized Henyey-Greenstein phase function.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid `g` or `u`, or [`Error::NoValue`]
+/// if the computed sample is not finite.
 pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -194,6 +204,11 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
 }
 
 /// The normalized Rayleigh phase function.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid `mu`, or [`Error::NoValue`] if the
+/// computed density is not finite.
 pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
     crate::error::check_mu(mu)?;
     let result = T::from_f64(3.0) * (T::ONE + mu * mu) / (T::from_f64(16.0) * T::PI);
@@ -201,6 +216,11 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 }
 
 /// Inverse-CDF sample of `mu` for the normalized Rayleigh phase function.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an invalid `u`, or [`Error::NoValue`] if the
+/// computed sample is not finite.
 pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
     if !u.is_finite() || u < T::ZERO || u > T::ONE {
         return Err(Error::InvalidInput {
