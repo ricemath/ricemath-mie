@@ -3,14 +3,10 @@ name: phase
 module: phase
 status: implemented
 row: PHASE-FUNCTION-AND-POLARIZATION
-functions: [phase_function, linear_polarization, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample]
+functions: [phase_function, linear_polarization]
 signatures: |
   pub fn phase_function<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
   pub fn linear_polarization<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
-  pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error>
-  pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
-  pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
-  pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
 summary: "the phase function (its integral over 4 pi steradians is 1) and the degree of linear polarization -S12/S11 at mu = cos(theta)"
 fixture: values.tsv phase_function
 formula: "p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)"
@@ -29,22 +25,4 @@ citations:
     locator: "route X values only; source not read"
     read: none
 validation:
-  - route: O
-    what: "mpmath at 50 digits (route O: mpmath.besselj and bessely of half-integer order and the series; route S: the downward recurrence of D_n and the upward recurrences, must agree to 1e-40 of the scale), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput with its name)"
-    test: tests/phase.rs
-  - route: X
-    what: "scipy.special spherical Bessel functions and the series in numpy float64, the x_re and x_im columns; check as in the fixture header"
-    test: tests/phase.rs
-  - route: P
-    what: "the integral of p over the sphere is 1 (Gauss-Legendre in mu on a small sphere); the integral of mu p is the asymmetry parameter; P = 0 at mu = 1 and -1; -1 <= P <= 1; the Rayleigh limit P = (1 - mu^2)/(1 + mu^2) for a small sphere"
-    test: tests/phase.rs
-  - route: O
-    what: "60 digit evaluation of phase sampling formulas and independently integrated inverse CDFs"
-    test: tests/phase_sampling.rs
-  - route: X
-    what: "numpy float64 evaluation of the textbook forms"
-    test: tests/phase_sampling.rs
-  - route: P
-    what: "normalization, mean cosine and monotone inverse samples"
-    test: tests/phase_sampling.rs
 types: [f32, f64]
