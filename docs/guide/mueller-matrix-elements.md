@@ -1,7 +1,6 @@
 # Compute Mueller matrix elements
 
-Compute dimensionless Mueller scattering matrix elements `S11`, `S12`, `S33`, and `S34`
-from the Mie amplitudes of a homogeneous sphere at `mu = cos(theta)`.
+Compute dimensionless Mueller scattering matrix elements `S11`, `S12`, `S33`, and `S34` from the Mie amplitudes of a homogeneous sphere at `mu = cos(theta)`.
 
 ## Compute intensity and polarization matrix elements
 
@@ -60,5 +59,4 @@ Each call overwrites the work slice. These elements are not cross sections or a 
 
 ## Related
 
-[Amplitudes](scattering-amplitudes.md), [phase and polarization](phase-function-and-polarization.md),
-[buffer sizing](mie-coefficients-and-work-slices.md), [guide index](index.md), and [Mueller spec](../../spec/mueller.yaml).
+[Amplitudes](scattering-amplitudes.md), [phase and polarization](phase-function-and-polarization.md), [buffer sizing](mie-coefficients-and-work-slices.md), [guide index](index.md), and [Mueller spec](../../spec/mueller.yaml).

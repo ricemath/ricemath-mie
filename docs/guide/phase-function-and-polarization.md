@@ -1,7 +1,6 @@
 # Compute the phase function and linear polarization
 
-Compute the Mie scattering phase function in `sr^-1` and dimensionless degree of linear
-polarization for unpolarized incident light on a homogeneous sphere.
+Compute the Mie scattering phase function in `sr^-1` and dimensionless degree of linear polarization for unpolarized incident light on a homogeneous sphere.
 
 ## Compute angular intensity and degree of linear polarization
 
@@ -57,5 +56,4 @@ Positive `m.im` means absorption with `exp(-i omega t)`. Each call overwrites it
 
 ## Related
 
-[Mueller elements](mueller-matrix-elements.md), [asymmetry](asymmetry-and-radiation-pressure.md),
-[buffer sizing](mie-coefficients-and-work-slices.md), [guide index](index.md), and [phase spec](../../spec/phase.yaml).
+[Mueller elements](mueller-matrix-elements.md), [asymmetry](asymmetry-and-radiation-pressure.md), [buffer sizing](mie-coefficients-and-work-slices.md), [guide index](index.md), and [phase spec](../../spec/phase.yaml).

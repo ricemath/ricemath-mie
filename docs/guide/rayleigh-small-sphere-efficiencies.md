@@ -1,7 +1,6 @@
 # Compute small-sphere efficiencies in the Rayleigh dipole limit
 
-Compute dimensionless scattering, absorption, and extinction efficiencies for a small sphere
-with the Rayleigh dipole approximation, without a work buffer.
+Compute dimensionless scattering, absorption, and extinction efficiencies for a small sphere with the Rayleigh dipole approximation, without a work buffer.
 
 ## Compute the three Rayleigh efficiencies
 
@@ -58,5 +57,4 @@ Use the full Mie series when the dipole assumptions fail and the series input ra
 
 ## Related
 
-[Full Mie efficiencies](mie-scattering-efficiencies.md), [physical inputs and cross sections](size-parameter-relative-index-and-cross-section.md),
-[guide index](index.md), and [Rayleigh spec](../../spec/rayleigh.yaml).
+[Full Mie efficiencies](mie-scattering-efficiencies.md), [physical inputs and cross sections](size-parameter-relative-index-and-cross-section.md), [guide index](index.md), and [Rayleigh spec](../../spec/rayleigh.yaml).

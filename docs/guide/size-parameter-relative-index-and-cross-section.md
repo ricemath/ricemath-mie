@@ -1,7 +1,6 @@
 # Convert physical quantities to Mie inputs and cross sections
 
-Convert sphere radius, vacuum wavelength, and refractive index to dimensionless Mie size
-parameter and relative index, and convert an efficiency to a cross section in length units squared.
+Convert sphere radius, vacuum wavelength, and refractive index to dimensionless Mie size parameter and relative index, and convert an efficiency to a cross section in length units squared.
 
 ## Compute extinction cross section from radius and wavelength
 
@@ -62,5 +61,4 @@ A slightly negative computed absorption efficiency is rejected by `cross_section
 
 ## Related
 
-[Mie efficiencies](mie-scattering-efficiencies.md), [Rayleigh efficiencies](rayleigh-small-sphere-efficiencies.md),
-[buffer sizing](mie-coefficients-and-work-slices.md), [guide index](index.md), and [physical spec](../../spec/physical.yaml).
+[Mie efficiencies](mie-scattering-efficiencies.md), [Rayleigh efficiencies](rayleigh-small-sphere-efficiencies.md), [buffer sizing](mie-coefficients-and-work-slices.md), [guide index](index.md), and [physical spec](../../spec/physical.yaml).

@@ -1,7 +1,6 @@
 # Choose a Mie scattering function
 
-Find Rust functions for homogeneous-sphere Mie scattering: dimensionless efficiencies and amplitudes,
-phase functions in `sr^-1`, polarization, and cross sections in length units squared.
+Find Rust functions for homogeneous-sphere Mie scattering: dimensionless efficiencies and amplitudes, phase functions in `sr^-1`, polarization, and cross sections in length units squared.
 
 ## What you can compute
 
