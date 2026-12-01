@@ -62,7 +62,7 @@ fn phase_normalizes_over_sphere() {
 
 #[test]
 fn polarization_endpoints_and_bounds() {
-    for x in [0.5, 5.0, 50.0] {
+    for x in [0.5_f64, 5.0, 50.0] {
         for m in [Complex::new(1.5, 0.0), Complex::new(1.5, 0.01)] {
             let mut work = common::work(x);
             for mu in [1.0, -1.0] {
@@ -79,7 +79,7 @@ fn polarization_endpoints_and_bounds() {
 
 #[test]
 fn polarization_rayleigh_limit() {
-    let x = 1e-3;
+    let x = 1e-3_f64;
     let m = Complex::new(1.5, 0.0);
     let mut work = common::work(x);
     for mu in [0.5, 0.0, -0.5] {
