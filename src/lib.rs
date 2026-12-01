@@ -11,10 +11,9 @@
 //! [`coefficients::work_len`] complex values from the caller. The size parameter must be in
 //! `[2^-20, 1e4]` and the modulus of `m` at most 1000.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`coefficients`](mod@coefficients) is written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_mie::coefficients::coefficients`.
+//! Public functions are available at the crate root and through their modules, including
+//! efficiencies, amplitudes, Mueller elements, phase and polarization, the Rayleigh limit,
+//! and helpers for physical quantities.
 //!
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
 //! through `libm`, so results are the same bits on every platform.
@@ -57,9 +56,16 @@ pub use complex::Complex;
 pub use error::{Error, MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the public functions.
+pub use amplitude::{amplitude_s1, amplitude_s2};
+pub use asymmetry::{asymmetry, q_pr};
+pub use backscatter::q_back;
 pub use coefficients::{coefficients, terms, work_len};
+pub use efficiency::{q_abs, q_ext, q_sca};
+pub use mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
+pub use phase::{linear_polarization, phase_function};
+pub use physical::{cross_section, relative_index, size_parameter};
+pub use rayleigh::{rayleigh_q_abs, rayleigh_q_ext, rayleigh_q_sca};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
