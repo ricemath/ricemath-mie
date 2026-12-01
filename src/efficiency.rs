@@ -65,12 +65,19 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 /// in order: finite `x` in `[2^-20, 1e4]`; finite, nonnegative parts of `m` with
 /// `0 < |m| <= 1000`; then at least `work_len(x)` complex elements in `work`.
 ///
+/// # Usage
+///
+/// Use for extinction (scattering plus absorption); use [`q_sca`] or [`q_abs`] for one part.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"x"`, `"m"` or `"work"` when its input rule fails.
 /// [`Error::NoValue`] means that the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::{Complex, coefficients::work_len, efficiency::q_ext};
@@ -80,6 +87,12 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 /// // The extinction paradox: a large sphere approaches efficiency 2.
 /// assert!((q - 2.0).abs() < 0.01);
 /// ```
+///
+/// # See also
+///
+/// - [`q_sca`]: the scattering part.
+/// - [`q_abs`]: the absorption part, `q_ext - q_sca`.
+/// - [`q_pr`](crate::asymmetry::q_pr): radiation pressure.
 pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (s_ext, _) = sums(&work[..n], &work[n..2 * n]);
@@ -92,12 +105,19 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// in order: finite `x` in `[2^-20, 1e4]`; finite, nonnegative parts of `m` with
 /// `0 < |m| <= 1000`; then at least `work_len(x)` complex elements in `work`.
 ///
+/// # Usage
+///
+/// Use for scattering only; use [`q_ext`] for extinction or [`q_abs`] for absorption.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"x"`, `"m"` or `"work"` when its input rule fails.
 /// [`Error::NoValue`] means that the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::{Complex, coefficients::work_len, efficiency::q_sca};
@@ -109,6 +129,12 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// let limit = (8.0 / 3.0) * x.powi(4) * k * k;
 /// assert!((q - limit).abs() < 1e-5 * limit);
 /// ```
+///
+/// # See also
+///
+/// - [`q_ext`]: the extinction efficiency.
+/// - [`q_abs`]: the absorption efficiency.
+/// - [`asymmetry`](crate::asymmetry::asymmetry): the mean scattering cosine.
 pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (_, s_sca) = sums(&work[..n], &work[n..2 * n]);
@@ -122,12 +148,19 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// in order: finite `x` in `[2^-20, 1e4]`; finite, nonnegative parts of `m` with
 /// `0 < |m| <= 1000`; then at least `work_len(x)` complex elements in `work`.
 ///
+/// # Usage
+///
+/// Use for absorption; for a real index it is zero up to rounding and can come out slightly negative.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"x"`, `"m"` or `"work"` when its input rule fails.
 /// [`Error::NoValue`] means that the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::{Complex, coefficients::work_len, efficiency::q_abs};
@@ -137,6 +170,11 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// // A real refractive index gives no absorption, up to rounding.
 /// assert!(q.abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`q_ext`]: the extinction efficiency.
+/// - [`q_sca`]: the scattering efficiency.
 pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (s_ext, s_sca) = sums(&work[..n], &work[n..2 * n]);
