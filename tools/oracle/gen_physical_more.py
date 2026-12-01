@@ -48,7 +48,8 @@ def main():
                 high_values = [mp.mpf(v) for v in vals]
                 oracle = float(formula_o(high_values))
                 if not math.isfinite(oracle):
-                    lines.append("\t".join([name, *map(repr, vals), "NoValue", "-", "-", "-"]))
+                    args = [*map(repr, vals)] + (["-"] if count == 2 else [])
+                    lines.append("\t".join([name, *args, "NoValue", "-", "-", "-"]))
                     continue
                 mirror = float(np.float32(formula_x(np.array(vals, dtype=np.float32))) if typ == "f32" else formula_x(np.array(vals, dtype=np.float64)))
                 scale = max(abs(oracle), 1e-300)
@@ -60,10 +61,29 @@ def main():
                 for label, bad in BAD:
                     vals = defaults.copy()
                     vals[i] = bad
+                    # c and q_ext allow zero; record it as a value row, not an error.
+                    if bad == 0.0 and name in ("efficiency_from_cross_section", "mass_extinction_coefficient") and i == 0:
+                        args = [repr(v) if math.isfinite(v) else label for v in vals]
+                        if count == 2:
+                            args.append("-")
+                        oracle = float(formula_o([mp.mpf(v) for v in vals]))
+                        lines.append("\t".join([name, *args, "-", repr(oracle), repr(max(abs(oracle), 1e-300)), "16"]))
+                        continue
                     args = [label if not math.isfinite(v) else repr(v) for v in vals]
                     if count == 2:
                         args.append("-")
                     lines.append("\t".join([name, *args, name_arg(name, i), "-", "-", "-"]))
+            limit = float(np.finfo(np.float32 if typ == "f32" else np.float64).max)
+            overflow = {
+                "radius_from_size_parameter": [limit, limit, 1.0],
+                "wavelength_from_size_parameter": [1e-6, limit, limit],
+                "efficiency_from_cross_section": [limit, 1e-6],
+                "mass_extinction_coefficient": [limit, 1e-6, 1e-6],
+            }[name]
+            if typ == "f32":
+                overflow = [float(np.float32(v)) for v in overflow]
+            args = [*map(repr, overflow)] + (["-"] if count == 2 else [])
+            lines.append("\t".join([name, *args, "NoValue", "-", "-", "-"]))
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
