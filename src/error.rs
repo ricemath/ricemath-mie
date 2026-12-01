@@ -98,10 +98,6 @@ pub(crate) fn check_mu<T: Float>(mu: T) -> Result<(), Error> {
 /// Checks that `v` is finite and greater than 0.
 ///
 /// The physical row of `PLAN.md` calls it.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
-)]
 pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v > T::ZERO {
         Ok(())
@@ -113,10 +109,6 @@ pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), E
 /// Checks that `v` is finite and at least 0.
 ///
 /// The physical row of `PLAN.md` calls it.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
-)]
 pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v >= T::ZERO {
         Ok(())
@@ -167,6 +159,10 @@ mod tests {
     };
     use crate::complex::Complex;
 
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     #[test]
     fn checks() {
         assert_eq!(check_x(1.0_f64), Ok(()));
@@ -212,7 +208,6 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "x",

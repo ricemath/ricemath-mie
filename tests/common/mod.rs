@@ -22,6 +22,7 @@ use std::path::PathBuf;
 use ricemath_mie::{Complex, Error, Float};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
+#[derive(Debug)]
 pub struct Table {
     pub name: String,
     pub columns: Vec<String>,
