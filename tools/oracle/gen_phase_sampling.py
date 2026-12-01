@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate O, S, X, and float-mirror rows for closed-form phase sampling."""
 import argparse
 import datetime
@@ -13,8 +12,6 @@ sys.path.insert(0, str(HERE))
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 scipy = importlib.import_module("scipy")
-import formulas  # noqa: E402, F401
-import mirror  # noqa: E402, F401
 
 ROOT = HERE.parent.parent
 GS = [-0.99, -0.9, -0.5, -1e-6, 0.0, 1e-6, 0.5, 0.9, 0.999]
