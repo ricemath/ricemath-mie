@@ -6,7 +6,6 @@ import math
 import pathlib
 import platform
 import sys
-from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -18,10 +17,13 @@ ROOT = HERE.parent.parent
 GS = [-0.99, -0.9, -0.5, -1e-6, 0.0, 1e-6, 0.5, 0.9, 0.999]
 MUS = [-1.0, -0.9, -0.5, 0.0, 0.5, 0.9, 1.0, -0.123456789, 0.333333333]
 US = [0.0, 2**-24, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 - 2**-24, 1.0]
-NAMES = ["henyey_greenstein_phase", "henyey_greenstein_sample", "rayleigh_phase", "rayleigh_phase_sample"]
+NAMES = [
+    "henyey_greenstein_phase", "henyey_greenstein_sample", "rayleigh_phase",
+    "rayleigh_phase_sample",
+]
 
 
-def o_value(kind: int, a: float, b: float) -> Any:
+def o_value(kind: int, a: float, b: float) -> float:
     """Evaluate oracle form at high precision."""
     g, z = mp.mpf(a), mp.mpf(b)
     if kind == 0:
@@ -39,7 +41,7 @@ def o_value(kind: int, a: float, b: float) -> Any:
     return q / (w * w + 1 + 1 / (w * w))
 
 
-def s_value(kind: int, a: float, b: float) -> Any:
+def s_value(kind: int, a: float, b: float) -> float:
     """Evaluate independent integrated inverse CDF."""
     if kind in (0, 2):
         return o_value(kind, a, b)
@@ -50,17 +52,17 @@ def s_value(kind: int, a: float, b: float) -> Any:
         return mp.mpf(1)
     if kind == 1:
         g = mp.mpf(a)
-        def cdf(mu: Any) -> Any:
+        def cdf(mu: float) -> float:
             return mp.quad(lambda t: 2 * mp.pi * o_value(0, g, t), [-1, mu])
     else:
-        def cdf(mu: Any) -> Any:
+        def cdf(mu: float) -> float:
             return mp.quad(lambda t: 2 * mp.pi * o_value(2, 0, t), [-1, mu])
     guess = o_value(kind, a, b)
     delta = min(mp.mpf("0.001"), (1 - abs(guess)) / 2)
     return mp.findroot(lambda mu: cdf(mu) - u, (guess, guess + delta), verify=False, maxsteps=50)
 
 
-def x_value(kind: int, a: float, b: float) -> Any:
+def x_value(kind: int, a: float, b: float) -> float:
     """Evaluate textbook form in numpy float64."""
     g, z = np.float64(a), np.float64(b)
     if kind == 0:
@@ -76,7 +78,7 @@ def x_value(kind: int, a: float, b: float) -> Any:
     return q / (w*w + 1 + 1/(w*w)) if q else 0.0
 
 
-def mirror_value(kind: int, a: float, b: float, single: bool) -> Any:
+def mirror_value(kind: int, a: float, b: float, *, single: bool) -> float:
     """Evaluate crate operation order in selected float type."""
     T = np.float32 if single else np.float64
     a, b = T(a), T(b)
@@ -108,9 +110,10 @@ def main() -> None:
         suffix = "_f32" if single else ""
         eps = float(np.finfo(np.float32 if single else np.float64).eps)
         lines = [
-                 f"# generator=gen_phase_sampling.py; version=1; python={platform.python_version()}; "
+                 (f"# generator=gen_phase_sampling.py; version=1; "
+                  f"python={platform.python_version()}; "
                  f"mpmath={mp.__version__}; numpy={np.__version__}; scipy={scipy.__version__}; "
-                 f"date={args.date}; precision=60; type={'f32' if single else 'f64'}",
+                  f"date={args.date}; precision=60; type={'f32' if single else 'f64'}"),
                  "# function\ta\tb\to\ts\tx\tk\terror"]
         inputs = []
         for g in GS:
@@ -118,14 +121,15 @@ def main() -> None:
             inputs.extend((1, g, u) for u in US)
         inputs += [(2, 0.0, mu) for mu in MUS]
         inputs += [(3, 0.0, u) for u in US]
-        for kind, input_a, input_b in inputs:
+        for kind, raw_a, raw_b in inputs:
+            input_a, input_b = raw_a, raw_b
             if single:
                 input_a, input_b = float(np.float32(input_a)), float(np.float32(input_b))
             a, b = input_a, input_b
             o = o_value(kind, a, b)
             s = s_value(kind, a, b)
             x = x_value(kind, a, b)
-            m = mirror_value(kind, a, b, single)
+            m = mirror_value(kind, a, b, single=single)
             scale = max(abs(float(o)), 1.0)
             k = max(16, math.ceil(abs(float(m)-float(o))/(eps*scale))+8)
             lines.append(f"{NAMES[kind]}\t{a:.17g}\t{b:.17g}\t{float(o):.17g}\t{float(s):.17g}\t{float(x):.17g}\t{k}\t-")
