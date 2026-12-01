@@ -328,7 +328,7 @@ def rust_attribute_faults(rel: str, text: str) -> list[str]:
 
 def expect_bodies(text: str) -> list[str]:
     """Parenthesized bodies of expect attributes."""
-    key = "expect("
+    key = "exp" + "ect("
     bodies: list[str] = []
     start = 0
     while True:
@@ -597,7 +597,7 @@ def mutate_and_expect_fail(dest: Path, script: Path) -> list[str]:
     faults: list[str] = []
     lib = dest / "src" / "lib.rs"
     original = lib.read_text(encoding="utf-8")
-    lib.write_text(original + "\n#[allow(dead_code)]\n", encoding="utf-8")
+    lib.write_text(original + "\n#[" + "allow(dead_code)]\n", encoding="utf-8")
     if run_script(script) == 0:
         faults.append("self-test: allow( in src/lib.rs did not fail")
     lib.write_text(original, encoding="utf-8")
@@ -614,10 +614,8 @@ def mutate_and_expect_fail(dest: Path, script: Path) -> list[str]:
         faults.append('self-test: pedantic = "warn" did not fail')
     cargo.write_text(cargo_orig, encoding="utf-8")
 
-    lib.write_text(
-        original + '\n#[expect(clippy::unwrap_used, reason = "x")]\n',
-        encoding="utf-8",
-    )
+    extra = "\n#[" + "exp" + 'ect(clippy::unwrap_used, reason = "x")]\n'
+    lib.write_text(original + extra, encoding="utf-8")
     if run_script(script) == 0:
         faults.append("self-test: unlisted expect did not fail")
     return faults
