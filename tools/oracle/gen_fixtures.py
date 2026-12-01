@@ -172,7 +172,7 @@ def case(job):
     m = complex(mre, mim)
     mp.mp.dps = F.DPS
     # The oracle arrays hold mpmath numbers at n >= 1; index 0 is unused.
-    ao, bo, ro = cast(tuple[list[Any], list[Any], list[Any]], F.coefficients_o(x, m))
+    ao, bo, ro = cast("tuple[list[Any], list[Any], list[Any]]", F.coefficients_o(x, m))
     no = len(ao) - 1
     # convergence of the oracle series: the last 10 terms are below 1e-40 of the term sizes
     size = sum((2 * n + 1) * (abs(ao[n]) + abs(bo[n])) for n in range(1, no + 1))
