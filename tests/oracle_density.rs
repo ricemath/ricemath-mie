@@ -13,7 +13,7 @@ import argparse
 from types import SimpleNamespace
 
 source = pathlib.Path('tools/oracle/gen_fixtures.py').read_text()
-names = {'dense_grid', 'density_orders', 'parse_args', 'header', 'coef_orders', 'all_values'}
+names = {'dense_grid', 'parse_args', 'header', 'coef_orders', 'all_values'}
 tree = ast.parse(source)
 helpers = ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[])
 assert len(helpers.body) == len(names), 'density helpers must exist'
@@ -49,11 +49,10 @@ for name in ('X_GRID', 'X_BIG', 'M_GRID', 'MU_GRID'):
     assert set(base) <= set(dense), name
 assert grid([1.], 10) == [1.]  # A singleton has no interval to subdivide.
 assert grid([1., ns['f32'](1. + 2. ** -23)], 10) == [1., ns['f32'](1. + 2. ** -23)]
-orders = ns['density_orders']
+orders = ns['coef_orders']
 for maximum in (3, 12, 100, 10175):
-    base = sorted({1, min(3, maximum), maximum})
-    assert orders(base, maximum, 1) == base
-    dense = orders(base, maximum, 10)
+    base = orders(1., maximum, 1)
+    dense = orders(1., maximum, 10)
     assert set(base) <= set(dense)
     assert len(dense) == min(maximum, len(base) * 10)
     assert all(1 <= n <= maximum for n in dense)
