@@ -1,11 +1,10 @@
 //! The phase function and the degree of linear polarization of the light that a sphere
 //! scatters at a scattering angle.
 //!
-//! Status: planned. Row `PHASE-FUNCTION-AND-POLARIZATION` writes this module and its test
-//! file `tests/phase.rs`, and sets `status: implemented` in `spec/phase.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `PHASE-FUNCTION-AND-POLARIZATION` writes this module and its test
+//! file `tests/phase.rs`, and sets `status: implemented` in `spec/phase.yaml`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Function signatures (the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -33,3 +32,86 @@
 //! phase_function      = (i1 + i2) / (T::from_f64(4.0) * T::PI * s_sca)
 //! linear_polarization = (i1 - i2) / (i1 + i2)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, value};
+use crate::float::Float;
+
+/// The phase function `p(mu) = (|S1|^2 + |S2|^2) / (4 pi s_sca)`, where
+/// `s_sca = sum (2n+1)(|a_n|^2 + |b_n|^2)`. Its integral over the sphere is 1.
+///
+/// Inputs are checked in order: finite `x` in `[2^-20, 1e4]`; finite,
+/// nonnegative parts of `m` with `0 < |m| <= 1000`; finite `mu` in `[-1, 1]`;
+/// then at least `crate::coefficients::work_len(x)` complex elements in `work`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input (`"x"`, `"m"`, `"mu"`,
+/// or `"work"`). [`Error::NoValue`] means a computed amplitude or result is not
+/// finite, including when zero scattering makes the normalization undefined.
+///
+/// # Example
+///
+/// At a right angle, a small nonabsorbing sphere approaches `3 / (16 pi)`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let p = ricemath_mie::phase::phase_function(
+///     x, Complex::new(1.5, 0.0), 0.0, &mut work,
+/// ).unwrap();
+/// let limit = 3.0 / (16.0 * core::f64::consts::PI);
+/// assert!((p - limit).abs() < 1e-5);
+/// ```
+pub fn phase_function<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
+    let i1 = s1.norm_sqr();
+    let i2 = s2.norm_sqr();
+    let n = crate::coefficients::terms(x)?;
+    let (_, s_sca) = crate::efficiency::sums(&work[..n], &work[n..2 * n]);
+    value((i1 + i2) / (T::from_f64(4.0) * T::PI * s_sca))
+}
+
+/// The degree of linear polarization `P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)`.
+/// Positive values mean polarization perpendicular to the scattering plane.
+///
+/// Inputs are checked in order: finite `x` in `[2^-20, 1e4]`; finite,
+/// nonnegative parts of `m` with `0 < |m| <= 1000`; finite `mu` in `[-1, 1]`;
+/// then at least `crate::coefficients::work_len(x)` complex elements in `work`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input (`"x"`, `"m"`, `"mu"`,
+/// or `"work"`). [`Error::NoValue`] means a computed amplitude or result is not
+/// finite, including when zero intensity makes the polarization undefined.
+///
+/// # Example
+///
+/// At a right angle, a small nonabsorbing sphere approaches full linear polarization.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let p = ricemath_mie::phase::linear_polarization(
+///     x, Complex::new(1.5, 0.0), 0.0, &mut work,
+/// ).unwrap();
+/// assert!((p - 1.0).abs() < 1e-5);
+/// ```
+pub fn linear_polarization<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
+    let i1 = s1.norm_sqr();
+    let i2 = s2.norm_sqr();
+    value((i1 - i2) / (i1 + i2))
+}
