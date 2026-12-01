@@ -185,8 +185,12 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
     }
     let v = T::TWO * u - T::ONE;
     let g2 = g * g;
-    let numerator = v + g * (T::from_f64(3.0) + v * v - g2 * (T::ONE - v * v) + T::TWO * g * v) * T::HALF;
-    value(numerator / ((T::ONE + g * v) * (T::ONE + g * v)))
+    if g.abs() < T::from_f64(0.001) {
+        return value(v + T::from_f64(1.5) * g * (T::ONE - v * v));
+    }
+    let denominator = T::ONE - g + T::TWO * g * u;
+    let ratio = (T::ONE - g2) / denominator;
+    value((T::ONE + g2 - ratio * ratio) / (T::TWO * g))
 }
 
 /// The normalized Rayleigh phase function.
