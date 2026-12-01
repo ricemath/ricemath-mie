@@ -44,13 +44,21 @@ use crate::float::Float;
 /// nonnegative parts of `m` with `0 < |m| <= 1000`; finite `mu` in `[-1, 1]`;
 /// then at least `crate::coefficients::work_len(x)` complex elements in `work`.
 ///
+/// # Usage
+///
+/// Use for the angular intensity normalized so that its integral over the sphere is 1; use [`linear_polarization`] for polarization.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing an angle in degrees as `mu`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid input (`"x"`, `"m"`, `"mu"`,
 /// or `"work"`). [`Error::NoValue`] means a computed amplitude or result is not
 /// finite, including when zero scattering makes the normalization undefined.
 ///
-/// # Example
+/// # Examples
 ///
 /// At a right angle, a small nonabsorbing sphere approaches `3 / (16 pi)`.
 ///
@@ -64,6 +72,12 @@ use crate::float::Float;
 /// let limit = 3.0 / (16.0 * core::f64::consts::PI);
 /// assert!((p - limit).abs() < 1e-5);
 /// ```
+///
+/// # See also
+///
+/// - [`linear_polarization`]: the polarization at the same angle.
+/// - [`mueller_s11`](crate::mueller::mueller_s11): the unnormalized intensity.
+/// - [`q_sca`](crate::efficiency::q_sca): the normalization.
 #[expect(
     clippy::indexing_slicing,
     reason = "lint standard v1 baseline: refactory clears it"
@@ -89,13 +103,21 @@ pub fn phase_function<T: Float>(
 /// nonnegative parts of `m` with `0 < |m| <= 1000`; finite `mu` in `[-1, 1]`;
 /// then at least `crate::coefficients::work_len(x)` complex elements in `work`.
 ///
+/// # Usage
+///
+/// Use for the degree of linear polarization; use [`phase_function`] for the intensity.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Edge input: zero intensity gives [`Error::NoValue`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid input (`"x"`, `"m"`, `"mu"`,
 /// or `"work"`). [`Error::NoValue`] means a computed amplitude or result is not
 /// finite, including when zero intensity makes the polarization undefined.
 ///
-/// # Example
+/// # Examples
 ///
 /// At a right angle, a small nonabsorbing sphere approaches full linear polarization.
 ///
@@ -108,6 +130,12 @@ pub fn phase_function<T: Float>(
 /// ).unwrap();
 /// assert!((p - 1.0).abs() < 1e-5);
 /// ```
+///
+/// # See also
+///
+/// - [`phase_function`]: the intensity at the same angle.
+/// - [`mueller_s12`](crate::mueller::mueller_s12): the numerator-like element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes it is made from.
 pub fn linear_polarization<T: Float>(
     x: T,
     m: Complex<T>,

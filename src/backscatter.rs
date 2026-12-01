@@ -49,6 +49,13 @@ use crate::float::Float;
 /// refractive index relative to the medium. The caller supplies at least
 /// [`crate::coefficients::work_len`]`(x)` complex elements; their contents are overwritten.
 ///
+/// # Usage
+///
+/// Use for the radar backscatter efficiency `|sum (2n+1)(-1)^n (a_n - b_n)|^2 / x^2`; use [`q_sca`](crate::efficiency::q_sca) for the total scattering.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`),
@@ -56,7 +63,7 @@ use crate::float::Float;
 /// or `"work"` (shorter than `work_len(x)`), checked in this order.
 /// [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::Complex;
@@ -66,6 +73,12 @@ use crate::float::Float;
 /// // A small dielectric sphere has a positive efficiency below 1e-12.
 /// assert!(q > 0.0 && q < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`q_sca`](crate::efficiency::q_sca): scattering into all directions.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitude at `mu = -1` for one angle.
+/// - [`phase_function`](crate::phase::phase_function): the normalized angular intensity.
 pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let mut back = Complex::real(T::ZERO);
