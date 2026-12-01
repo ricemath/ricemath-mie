@@ -3,10 +3,14 @@ name: phase
 module: phase
 status: implemented
 row: PHASE-FUNCTION-AND-POLARIZATION
-functions: [phase_function, linear_polarization]
+functions: [phase_function, linear_polarization, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample]
 signatures: |
   pub fn phase_function<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
   pub fn linear_polarization<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error>
+  pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
+  pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
+  pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
 summary: "the phase function (its integral over 4 pi steradians is 1) and the degree of linear polarization -S12/S11 at mu = cos(theta)"
 fixture: values.tsv phase_function
 formula: "p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)"
