@@ -171,7 +171,7 @@ def case(job):
     x, (mre, mim), density = job
     m = complex(mre, mim)
     mp.mp.dps = F.DPS
-    # The oracle returns mpmath arrays; its temporary None entries are all filled.
+    # The oracle arrays hold mpmath numbers at n >= 1; index 0 is unused.
     ao, bo, ro = cast(tuple[list[Any], list[Any], list[Any]], F.coefficients_o(x, m))
     no = len(ao) - 1
     # convergence of the oracle series: the last 10 terms are below 1e-40 of the term sizes
