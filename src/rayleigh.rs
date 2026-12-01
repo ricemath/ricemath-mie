@@ -176,10 +176,35 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 
 /// Backscattering efficiency `4 x^4 |K|^2` in the Rayleigh limit.
 ///
+/// # Usage
+///
+/// Use it for a sphere with `x` and `|m| x` much smaller than 1, when you need the power
+/// scattered straight back. `x = 2 pi r n_medium / wavelength` (no unit): finite and greater
+/// than 0. `m`: relative to the medium, parts finite and at least 0, `0 < |m| <= 1000`.
+/// `f32` and `f64`. It is 1.5 times [`rayleigh_q_sca`] in this limit.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x` or `m`, and [`Error::NoValue`] when the
 /// formula has a pole or produces a non-finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_sca};
+///
+/// let m = Complex::new(1.5_f64, 0.01);
+/// let back = rayleigh_q_back(0.01, m)?;
+/// let sca = rayleigh_q_sca(0.01, m)?;
+/// assert!((back - 1.5 * sca).abs() <= 8.0 * f64::EPSILON * back);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_sca`]: the scattering over all angles.
+/// - [`rayleigh_q_ext`]: scattering plus absorption.
 pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -191,10 +216,37 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 
 /// Extinction efficiency through second order in `x` for a small sphere.
 ///
+/// # Usage
+///
+/// Use it for a sphere with `x` small but not negligible, when the leading term of
+/// [`rayleigh_q_ext`] is too coarse: it adds the first `x^2` correction to the absorption part.
+/// `x = 2 pi r n_medium / wavelength` (no unit): finite and greater than 0. `m`: relative to
+/// the medium, parts finite and at least 0, `0 < |m| <= 1000`. `f32` and `f64`.
+/// For a large `x` use [`q_ext`](crate::q_ext).
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x` or `m`, and [`Error::NoValue`] when the
 /// formula has a pole or produces a non-finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_ext, rayleigh_q_ext_second_order};
+///
+/// // For a small x the correction is tiny, so both results agree to a relative 1e-3.
+/// let m = Complex::new(1.5_f64, 0.01);
+/// let leading = rayleigh_q_ext(0.01, m)?;
+/// let second = rayleigh_q_ext_second_order(0.01, m)?;
+/// assert!(((second - leading) / leading).abs() < 1.0e-3);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_ext`]: the leading term only.
+/// - [`q_ext`](crate::q_ext): the full Mie series, with a work slice.
 pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
