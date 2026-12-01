@@ -36,24 +36,42 @@ use crate::float::Float;
 
 /// Scattering efficiency `(8/3) x^4 |K|^2`, where `K = (m^2 - 1)/(m^2 + 2)`.
 ///
-/// Requires finite `x > 0` and finite, nonnegative parts of `m` with `0 < |m| <= 1000`.
-/// The dipole approximation applies when `x` and `|m| x` are much smaller than 1;
-/// larger positive sizes are accepted.
+/// # Usage
+///
+/// Use it for a sphere with `x` and `|m| x` much smaller than 1, for example below the smallest
+/// `x` of [`q_sca`](crate::q_sca) (`2^-20`); otherwise use [`q_sca`](crate::q_sca).
+/// `x = 2 pi r n_medium / wavelength` (no unit): finite and greater than 0. `m`: relative to
+/// the medium, parts finite and at least 0, `0 < |m| <= 1000`. `f32` and `f64`.
+/// A large `x` is accepted without an error, but the dipole approximation does not apply there.
+/// Do not give the radius as `x`, or the index of the particle in vacuum as `m` in a medium.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `x`, then invalid `m`, in that order.
-/// Returns [`Error::NoValue`] if the result is not finite, including a pole of `K`.
+/// - [`Error::InvalidInput`] `"x"` when `x` is not finite or not greater than 0.
+/// - Then [`Error::InvalidInput`] `"m"` when a part of `m` is not finite or is below 0, or its
+///   modulus is 0 or above 1000.
+/// - [`Error::NoValue`] when the result is not finite: a pole of `K` (`m^2 + 2 = 0`) or an
+///   overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_mie::Complex;
-/// let q = ricemath_mie::rayleigh::rayleigh_q_sca(0.01_f64, Complex::real(1.5))?;
-/// // At this size the scattering efficiency is between 2e-9 and 3e-9.
-/// assert!(q > 2e-9 && q < 3e-9);
+/// use ricemath_mie::{Complex, rayleigh_q_sca};
+///
+/// let m = Complex::real(1.5_f64);
+/// let q = rayleigh_q_sca(0.01, m)?;
+/// assert!(q > 0.0);
+/// // The x^4 law: twice the size gives 16 times the efficiency, exact in binary arithmetic.
+/// assert_eq!(rayleigh_q_sca(0.02, m)?, 16.0 * q);
 /// # Ok::<(), ricemath_mie::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`q_sca`](crate::q_sca): the full Mie series, with a work slice.
+/// - [`rayleigh_q_abs`]: the absorption in the same limit.
+/// - [`rayleigh_q_ext`]: scattering plus absorption.
+/// - [`size_parameter`](crate::size_parameter): `x` from a radius and a wavelength.
 pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -64,24 +82,44 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 
 /// Absorption efficiency `4 x Im(K)`, where `K = (m^2 - 1)/(m^2 + 2)`.
 ///
-/// Requires finite `x > 0` and finite, nonnegative parts of `m` with `0 < |m| <= 1000`.
-/// The dipole approximation applies when `x` and `|m| x` are much smaller than 1;
-/// larger positive sizes are accepted.
+/// # Usage
+///
+/// Use it for a sphere with `x` and `|m| x` much smaller than 1, for example below the smallest
+/// `x` of [`q_abs`](crate::q_abs) (`2^-20`); otherwise use [`q_abs`](crate::q_abs).
+/// `x = 2 pi r n_medium / wavelength` (no unit): finite and greater than 0. `m`: relative to
+/// the medium, parts finite and at least 0, `0 < |m| <= 1000`. `f32` and `f64`.
+/// A large `x` is accepted without an error, but the dipole approximation does not apply there.
+/// A real index gives no absorption; an absorbing sphere has `m.im > 0`, not a negative one.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `x`, then invalid `m`, in that order.
-/// Returns [`Error::NoValue`] if the result is not finite, including a pole of `K`.
+/// - [`Error::InvalidInput`] `"x"` when `x` is not finite or not greater than 0.
+/// - Then [`Error::InvalidInput`] `"m"` when a part of `m` is not finite or is below 0, or its
+///   modulus is 0 or above 1000.
+/// - [`Error::NoValue`] when the result is not finite: a pole of `K` (`m^2 + 2 = 0`) or an
+///   overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_mie::Complex;
-/// let q = ricemath_mie::rayleigh::rayleigh_q_abs(0.01_f64, Complex::new(1.5, 0.01))?;
-/// // At this size the absorption efficiency is between 1e-4 and 3e-4.
-/// assert!(q > 1e-4 && q < 3e-4);
+/// use ricemath_mie::{Complex, rayleigh_q_abs};
+///
+/// let m = Complex::new(1.5_f64, 0.01);
+/// let q = rayleigh_q_abs(0.01, m)?;
+/// assert!(q > 0.0);
+/// // Linear in x: twice the size gives twice the efficiency, exact in binary arithmetic.
+/// assert_eq!(rayleigh_q_abs(0.02, m)?, 2.0 * q);
+/// // A real index does not absorb.
+/// assert_eq!(rayleigh_q_abs(0.01, Complex::real(1.5_f64))?, 0.0);
 /// # Ok::<(), ricemath_mie::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`q_abs`](crate::q_abs): the full Mie series, with a work slice.
+/// - [`rayleigh_q_sca`]: the scattering in the same limit.
+/// - [`rayleigh_q_ext`]: scattering plus absorption.
+/// - [`cross_section`](crate::cross_section): the area from this efficiency.
 pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -92,24 +130,40 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 
 /// Extinction efficiency `(8/3) x^4 |K|^2 + 4 x Im(K)` for `K = (m^2 - 1)/(m^2 + 2)`.
 ///
-/// Requires finite `x > 0` and finite, nonnegative parts of `m` with `0 < |m| <= 1000`.
-/// The dipole approximation applies when `x` and `|m| x` are much smaller than 1;
-/// larger positive sizes are accepted.
+/// # Usage
+///
+/// Use it for a sphere with `x` and `|m| x` much smaller than 1, for example below the smallest
+/// `x` of [`q_ext`](crate::q_ext) (`2^-20`); otherwise use [`q_ext`](crate::q_ext).
+/// `x = 2 pi r n_medium / wavelength` (no unit): finite and greater than 0. `m`: relative to
+/// the medium, parts finite and at least 0, `0 < |m| <= 1000`. `f32` and `f64`.
+/// A large `x` is accepted without an error, but the dipole approximation does not apply there.
+/// This is scattering plus absorption: do not add either one to it again.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `x`, then invalid `m`, in that order.
-/// Returns [`Error::NoValue`] if the result is not finite, including a pole of `K`.
+/// - [`Error::InvalidInput`] `"x"` when `x` is not finite or not greater than 0.
+/// - Then [`Error::InvalidInput`] `"m"` when a part of `m` is not finite or is below 0, or its
+///   modulus is 0 or above 1000.
+/// - [`Error::NoValue`] when the result is not finite: a pole of `K` (`m^2 + 2 = 0`) or an
+///   overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_mie::Complex;
-/// let q = ricemath_mie::rayleigh::rayleigh_q_ext(0.01_f64, Complex::new(1.5, 0.01))?;
-/// // At this size the extinction efficiency is between 1e-4 and 3e-4.
-/// assert!(q > 1e-4 && q < 3e-4);
+/// use ricemath_mie::{Complex, rayleigh_q_abs, rayleigh_q_ext, rayleigh_q_sca};
+///
+/// let (x, m) = (0.01_f64, Complex::new(1.5, 0.01));
+/// let q = rayleigh_q_ext(x, m)?;
+/// assert_eq!(q, rayleigh_q_sca(x, m)? + rayleigh_q_abs(x, m)?);
 /// # Ok::<(), ricemath_mie::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`q_ext`](crate::q_ext): the full Mie series, with a work slice.
+/// - [`rayleigh_q_sca`]: the scattering part only.
+/// - [`rayleigh_q_abs`]: the absorption part only.
+/// - [`cross_section`](crate::cross_section): the area from this efficiency.
 pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
