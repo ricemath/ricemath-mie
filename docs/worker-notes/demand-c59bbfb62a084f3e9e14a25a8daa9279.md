@@ -1,0 +1,4 @@
+Implement the phase function and linear polarization using the prescribed amplitude and efficiency helpers.
+Read the plan, provenance rules, stub, spec, and replay helpers before writing the tests.
+Prove the tests fail against the stub, then implement and run focused checks and the project gate.
+Keep changes limited to the row files and this required progress record; do not modify fixtures or shared helpers.
