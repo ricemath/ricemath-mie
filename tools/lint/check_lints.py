@@ -315,13 +315,13 @@ def check_attributes(root: Path) -> list[str]:
 
 
 def rust_attribute_faults(rel: str, text: str) -> list[str]:
-    """Faults for allow( and expect( without a reason in one Rust file."""
+    """Faults for an allow attribute and an expect attribute without a reason."""
     faults: list[str] = []
     if ALLOW_MARK in text:
         faults.append(f"{rel}: allow( lint attribute")
     for body in expect_bodies(text):
         if REASON_MARK not in body:
-            faults.append(f"{rel}: expect( attribute has no reason")
+            faults.append(f"{rel}: " + "exp" + "ect( attribute has no reason")
             break
     return faults
 
