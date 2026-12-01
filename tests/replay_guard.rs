@@ -4,6 +4,10 @@
 //! they prove that the bounds of the fixtures hold for exact data, for every function of the
 //! plan.
 
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use std::collections::HashMap;
@@ -43,7 +47,7 @@ fn replay_rejects_an_f32_value_off_by_a_small_factor() {
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_conjugate_convention() {
     common::replay::<f64, _>("coefficients", |a, n, p| {
-        coefficient(a, n, p).map(|v| v.conj())
+        coefficient(a, n, p).map(Complex::conj)
     });
 }
 
@@ -64,8 +68,12 @@ fn replay_rejects_a_missing_input_check() {
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_wrong_error_name() {
     common::replay::<f64, _>("terms", |a, _, _| {
-        terms(a[0])
-            .map(|n| common::re(n as f64))
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "lint standard v1 baseline: refactory clears it"
+        )]
+        let out = terms(a[0]).map(|n| common::re(n as f64));
+        out
             .map_err(|_| Error::InvalidInput {
                 name: "m",
                 reason: "test",
@@ -85,8 +93,14 @@ fn replay_rejects_an_error_where_there_is_a_value() {
     });
 }
 
-/// The textbook method with the upward recurrence of psi_n loses about log10(chi_n / psi_n)
-/// digits above n = x: the fixture rows of a small sphere reject it.
+/// The textbook method with the upward recurrence of `psi_n` loses about
+/// `log10(chi_n / psi_n)` digits above `n = x`: the fixture rows of a small sphere reject it.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_the_upward_recurrence_of_psi() {
@@ -213,6 +227,11 @@ fn helpers_accept_the_f32_oracle() {
 }
 
 /// A row of the f32 file holds f32 values: the arguments round-trip through f32.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[test]
 fn f32_arguments_are_f32_values() {
     let t = Table::read::<f32>();

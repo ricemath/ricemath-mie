@@ -165,6 +165,11 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     for r in t.rows.iter().filter(|r| r[cf] == function) {
         report.rows += 1;
         let a = args::<T>(&t, r);
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "lint standard v1 baseline: refactory clears it"
+        )]
         let n = opt(&r[cn]).map_or(0, |v| v as usize);
         let at = format!(
             "{} {function} args={:?} n={} part={}",

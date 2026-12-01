@@ -1,6 +1,10 @@
 //! Tests of the seed functions `terms`, `work_len` and `coefficients`: the replay of every
 //! fixture row with the routes O and X, and properties of the coefficients (route P).
 
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms, work_len};
@@ -18,6 +22,10 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
     Ok(if part == "a" { a[n - 1] } else { b[n - 1] })
 }
 
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
     let as_t = |v: usize| common::re(T::from_f64(v as f64));
     [
@@ -48,8 +56,8 @@ fn all<T: Float>(x: T, m: Complex<T>) -> (Vec<Complex<T>>, Vec<Complex<T>>) {
     (a, b)
 }
 
-/// Route P: a sphere that does not absorb has Re(a_n) = |a_n|^2 and Re(b_n) = |b_n|^2
-/// (|a_n - 1/2| = 1/2), within 64 eps; an absorbing sphere has Re(a_n) >= |a_n|^2.
+/// Route P: a sphere that does not absorb has `Re(a_n) = |a_n|^2` and `Re(b_n) = |b_n|^2`
+/// (`|a_n - 1/2| = 1/2`), within 64 eps; an absorbing sphere has `Re(a_n) >= |a_n|^2`.
 #[test]
 fn energy_identity_of_each_coefficient() {
     for x in [1e-3, 0.7, 3.0, 25.0, 300.0] {
@@ -73,8 +81,8 @@ fn energy_identity_of_each_coefficient() {
     }
 }
 
-/// Route P (limit): for a small sphere a_1 = -i (2/3) x^3 (m^2 - 1) / (m^2 + 2) (1 + O(x^2)),
-/// and b_1 is smaller by a factor of order x^2.
+/// Route P (limit): for a small sphere `a_1 = -i (2/3) x^3 (m^2 - 1) / (m^2 + 2)`
+/// (`1 + O(x^2)`), and `b_1` is smaller by a factor of order `x^2`.
 #[test]
 fn small_sphere_limit_of_a1() {
     let x = 1e-5_f64;
@@ -118,7 +126,7 @@ fn f32_agrees_with_f64() {
 }
 
 /// The input checks come first, in the order of the arguments; a slice of the right length
-/// is enough, a longer one is not changed after n_max.
+/// is enough, a longer one is not changed after `n_max`.
 #[test]
 fn input_rules() {
     let m = Complex::new(1.5_f64, 0.0);
