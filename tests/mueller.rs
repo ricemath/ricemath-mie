@@ -70,7 +70,7 @@ fn replay_s34_f32() {
 
 #[test]
 fn pure_matrix_identity_and_positive_intensity() {
-    for x in [0.5, 5.0, 50.0] {
+    for x in [0.5_f64, 5.0, 50.0] {
         for m in [
             Complex::new(1.33, 0.0),
             Complex::new(1.5, 0.01),
