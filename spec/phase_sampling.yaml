@@ -10,7 +10,7 @@ signatures: |
   pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
   pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
 summary: "normalized Henyey-Greenstein and Rayleigh phase functions and inverse-CDF cosine sampling"
-fixture: ../tests/data/phase_sampling.tsv henyey_greenstein_phase
+fixture: ../data/phase_sampling.tsv all
 formula: "p_HG=(1-g^2)/(4 pi d sqrt(d)), d=(1-g)^2+2g(1-mu); mu_HG is the stated inverse CDF; p_R=3(1+mu^2)/(16 pi); mu_R solves mu^3+3mu=4(2u-1)"
 range_note: "g finite in (-1,1), mu finite in [-1,1], u finite in [0,1]; invalid inputs identify g, mu or u"
 citations:
