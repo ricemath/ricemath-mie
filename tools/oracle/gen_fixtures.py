@@ -15,19 +15,22 @@ values; they differ in eps, in k and in the rows outside the range of f32.
 
 import argparse
 import hashlib
+import importlib
 import itertools
 import math
 import multiprocessing
 import pathlib
 import platform
 import sys
+from typing import Any, cast
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import mpmath as mp
-import numpy as np
-import scipy
+# Oracle dependencies are required at generation time, not by the offline gate.
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
 
 import formulas as F
 import mirror as M
@@ -105,19 +108,6 @@ def dense_grid(points, density):
     return result
 
 
-def density_orders(orders, maximum, density):
-    """Fill gaps in the sampled integer orders, stopping when every order is present."""
-    if density == 1:
-        return orders
-    want = set(orders)
-    target = min(maximum, len(orders) * density)
-    while len(want) < target:
-        ordered = sorted(want)
-        left, right = max(itertools.pairwise(ordered), key=lambda pair: pair[1] - pair[0])
-        want.add((left + right) // 2)
-    return sorted(want)
-
-
 def eps_of(is32):
     return 2.0 ** -23 if is32 else 2.0 ** -52
 
@@ -161,7 +151,16 @@ def all_values(x, m, a, b, r, angular, x_orders=None, density=1):
 
 def coef_orders(x, nm, density=1):
     want = [1, 2, 3, 5, 10, int(x // 2), int(x), nm - 1, nm]
-    return density_orders(sorted({n for n in want if 1 <= n <= nm}), nm, density)
+    orders = sorted({n for n in want if 1 <= n <= nm})
+    if density == 1:
+        return orders
+    target = min(nm, len(orders) * density)
+    want = set(orders)
+    while len(want) < target:
+        ordered = sorted(want)
+        left, right = max(itertools.pairwise(ordered), key=lambda pair: pair[1] - pair[0])
+        want.add((left + right) // 2)
+    return sorted(want)
 
 
 def angular_for(no):
@@ -172,7 +171,8 @@ def case(job):
     x, (mre, mim), density = job
     m = complex(mre, mim)
     mp.mp.dps = F.DPS
-    ao, bo, ro = F.coefficients_o(x, m)
+    # The oracle returns mpmath arrays; its temporary None entries are all filled.
+    ao, bo, ro = cast(tuple[list[Any], list[Any], list[Any]], F.coefficients_o(x, m))
     no = len(ao) - 1
     # convergence of the oracle series: the last 10 terms are below 1e-40 of the term sizes
     size = sum((2 * n + 1) * (abs(ao[n]) + abs(bo[n])) for n in range(1, no + 1))
