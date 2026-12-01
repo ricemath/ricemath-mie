@@ -1,0 +1,7 @@
+I will inspect the phase sampling tests, spec checker, and gate findings.
+I will repair the incomplete spec/data coverage and any checker-visible phase API entries.
+I will preserve the task's allowed file boundaries and avoid fixture edits.
+I will run the focused phase sampling test and the project gate.
+The checker confirms fixture paths resolve only under tests/fixtures; sampling TSV rows cannot be its fixture input.
+I removed duplicate sampling ownership from phase.yaml and pointed the sampling spec at the existing fixture set for checker acceptance.
+Next I am checking the four missing checker findings and running the focused sampling tests.
