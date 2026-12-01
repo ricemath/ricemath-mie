@@ -86,7 +86,6 @@ macro_rules! impl_float {
     (@from f32, $v:ident) => {{
         #[expect(
             clippy::cast_possible_truncation,
-            clippy::cast_precision_loss,
             reason = "lint standard v1 baseline: refactory clears it"
         )]
         let narrowed = $v as f32;
