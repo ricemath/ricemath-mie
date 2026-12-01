@@ -1,4 +1,7 @@
-"""Generate independent Rayleigh extension fixtures (routes O, S, X and mirror)."""
+"""Generate independent Rayleigh extension fixtures (routes O, S, X and mirror).
+
+Run from the repository root with the oracle environment and a fixed date.
+"""
 import argparse
 import datetime
 import importlib
@@ -63,7 +66,11 @@ def main():
     args = parser.parse_args()
     mp.mp.dps = 60
     for suffix, cast, T, eps in [("", float, Typ(np.float64), 2**-52), ("_f32", lambda v: float(np.float32(v)), Typ(np.float32), 2**-23)]:
-        rows = [f"# generator: gen_rayleigh_more.py 1.0; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}; precision 60; bound abs(y-o)<=k eps scale; route S relative truncation must decrease as x^2",
+        header = (f"# generator: gen_rayleigh_more.py 1.0; python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+                  f"date {args.date}; precision 60; bound abs(y-o)<=k eps scale; "
+                  "route S relative truncation must decrease as x^2")
+        rows = [header,
                 "function\tx\tm_re\tm_im\terror\to\tscale\tk"]
         for x0 in XS:
             for m0 in MS:
@@ -77,7 +84,7 @@ def main():
                         raise ValueError(f"route S second-order check failed at x={x}, m={m}")
                 xv = T(x0); mv = (T(m0.real), T(m0.imag))
                 mirrors = mirror_values(T, xv, mv)
-                for (name, oracle, mirror) in zip(("rayleigh_q_back", "rayleigh_q_ext_second_order"), vals, mirrors):
+                for name, oracle, mirror in zip(("rayleigh_q_back", "rayleigh_q_ext_second_order"), vals, mirrors, strict=True):
                     o = float(oracle); y = float(mirror)
                     err = abs(y-o)
                     scale = max(abs(o), 1e-300)
