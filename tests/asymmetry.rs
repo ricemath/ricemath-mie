@@ -1,4 +1,8 @@
 //! Replay routes O and X and route P properties for asymmetry and radiation pressure.
+#[expect(
+    dead_code,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_mie::asymmetry::{asymmetry, q_pr};
@@ -57,6 +61,10 @@ fn physical_bounds_f32() {
 }
 
 #[test]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn radiation_pressure_identity() {
     for x in [0.5_f64, 5.0, 50.0] {
         let m = Complex::new(1.5, 0.01);
