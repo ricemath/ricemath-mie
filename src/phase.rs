@@ -119,3 +119,49 @@ pub fn linear_polarization<T: Float>(
     let i2 = s2.norm_sqr();
     value((i1 - i2) / (i1 + i2))
 }
+
+/// The normalized Henyey-Greenstein phase function, with mean cosine `g`.
+///
+/// `g` must be finite and strictly between -1 and 1; `mu` must be finite in [-1, 1].
+pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
+    if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
+        return Err(Error::InvalidInput { name: "g", reason: "must be finite and strictly between -1 and 1" });
+    }
+    crate::error::check_mu(mu)?;
+    let d = (T::ONE - g) * (T::ONE - g) + T::TWO * g * (T::ONE - mu);
+    value((T::ONE - g * g) / (T::from_f64(4.0) * T::PI * d * d.sqrt()))
+}
+
+/// Inverse-CDF sample of `mu` for the normalized Henyey-Greenstein phase function.
+pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
+    if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
+        return Err(Error::InvalidInput { name: "g", reason: "must be finite and strictly between -1 and 1" });
+    }
+    if !u.is_finite() || u < T::ZERO || u > T::ONE {
+        return Err(Error::InvalidInput { name: "u", reason: "must be finite and between 0 and 1" });
+    }
+    let v = T::TWO * u - T::ONE;
+    let g2 = g * g;
+    let top = v + g * (T::from_f64(3.0) + v * v - g2 * (T::ONE - v * v) + T::TWO * g * v) * T::HALF;
+    value(top / ((T::ONE + g * v) * (T::ONE + g * v)))
+}
+
+/// The normalized Rayleigh phase function.
+pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
+    crate::error::check_mu(mu)?;
+    let result = T::from_f64(3.0) * (T::ONE + mu * mu) / (T::from_f64(16.0) * T::PI);
+    value(result)
+}
+
+/// Inverse-CDF sample of `mu` for the normalized Rayleigh phase function.
+pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
+    if !u.is_finite() || u < T::ZERO || u > T::ONE {
+        return Err(Error::InvalidInput { name: "u", reason: "must be finite and between 0 and 1" });
+    }
+    let q = T::from_f64(4.0) * (T::TWO * u - T::ONE);
+    if q == T::ZERO { return Ok(T::ZERO); }
+    let aq = q.abs();
+    let w = ((aq * aq * T::from_f64(0.25) + T::ONE).sqrt() + aq * T::HALF).cbrt();
+    let mu = aq / (w * w + T::ONE + T::ONE / (w * w));
+    value(if q < T::ZERO { -mu } else { mu })
+}
