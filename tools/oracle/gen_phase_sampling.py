@@ -44,12 +44,16 @@ def s_value(kind, a, b):
     if kind in (0, 2):
         return o_value(kind, a, b)
     u = mp.mpf(b)
+    if u == 0:
+        return mp.mpf(-1)
+    if u == 1:
+        return mp.mpf(1)
     if kind == 1:
         g = mp.mpf(a)
         cdf = lambda mu: mp.quad(lambda t: 2 * mp.pi * o_value(0, g, t), [-1, mu])
     else:
         cdf = lambda mu: mp.quad(lambda t: 2 * mp.pi * o_value(2, 0, t), [-1, mu])
-    return mp.findroot(lambda mu: cdf(mu) - u, 2 * u - 1, solver="anderson", verify=False)
+    return mp.findroot(lambda mu: cdf(mu) - u, (-1, 1), solver="bisect", verify=False)
 
 
 def x_value(kind, a, b):
