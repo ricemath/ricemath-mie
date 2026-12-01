@@ -11,16 +11,20 @@
 //! [`coefficients::work_len`] complex values from the caller. The size parameter must be in
 //! `[2^-20, 1e4]` and the modulus of `m` at most 1000.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`coefficients`](mod@coefficients) is written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_mie::coefficients::coefficients`.
+//! Public functions are available at the crate root and through their modules, including
+//! efficiencies, amplitudes, Mueller elements, phase and polarization, the Rayleigh limit,
+//! and helpers for physical quantities.
 //!
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
 //! through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_mie::{Complex, coefficients, terms};
+//! use ricemath_mie::{
+//!     Complex, q_ext, q_sca, q_abs, asymmetry, q_pr, q_back, amplitude_s1, amplitude_s2,
+//!     mueller_s11, mueller_s12, mueller_s33, mueller_s34, phase_function,
+//!     linear_polarization, rayleigh_q_sca, rayleigh_q_abs, rayleigh_q_ext,
+//!     size_parameter, relative_index, cross_section, terms, work_len, coefficients,
+//! };
 //! let (x, m) = (1.0_f64, Complex::new(1.5, 0.0));
 //! let n = terms(x).unwrap();
 //! let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
@@ -28,6 +32,8 @@
 //! // The extinction efficiency (2 / x^2) sum (2n + 1) Re(a_n + b_n) of a glass sphere at x = 1.
 //! let q: f64 = (0..n).map(|k| (2 * k + 3) as f64 * (a[k].re + b[k].re)).sum::<f64>() * 2.0;
 //! assert!((q - 0.215_097_596_042_885_3).abs() < 1e-13);
+//! let mut work = vec![Complex::default(); work_len(x).unwrap()];
+//! assert_eq!(ricemath_mie::q_ext(x, m, &mut work).unwrap(), q);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -51,9 +57,16 @@ pub use complex::Complex;
 pub use error::{Error, MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the public functions.
+pub use amplitude::{amplitude_s1, amplitude_s2};
+pub use asymmetry::{asymmetry, q_pr};
+pub use backscatter::q_back;
 pub use coefficients::{coefficients, terms, work_len};
+pub use efficiency::{q_abs, q_ext, q_sca};
+pub use mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
+pub use phase::{linear_polarization, phase_function};
+pub use physical::{cross_section, relative_index, size_parameter};
+pub use rayleigh::{rayleigh_q_abs, rayleigh_q_ext, rayleigh_q_sca};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -63,5 +76,56 @@ mod tests {
     #[test]
     fn version_is_set() {
         assert_ne!(super::VERSION, "");
+    }
+
+    #[test]
+    fn validation_report_has_all_23_functions_for_both_types() {
+        let report = include_str!("../docs/validation-report.json");
+        let names = [
+            "q_ext",
+            "q_sca",
+            "q_abs",
+            "asymmetry",
+            "q_pr",
+            "q_back",
+            "amplitude_s1",
+            "amplitude_s2",
+            "mueller_s11",
+            "mueller_s12",
+            "mueller_s33",
+            "mueller_s34",
+            "phase_function",
+            "linear_polarization",
+            "rayleigh_q_sca",
+            "rayleigh_q_abs",
+            "rayleigh_q_ext",
+            "size_parameter",
+            "relative_index",
+            "cross_section",
+            "terms",
+            "work_len",
+            "coefficients",
+        ];
+        assert_eq!(
+            report
+                .lines()
+                .filter(|line| line.starts_with("  {"))
+                .count(),
+            46
+        );
+        for name in names {
+            for kind in ["\"type\":\"f64\"", "\"type\":\"f32\""] {
+                assert_eq!(
+                    report
+                        .lines()
+                        .filter(|line| {
+                            line.split('"').nth(3) == Some(name) && line.contains(kind)
+                        })
+                        .count(),
+                    1,
+                    "{name} {kind}"
+                );
+            }
+        }
     }
 }
