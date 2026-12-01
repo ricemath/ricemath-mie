@@ -11,7 +11,7 @@ fn check(root: &Path) -> Output {
         .arg(script)
         .arg(root)
         .output()
-        .expect("python3 runs")
+        .unwrap()
 }
 
 /// Check a tree that holds one source file, `src/nested/item.rs`.
