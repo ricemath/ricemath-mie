@@ -3,14 +3,10 @@ name: phase
 module: phase
 status: implemented
 row: PHASE-FUNCTION-AND-POLARIZATION
-functions: [phase_function, linear_polarization, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample]
+functions: [phase_function, linear_polarization]
 signatures: |
   pub fn phase_function<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
   pub fn linear_polarization<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
-  pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
-  pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
-  pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
-  pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error>
 summary: "the phase function (its integral over 4 pi steradians is 1) and the degree of linear polarization -S12/S11 at mu = cos(theta)"
 fixture: values.tsv phase_function
 formula: "p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)"
@@ -31,14 +27,14 @@ citations:
 types: [f32, f64]
 validation:
   - route: O
-    what: "60 digit closed-form phase evaluations and independently integrated inverse CDF values"
-    test: tests/phase_sampling.rs
+    what: "mpmath phase function values"
+    test: tests/phase.rs
   - route: X
-    what: "numpy float64 evaluation of phase forms"
-    test: tests/phase_sampling.rs
+    what: "scipy phase function values"
+    test: tests/phase.rs
   - route: P
-    what: "normalization, mean cosine and monotone inverse samples"
-    test: tests/phase_sampling.rs
+    what: "phase function properties"
+    test: tests/phase.rs
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 13 bytes)
 
