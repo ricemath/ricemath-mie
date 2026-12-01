@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: physical
 module: physical
-status: planned
+status: implemented
 row: PHYSICAL-UNITS-HELPERS
 functions: [size_parameter, relative_index, cross_section]
 signatures: |
