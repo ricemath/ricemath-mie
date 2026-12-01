@@ -86,6 +86,7 @@ macro_rules! impl_float {
     (@from f32, $v:ident) => {{
         #[expect(
             clippy::cast_possible_truncation,
+            clippy::cast_precision_loss,
             reason = "lint standard v1 baseline: refactory clears it"
         )]
         let narrowed = $v as f32;
@@ -100,7 +101,9 @@ macro_rules! impl_float {
     (@to f64, $self:ident) => {
         $self
     };
-    ($t:ty, $bits:ty, $consts:ident, $sqrt:path, $cbrt:path, $sin:path, $cos:path,
+    // `$t` is `tt`, not `ty`: a `ty` fragment cannot be forwarded into the `@from` / `@to`
+    // rules, which match the literal tokens `f32` and `f64`.
+    ($t:tt, $bits:ty, $consts:ident, $sqrt:path, $cbrt:path, $sin:path, $cos:path,
      $hypot:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
