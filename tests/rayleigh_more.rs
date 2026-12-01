@@ -1,0 +1,50 @@
+//! Focused checks for the additional Rayleigh efficiencies.
+use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_ext, rayleigh_q_ext_second_order};
+use ricemath_mie::{Complex, Error, Float};
+
+#[test]
+fn backscatter_small_sphere_limit() {
+    let x = 1e-3_f64;
+    let m = Complex::new(1.5, 0.01);
+    let q = rayleigh_q_back(x, m).unwrap();
+    let from_sca = 1.5 * ricemath_mie::rayleigh::rayleigh_q_sca(x, m).unwrap();
+    assert!((q - from_sca).abs() < 1e-3 * from_sca);
+}
+
+#[test]
+fn second_order_improves_absorbing_extinction() {
+    let x = 0.05_f64;
+    let m = Complex::new(1.5, 0.01);
+    let n = ricemath_mie::coefficients::terms(x).unwrap();
+    let mut a = vec![Complex::default(); n];
+    let mut b = vec![Complex::default(); n];
+    ricemath_mie::coefficients::coefficients(x, m, &mut a, &mut b).unwrap();
+    let mut ext = 0.0;
+    for (i, (a, b)) in a.iter().zip(&b).enumerate() {
+        ext += (2 * (i + 1) + 1) as f64 * (*a + *b).re;
+    }
+    ext *= 2.0 / (x * x);
+    let first = rayleigh_q_ext(x, m).unwrap();
+    let second = rayleigh_q_ext_second_order(x, m).unwrap();
+    assert!((second - ext).abs() < (first - ext).abs());
+}
+
+#[test]
+fn checks_inputs_and_nonfinite_values() {
+    let good = Complex::new(1.5_f64, 0.01);
+    assert!(matches!(rayleigh_q_back(0.0, good), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(rayleigh_q_ext_second_order(1.0, Complex::real(0.0)), Err(Error::InvalidInput { name: "m", .. })));
+    assert!(matches!(rayleigh_q_back(f64::MAX, good), Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn generic_f32_smoke() {
+    fn check<T: Float>() {
+        let x = T::from_f64(0.01);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.01));
+        assert!(rayleigh_q_back(x, m).unwrap().is_finite());
+        assert!(rayleigh_q_ext_second_order(x, m).unwrap().is_finite());
+    }
+    check::<f32>();
+    check::<f64>();
+}
