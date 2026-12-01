@@ -125,7 +125,10 @@ pub fn linear_polarization<T: Float>(
 /// `g` must be finite and strictly between -1 and 1; `mu` must be finite in [-1, 1].
 pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
-        return Err(Error::InvalidInput { name: "g", reason: "must be finite and strictly between -1 and 1" });
+        return Err(Error::InvalidInput {
+            name: "g",
+            reason: "must be finite and strictly between -1 and 1",
+        });
     }
     crate::error::check_mu(mu)?;
     let d = (T::ONE - g) * (T::ONE - g) + T::TWO * g * (T::ONE - mu);
@@ -135,10 +138,16 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 /// Inverse-CDF sample of `mu` for the normalized Henyey-Greenstein phase function.
 pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
-        return Err(Error::InvalidInput { name: "g", reason: "must be finite and strictly between -1 and 1" });
+        return Err(Error::InvalidInput {
+            name: "g",
+            reason: "must be finite and strictly between -1 and 1",
+        });
     }
     if !u.is_finite() || u < T::ZERO || u > T::ONE {
-        return Err(Error::InvalidInput { name: "u", reason: "must be finite and between 0 and 1" });
+        return Err(Error::InvalidInput {
+            name: "u",
+            reason: "must be finite and between 0 and 1",
+        });
     }
     let v = T::TWO * u - T::ONE;
     if g.abs() < T::from_f64(0.001) {
@@ -159,10 +168,15 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 /// Inverse-CDF sample of `mu` for the normalized Rayleigh phase function.
 pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
     if !u.is_finite() || u < T::ZERO || u > T::ONE {
-        return Err(Error::InvalidInput { name: "u", reason: "must be finite and between 0 and 1" });
+        return Err(Error::InvalidInput {
+            name: "u",
+            reason: "must be finite and between 0 and 1",
+        });
     }
     let q = T::from_f64(4.0) * (T::TWO * u - T::ONE);
-    if q == T::ZERO { return Ok(T::ZERO); }
+    if q == T::ZERO {
+        return Ok(T::ZERO);
+    }
     let aq = q.abs();
     let w = ((aq * aq * T::from_f64(0.25) + T::ONE).sqrt() + aq * T::HALF).cbrt();
     let mu = aq / (w * w + T::ONE + T::ONE / (w * w));
