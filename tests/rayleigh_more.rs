@@ -2,22 +2,37 @@
 use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_ext, rayleigh_q_ext_second_order};
 use ricemath_mie::{Complex, Error, Float};
 
-fn replay_fixtures(data: &str) {
+fn replay_fixtures<T: std::str::FromStr + Float>(data: &str) {
     let mut rows = 0;
-    for line in data.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function")) {
+    for line in data
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.starts_with("function"))
+    {
         let c: Vec<_> = line.split('\t').collect();
-        if c.len() != 8 { continue; }
-        let x: f64 = c[1].parse().unwrap();
-        let m = Complex::new(c[2].parse().unwrap(), c[3].parse().unwrap());
-        let expected: f64 = c[5].parse().unwrap();
-        let scale: f64 = c[6].parse().unwrap();
-        let k: f64 = c[7].parse().unwrap();
+        if c.len() != 8 {
+            continue;
+        }
+        if c[4] != "-" {
+            assert_eq!(c[4], "InvalidInput:x");
+            assert!(matches!(
+                rayleigh_q_back(T::ZERO, Complex::real(T::ONE)),
+                Err(Error::InvalidInput { name: "x", .. })
+            ));
+            rows += 1;
+            continue;
+        }
+        let x: T = c[1].parse().ok().unwrap();
+        let m = Complex::new(c[2].parse().ok().unwrap(), c[3].parse().ok().unwrap());
+        let expected: T = c[5].parse().ok().unwrap();
+        let scale: T = c[6].parse().ok().unwrap();
+        let k: T = c[7].parse().ok().unwrap();
         let actual = match c[0] {
             "rayleigh_q_back" => rayleigh_q_back(x, m),
             "rayleigh_q_ext_second_order" => rayleigh_q_ext_second_order(x, m),
             _ => continue,
-        }.unwrap();
-        assert!((actual - expected).abs() <= k * f64::EPSILON * scale);
+        }
+        .unwrap();
+        assert!((actual - expected).abs() <= k * T::EPSILON * scale);
         rows += 1;
     }
     assert!(rows > 0, "fixture contains no value rows");
@@ -25,12 +40,12 @@ fn replay_fixtures(data: &str) {
 
 #[test]
 fn replay_f64_fixtures() {
-    replay_fixtures(include_str!("data/rayleigh_more.tsv"));
+    replay_fixtures::<f64>(include_str!("data/rayleigh_more.tsv"));
 }
 
 #[test]
 fn replay_f32_fixtures() {
-    replay_fixtures(include_str!("data/rayleigh_more_f32.tsv"));
+    replay_fixtures::<f32>(include_str!("data/rayleigh_more_f32.tsv"));
 }
 
 #[test]
@@ -63,9 +78,18 @@ fn second_order_improves_absorbing_extinction() {
 #[test]
 fn checks_inputs_and_nonfinite_values() {
     let good = Complex::new(1.5_f64, 0.01);
-    assert!(matches!(rayleigh_q_back(0.0, good), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(rayleigh_q_ext_second_order(1.0, Complex::real(0.0)), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(rayleigh_q_back(f64::MAX, good), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        rayleigh_q_back(0.0, good),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        rayleigh_q_ext_second_order(1.0, Complex::real(0.0)),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        rayleigh_q_back(f64::MAX, good),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
