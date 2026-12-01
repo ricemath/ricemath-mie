@@ -5,7 +5,7 @@ use std::process::Command;
 #[test]
 fn density_grids_and_output_safeguards() {
     // Extract helpers without importing the optional oracle dependencies.
-    let script = r#"
+    let script = r"
 import ast
 import math
 import pathlib
@@ -35,6 +35,20 @@ for points in ([1., 2., 5.], [1., .5, 0., -1.], [(1.5, 0.), (.2, 3.), (10., 10.)
                 left if isinstance(left, tuple) else (left,),
                 right if isinstance(right, tuple) else (right,)))
                 for left, right in zip(points, points[1:]))
+# Exercise the actual size, index and angle grids as well as the synthetic cases.
+for node in tree.body:
+    if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in
+        {'X_GRID', 'X_BIG', 'M_GRID', 'BIG_CASES', 'MU_GRID'} for t in node.targets):
+        exec(compile(ast.Module(body=[node], type_ignores=[]), '<grids>', 'exec'), ns)
+for name in ('X_GRID', 'X_BIG', 'M_GRID', 'MU_GRID'):
+    base = ns[name]
+    assert grid(base, 1) == base
+    dense = grid(base, 10)
+    assert len(dense) == 10 * len(base), name
+    assert len(dense) == len(set(dense)), name
+    assert set(base) <= set(dense), name
+assert grid([1.], 10) == [1.]  # A singleton has no interval to subdivide.
+assert grid([1., ns['f32'](1. + 2. ** -23)], 10) == [1., ns['f32'](1. + 2. ** -23)]
 orders = ns['density_orders']
 for maximum in (3, 12, 100, 10175):
     base = sorted({1, min(3, maximum), maximum})
@@ -56,7 +70,7 @@ for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
         assert error.code == 2
     else:
         raise AssertionError(flags)
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .output()
