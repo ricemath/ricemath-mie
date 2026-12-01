@@ -15,7 +15,7 @@ PUB_FN = re.compile(r'^\s*pub\s+(?:(?:const|async|unsafe|extern(?:\s+"[^"]*")?)\
 REQUIRED = ("# Usage", "# Examples", "# See also")
 
 
-def doc_block(lines, index):
+def doc_block(lines: list[str], index: int) -> list[str]:
     """Return the `///` lines above lines[index], skipping attributes and `//` comments."""
     docs = []
     i = index - 1
@@ -33,7 +33,7 @@ def doc_block(lines, index):
     return docs[::-1]
 
 
-def headings(docs):
+def headings(docs: list[str]) -> set[str]:
     """Return the heading lines of a doc block that are outside code fences."""
     found = set()
     fenced = False
@@ -45,7 +45,7 @@ def headings(docs):
     return found
 
 
-def returns_result(lines, index):
+def returns_result(lines: list[str], index: int) -> bool:
     """Tell whether the signature that starts at lines[index] returns a `Result`."""
     signature = ""
     for line in lines[index:]:
@@ -66,7 +66,7 @@ def returns_result(lines, index):
     return False
 
 
-def check(root):
+def check(root: pathlib.Path) -> tuple[int, list[str]]:
     """Return the number of public functions and one message for each incomplete one."""
     count = 0
     errors = []
@@ -86,7 +86,7 @@ def check(root):
     return count, errors
 
 
-def main():
+def main() -> None:
     """Check the tree and exit 1 when a section is missing or no function is found."""
     default = pathlib.Path(__file__).resolve().parents[2]
     root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else default
