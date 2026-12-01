@@ -220,7 +220,7 @@ rayleigh_phase_sample	0	0.80000001192092896	0.69033666660035786	0.69033666660035
 rayleigh_phase_sample	0	0.89999997615814209	0.85691870603184495	0.85691870603184495	0.85691870603184506	16	-
 rayleigh_phase_sample	0	0.99999994039535522	0.99999992052713715	0.99999992052713715	0.99999992052713726	16	-
 rayleigh_phase_sample	0	1	1	1	1	16	-
-error:henyey_greenstein_phase	1.0	0.0	-	-	-	-	g
-error:henyey_greenstein_sample	0.0	1.1	-	-	-	-	u
-error:rayleigh_phase	0.0	1.1	-	-	-	-	mu
-error:rayleigh_phase_sample	0.0	-0.1	-	-	-	-	u
+henyey_greenstein_phase	1.0	0.0	-	-	-	-	g
+henyey_greenstein_sample	0.0	1.1	-	-	-	-	u
+rayleigh_phase	0.0	1.1	-	-	-	-	mu
+rayleigh_phase_sample	0.0	-0.1	-	-	-	-	u
