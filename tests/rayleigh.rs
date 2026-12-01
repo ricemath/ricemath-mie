@@ -71,7 +71,11 @@ fn small_sphere_matches_mie_series() {
 }
 
 fn input_rules<T: Float>() {
-    for f in [rayleigh_q_sca::<T>, rayleigh_q_abs::<T>, rayleigh_q_ext::<T>] {
+    for f in [
+        rayleigh_q_sca::<T>,
+        rayleigh_q_abs::<T>,
+        rayleigh_q_ext::<T>,
+    ] {
         let m = Complex::new(T::from_f64(1.5), T::from_f64(0.01));
         for x in [20.0, 20_000.0, 1e-10] {
             assert!(f(T::from_f64(x), m).unwrap().is_finite());
