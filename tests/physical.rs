@@ -82,10 +82,7 @@ fn twice_geometric<T: Float>() {
         let r = T::from_f64(r64);
         let got = cross_section(T::TWO, r).unwrap();
         let want = T::TWO * T::PI * r * r;
-        assert!(
-            common::close(got, want, 4.0),
-            "r={r} got={got} want={want}"
-        );
+        assert!(common::close(got, want, 4.0), "r={r} got={got} want={want}");
     }
     assert_eq!(cross_section(T::ZERO, T::ONE).unwrap(), T::ZERO);
 }
@@ -116,16 +113,19 @@ fn error_order<T: Float>() {
     let bad_m = Complex::new(neg, neg);
     assert_eq!(invalid(relative_index(bad_m, zero)), "m");
     assert_eq!(invalid(relative_index(Complex::new(zero, zero), neg)), "m");
-    assert_eq!(
-        invalid(relative_index(Complex::new(one, neg), one)),
-        "m"
-    );
+    assert_eq!(invalid(relative_index(Complex::new(one, neg), one)), "m");
     assert_eq!(
         invalid(relative_index(Complex::new(T::from_f64(1000.0), one), neg)),
         "m"
     );
-    assert_eq!(invalid(relative_index(Complex::new(one, zero), nan)), "n_medium");
-    assert_eq!(invalid(relative_index(Complex::new(one, zero), zero)), "n_medium");
+    assert_eq!(
+        invalid(relative_index(Complex::new(one, zero), nan)),
+        "n_medium"
+    );
+    assert_eq!(
+        invalid(relative_index(Complex::new(one, zero), zero)),
+        "n_medium"
+    );
 
     assert_eq!(invalid(cross_section(neg, zero)), "q");
     assert_eq!(invalid(cross_section(nan, inf)), "q");
