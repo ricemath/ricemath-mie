@@ -53,6 +53,14 @@ use crate::float::Float;
 /// the scattering angle. The angular functions and summation method are in the module doc.
 /// `work` must contain at least `crate::coefficients::work_len(x)` complex elements.
 ///
+/// # Usage
+///
+/// Use for the complex perpendicular amplitude `S1`; use [`amplitude_s2`] for the parallel one, or [`mueller_s11`](crate::mueller::mueller_s11) for intensity.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
@@ -60,7 +68,7 @@ use crate::float::Float;
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if either computed amplitude is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// A small nonabsorbing sphere has a perpendicular amplitude with modulus below `1e-8`.
 ///
@@ -73,6 +81,12 @@ use crate::float::Float;
 /// ).unwrap();
 /// assert!(s1.abs() < 1e-8);
 /// ```
+///
+/// # See also
+///
+/// - [`amplitude_s2`]: the parallel amplitude `S2`.
+/// - [`mueller_s11`](crate::mueller::mueller_s11): the intensity built from both amplitudes.
+/// - [`phase_function`](crate::phase::phase_function): the normalized intensity.
 pub fn amplitude_s1<T: Float>(
     x: T,
     m: Complex<T>,
@@ -88,6 +102,14 @@ pub fn amplitude_s1<T: Float>(
 /// the scattering angle. The angular functions and summation method are in the module doc.
 /// `work` must contain at least `crate::coefficients::work_len(x)` complex elements.
 ///
+/// # Usage
+///
+/// Use for the complex parallel amplitude `S2`; use [`amplitude_s1`] for the perpendicular one.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
@@ -95,7 +117,7 @@ pub fn amplitude_s1<T: Float>(
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if either computed amplitude is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// A small nonabsorbing sphere has a parallel amplitude with modulus below `1e-8`.
 ///
@@ -108,6 +130,12 @@ pub fn amplitude_s1<T: Float>(
 /// ).unwrap();
 /// assert!(s2.abs() < 1e-8);
 /// ```
+///
+/// # See also
+///
+/// - [`amplitude_s1`]: the perpendicular amplitude `S1`.
+/// - [`mueller_s12`](crate::mueller::mueller_s12): the difference of the two intensities.
+/// - [`linear_polarization`](crate::phase::linear_polarization): the polarization degree.
 pub fn amplitude_s2<T: Float>(
     x: T,
     m: Complex<T>,
