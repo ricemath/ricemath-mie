@@ -104,15 +104,16 @@ fn optical_theorem_from_forward_amplitude_fixtures() {
     let (c_mu, c_re) = (t.col("a4"), t.col("o_re"));
     let (cs, ck) = (t.col("scale"), t.col("k"));
     let mut checked = 0;
-    for row in t.rows.iter().filter(|r| {
-        r[cf] == "amplitude_s1" && r[ce] == "-" && common::opt(&r[c_mu]) == Some(1.0)
-    }) {
+    for row in t
+        .rows
+        .iter()
+        .filter(|r| r[cf] == "amplitude_s1" && r[ce] == "-" && common::opt(&r[c_mu]) == Some(1.0))
+    {
         let a = common::args::<f64>(&t, row);
         let x = a[0];
         let ext = q_ext(x, common::m(&a), &mut common::work(x)).unwrap();
         let want = 4.0 * common::num(&row[c_re]) / (x * x);
-        let bound = 4.0 * common::num(&row[ck]) * f64::EPSILON
-            * common::num(&row[cs]) / (x * x);
+        let bound = 4.0 * common::num(&row[ck]) * f64::EPSILON * common::num(&row[cs]) / (x * x);
         assert!((ext - want).abs() <= bound, "args={a:?}: {ext} vs {want}");
         checked += 1;
     }
