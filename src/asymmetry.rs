@@ -55,6 +55,14 @@ use crate::float::Float;
 /// `x` is the size parameter, `m` the relative refractive index, and `work` must
 /// contain at least [`work_len(x)`](crate::coefficients::work_len) elements.
 ///
+/// # Usage
+///
+/// Use for the mean cosine `g` of the scattering angle; use [`q_pr`] for the radiation pressure efficiency.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+/// Edge input: zero scattering gives [`Error::NoValue`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `x` (not finite or outside `[2^-20, 1e4]`),
@@ -62,7 +70,7 @@ use crate::float::Float;
 /// or `work` (too short), checked in this order. [`Error::NoValue`] when the
 /// result is not finite, including a zero scattering sum.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::{Complex, coefficients::work_len};
@@ -72,6 +80,11 @@ use crate::float::Float;
 /// // The dipole limit has a vanishing asymmetry parameter.
 /// assert!(g.abs() < 1e-5);
 /// ```
+///
+/// # See also
+///
+/// - [`q_pr`]: the radiation pressure efficiency, which uses `g`.
+/// - [`q_sca`](crate::efficiency::q_sca): the scattering efficiency that `g` weights.
 pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let (_, s_sca, g) = sums(x, m, work)?;
     value(T::TWO * g / s_sca)
@@ -84,6 +97,13 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// the relative refractive index. The caller provides at least
 /// [`work_len(x)`](crate::coefficients::work_len) complex elements in `work`.
 ///
+/// # Usage
+///
+/// Use for the radiation pressure efficiency `q_ext - g q_sca`; use [`asymmetry`] for `g` alone.
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: passing the radius instead of the size parameter `x`, or a negative imaginary part in `m`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `x` (not finite or outside `[2^-20, 1e4]`),
@@ -91,7 +111,7 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// or `work` (too short), checked in this order. [`Error::NoValue`] when the
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::{Complex, coefficients::work_len};
@@ -101,6 +121,12 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// // Radiation pressure tends to zero for a small transparent sphere.
 /// assert!(q > 0.0 && q < 1e-10);
 /// ```
+///
+/// # See also
+///
+/// - [`asymmetry`]: the asymmetry parameter `g`.
+/// - [`q_ext`](crate::efficiency::q_ext): the extinction efficiency.
+/// - [`q_sca`](crate::efficiency::q_sca): the scattering efficiency.
 pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let (s_ext, _, g) = sums(x, m, work)?;
     value(T::TWO * (s_ext - T::TWO * g) / (x * x))
