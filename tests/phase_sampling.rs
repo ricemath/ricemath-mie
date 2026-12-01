@@ -32,10 +32,10 @@ fn rows(data: &str, eps: f64, single: bool) {
             }
         } else {
             match c[0] {
-            "henyey_greenstein_phase" => henyey_greenstein_phase(a, b).map(|v| v.to_f64()),
-            "henyey_greenstein_sample" => henyey_greenstein_sample(a, b).map(|v| v.to_f64()),
-            "rayleigh_phase" => rayleigh_phase(b).map(|v| v.to_f64()),
-            "rayleigh_phase_sample" => rayleigh_phase_sample(b).map(|v| v.to_f64()),
+            "henyey_greenstein_phase" => henyey_greenstein_phase(a, b).map(|v| v),
+            "henyey_greenstein_sample" => henyey_greenstein_sample(a, b).map(|v| v),
+            "rayleigh_phase" => rayleigh_phase(b).map(|v| v),
+            "rayleigh_phase_sample" => rayleigh_phase_sample(b).map(|v| v),
             _ => panic!("unknown row: {line}"),
             }
         }.unwrap();
