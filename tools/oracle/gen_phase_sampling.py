@@ -126,7 +126,7 @@ def main():
                                 ("henyey_greenstein_sample", 0.0, 1.1, "u"),
                                 ("rayleigh_phase", 0.0, 1.1, "mu"),
                                 ("rayleigh_phase_sample", 0.0, -0.1, "u")]:
-            lines.append(f"error:{name}\t{a}\t{b}\t-\t-\t-\t-\t{err}")
+            lines.append(f"{name}\t{a}\t{b}\t-\t-\t-\t-\t{err}")
         (ROOT / "tests" / "data" / f"phase_sampling{suffix}.tsv").write_text("\n".join(lines)+"\n")
 
 
