@@ -53,7 +53,9 @@ def s_value(kind, a, b):
         cdf = lambda mu: mp.quad(lambda t: 2 * mp.pi * o_value(0, g, t), [-1, mu])
     else:
         cdf = lambda mu: mp.quad(lambda t: 2 * mp.pi * o_value(2, 0, t), [-1, mu])
-    return mp.findroot(lambda mu: cdf(mu) - u, (-1, 1), solver="bisect", verify=False)
+    guess = o_value(kind, a, b)
+    delta = min(mp.mpf("0.001"), (1 - abs(guess)) / 2)
+    return mp.findroot(lambda mu: cdf(mu) - u, (guess, guess + delta), verify=False, maxsteps=50)
 
 
 def x_value(kind, a, b):
