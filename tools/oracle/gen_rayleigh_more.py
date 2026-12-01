@@ -2,18 +2,28 @@
 import argparse
 import datetime
 import importlib
+import importlib.util
 import pathlib
 import platform
 
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 scipy = importlib.import_module("scipy")
-from formulas import coefficients_o, coefficients_s, sums
-from mirror import Typ, cadd, cdiv, cmul, cscale, cnorm
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+def load_module(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+formulas = load_module("formulas")
+mirror = load_module("mirror")
+coefficients_o, coefficients_s, sums = formulas.coefficients_o, formulas.coefficients_s, formulas.sums
+Typ, cadd, cdiv, cmul, cscale, cnorm = mirror.Typ, mirror.cadd, mirror.cdiv, mirror.cmul, mirror.cscale, mirror.cnorm
 
 XS = [1e-6, 1e-4, 1e-3, 0.01, 0.05, 0.1]
 MS = [1.33 + 0j, 1.5 + 0.01j, 2 + 1j, 10 + 10j, 0.5 + 3j]
-ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def formula(x, m):
@@ -25,7 +35,7 @@ def formula(x, m):
 
 
 def mirror_values(T, x, m):
-    x, m = T(x), (T(m.real), T(m.imag))
+    x, m = T(x), (T(m[0]), T(m[1]))
     m2 = cmul(m, m)
     k = cdiv((m2[0]-T(1), m2[1]), (m2[0]+T(2), m2[1]))
     back = T(4)*x*x*x*x*cnorm(k)
