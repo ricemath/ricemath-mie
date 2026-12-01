@@ -2,7 +2,7 @@
 use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_ext, rayleigh_q_ext_second_order};
 use ricemath_mie::{Complex, Error, Float};
 
-fn replay_fixtures<T: std::str::FromStr + Float>(data: &str) {
+fn replay_fixtures<T: core::str::FromStr + Float>(data: &str) {
     let mut rows = 0;
     for line in data
         .lines()
@@ -67,7 +67,7 @@ fn second_order_improves_absorbing_extinction() {
     ricemath_mie::coefficients::coefficients(x, m, &mut a, &mut b).unwrap();
     let mut ext = 0.0;
     for (i, (a, b)) in a.iter().zip(&b).enumerate() {
-        ext += (2 * (i + 1) + 1) as f64 * (*a + *b).re;
+        ext += f64::from(u32::try_from(2 * (i + 1) + 1).unwrap()) * (*a + *b).re;
     }
     ext *= 2.0 / (x * x);
     let first = rayleigh_q_ext(x, m).unwrap();

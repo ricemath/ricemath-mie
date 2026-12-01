@@ -175,6 +175,11 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 }
 
 /// Backscattering efficiency `4 x^4 |K|^2` in the Rayleigh limit.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x` or `m`, and [`Error::NoValue`] when the
+/// formula has a pole or produces a non-finite result.
 pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -185,6 +190,11 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 }
 
 /// Extinction efficiency through second order in `x` for a small sphere.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x` or `m`, and [`Error::NoValue`] when the
+/// formula has a pole or produces a non-finite result.
 pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
