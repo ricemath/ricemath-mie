@@ -3,6 +3,7 @@ use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_ext, rayleigh_q_ext_sec
 use ricemath_mie::{Complex, Error, Float};
 
 fn replay_fixtures(data: &str) {
+    let mut rows = 0;
     for line in data.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function")) {
         let c: Vec<_> = line.split('\t').collect();
         if c.len() != 8 { continue; }
@@ -17,7 +18,9 @@ fn replay_fixtures(data: &str) {
             _ => continue,
         }.unwrap();
         assert!((actual - expected).abs() <= k * f64::EPSILON * scale);
+        rows += 1;
     }
+    assert!(rows > 0, "fixture contains no value rows");
 }
 
 #[test]

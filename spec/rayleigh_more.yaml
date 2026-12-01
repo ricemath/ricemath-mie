@@ -1,7 +1,7 @@
 # Spec for the additional small-sphere efficiencies.
 name: rayleigh_more
 module: rayleigh
-status: implemented
+status: planned
 row: MIE-RAYLEIGH-BACKSCATTER-AND-SECOND-ORDER
 functions: [rayleigh_q_back, rayleigh_q_ext_second_order]
 signatures: |
