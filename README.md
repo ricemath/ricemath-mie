@@ -13,7 +13,7 @@ Compute Mie scattering by a homogeneous sphere in Rust: dimensionless efficienci
 - [Compute small-sphere efficiencies in the Rayleigh dipole limit](docs/guide/rayleigh-small-sphere-efficiencies.md).
 - [Convert radius, wavelength, and refractive index to Mie inputs and cross sections](docs/guide/size-parameter-relative-index-and-cross-section.md).
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a function.
 
 ## Install and compute extinction
 
