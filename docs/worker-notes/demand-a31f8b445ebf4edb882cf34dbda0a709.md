@@ -1,0 +1,7 @@
+# MIE-LINT-STANDARD-V1
+
+Gate fails: fixture MANIFEST sha256 of tools/oracle/gen_fixtures.py differs, and the crate does not compile (`no rules expected ty metavariable`).
+
+Plan: locate the hand edit in gen_fixtures.py and restore generator bytes so the MANIFEST matches, then fix the macro `ty` fragment so clippy and tests compile. Keep fixture values and Cargo.lock bit-identical. Then re-run tools/gate.sh.
+
+Next: read the compile error site and the generator diff against the MANIFEST.
