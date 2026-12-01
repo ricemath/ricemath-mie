@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: efficiency
 module: efficiency
-status: planned
+status: implemented
 row: EXTINCTION-SCATTERING-ABSORPTION-EFFICIENCIES
 functions: [q_ext, q_sca, q_abs]
 signatures: |
