@@ -2,7 +2,7 @@
 
 [package]
 name = "ricemath-mie"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Mie scattering by a homogeneous sphere for f32 and f64: stable Mie coefficients, extinction, scattering, absorption and backscattering efficiencies, asymmetry parameter, amplitude functions, phase function and Mueller elements; no_std, no allocation, bit-identical on every platform through libm."
