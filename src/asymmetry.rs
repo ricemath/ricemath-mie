@@ -48,7 +48,7 @@ use crate::float::Float;
 /// coefficient products in the module formula, and
 /// `s_sca = sum (2n + 1) (|a_n|^2 + |b_n|^2)`.
 /// `x` is the size parameter, `m` the relative refractive index, and `work` must
-/// contain at least [`crate::coefficients::work_len(x)`] elements.
+/// contain at least [`work_len(x)`](crate::coefficients::work_len) elements.
 ///
 /// # Errors
 ///
@@ -77,7 +77,7 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// Computes `2 (s_ext - 2 G) / x^2` using the module formula for `G` and
 /// `s_ext = sum (2n + 1) Re(a_n + b_n)`. `x` is the size parameter and `m`
 /// the relative refractive index. The caller provides at least
-/// [`crate::coefficients::work_len(x)`] complex elements in `work`.
+/// [`work_len(x)`](crate::coefficients::work_len) complex elements in `work`.
 ///
 /// # Errors
 ///
