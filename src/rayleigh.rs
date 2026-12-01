@@ -1,10 +1,9 @@
 //! The efficiencies of a small sphere in the Rayleigh (dipole) limit.
 //!
-//! Status: planned. Row `RAYLEIGH-SMALL-SPHERE-LIMIT` writes this module and its test file
-//! `tests/rayleigh.rs`, and sets `status: implemented` in `spec/rayleigh.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `RAYLEIGH-SMALL-SPHERE-LIMIT` writes this module and its test file
+//! `tests/rayleigh.rs`, and sets `status: implemented` in `spec/rayleigh.yaml`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Functions (the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -30,3 +29,93 @@
 //! rayleigh_q_abs = T::from_f64(4.0) * x * k.im
 //! rayleigh_q_ext = rayleigh_q_sca + rayleigh_q_abs
 //! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, check_m, check_positive, value};
+use crate::float::Float;
+
+/// Scattering efficiency `(8/3) x^4 |K|^2`, where `K = (m^2 - 1)/(m^2 + 2)`.
+///
+/// Requires finite `x > 0` and finite, nonnegative parts of `m` with `0 < |m| <= 1000`.
+/// The dipole approximation applies when `x` and `|m| x` are much smaller than 1;
+/// larger positive sizes are accepted.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, then invalid `m`, in that order.
+/// Returns [`Error::NoValue`] if the result is not finite, including a pole of `K`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// let q = ricemath_mie::rayleigh::rayleigh_q_sca(0.01_f64, Complex::real(1.5))?;
+/// // At this size the scattering efficiency is between 2e-9 and 3e-9.
+/// assert!(q > 2e-9 && q < 3e-9);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_m(m)?;
+    let m2 = m * m;
+    let k = Complex::new(m2.re - T::ONE, m2.im) / Complex::new(m2.re + T::TWO, m2.im);
+    value(T::from_f64(8.0 / 3.0) * (x * x) * (x * x) * k.norm_sqr())
+}
+
+/// Absorption efficiency `4 x Im(K)`, where `K = (m^2 - 1)/(m^2 + 2)`.
+///
+/// Requires finite `x > 0` and finite, nonnegative parts of `m` with `0 < |m| <= 1000`.
+/// The dipole approximation applies when `x` and `|m| x` are much smaller than 1;
+/// larger positive sizes are accepted.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, then invalid `m`, in that order.
+/// Returns [`Error::NoValue`] if the result is not finite, including a pole of `K`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// let q = ricemath_mie::rayleigh::rayleigh_q_abs(0.01_f64, Complex::new(1.5, 0.01))?;
+/// // At this size the absorption efficiency is between 1e-4 and 3e-4.
+/// assert!(q > 1e-4 && q < 3e-4);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_m(m)?;
+    let m2 = m * m;
+    let k = Complex::new(m2.re - T::ONE, m2.im) / Complex::new(m2.re + T::TWO, m2.im);
+    value(T::from_f64(4.0) * x * k.im)
+}
+
+/// Extinction efficiency `(8/3) x^4 |K|^2 + 4 x Im(K)` for `K = (m^2 - 1)/(m^2 + 2)`.
+///
+/// Requires finite `x > 0` and finite, nonnegative parts of `m` with `0 < |m| <= 1000`.
+/// The dipole approximation applies when `x` and `|m| x` are much smaller than 1;
+/// larger positive sizes are accepted.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, then invalid `m`, in that order.
+/// Returns [`Error::NoValue`] if the result is not finite, including a pole of `K`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// let q = ricemath_mie::rayleigh::rayleigh_q_ext(0.01_f64, Complex::new(1.5, 0.01))?;
+/// // At this size the extinction efficiency is between 1e-4 and 3e-4.
+/// assert!(q > 1e-4 && q < 3e-4);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_m(m)?;
+    let m2 = m * m;
+    let k = Complex::new(m2.re - T::ONE, m2.im) / Complex::new(m2.re + T::TWO, m2.im);
+    let sca = T::from_f64(8.0 / 3.0) * (x * x) * (x * x) * k.norm_sqr();
+    let abs = T::from_f64(4.0) * x * k.im;
+    value(sca + abs)
+}

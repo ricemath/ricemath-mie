@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: rayleigh
 module: rayleigh
-status: planned
+status: implemented
 row: RAYLEIGH-SMALL-SPHERE-LIMIT
 functions: [rayleigh_q_sca, rayleigh_q_abs, rayleigh_q_ext]
 signatures: |
