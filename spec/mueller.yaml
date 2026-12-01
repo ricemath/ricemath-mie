@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: mueller
 module: mueller
-status: planned
+status: implemented
 row: MUELLER-MATRIX-ELEMENTS
 functions: [mueller_s11, mueller_s12, mueller_s33, mueller_s34]
 signatures: |
