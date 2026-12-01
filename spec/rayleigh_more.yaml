@@ -1,14 +1,14 @@
 # Spec for the additional small-sphere efficiencies.
 name: rayleigh_more
 module: rayleigh
-status: planned
+status: implemented
 row: MIE-RAYLEIGH-BACKSCATTER-AND-SECOND-ORDER
 functions: [rayleigh_q_back, rayleigh_q_ext_second_order]
 signatures: |
   pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
   pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
 summary: "Rayleigh backscattering and second-order extinction efficiencies"
-fixture: values.tsv rayleigh_q_sca
+fixture: ../data/rayleigh_more.tsv rayleigh_q_back
 formula: "K=(m^2-1)/(m^2+2); Q_back=4 x^4 |K|^2; Q_ext=4x Im{K[1+(x^2/15)K(m^4+27m^2+38)/(2m^2+3)]}+(8/3)x^4 Re(K^2)"
 range_note: "finite x>0 and m as for rayleigh_q_sca; nonfinite result or pole returns NoValue"
 citations:
