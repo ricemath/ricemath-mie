@@ -8,8 +8,8 @@ import platform
 mp = importlib.import_module("mpmath")
 np = importlib.import_module("numpy")
 scipy = importlib.import_module("scipy")
-from formulas import coefficients_o, efficiencies_o, efficiencies_s
-from mirror import Typ, cadd, cdiv, cmul, cscale, csub, cnorm
+from formulas import coefficients_o, coefficients_s, sums
+from mirror import Typ, cadd, cdiv, cmul, cscale, cnorm
 
 XS = [1e-6, 1e-4, 1e-3, 0.01, 0.05, 0.1]
 MS = [1.33 + 0j, 1.5 + 0.01j, 2 + 1j, 10 + 10j, 0.5 + 3j]
@@ -40,8 +40,11 @@ def mirror_values(T, x, m):
 
 
 def full_ext(x, m):
-    a, b, _ = coefficients_o(x, m)
-    return efficiencies_o(x, a, b)["q_ext"], efficiencies_s(x, m)["q_ext"]
+    a, b, r = coefficients_o(x, m)
+    o = sums(x, a, b, r)[0]["q_ext"]
+    a, b, r = coefficients_s(x, m)
+    s = sums(x, a, b, r)[0]["q_ext"]
+    return o, s
 
 
 def main():
@@ -64,8 +67,6 @@ def main():
                         raise ValueError(f"route S second-order check failed at x={x}, m={m}")
                 xv = T(x0); mv = (T(m0.real), T(m0.imag))
                 mirrors = mirror_values(T, xv, mv)
-                xcheck = ((4*xv**4*abs(complex(*mv)**2-1)**2/abs(complex(*mv)**2+2)**2),)
-                del xcheck
                 for (name, oracle, mirror) in zip(("rayleigh_q_back", "rayleigh_q_ext_second_order"), vals, mirrors):
                     o = float(oracle); y = float(mirror)
                     err = abs(y-o)
