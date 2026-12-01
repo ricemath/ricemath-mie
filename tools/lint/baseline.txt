@@ -1,0 +1,23 @@
+# only shrinks; a new exception adds its line in the same change
+examples/validation_report.rs 6
+src/amplitude.rs 2
+src/asymmetry.rs 2
+src/backscatter.rs 2
+src/bessel.rs 4
+src/coefficients.rs 4
+src/efficiency.rs 2
+src/error.rs 1
+src/float.rs 2
+src/phase.rs 1
+tests/amplitude.rs 1
+tests/asymmetry.rs 2
+tests/backscatter.rs 2
+tests/coefficients.rs 2
+tests/common/mod.rs 2
+tests/efficiency.rs 1
+tests/fixtures.rs 1
+tests/mueller.rs 2
+tests/phase.rs 1
+tests/physical.rs 1
+tests/rayleigh.rs 2
+tests/replay_guard.rs 7

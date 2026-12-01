@@ -32,6 +32,7 @@ impl<T: Float> Complex<T> {
     }
 
     /// The complex conjugate `re - i im`.
+    #[must_use]
     pub fn conj(self) -> Self {
         Self {
             re: self.re,
@@ -50,6 +51,7 @@ impl<T: Float> Complex<T> {
     }
 
     /// The product with a real number: `(re s, im s)`.
+    #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
             re: self.re * s,

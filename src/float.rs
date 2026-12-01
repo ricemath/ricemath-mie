@@ -53,20 +53,28 @@ pub trait Float:
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// The cube root (libm).
+    #[must_use]
     fn cbrt(self) -> Self;
     /// The sine (libm).
+    #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    #[must_use]
     fn cos(self) -> Self;
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
+    #[must_use]
     fn hypot(self, other: Self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -75,7 +83,26 @@ pub trait Float:
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $consts:ident, $sqrt:path, $cbrt:path, $sin:path, $cos:path,
+    (@from f32, $v:ident) => {{
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "lint standard v1 baseline: refactory clears it"
+        )]
+        let narrowed = $v as f32;
+        narrowed
+    }};
+    (@from f64, $v:ident) => {
+        $v
+    };
+    (@to f32, $self:ident) => {
+        f64::from($self)
+    };
+    (@to f64, $self:ident) => {
+        $self
+    };
+    // `$t` is `tt`, not `ty`: a `ty` fragment cannot be forwarded into the `@from` / `@to`
+    // rules, which match the literal tokens `f32` and `f64`.
+    ($t:tt, $bits:ty, $consts:ident, $sqrt:path, $cbrt:path, $sin:path, $cos:path,
      $hypot:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
@@ -90,11 +117,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                impl_float!(@from $t, v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                impl_float!(@to $t, self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -177,6 +204,10 @@ mod tests {
         assert_eq!(Float::abs(-2.5_f32), 2.5);
     }
 
+    #[expect(
+        clippy::float_cmp_const,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);

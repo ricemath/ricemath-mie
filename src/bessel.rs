@@ -5,6 +5,14 @@
 //! `max(n_max, |z|)` that the error of the start has decayed below the rounding error when
 //! the recurrence reaches the orders that the series needs.
 
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::complex::Complex;
 use crate::float::Float;
 
@@ -55,7 +63,7 @@ mod tests {
         assert_eq!(start_index(3, 27.0), 27 + 24 + 16);
     }
 
-    /// D_1(x) = 1 / (1/x - cot x) - 1/x, from psi_1 = sin x / x - cos x.
+    /// `D_1(x) = 1 / (1/x - cot x) - 1/x`, from `psi_1 = sin x / x - cos x`.
     #[test]
     fn first_order_against_the_closed_form() {
         for x in [0.5_f64, 2.0, 7.5] {
@@ -70,7 +78,7 @@ mod tests {
         }
     }
 
-    /// For a large positive imaginary part, D_n(z) tends to cot(z), that is to -i.
+    /// For a large positive imaginary part, `D_n(z)` tends to `cot(z)`, that is to `-i`.
     #[test]
     fn large_imaginary_argument() {
         let mut out = [Complex::real(0.0_f32); 2];
