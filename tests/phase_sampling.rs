@@ -11,9 +11,8 @@ fn rows(data: &str, eps: f64, single: bool) {
         let b_text = c[2];
         let a: f64 = a_text.parse().unwrap();
         let b: f64 = b_text.parse().unwrap();
-        if c[0].starts_with("error:") {
-            let function = &c[0][6..];
-            let err = match function {
+        if c[7] != "-" {
+            let err = match c[0] {
                 "henyey_greenstein_phase" => henyey_greenstein_phase(a, b).unwrap_err(),
                 "henyey_greenstein_sample" => henyey_greenstein_sample(a, b).unwrap_err(),
                 "rayleigh_phase" => rayleigh_phase(b).unwrap_err(),
