@@ -7,8 +7,10 @@ use ricemath_mie::phase::{
 fn rows(data: &str, eps: f64, single: bool) {
     for line in data.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
         let c: Vec<_> = line.split('\t').collect();
-        let a: f64 = c[1].parse().unwrap();
-        let b: f64 = c[2].parse().unwrap();
+        let a_text = c[1];
+        let b_text = c[2];
+        let a: f64 = a_text.parse().unwrap();
+        let b: f64 = b_text.parse().unwrap();
         if c[0].starts_with("error:") {
             let function = &c[0][6..];
             let err = match function {
@@ -21,8 +23,8 @@ fn rows(data: &str, eps: f64, single: bool) {
             continue;
         }
         let actual = if single {
-            let a = a as f32;
-            let b = b as f32;
+            let a: f32 = a_text.parse().unwrap();
+            let b: f32 = b_text.parse().unwrap();
             match c[0] {
                 "henyey_greenstein_phase" => henyey_greenstein_phase(a, b).map(f64::from),
                 "henyey_greenstein_sample" => henyey_greenstein_sample(a, b).map(f64::from),
@@ -32,10 +34,10 @@ fn rows(data: &str, eps: f64, single: bool) {
             }
         } else {
             match c[0] {
-            "henyey_greenstein_phase" => henyey_greenstein_phase(a, b).map(|v| v),
-            "henyey_greenstein_sample" => henyey_greenstein_sample(a, b).map(|v| v),
-            "rayleigh_phase" => rayleigh_phase(b).map(|v| v),
-            "rayleigh_phase_sample" => rayleigh_phase_sample(b).map(|v| v),
+            "henyey_greenstein_phase" => henyey_greenstein_phase(a, b),
+            "henyey_greenstein_sample" => henyey_greenstein_sample(a, b),
+            "rayleigh_phase" => rayleigh_phase(b),
+            "rayleigh_phase_sample" => rayleigh_phase_sample(b),
             _ => panic!("unknown row: {line}"),
             }
         }.unwrap();
@@ -52,7 +54,7 @@ fn generated_rows_f64() {
 
 #[test]
 fn generated_rows_f32() {
-    rows(include_str!("data/phase_sampling_f32.tsv"), f32::EPSILON as f64, true);
+    rows(include_str!("data/phase_sampling_f32.tsv"), f64::from(f32::EPSILON), true);
 }
 
 #[test]
@@ -78,17 +80,17 @@ fn sampling_endpoints_and_errors() {
 #[test]
 fn normalized_forms_and_monotone_samples() {
     let n = 20000;
-    let h = 2.0 / n as f64;
+    let h = 2.0 / f64::from(n);
     let mut integral = 0.0;
     for j in 0..=n {
-        let mu = -1.0 + j as f64 * h;
+        let mu = -1.0 + f64::from(j) * h;
         let w = if j == 0 || j == n { 0.5 } else { 1.0 };
         integral += w * rayleigh_phase(mu).unwrap();
     }
     assert!((integral * h * 2.0 * core::f64::consts::PI - 1.0).abs() < 1e-8);
     let mut prev = -1.0;
     for i in 0..=1000 {
-        let v = henyey_greenstein_sample(0.8, i as f64 / 1000.0).unwrap();
+        let v = henyey_greenstein_sample(0.8, f64::from(i) / 1000.0).unwrap();
         assert!(v >= prev);
         prev = v;
     }
