@@ -23,15 +23,15 @@ use ricemath_mie::{Complex, Error, Float};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 #[derive(Debug)]
-pub struct Table {
-    pub name: String,
-    pub columns: Vec<String>,
-    pub rows: Vec<Vec<String>>,
+pub(crate) struct Table {
+    pub(crate) name: String,
+    pub(crate) columns: Vec<String>,
+    pub(crate) rows: Vec<Vec<String>>,
 }
 
 impl Table {
     /// Reads `tests/fixtures/values.tsv` (f64) or `values_f32.tsv` (f32).
-    pub fn read<T: Float>() -> Self {
+    pub(crate) fn read<T: Float>() -> Self {
         if T::MANTISSA_DIGITS == 53 {
             Self::read_file("values.tsv")
         } else {
@@ -40,7 +40,7 @@ impl Table {
     }
 
     /// Reads `tests/fixtures/<name>`.
-    pub fn read_file(name: &str) -> Self {
+    pub(crate) fn read_file(name: &str) -> Self {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
@@ -67,7 +67,7 @@ impl Table {
     }
 
     /// The index of a column.
-    pub fn col(&self, column: &str) -> usize {
+    pub(crate) fn col(&self, column: &str) -> usize {
         self.columns
             .iter()
             .position(|c| c == column)
@@ -76,29 +76,29 @@ impl Table {
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
-pub fn num(field: &str) -> f64 {
+pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// An optional number field (`-` is none).
-pub fn opt(field: &str) -> Option<f64> {
+pub(crate) fn opt(field: &str) -> Option<f64> {
     (field != "-").then(|| num(field))
 }
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helper.
-pub fn within(err: f64, bound: f64) -> bool {
+pub(crate) fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
 /// The machine epsilon of `T` as `f64`.
-pub fn eps<T: Float>() -> f64 {
+pub(crate) fn eps<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
 
 /// Panics with the list of failures, if there is one.
-pub fn finish(file: &str, failures: &[String]) {
+pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -108,24 +108,24 @@ pub fn finish(file: &str, failures: &[String]) {
 }
 
 /// A real value as a complex value with the imaginary part 0.
-pub fn re<T: Float>(v: T) -> Complex<T> {
+pub(crate) fn re<T: Float>(v: T) -> Complex<T> {
     Complex::new(v, T::ZERO)
 }
 
 /// The refractive index of a Mie row: `Complex::new(args[1], args[2])`.
-pub fn m<T: Float>(args: &[T]) -> Complex<T> {
+pub(crate) fn m<T: Float>(args: &[T]) -> Complex<T> {
     Complex::new(args[1], args[2])
 }
 
 /// A work slice of `work_len(x)` elements (empty when `x` is not valid: the function must
 /// then return the error of `x` before it looks at the slice).
-pub fn work<T: Float>(x: T) -> Vec<Complex<T>> {
+pub(crate) fn work<T: Float>(x: T) -> Vec<Complex<T>> {
     vec![Complex::default(); ricemath_mie::work_len(x).unwrap_or(0)]
 }
 
 /// The numeric arguments of a row, in the order of the signature: `a1` to `a4` (each one only
 /// when its field is not `-`), as `T` (exact: every grid value is an f32 value).
-pub fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
+pub(crate) fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
     ["a1", "a2", "a3", "a4"]
         .iter()
         .filter_map(|c| opt(&r[t.col(c)]).map(T::from_f64))
@@ -134,15 +134,15 @@ pub fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Report {
+pub(crate) struct Report {
     /// The rows of the function.
-    pub rows: usize,
+    pub(crate) rows: usize,
     /// The rows that must give an error (`InvalidInput`).
-    pub error_rows: usize,
+    pub(crate) error_rows: usize,
     /// The rows with a route X value.
-    pub x_rows: usize,
+    pub(crate) x_rows: usize,
     /// The largest error of route O, in units of `eps * scale` of its row (the bound is `k`).
-    pub worst: f64,
+    pub(crate) worst: f64,
 }
 
 /// Replays every row of `function` through `f(args, n, part)`.
@@ -152,7 +152,7 @@ pub struct Report {
 ///   the complex difference (`o_im` is `-` for a real function: then only the real parts
 ///   are compared).
 /// - Route X: `|y - x| <= k * eps * scale + |x - o|` where the row has an `x_re`.
-pub fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Error>>(
+pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -216,7 +216,7 @@ pub fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Error>>(
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
-pub fn close<T: Float>(a: T, b: T, k: f64) -> bool {
+pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
         k * eps::<T>() * b.to_f64().abs(),
