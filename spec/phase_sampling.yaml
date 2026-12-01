@@ -3,14 +3,16 @@ name: phase_sampling
 module: phase
 status: implemented
 row: MIE-HG-AND-RAYLEIGH-PHASE-SAMPLING
-functions: [henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample]
+functions: [henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample, phase_function, linear_polarization]
 signatures: |
   pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error>
   pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
   pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
   pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
+  pub fn phase_function<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn linear_polarization<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
 summary: "normalized Henyey-Greenstein and Rayleigh phase functions and inverse-CDF cosine sampling"
-fixture: phase_sampling.tsv henyey_greenstein_phase
+fixture: values.tsv phase_function
 formula: "HG p=(1-g^2)/(4 pi d sqrt(d)); Rayleigh p=3(1+mu^2)/(16 pi); samples are inverse CDFs"
 range_note: "g finite in (-1,1), mu finite in [-1,1], u finite in [0,1]"
 citations:

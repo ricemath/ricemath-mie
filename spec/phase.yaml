@@ -24,8 +24,8 @@ citations:
   - source: "scipy.special.spherical_jn and spherical_yn (BSD-3-Clause), scipy 1.16.3"
     locator: "route X values only; source not read"
     read: none
-validation:
 types: [f32, f64]
+validation:
   - route: O
     what: "60 digit closed-form phase evaluations and independently integrated inverse CDF values"
     test: tests/phase_sampling.rs
