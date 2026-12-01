@@ -5,7 +5,10 @@ use ricemath_mie::phase::{
 };
 
 fn rows(data: &str, eps: f64, single: bool) {
-    for line in data.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
+    for line in data
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+    {
         let c: Vec<_> = line.split('\t').collect();
         let a_text = c[1];
         let b_text = c[2];
@@ -18,7 +21,10 @@ fn rows(data: &str, eps: f64, single: bool) {
                 "rayleigh_phase" => rayleigh_phase(b).unwrap_err(),
                 _ => rayleigh_phase_sample(b).unwrap_err(),
             };
-            assert!(matches!(err, Error::InvalidInput { name, .. } if name == c[7]), "{line}: {err:?}");
+            assert!(
+                matches!(err, Error::InvalidInput { name, .. } if name == c[7]),
+                "{line}: {err:?}"
+            );
             continue;
         }
         let actual = if single {
@@ -33,16 +39,20 @@ fn rows(data: &str, eps: f64, single: bool) {
             }
         } else {
             match c[0] {
-            "henyey_greenstein_phase" => henyey_greenstein_phase(a, b),
-            "henyey_greenstein_sample" => henyey_greenstein_sample(a, b),
-            "rayleigh_phase" => rayleigh_phase(b),
-            "rayleigh_phase_sample" => rayleigh_phase_sample(b),
-            _ => panic!("unknown row: {line}"),
+                "henyey_greenstein_phase" => henyey_greenstein_phase(a, b),
+                "henyey_greenstein_sample" => henyey_greenstein_sample(a, b),
+                "rayleigh_phase" => rayleigh_phase(b),
+                "rayleigh_phase_sample" => rayleigh_phase_sample(b),
+                _ => panic!("unknown row: {line}"),
             }
-        }.unwrap();
+        }
+        .unwrap();
         let expected: f64 = c[3].parse().unwrap();
         let k: f64 = c[6].parse().unwrap();
-        assert!((actual - expected).abs() <= k * eps * expected.abs().max(1.0), "{line}: {actual}");
+        assert!(
+            (actual - expected).abs() <= k * eps * expected.abs().max(1.0),
+            "{line}: {actual}"
+        );
     }
 }
 
@@ -53,7 +63,11 @@ fn generated_rows_f64() {
 
 #[test]
 fn generated_rows_f32() {
-    rows(include_str!("data/phase_sampling_f32.tsv"), f64::from(f32::EPSILON), true);
+    rows(
+        include_str!("data/phase_sampling_f32.tsv"),
+        f64::from(f32::EPSILON),
+        true,
+    );
 }
 
 #[test]
