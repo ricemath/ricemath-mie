@@ -2,23 +2,23 @@
 use ricemath_mie::phase::{henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample};
 use ricemath_mie::Error;
 
-fn rows<T: Copy + Into<f64>>(data: &str, mut eval: impl FnMut(f64, f64) -> Result<f64, Error>) {
+fn rows(data: &str, eps: f64, mut eval: impl FnMut(usize, f64, f64) -> Result<f64, Error>) {
     for line in data.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
         let c: Vec<_> = line.split('\t').collect();
         if c[0] == "error" { continue; }
+        let kind: usize = c[0].parse().unwrap();
         let a: f64 = c[1].parse().unwrap();
         let b: f64 = c[2].parse().unwrap();
         let expected: f64 = c[3].parse().unwrap();
         let k: f64 = c[4].parse().unwrap();
-        let actual = eval(a, b).unwrap();
-        assert!((actual - expected).abs() <= k * f64::EPSILON * expected.abs().max(1.0), "{line}: {actual}");
+        let actual = eval(kind, a, b).unwrap();
+        assert!((actual - expected).abs() <= k * eps * expected.abs().max(1.0), "{line}: {actual}");
     }
-    let _ = core::marker::PhantomData::<T>;
 }
 
 #[test]
 fn generated_rows_f64() {
-    rows::<f64>(include_str!("data/phase_sampling.tsv"), |a,b| match a as i32 {
+    rows(include_str!("data/phase_sampling.tsv"), f64::EPSILON, |kind,a,b| match kind {
         0 => henyey_greenstein_phase(a,b),
         1 => henyey_greenstein_sample(a,b),
         2 => rayleigh_phase(b),
@@ -28,9 +28,9 @@ fn generated_rows_f64() {
 
 #[test]
 fn generated_rows_f32() {
-    rows::<f32>(include_str!("data/phase_sampling_f32.tsv"), |a,b| {
+    rows(include_str!("data/phase_sampling_f32.tsv"), f32::EPSILON as f64, |kind,a,b| {
         let a = a as f32; let b = b as f32;
-        match a as i32 { 0 => henyey_greenstein_phase(a,b).map(f64::from), 1 => henyey_greenstein_sample(a,b).map(f64::from), 2 => rayleigh_phase(b).map(f64::from), _ => rayleigh_phase_sample(b).map(f64::from) }
+        match kind { 0 => henyey_greenstein_phase(a,b).map(f64::from), 1 => henyey_greenstein_sample(a,b).map(f64::from), 2 => rayleigh_phase(b).map(f64::from), _ => rayleigh_phase_sample(b).map(f64::from) }
     });
 }
 
