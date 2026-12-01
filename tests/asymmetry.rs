@@ -1,8 +1,5 @@
 //! Replay routes O and X and route P properties for asymmetry and radiation pressure.
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::asymmetry::{asymmetry, q_pr};

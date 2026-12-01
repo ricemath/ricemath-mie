@@ -1,8 +1,5 @@
 //! Efficiency fixture replays (routes O and X) and physical identities (route P).
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::efficiency::{q_abs, q_ext, q_sca};

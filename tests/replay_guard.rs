@@ -4,10 +4,7 @@
 //! they prove that the bounds of the fixtures hold for exact data, for every function of the
 //! plan.
 
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use std::collections::HashMap;
@@ -73,11 +70,10 @@ fn replay_rejects_a_wrong_error_name() {
             reason = "lint standard v1 baseline: refactory clears it"
         )]
         let out = terms(a[0]).map(|n| common::re(n as f64));
-        out
-            .map_err(|_| Error::InvalidInput {
-                name: "m",
-                reason: "test",
-            })
+        out.map_err(|_| Error::InvalidInput {
+            name: "m",
+            reason: "test",
+        })
     });
 }
 

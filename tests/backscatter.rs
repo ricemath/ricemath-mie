@@ -1,8 +1,5 @@
 //! Fixture replay (routes O and X) and backscattering properties (route P).
-#[expect(
-    dead_code,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::backscatter::q_back;
