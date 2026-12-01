@@ -2,6 +2,34 @@
 use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_ext, rayleigh_q_ext_second_order};
 use ricemath_mie::{Complex, Error, Float};
 
+fn replay_fixtures(data: &str) {
+    for line in data.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function")) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 8 { continue; }
+        let x: f64 = c[1].parse().unwrap();
+        let m = Complex::new(c[2].parse().unwrap(), c[3].parse().unwrap());
+        let expected: f64 = c[5].parse().unwrap();
+        let scale: f64 = c[6].parse().unwrap();
+        let k: f64 = c[7].parse().unwrap();
+        let actual = match c[0] {
+            "rayleigh_q_back" => rayleigh_q_back(x, m),
+            "rayleigh_q_ext_second_order" => rayleigh_q_ext_second_order(x, m),
+            _ => continue,
+        }.unwrap();
+        assert!((actual - expected).abs() <= k * f64::EPSILON * scale);
+    }
+}
+
+#[test]
+fn replay_f64_fixtures() {
+    replay_fixtures(include_str!("data/rayleigh_more.tsv"));
+}
+
+#[test]
+fn replay_f32_fixtures() {
+    replay_fixtures(include_str!("data/rayleigh_more_f32.tsv"));
+}
+
 #[test]
 fn backscatter_small_sphere_limit() {
     let x = 1e-3_f64;
