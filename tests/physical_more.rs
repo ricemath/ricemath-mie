@@ -32,7 +32,13 @@ fn replay<T: Float>(input: &str, function: &str) {
             "efficiency_from_cross_section" => efficiency_from_cross_section(val(1), val(2)),
             _ => mass_extinction_coefficient(val(1), val(2), val(3)),
         };
-        if row[4] != "-" {
+        if row[4] == "NoValue" {
+            assert!(
+                matches!(got, Err(Error::NoValue { .. })),
+                "row {}: expected NoValue, got {got:?}",
+                line_no + 1
+            );
+        } else if row[4] != "-" {
             let name = match got {
                 Err(Error::InvalidInput { name, .. }) => name,
                 other => panic!("row {}: expected error, got {other:?}", line_no + 1),

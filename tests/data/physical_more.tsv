@@ -20,6 +20,7 @@ radius_from_size_parameter	1.0	1.0	0.0	n_medium	-	-	-
 radius_from_size_parameter	1.0	1.0	-1.0	n_medium	-	-	-
 radius_from_size_parameter	1.0	1.0	nan	n_medium	-	-	-
 radius_from_size_parameter	1.0	1.0	inf	n_medium	-	-	-
+radius_from_size_parameter	1.7976931348623157e+308	1.7976931348623157e+308	1.0	NoValue	-	-	-
 wavelength_from_size_parameter	1e-06	1.73e-06	0.5000012	-	5.434968334603041	5.434968334603041	16
 wavelength_from_size_parameter	0.001	0.000731	0.5012	-	2.3020158399255966	2.3020158399255966	16
 wavelength_from_size_parameter	0.1	0.073001	0.62	-	2.8438086257783852	2.8438086257783852	16
@@ -40,6 +41,7 @@ wavelength_from_size_parameter	1.0	1.0	0.0	n_medium	-	-	-
 wavelength_from_size_parameter	1.0	1.0	-1.0	n_medium	-	-	-
 wavelength_from_size_parameter	1.0	1.0	nan	n_medium	-	-	-
 wavelength_from_size_parameter	1.0	1.0	inf	n_medium	-	-	-
+wavelength_from_size_parameter	1e-06	1.7976931348623157e+308	1.7976931348623157e+308	NoValue	-	-	-
 efficiency_from_cross_section	1e-06	1.73e-06	-	-	106355.0022332155	106355.0022332155	16
 efficiency_from_cross_section	0.001	0.000731	-	-	595.683229471819	595.683229471819	16
 efficiency_from_cross_section	0.1	0.073001	-	-	5.972999916385491	5.972999916385491	16
@@ -48,7 +50,7 @@ efficiency_from_cross_section	1.0	0.730001	-	-	0.5973147196541615	0.597314719654
 efficiency_from_cross_section	10.0	7.300001	-	-	0.059731619248568325	0.059731619248568325	16
 efficiency_from_cross_section	1000.0	730.000001	-	-	0.0005973163544974832	0.0005973163544974832	16
 efficiency_from_cross_section	1000000.0	730000.000001	-	-	5.973163561323299e-07	5.973163561323299e-07	16
-efficiency_from_cross_section	0.0	1.0	-	c	-	-	-
+efficiency_from_cross_section	0.0	1.0	-	-	0.0	1e-300	16
 efficiency_from_cross_section	-1.0	1.0	-	c	-	-	-
 efficiency_from_cross_section	nan	1.0	-	c	-	-	-
 efficiency_from_cross_section	inf	1.0	-	c	-	-	-
@@ -56,6 +58,7 @@ efficiency_from_cross_section	1.0	0.0	-	radius	-	-	-
 efficiency_from_cross_section	1.0	-1.0	-	radius	-	-	-
 efficiency_from_cross_section	1.0	nan	-	radius	-	-	-
 efficiency_from_cross_section	1.0	inf	-	radius	-	-	-
+efficiency_from_cross_section	1.7976931348623157e+308	1e-06	-	NoValue	-	-	-
 mass_extinction_coefficient	1e-06	1.73e-06	0.5000012	-	0.8670499422015259	0.8670499422015259	16
 mass_extinction_coefficient	0.001	0.000731	0.5012	-	2.0470706146561524	2.0470706146561524	16
 mass_extinction_coefficient	0.1	0.073001	0.62	-	1.6570696556962765	1.6570696556962765	16
@@ -64,7 +67,7 @@ mass_extinction_coefficient	1.0	0.730001	1.7	-	0.6043505016955255	0.604350501695
 mass_extinction_coefficient	10.0	7.300001	12.5	-	0.0821917695627713	0.0821917695627713	16
 mass_extinction_coefficient	1000.0	730.000001	1200.5	-	0.0008558077958072296	0.0008558077958072296	16
 mass_extinction_coefficient	1000000.0	730000.000001	1200000.5	-	8.561640268254599e-07	8.561640268254599e-07	16
-mass_extinction_coefficient	0.0	1.0	1.0	q_ext	-	-	-
+mass_extinction_coefficient	0.0	1.0	1.0	-	0.0	1e-300	16
 mass_extinction_coefficient	-1.0	1.0	1.0	q_ext	-	-	-
 mass_extinction_coefficient	nan	1.0	1.0	q_ext	-	-	-
 mass_extinction_coefficient	inf	1.0	1.0	q_ext	-	-	-
@@ -76,3 +79,4 @@ mass_extinction_coefficient	1.0	1.0	0.0	density	-	-	-
 mass_extinction_coefficient	1.0	1.0	-1.0	density	-	-	-
 mass_extinction_coefficient	1.0	1.0	nan	density	-	-	-
 mass_extinction_coefficient	1.0	1.0	inf	density	-	-	-
+mass_extinction_coefficient	1.7976931348623157e+308	1e-06	1e-06	NoValue	-	-	-
