@@ -10,10 +10,10 @@ import numpy as np
 import scipy
 
 FUNCTIONS = {
-    "radius_from_size_parameter": (3, lambda a: a[0] * a[1] / (2 * math.pi * a[2])),
-    "wavelength_from_size_parameter": (3, lambda a: 2 * math.pi * a[1] * a[2] / a[0]),
-    "efficiency_from_cross_section": (2, lambda a: a[0] / (math.pi * a[1] * a[1])),
-    "mass_extinction_coefficient": (3, lambda a: 3 * a[0] / (4 * a[1] * a[2])),
+    "radius_from_size_parameter": (3, lambda a: a[0] * a[1] / (2 * mp.pi * a[2]), lambda a: a[0] * a[1] / (2 * np.pi * a[2])),
+    "wavelength_from_size_parameter": (3, lambda a: 2 * mp.pi * a[1] * a[2] / a[0], lambda a: 2 * np.pi * a[1] * a[2] / a[0]),
+    "efficiency_from_cross_section": (2, lambda a: a[0] / (mp.pi * a[1] * a[1]), lambda a: a[0] / (np.pi * a[1] * a[1])),
+    "mass_extinction_coefficient": (3, lambda a: 3 * a[0] / (4 * a[1] * a[2]), lambda a: 3 * a[0] / (4 * a[1] * a[2])),
 }
 BAD = [("0", 0.0), ("-1", -1.0), ("nan", math.nan), ("inf", math.inf)]
 VALUES = [1e-6, 1e-3, 0.1, 0.5, 1.0, 10.0, 1e3, 1e6]
@@ -40,26 +40,29 @@ def main():
             f"# generator: tools/oracle/gen_physical_more.py 1.0; python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}; precision 60; bound k eps scale",
             "# columns: function a1 a2 a3 error oracle scale k",
         ]
-        for name, (count, formula) in FUNCTIONS.items():
+        for name, (count, formula_o, formula_x) in FUNCTIONS.items():
             for seed in VALUES:
                 vals = [seed, seed * 0.73 + 1e-6, seed * 1.2 + 0.5][:count]
                 if typ == "f32":
                     vals = [float(np.float32(v)) for v in vals]
-                oracle = float(formula(vals))
+                high_values = [mp.mpf(v) for v in vals]
+                oracle = float(formula_o(high_values))
                 if not math.isfinite(oracle):
                     lines.append("\t".join([name, *map(repr, vals), "NoValue", "-", "-", "-"]))
                     continue
-                mirror = float(np.float32(oracle) if typ == "f32" else oracle)
+                mirror = float(np.float32(formula_x(np.array(vals, dtype=np.float32))) if typ == "f32" else formula_x(np.array(vals, dtype=np.float64)))
                 scale = max(abs(oracle), 1e-300)
                 ratio = abs(mirror - oracle) / (eps * scale)
                 k = max(16, 2**math.ceil(math.log2(max(ratio * 4, 1))))
-                lines.append("\t".join([name, *map(repr, vals), "-", repr(oracle), repr(scale), repr(k)]))
+                lines.append("\t".join([name, *map(repr, vals), *(["-"] if count == 2 else []), "-", repr(oracle), repr(scale), repr(k)]))
             defaults = [1.0] * count
             for i in range(count):
                 for label, bad in BAD:
                     vals = defaults.copy()
                     vals[i] = bad
                     args = [label if not math.isfinite(v) else repr(v) for v in vals]
+                    if count == 2:
+                        args.append("-")
                     lines.append("\t".join([name, *args, name_arg(name, i), "-", "-", "-"]))
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
