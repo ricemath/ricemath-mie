@@ -1,8 +1,7 @@
 //! Helpers between physical quantities and the inputs of the Mie functions.
 //!
-//! Status: planned. Row `PHYSICAL-UNITS-HELPERS` writes this module and its test file
-//! `tests/physical.rs`, and sets `status: implemented` in `spec/physical.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `PHYSICAL-UNITS-HELPERS` writes this module and its test file
+//! `tests/physical.rs`, and sets `status: implemented` in `spec/physical.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
