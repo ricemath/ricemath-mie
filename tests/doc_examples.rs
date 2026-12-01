@@ -86,3 +86,32 @@ fn string_array<'a>(source: &'a str, field: &str) -> Vec<&'a str> {
     let (array, _) = rest.split_once(']').unwrap();
     array.split('"').skip(1).step_by(2).collect()
 }
+
+#[test]
+fn guide_examples_match_executable_tests() {
+    // Given each guide, when extracting Rust blocks, then its executable test is identical.
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        "mie-scattering-efficiencies",
+        "asymmetry-and-radiation-pressure",
+        "mie-coefficients-and-work-slices",
+        "scattering-amplitudes",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).unwrap();
+        assert!(guide.lines().count() <= 70, "{page}");
+        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(heading), "{page}: {heading}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "{page}");
+        for (index, block) in blocks.iter().enumerate() {
+            let (example, _) = block.split_once("```").unwrap();
+            let name = format!("fn {}_block_{}() {{\n", page.replace('-', "_"), index + 1);
+            let (_, body) = tests.split_once(&name).unwrap();
+            let (body, _) = body.split_once("\n}").unwrap();
+            let body = body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+            assert_eq!(example.trim_end(), body, "{page}");
+        }
+    }
+}
