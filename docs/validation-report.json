@@ -1,5 +1,5 @@
 [
-  {"name":"amplitude_s1","type":"f64","rows":699,"error_rows":15,"x_rows":666,"worst":9.999e99},
+  {"name":"amplitude_s1","type":"f64","rows":699,"error_rows":15,"x_rows":666,"worst":1.100e0},
   {"name":"amplitude_s1","type":"f32","rows":693,"error_rows":15,"x_rows":660,"worst":1.334e0},
   {"name":"amplitude_s2","type":"f64","rows":699,"error_rows":15,"x_rows":666,"worst":1.574e0},
   {"name":"amplitude_s2","type":"f32","rows":687,"error_rows":15,"x_rows":654,"worst":1.655e0},
