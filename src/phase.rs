@@ -255,10 +255,35 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
 
 /// The normalized Rayleigh phase function.
 ///
+/// # Usage
+///
+/// Use it for the angular density `3 (1 + mu^2) / (16 pi)` of unpolarized light that a sphere much
+/// smaller than the wavelength scatters. `mu` is the cosine of the scattering angle in `[-1, 1]`,
+/// not an angle. The density integrates to 1 over the sphere. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `mu`, or [`Error::NoValue`] if the
 /// computed density is not finite.
+///
+/// # Examples
+///
+/// At a right angle (`mu = 0`) the density is `3 / (16 pi)`.
+///
+/// ```
+/// use ricemath_mie::phase::rayleigh_phase;
+///
+/// let p = rayleigh_phase(0.0_f64)?;
+/// let expected = 3.0 / (16.0 * core::f64::consts::PI);
+/// assert!((p - expected).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_phase_sample`]: draw `mu` from this density.
+/// - [`henyey_greenstein_phase`]: a density with a mean cosine `g`.
+/// - [`phase_function`]: the density for a Mie sphere.
 pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
     crate::error::check_mu(mu)?;
     let result = T::from_f64(3.0) * (T::ONE + mu * mu) / (T::from_f64(16.0) * T::PI);
@@ -267,10 +292,34 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 
 /// Inverse-CDF sample of `mu` for the normalized Rayleigh phase function.
 ///
+/// # Usage
+///
+/// Use it in a Monte Carlo code to turn a uniform random number `u` in `[0, 1]` into a scattering
+/// cosine `mu` in `[-1, 1]` with the density of [`rayleigh_phase`]. The function draws no random
+/// number; you give `u`. `u = 0.5` gives 0, and `u = 0` and `u = 1` give the ends -1 and 1.
+/// Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `u`, or [`Error::NoValue`] if the
 /// computed sample is not finite.
+///
+/// # Examples
+///
+/// The median of the density is at a right angle, so `u = 0.5` gives `mu = 0`.
+///
+/// ```
+/// use ricemath_mie::phase::rayleigh_phase_sample;
+///
+/// let mu = rayleigh_phase_sample(0.5_f64)?;
+/// assert_eq!(mu, 0.0);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_phase`]: the density that this function samples.
+/// - [`henyey_greenstein_sample`]: the sample for a density with a mean cosine `g`.
 pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
     if !u.is_finite() || u < T::ZERO || u > T::ONE {
         return Err(Error::InvalidInput {

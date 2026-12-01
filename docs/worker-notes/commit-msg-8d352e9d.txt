@@ -1,0 +1,7 @@
+MIE-FN-DOCS-LINT-CHECK: add Usage, Examples and See also docs to the four sampling functions in src/phase.rs
+
+The merge of dev-001 already fixed physical.rs and rayleigh.rs. check_fn_docs still failed on
+henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase and rayleigh_phase_sample.
+Doc comments only; no code change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
