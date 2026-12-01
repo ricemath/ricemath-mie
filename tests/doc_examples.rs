@@ -199,7 +199,9 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
     assert!(index.contains("## Which function do I need?"));
     for tail in readme.split("](docs/guide/").skip(1) {
         let (page, _) = tail.split_once(')').unwrap();
-        assert!(index.contains(&format!("]({page})")), "{page}");
+        if page != "index.md" {
+            assert!(index.contains(&format!("]({page})")), "{page}");
+        }
     }
     // Given README and every guide, when following links, then targets stay in the repo and exist.
     let mut pages = vec![root.join("README.md")];
