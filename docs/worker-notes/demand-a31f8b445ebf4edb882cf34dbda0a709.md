@@ -8,3 +8,4 @@ Next: read the compile error site and the generator diff against the MANIFEST.
 - 2026-12-01T06:40:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a31f8b445ebf4edb882cf34dbda0a709.md, spec/physical.yaml, src/physical.rs, tests/physical.rs.
 - 2026-12-01T06:41:40Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-a31f8b445ebf4edb882cf34dbda0a709.md, spec/physical.yaml, src/physical.rs, tests/physical.rs.
 - 2026-12-01T06:42:40Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-a31f8b445ebf4edb882cf34dbda0a709.md, spec/physical.yaml, src/physical.rs, tests/physical.rs.
+- 2026-12-01T06:43:40Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-a31f8b445ebf4edb882cf34dbda0a709.md, spec/physical.yaml, src/physical.rs, tests/physical.rs.
