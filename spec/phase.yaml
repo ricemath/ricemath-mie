@@ -14,9 +14,9 @@ signatures: |
 summary: "the phase function (its integral over 4 pi steradians is 1) and the degree of linear polarization -S12/S11 at mu = cos(theta)"
 fixture: values.tsv phase_function
 formula: "p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)"
-range_note: "x, m, mu and the work slice in this order: x finite in [2^-20, 1e4]; m with both parts finite and at least 0 and 0 < |m| <= 1000; mu finite in [-1, 1]; work at least work_len(x) elements (InvalidInput with the name of the argument); fixtures: 6 angles per case"
+range_note: "x, m, mu and the work slice in this order: x finite in [2^-20, 1e4]; m with both parts finite and at least 0 and 0 < |m| <= 1000; mu finite in [-1, 1]; work at least work_len(x) elements (InvalidInput with the name of the argum <<cut 34 chars by kit>>
 citations:
-  - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
+  - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text wa <<cut 27 chars by kit>>
     locator: "missing"
     read: none
   - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the source that the plan row WAVE-4 names; the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
@@ -39,3 +39,5 @@ types: [f32, f64]
   - route: P
     what: "normalization, mean cosine and monotone inverse samples"
     test: tests/phase_sampling.rs
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 13 bytes)
