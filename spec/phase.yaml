@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: phase
+module: phase
+status: planned
+row: PHASE-FUNCTION-AND-POLARIZATION
+functions: [phase_function, linear_polarization]
+signatures: |
+  pub fn phase_function<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn linear_polarization<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the phase function (its integral over 4 pi steradians is 1) and the degree of linear polarization -S12/S11 at mu = cos(theta)"
+fixture: values.tsv phase_function
+formula: "p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)"
+range_note: "x, m, mu and the work slice in this order: x finite in [2^-20, 1e4]; m with both parts finite and at least 0 and 0 < |m| <= 1000; mu finite in [-1, 1]; work at least work_len(x) elements (InvalidInput with the name of the argument); fixtures: 6 angles per case"
+citations:
+  - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the source that the plan row WAVE-4 names; the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+    locator: "missing"
+    read: none
+  - source: "miepython (MIT), named by the plan row WAVE-4; not installed, no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "scipy.special.spherical_jn and spherical_yn (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits (route O: mpmath.besselj and bessely of half-integer order and the series; route S: the downward recurrence of D_n and the upward recurrences, must agree to 1e-40 of the scale), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput with its name)"
+    test: tests/phase.rs
+  - route: X
+    what: "scipy.special spherical Bessel functions and the series in numpy float64, the x_re and x_im columns; check as in the fixture header"
+    test: tests/phase.rs
+  - route: P
+    what: "the integral of p over the sphere is 1 (Gauss-Legendre in mu on a small sphere); the integral of mu p is the asymmetry parameter; P = 0 at mu = 1 and -1; -1 <= P <= 1; the Rayleigh limit P = (1 - mu^2)/(1 + mu^2) for a small sphere"
+    test: tests/phase.rs
+types: [f32, f64]

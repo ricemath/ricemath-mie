@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: mueller
+module: mueller
+status: planned
+row: MUELLER-MATRIX-ELEMENTS
+functions: [mueller_s11, mueller_s12, mueller_s33, mueller_s34]
+signatures: |
+  pub fn mueller_s11<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mueller_s12<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mueller_s33<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mueller_s34<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the elements S11, S12, S33, S34 of the Mueller matrix of a sphere at mu = cos(theta)"
+fixture: values.tsv mueller_s11
+formula: "S11 = (|S2|^2 + |S1|^2)/2, S12 = (|S2|^2 - |S1|^2)/2, S33 = Re(S2 S1*), S34 = Im(S2 S1*)"
+range_note: "x, m, mu and the work slice in this order: x finite in [2^-20, 1e4]; m with both parts finite and at least 0 and 0 < |m| <= 1000; mu finite in [-1, 1]; work at least work_len(x) elements (InvalidInput with the name of the argument); fixtures: 6 angles per case"
+citations:
+  - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the source that the plan row WAVE-4 names; the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+    locator: "missing"
+    read: none
+  - source: "miepython (MIT), named by the plan row WAVE-4; not installed, no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "scipy.special.spherical_jn and spherical_yn (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits (route O: mpmath.besselj and bessely of half-integer order and the series; route S: the downward recurrence of D_n and the upward recurrences, must agree to 1e-40 of the scale), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput with its name)"
+    test: tests/mueller.rs
+  - route: X
+    what: "scipy.special spherical Bessel functions and the series in numpy float64, the x_re and x_im columns; check as in the fixture header"
+    test: tests/mueller.rs
+  - route: P
+    what: "S11^2 = S12^2 + S33^2 + S34^2 (a pure Mueller matrix of one sphere); S12 = S34 = 0 at mu = 1 and -1; S11 > 0"
+    test: tests/mueller.rs
+types: [f32, f64]

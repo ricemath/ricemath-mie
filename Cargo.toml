@@ -1,0 +1,32 @@
+[package]
+name = "ricemath-mie"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Mie scattering by a homogeneous sphere for f32 and f64: stable Mie coefficients, extinction, scattering, absorption and backscattering efficiencies, asymmetry parameter, amplitude functions, phase function and Mueller elements; no_std, no allocation, bit-identical on every platform through libm."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["mie", "scattering", "optics", "light", "no-std"]
+categories = ["science", "mathematics", "no-std"]
+repository = "https://github.com/ricemath/ricemath-mie-rust"
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
+[lib]
+name = "ricemath_mie"
+
+[features]
+default = ["std"]
+std = []
+
+# The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
+# results are bit-identical on every platform). No dev-dependency.
+[dependencies]
+libm = "0.2"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
