@@ -76,4 +76,55 @@ mod tests {
     fn version_is_set() {
         assert!(!super::VERSION.is_empty());
     }
+
+    #[test]
+    fn validation_report_has_all_23_functions_for_both_types() {
+        let report = include_str!("../docs/validation-report.json");
+        let names = [
+            "q_ext",
+            "q_sca",
+            "q_abs",
+            "asymmetry",
+            "q_pr",
+            "q_back",
+            "amplitude_s1",
+            "amplitude_s2",
+            "mueller_s11",
+            "mueller_s12",
+            "mueller_s33",
+            "mueller_s34",
+            "phase_function",
+            "linear_polarization",
+            "rayleigh_q_sca",
+            "rayleigh_q_abs",
+            "rayleigh_q_ext",
+            "size_parameter",
+            "relative_index",
+            "cross_section",
+            "terms",
+            "work_len",
+            "coefficients",
+        ];
+        assert_eq!(
+            report
+                .lines()
+                .filter(|line| line.starts_with("  {"))
+                .count(),
+            46
+        );
+        for name in names {
+            for kind in ["\"type\":\"f64\"", "\"type\":\"f32\""] {
+                assert_eq!(
+                    report
+                        .lines()
+                        .filter(|line| {
+                            line.split('"').nth(3) == Some(name) && line.contains(kind)
+                        })
+                        .count(),
+                    1,
+                    "{name} {kind}"
+                );
+            }
+        }
+    }
 }
