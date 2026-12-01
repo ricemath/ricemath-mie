@@ -15,6 +15,7 @@ values; they differ in eps, in k and in the rows outside the range of f32.
 
 import argparse
 import hashlib
+import itertools
 import math
 import multiprocessing
 import pathlib
@@ -34,7 +35,6 @@ import mirror as M
 VERSION = "1.0"
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
-DENSITY = 1
 S_TOL = mp.mpf(10) ** -40  # largest difference of routes O and S, in units of the scale
 X_DROP = 1e-6  # a route X value farther than X_DROP * scale from o is dropped
 H = mp.mpf(2) ** -40  # relative step of the central differences of the condition scale
@@ -86,11 +86,11 @@ def dense_grid(points, density):
     divisions = 2
     while len(result) < target:
         added = False
-        for left, right in zip(points, points[1:]):
+        for left, right in itertools.pairwise(points):
             for j in range(1, divisions, 2):
                 fraction = j / divisions
                 if isinstance(left, tuple):
-                    value = tuple(f32(a + (b - a) * fraction) for a, b in zip(left, right))
+                    value = tuple(f32(a + (b - a) * fraction) for a, b in zip(left, right, strict=True))
                 else:
                     value = f32(left + (right - left) * fraction)
                 if value not in seen:
@@ -113,16 +113,9 @@ def density_orders(orders, maximum, density):
     target = min(maximum, len(orders) * density)
     while len(want) < target:
         ordered = sorted(want)
-        left, right = max(zip(ordered, ordered[1:]), key=lambda pair: pair[1] - pair[0])
+        left, right = max(itertools.pairwise(ordered), key=lambda pair: pair[1] - pair[0])
         want.add((left + right) // 2)
     return sorted(want)
-
-
-def init_density(density):
-    """Set sampling in each worker, including with the spawn and forkserver methods."""
-    global DENSITY, MU_GRID
-    DENSITY = density
-    MU_GRID = dense_grid([1.0, f32(math.cos(math.radians(1.0))), 0.5, 0.0, -0.5, -1.0], density)
 
 
 def eps_of(is32):
@@ -144,12 +137,12 @@ def mag(v):
 
 
 # ---- one (x, m) case, computed in a worker process ------------------------------------------
-def all_values(x, m, a, b, r, angular, x_orders=None):
+def all_values(x, m, a, b, r, angular, x_orders=None, density=1):
     """Every Mie value of the case from the coefficients: {(function, n, part, mu): value}."""
     xo = x if x_orders is None else x_orders
     nm = F.n_max(xo)
     vals, terms = {}, {}
-    for n in coef_orders(xo, nm):
+    for n in coef_orders(xo, nm, density):
         vals[("coefficients", n, "a", None)] = a[n]
         vals[("coefficients", n, "b", None)] = b[n]
         terms[("coefficients", n, "a", None)] = r[n]
@@ -158,7 +151,7 @@ def all_values(x, m, a, b, r, angular, x_orders=None):
     for name in SUMS:
         vals[(name, None, None, None)] = v[name]
         terms[(name, None, None, None)] = t[name]
-    for mu in MU_GRID:
+    for mu in dense_grid(MU_GRID, density):
         v, t = F.angle_values(x, a, b, r, mu, s_sca, t_sca, angular)
         for name in ANGLE:
             vals[(name, None, None, mu)] = v[name]
@@ -166,9 +159,9 @@ def all_values(x, m, a, b, r, angular, x_orders=None):
     return vals, terms
 
 
-def coef_orders(x, nm):
+def coef_orders(x, nm, density=1):
     want = [1, 2, 3, 5, 10, int(x // 2), int(x), nm - 1, nm]
-    return density_orders(sorted({n for n in want if 1 <= n <= nm}), nm, DENSITY)
+    return density_orders(sorted({n for n in want if 1 <= n <= nm}), nm, density)
 
 
 def angular_for(no):
@@ -176,7 +169,7 @@ def angular_for(no):
 
 
 def case(job):
-    x, (mre, mim) = job
+    x, (mre, mim), density = job
     m = complex(mre, mim)
     mp.mp.dps = F.DPS
     ao, bo, ro = F.coefficients_o(x, m)
@@ -186,9 +179,9 @@ def case(job):
     tail = sum((2 * n + 1) * (abs(ao[n]) + abs(bo[n])) for n in range(no - 9, no + 1))
     if tail > mp.mpf(10) ** -40 * size:
         raise GenError(f"oracle series not converged at x={x} m={m}: {mp.nstr(tail / size, 3)}")
-    vo, to = all_values(x, m, ao, bo, ro, F.angular_o)
+    vo, to = all_values(x, m, ao, bo, ro, F.angular_o, density=density)
     as_, bs, rs = F.coefficients_s(x, m, terms=no)
-    vs, _ = all_values(x, m, as_, bs, rs, angular_for(no))
+    vs, _ = all_values(x, m, as_, bs, rs, angular_for(no), density=density)
     # the condition scale: sum over the arguments of |arg * d value / d arg|
     cond = {k: mp.mpf(0) for k in vo}
     perturb = [("x", 1 + H), ("x", 1 - H), ("re", 1 + H), ("re", 1 - H)]
@@ -200,7 +193,7 @@ def case(job):
         mm = mp.mpc(mp.mpf(mre) * (f if arg == "re" else 1), mp.mpf(mim) * (f if arg == "im" else 1))
         a_, b_, r_ = F.coefficients_s(xx, mm, dps=30, terms=no)
         with mp.workdps(30):
-            got[(arg, f)] = all_values(xx, mm, a_, b_, r_, F.angular_o, x_orders=x)[0]
+            got[(arg, f)] = all_values(xx, mm, a_, b_, r_, F.angular_o, x_orders=x, density=density)[0]
     with mp.workdps(30):
         for arg in ["x", "re", "im"]:
             if (arg, 1 + H) in got:
@@ -208,7 +201,7 @@ def case(job):
                     cond[k] += abs(got[(arg, 1 + H)][k] - got[(arg, 1 - H)][k]) / (2 * H)
         a_, b_, r_ = ao, bo, ro
         _, _, s_sca, t_sca = F.sums(x, a_, b_, r_)
-        for mu in MU_GRID:
+        for mu in dense_grid(MU_GRID, density):
             if mu == 0:
                 continue
             lo = mp.mpf(mu) * (1 - H)
@@ -222,7 +215,7 @@ def case(job):
     if s_diff > S_TOL:
         raise GenError(f"routes O and S differ at x={x} m={m}: {s_diff}")
     # route X (scipy, float64)
-    _, _, xv = F.x_values(x, m, MU_GRID)
+    _, _, xv = F.x_values(x, m, dense_grid(MU_GRID, density))
     ax, bx = F.coefficients_x(x, m)
     xvals = {}
     for k in vo:
@@ -248,7 +241,7 @@ def case(job):
                 vals[k] = mv[name]
             else:
                 vals[k] = None
-        for mu in MU_GRID:
+        for mu in dense_grid(MU_GRID, density):
             av = M.angle(T, x, a, b, mu, s_sca_t)
             for name in ANGLE:
                 vals[(name, None, None, mu)] = av[name]
@@ -323,9 +316,9 @@ def mie_rows(results):
     return by_type, worst
 
 
-def terms_rows():
+def terms_rows(density=1):
     rows = []
-    for x in dense_grid(X_GRID + X_BIG, DENSITY):
+    for x in dense_grid(X_GRID + X_BIG, density):
         v = mp.mpf(x) + 8 * mp.cbrt(mp.mpf(x)) + 3
         if abs(v - mp.nint(v)) < 1e-6 and x != 1.0:
             raise GenError(f"terms: x={x} is near an integer boundary")
@@ -335,12 +328,12 @@ def terms_rows():
     return rows + bad_rows("terms", xs_only=True) + bad_rows("work_len", xs_only=True)
 
 
-def rayleigh_rows():
+def rayleigh_rows(density=1):
     rows = []
     worst = {}
     xs = [f32(v) for v in [1e-6, 1e-3, 0.01, 0.1, 0.5, 1.0, 10.0]]
-    for x in dense_grid(xs, DENSITY):
-        for mre, mim in dense_grid(M_GRID + [(f32(0.0), f32(math.sqrt(2.0)))], DENSITY):
+    for x in dense_grid(xs, density):
+        for mre, mim in dense_grid(M_GRID + [(f32(0.0), f32(math.sqrt(2.0)))], density):
             m = complex(mre, mim)
             o = F.rayleigh(x, m)
             s = F.rayleigh_s(x, m)
@@ -387,7 +380,7 @@ def rayleigh_rows():
     return out, worst
 
 
-def physical_rows():
+def physical_rows(density=1):
     """size_parameter(radius, wavelength, n_medium), relative_index(m_re, m_im, n_medium),
     cross_section(q, radius)."""
     grid = {
@@ -415,7 +408,7 @@ def physical_rows():
     worst = {}
     for name in PHYSICAL:
         rows = []
-        for args in dense_grid(grid[name], DENSITY):
+        for args in dense_grid(grid[name], density):
             am = [mp.mpf(v) for v in args]
             o = exact[name](am)
             cond = mp.mpf(0)
@@ -541,29 +534,29 @@ def parse_args(argv=None):
 
 def main():
     args = parse_args()
-    init_density(args.density)
+    density = args.density
     mp.mp.dps = F.DPS
-    indices = dense_grid(M_GRID, DENSITY)
-    jobs = [(x, m) for x in dense_grid(X_GRID, DENSITY) for m in indices]
-    jobs += [(x, m) for x in dense_grid(X_BIG, DENSITY)
-             for m in dense_grid(BIG_CASES.get(x, [M_GRID[0]]), DENSITY)]
+    indices = dense_grid(M_GRID, density)
+    jobs = [(x, m, density) for x in dense_grid(X_GRID, density) for m in indices]
+    jobs += [(x, m, density) for x in dense_grid(X_BIG, density)
+             for m in dense_grid(BIG_CASES.get(x, [M_GRID[0]]), density)]
     jobs.sort(key=lambda j: -j[0])  # the large cases first
     try:
-        with multiprocessing.Pool(args.jobs, initializer=init_density, initargs=(DENSITY,)) as pool:
+        with multiprocessing.Pool(args.jobs) as pool:
             results = pool.map(case, jobs, chunksize=1)
     except GenError as e:
         print(f"gen_fixtures: {e}", file=sys.stderr)
         sys.exit(1)
-    results.sort(key=lambda r: (r[0][0], M_GRID.index(r[0][1]) if DENSITY == 1 else r[0][1]))
+    results.sort(key=lambda r: (r[0][0], M_GRID.index(r[0][1]) if density == 1 else r[0][1]))
     s_diff = max(r[2] for r in results)
     mie, worst = mie_rows(results)
-    ray, w2 = rayleigh_rows()
-    phys, w3 = physical_rows()
+    ray, w2 = rayleigh_rows(density)
+    phys, w3 = physical_rows(density)
     worst.update(w2)
     worst.update(w3)
     args.out.mkdir(parents=True, exist_ok=True)
     files = []
-    base = terms_rows()
+    base = terms_rows(density)
     for is32 in (False, True):
         rows = list(base)
         for name in COEF + SUMS + ANGLE:

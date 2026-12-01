@@ -8,6 +8,7 @@ fn density_grids_and_output_safeguards() {
     let script = r"
 import ast
 import math
+import itertools
 import pathlib
 import struct
 import argparse
@@ -17,7 +18,7 @@ names = {'dense_grid', 'density_orders', 'parse_args'}
 tree = ast.parse(source)
 helpers = ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[])
 assert len(helpers.body) == len(names), 'density helpers must exist'
-ns = dict(math=math, pathlib=pathlib, argparse=argparse,
+ns = dict(math=math, itertools=itertools, pathlib=pathlib, argparse=argparse,
           FIX=pathlib.Path('tests/fixtures').resolve(),
           f32=lambda x: struct.unpack('f', struct.pack('f', x))[0])
 exec(compile(helpers, '<density helpers>', 'exec'), ns)
@@ -74,7 +75,7 @@ for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .output()
-        .expect("python3 runs density checks");
+        .unwrap_or_else(|error| panic!("python3 failed: {error}"));
     assert!(
         output.status.success(),
         "{}",
