@@ -40,6 +40,14 @@ use crate::float::Float;
 /// of the scattering angle. `work` must contain at least
 /// `crate::coefficients::work_len(x)` complex elements.
 ///
+/// # Usage
+///
+/// Use for the Mueller element the intensity `(|S1|^2 + |S2|^2) / 2`; the other elements are [`mueller_s12`], [`mueller_s33`], [`mueller_s34`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
@@ -47,7 +55,7 @@ use crate::float::Float;
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
 ///
@@ -60,6 +68,13 @@ use crate::float::Float;
 /// ).unwrap();
 /// assert!(element.abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`mueller_s12`]: another Mueller element.
+/// - [`mueller_s33`]: another Mueller element.
+/// - [`mueller_s34`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 pub fn mueller_s11<T: Float>(
     x: T,
     m: Complex<T>,
@@ -76,6 +91,14 @@ pub fn mueller_s11<T: Float>(
 /// of the scattering angle. `work` must contain at least
 /// `crate::coefficients::work_len(x)` complex elements.
 ///
+/// # Usage
+///
+/// Use for the Mueller element the difference `(|S2|^2 - |S1|^2) / 2`; the other elements are [`mueller_s11`], [`mueller_s33`], [`mueller_s34`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
@@ -83,7 +106,7 @@ pub fn mueller_s11<T: Float>(
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
 ///
@@ -96,6 +119,13 @@ pub fn mueller_s11<T: Float>(
 /// ).unwrap();
 /// assert!(element.abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: another Mueller element.
+/// - [`mueller_s33`]: another Mueller element.
+/// - [`mueller_s34`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 pub fn mueller_s12<T: Float>(
     x: T,
     m: Complex<T>,
@@ -112,6 +142,14 @@ pub fn mueller_s12<T: Float>(
 /// of the scattering angle. `work` must contain at least
 /// `crate::coefficients::work_len(x)` complex elements.
 ///
+/// # Usage
+///
+/// Use for the Mueller element `Re(S2 S1*)`; the other elements are [`mueller_s11`], [`mueller_s12`], [`mueller_s34`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
@@ -119,7 +157,7 @@ pub fn mueller_s12<T: Float>(
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
 ///
@@ -132,6 +170,13 @@ pub fn mueller_s12<T: Float>(
 /// ).unwrap();
 /// assert!(element.abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: another Mueller element.
+/// - [`mueller_s12`]: another Mueller element.
+/// - [`mueller_s34`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 pub fn mueller_s33<T: Float>(
     x: T,
     m: Complex<T>,
@@ -148,6 +193,14 @@ pub fn mueller_s33<T: Float>(
 /// of the scattering angle. `work` must contain at least
 /// `crate::coefficients::work_len(x)` complex elements.
 ///
+/// # Usage
+///
+/// Use for the Mueller element `Im(S2 S1*)`; the other elements are [`mueller_s11`], [`mueller_s12`], [`mueller_s33`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
@@ -155,7 +208,7 @@ pub fn mueller_s33<T: Float>(
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
 ///
@@ -168,6 +221,13 @@ pub fn mueller_s33<T: Float>(
 /// ).unwrap();
 /// assert!(element.abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: another Mueller element.
+/// - [`mueller_s12`]: another Mueller element.
+/// - [`mueller_s33`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 pub fn mueller_s34<T: Float>(
     x: T,
     m: Complex<T>,
