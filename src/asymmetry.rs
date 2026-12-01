@@ -35,8 +35,13 @@
 //! q_pr      = T::TWO * (s_ext - T::TWO * g) / (x * x)
 //! ```
 //!
-//! This is `g = (4 / (x^2 q_sca)) sum [n (n + 2) / (n + 1) Re(a_n a*_(n+1) + b_n b*_(n+1))
-//! + (2n + 1) / (n (n + 1)) Re(a_n b*_n)]` and `q_pr = q_ext - g q_sca`.
+//! This is `g = (4 / (x^2 q_sca)) * S`, where `S` is that sum, and `q_pr = q_ext - g q_sca`.
+
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::complex::Complex;
 use crate::error::{Error, value};
