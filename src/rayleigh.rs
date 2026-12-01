@@ -119,3 +119,29 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     let abs = T::from_f64(4.0) * x * k.im;
     value(sca + abs)
 }
+
+/// Backscattering efficiency `4 x^4 |K|^2` in the Rayleigh limit.
+pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_m(m)?;
+    let m2 = m * m;
+    let k = Complex::new(m2.re - T::ONE, m2.im) / Complex::new(m2.re + T::TWO, m2.im);
+    let x2 = x * x;
+    value(T::from_f64(4.0) * x2 * x2 * k.norm_sqr())
+}
+
+/// Extinction efficiency through second order in `x` for a small sphere.
+pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_m(m)?;
+    let m2 = m * m;
+    let k = Complex::new(m2.re - T::ONE, m2.im) / Complex::new(m2.re + T::TWO, m2.im);
+    let m4 = m2 * m2;
+    let numerator = k * (m4 + m2.scale(T::from_f64(27.0)) + Complex::real(T::from_f64(38.0)));
+    let denominator = Complex::new(T::TWO * m2.re + T::from_f64(3.0), T::TWO * m2.im);
+    let correction = Complex::real(T::ONE)
+        + (numerator / denominator).scale((x * x) / T::from_f64(15.0));
+    let leading = (k * correction).im * (T::from_f64(4.0) * x);
+    let scattering = (k * k).re * (T::from_f64(8.0 / 3.0) * (x * x) * (x * x));
+    value(leading + scattering)
+}
