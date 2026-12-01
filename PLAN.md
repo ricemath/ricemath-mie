@@ -1,10 +1,8 @@
 # PLAN: ricemath-mie
 
-Status 2026-11-30: repository seeded (shared API: the float trait, the complex type, the error type and the
-input rules, the logarithmic derivative, `terms`, `work_len` and `coefficients` with tests; oracle and fixtures
-of every planned function; stubs and specs; gate). The rows below are drafted for the SkyBuild project of this
-repository; a row key is written here by its tail (the service adds the project prefix `MIE-`). Nothing is
-published. Plan source: the owner's `ricemathplan` directory (domains/wave-acoustics-optics.md row WAVE-4;
+Status 2026-12-01: all rows of release 0.1 are done; the owner publishes. Nothing is on crates.io yet
+(`publish = false`). A row key is written here by its tail (the service adds the project prefix `MIE-`).
+Plan source: the owner's `ricemathplan` directory (domains/wave-acoustics-optics.md row WAVE-4;
 08-owner-decisions.md; 14-citations-and-validation.md).
 
 ## Scope of release 0.1
