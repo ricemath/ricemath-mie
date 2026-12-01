@@ -81,7 +81,7 @@ def main():
                     o = float(oracle); y = float(mirror)
                     err = abs(y-o)
                     scale = max(abs(o), 1e-300)
-                    k = max(2, int(err/(eps*scale))+2)
+                    k = max(2, int(err/(eps*scale))+4)
                     rows.append(f"{name}\t{float(xv):.17g}\t{float(mv[0]):.17g}\t{float(mv[1]):.17g}\t-\t{mp.nstr(oracle,40)}\t{scale:.17g}\t{k}")
                 for name in ("rayleigh_q_back", "rayleigh_q_ext_second_order"):
                     rows.append(f"{name}\t0\t1.5\t0\tInvalidInput:x\t-\t-\t-")

@@ -193,8 +193,8 @@ pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, E
     let m4 = m2 * m2;
     let numerator = k * (m4 + m2.scale(T::from_f64(27.0)) + Complex::real(T::from_f64(38.0)));
     let denominator = Complex::new(T::TWO * m2.re + T::from_f64(3.0), T::TWO * m2.im);
-    let correction = Complex::real(T::ONE)
-        + (numerator / denominator).scale((x * x) / T::from_f64(15.0));
+    let correction =
+        Complex::real(T::ONE) + (numerator / denominator).scale((x * x) / T::from_f64(15.0));
     let leading = (k * correction).im * (T::from_f64(4.0) * x);
     let scattering = (k * k).re * (T::from_f64(8.0 / 3.0) * (x * x) * (x * x));
     value(leading + scattering)
