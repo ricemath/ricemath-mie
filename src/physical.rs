@@ -170,10 +170,32 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
 
 /// Recover radius `x * wavelength / (2 * pi * n_medium)`.
 ///
+/// # Usage
+///
+/// Use it to recover a sphere radius from its dimensionless size parameter `x`, vacuum
+/// `wavelength` and medium refractive index `n_medium`. All inputs must be finite and greater
+/// than 0. The result uses the length unit of `wavelength`. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for the first nonpositive or nonfinite argument, and `NoValue` if the
 /// result is not finite in `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{radius_from_size_parameter, size_parameter};
+///
+/// let x = size_parameter(0.5_f64, 0.7, 1.33)?;
+/// let radius = radius_from_size_parameter(x, 0.7, 1.33)?;
+/// assert!((radius - 0.5).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`size_parameter`]: compute `x` from the radius.
+/// - [`wavelength_from_size_parameter`]: recover the vacuum wavelength instead.
 pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_positive("wavelength", wavelength)?;
@@ -183,10 +205,32 @@ pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) ->
 
 /// Recover vacuum wavelength `2 * pi * radius * n_medium / x`.
 ///
+/// # Usage
+///
+/// Use it to recover the vacuum wavelength from a dimensionless size parameter `x`, sphere
+/// `radius` and medium refractive index `n_medium`. All inputs must be finite and greater
+/// than 0. The result uses the length unit of `radius`. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` for the first nonpositive or nonfinite argument, and `NoValue` if the
 /// result is not finite in `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{size_parameter, wavelength_from_size_parameter};
+///
+/// let x = size_parameter(0.5_f64, 0.7, 1.33)?;
+/// let wavelength = wavelength_from_size_parameter(x, 0.5, 1.33)?;
+/// assert!((wavelength - 0.7).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`size_parameter`]: compute `x` from the vacuum wavelength.
+/// - [`radius_from_size_parameter`]: recover the sphere radius instead.
 pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_positive("radius", radius)?;
@@ -196,10 +240,32 @@ pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) ->
 
 /// Recover efficiency `c / (pi * radius^2)`.
 ///
+/// # Usage
+///
+/// Use it to turn an extinction, scattering or absorption cross section `c` into a
+/// dimensionless efficiency. Give `c` in the length unit of `radius` squared. `c` must be
+/// finite and at least 0; `radius` must be finite and greater than 0. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` when `c` is negative or nonfinite, or `radius` is nonpositive or
 /// nonfinite. Returns `NoValue` if the result is not finite in `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{cross_section, efficiency_from_cross_section};
+///
+/// let area = cross_section(2.0_f64, 0.5)?;
+/// let q = efficiency_from_cross_section(area, 0.5)?;
+/// assert!((q - 2.0).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`cross_section`]: convert an efficiency to an area.
+/// - [`mass_extinction_coefficient`]: convert extinction efficiency to area per mass.
 pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Error> {
     check_non_negative("c", c)?;
     check_positive("radius", radius)?;
@@ -208,10 +274,35 @@ pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Err
 
 /// Mass extinction coefficient in inverse density-length units of the caller.
 ///
+/// # Usage
+///
+/// Use it to divide the extinction cross section of a homogeneous sphere by its mass:
+/// `3 * q_ext / (4 * density * radius)`. `q_ext` is a dimensionless efficiency, finite and
+/// at least 0. `radius` and the particle mass `density` must be finite and greater than 0.
+/// Use consistent units: radius in metres and density in kilograms per cubic metre give
+/// square metres per kilogram. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` when `q_ext` is negative or nonfinite, or `radius` or `density` is
 /// nonpositive or nonfinite. Returns `NoValue` if the result is not finite in `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::mass_extinction_coefficient;
+///
+/// // Extinction efficiency 2, radius 1 micrometre, density 1500 kg/m^3.
+/// let coefficient = mass_extinction_coefficient(2.0_f64, 1.0e-6, 1500.0)?;
+/// assert!((coefficient - 1000.0).abs() <= 4.0 * f64::EPSILON * 1000.0);
+/// assert_eq!(mass_extinction_coefficient(0.0_f64, 1.0e-6, 1500.0)?, 0.0);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`crate::q_ext`]: compute the extinction efficiency.
+/// - [`cross_section`]: convert an efficiency to an area.
 pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) -> Result<T, Error> {
     check_non_negative("q_ext", q_ext)?;
     check_positive("radius", radius)?;
