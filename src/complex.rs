@@ -108,11 +108,42 @@ impl<T: Float> Complex<T> {
     }
 
     /// The modulus `|z|`, computed with `hypot`.
+    ///
+    /// # Usage
+    ///
+    /// Use for the modulus; `hypot` does not overflow on the squares of the parts.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, -4.0).abs(), 5.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::norm_sqr`]: the squared modulus.
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The product with a real number: `(re s, im s)`.
+    ///
+    /// # Usage
+    ///
+    /// Use to multiply both parts by the real number `s`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// let z = Complex::new(3.0_f64, -4.0);
+    /// assert_eq!(z.scale(2.0), Complex::new(6.0, -8.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::real`]: a real number as a complex value.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -122,6 +153,22 @@ impl<T: Float> Complex<T> {
     }
 
     /// True when both parts are finite.
+    ///
+    /// # Usage
+    ///
+    /// Use to reject a value with a NaN or infinite part.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// assert!(Complex::new(1.0_f64, 0.0).is_finite());
+    /// assert!(!Complex::new(f64::NAN, 0.0).is_finite());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::abs`]: the modulus, which can overflow for finite parts.
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }
