@@ -121,7 +121,6 @@ pub fn coefficients<T: Float>(
 /// Checks `x`, `m` and the work slice (name `"work"`, at least `work_len(x)` elements, in
 /// this order), and writes `a_n` to `work[n - 1]` and `b_n` to `work[n_max + n - 1]`.
 /// Returns `n_max`. The function rows of `PLAN.md` call it.
-#[allow(dead_code)] // The function rows of PLAN.md call it.
 pub(crate) fn fill_work<T: Float>(
     x: T,
     m: Complex<T>,

@@ -30,6 +30,7 @@
 //! assert!((q - 0.215_097_596_042_885_3).abs() < 1e-13);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
 
 mod bessel;
 mod complex;

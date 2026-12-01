@@ -87,7 +87,6 @@ pub(crate) fn check_m<T: Float>(m: Complex<T>) -> Result<(), Error> {
 }
 
 /// Checks the cosine of a scattering angle: finite and between -1 and 1 (name `"mu"`).
-#[allow(dead_code)] // The amplitude, Mueller and phase rows of PLAN.md call it.
 pub(crate) fn check_mu<T: Float>(mu: T) -> Result<(), Error> {
     if mu.is_finite() && mu >= -T::ONE && mu <= T::ONE {
         Ok(())
@@ -97,7 +96,12 @@ pub(crate) fn check_mu<T: Float>(mu: T) -> Result<(), Error> {
 }
 
 /// Checks that `v` is finite and greater than 0.
-#[allow(dead_code)] // The physical row of PLAN.md calls it.
+///
+/// The physical row of `PLAN.md` calls it.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
+)]
 pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v > T::ZERO {
         Ok(())
@@ -107,7 +111,12 @@ pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), E
 }
 
 /// Checks that `v` is finite and at least 0.
-#[allow(dead_code)] // The physical row of PLAN.md calls it.
+///
+/// The physical row of `PLAN.md` calls it.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
+)]
 pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v >= T::ZERO {
         Ok(())
@@ -129,7 +138,6 @@ pub(crate) fn check_len(name: &'static str, len: usize, need: usize) -> Result<(
 }
 
 /// Returns `v` when it is finite, else [`Error::NoValue`].
-#[allow(dead_code)] // The function rows of PLAN.md call it.
 pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
     if v.is_finite() {
         Ok(v)
@@ -141,7 +149,6 @@ pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
 }
 
 /// Returns `v` when both parts are finite, else [`Error::NoValue`].
-#[allow(dead_code)] // The function rows of PLAN.md call it.
 pub(crate) fn complex_value<T: Float>(v: Complex<T>) -> Result<Complex<T>, Error> {
     if v.is_finite() {
         Ok(v)
