@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: asymmetry
+module: asymmetry
+status: planned
+row: ASYMMETRY-AND-RADIATION-PRESSURE
+functions: [asymmetry, q_pr]
+signatures: |
+  pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the asymmetry parameter g = <cos theta> and the radiation pressure efficiency Q_pr = Q_ext - g Q_sca"
+fixture: values.tsv asymmetry
+formula: "g = (4/(x^2 Q_sca)) sum [n(n+2)/(n+1) Re(a_n a*_(n+1) + b_n b*_(n+1)) + (2n+1)/(n(n+1)) Re(a_n b*_n)]; Q_pr = Q_ext - g Q_sca"
+range_note: "x, m and the work slice in this order: x finite in [2^-20, 1e4] (else InvalidInput x); m with both parts finite and at least 0 and 0 < |m| <= 1000 (else InvalidInput m); work at least work_len(x) elements (else InvalidInput work); NoValue when a result is not finite; fixtures: 115 cases (x, m)"
+citations:
+  - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the source that the plan row WAVE-4 names; the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+    locator: "missing"
+    read: none
+  - source: "miepython (MIT), named by the plan row WAVE-4; not installed, no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "scipy.special.spherical_jn and spherical_yn (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits (route O: mpmath.besselj and bessely of half-integer order and the series; route S: the downward recurrence of D_n and the upward recurrences, must agree to 1e-40 of the scale), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput with its name)"
+    test: tests/asymmetry.rs
+  - route: X
+    what: "scipy.special spherical Bessel functions and the series in numpy float64, the x_re and x_im columns; check as in the fixture header"
+    test: tests/asymmetry.rs
+  - route: P
+    what: "-1 <= g <= 1; g tends to 0 for a small sphere; g of a large transparent sphere is between 0.5 and 1; Q_pr = Q_ext - g Q_sca with the fixture values of q_ext and q_sca"
+    test: tests/asymmetry.rs
+types: [f32, f64]

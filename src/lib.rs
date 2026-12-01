@@ -1,0 +1,66 @@
+//! Mie scattering of light by a homogeneous sphere, for `f32` and `f64`.
+//!
+//! The size parameter `x = 2 pi r n_medium / wavelength` and the refractive index of the
+//! sphere relative to the medium, `m` (a [`Complex`]; `m.im >= 0` for an absorbing sphere),
+//! give the Mie coefficients `a_n` and `b_n`, and from them the efficiencies, the asymmetry
+//! parameter, the amplitude functions `S1` and `S2`, the phase function and the elements of
+//! the Mueller matrix. The functions are generic over the sealed trait [`Float`] and return
+//! a value or an [`Error`].
+//!
+//! The crate allocates nothing: a function of the series takes a work slice of
+//! [`coefficients::work_len`] complex values from the caller. The size parameter must be in
+//! `[2^-20, 1e4]` and the modulus of `m` at most 1000.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the module [`coefficients`](mod@coefficients) is written. Each other function module holds the
+//! description of the functions that a row writes; functions are called by their module
+//! path, for example `ricemath_mie::coefficients::coefficients`.
+//!
+//! The crate is `no_std` without the default feature `std`. All transcendental math goes
+//! through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_mie::{Complex, coefficients, terms};
+//! let (x, m) = (1.0_f64, Complex::new(1.5, 0.0));
+//! let n = terms(x).unwrap();
+//! let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
+//! coefficients(x, m, &mut a, &mut b).unwrap();
+//! // The extinction efficiency (2 / x^2) sum (2n + 1) Re(a_n + b_n) of a glass sphere at x = 1.
+//! let q: f64 = (0..n).map(|k| (2 * k + 3) as f64 * (a[k].re + b[k].re)).sum::<f64>() * 2.0;
+//! assert!((q - 0.215_097_596_042_885_3).abs() < 1e-13);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+
+mod bessel;
+mod complex;
+mod error;
+mod float;
+
+pub mod amplitude;
+pub mod asymmetry;
+pub mod backscatter;
+pub mod coefficients;
+pub mod efficiency;
+pub mod mueller;
+pub mod phase;
+pub mod physical;
+pub mod rayleigh;
+
+pub use complex::Complex;
+pub use error::{Error, MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
+pub use float::Float;
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use coefficients::{coefficients, terms, work_len};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert!(!super::VERSION.is_empty());
+    }
+}

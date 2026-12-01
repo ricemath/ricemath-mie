@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rayleigh
+module: rayleigh
+status: planned
+row: RAYLEIGH-SMALL-SPHERE-LIMIT
+functions: [rayleigh_q_sca, rayleigh_q_abs, rayleigh_q_ext]
+signatures: |
+  pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+  pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+  pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+summary: "the scattering, absorption and extinction efficiencies of a small sphere in the Rayleigh (dipole) limit"
+fixture: values.tsv rayleigh_q_sca
+formula: "K = (m^2 - 1)/(m^2 + 2); Q_sca = (8/3) x^4 |K|^2; Q_abs = 4 x Im(K); Q_ext = Q_sca + Q_abs"
+range_note: "x finite and > 0 (InvalidInput x); m as for the Mie functions (InvalidInput m); NoValue when a result is not finite (m^2 + 2 = 0); fixtures: 7 size parameters from 1e-6 to 10, 10 indices"
+citations:
+  - source: "The Rayleigh (dipole) limit of a small sphere, as the textbooks give it; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the formula); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits (route S: K = 1 - 3/(m^2 + 2)), values.tsv and its _f32 twin; the bound and the scale of the fixture header"
+    test: tests/rayleigh.rs
+  - route: X
+    what: "numpy float64 of the formula, the x_re column"
+    test: tests/rayleigh.rs
+  - route: P
+    what: "Q_abs = 0 for a real index; the Mie efficiencies of the fixtures at x = 1e-6 agree with these within a relative O(x^2)"
+    test: tests/rayleigh.rs
+types: [f32, f64]
