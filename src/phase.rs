@@ -177,13 +177,16 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
             reason: "must be finite and between 0 and 1",
         });
     }
-    let v = T::TWO * u - T::ONE;
-    if g.abs() < T::from_f64(0.001) {
-        return value(v + T::from_f64(1.5) * g * (T::ONE - v * v));
+    if u == T::ZERO {
+        return Ok(-T::ONE);
     }
+    if u == T::ONE {
+        return Ok(T::ONE);
+    }
+    let v = T::TWO * u - T::ONE;
     let g2 = g * g;
-    let ratio = (T::ONE - g2) / (T::ONE - g + T::TWO * g * u);
-    value((T::ONE + g2 - ratio * ratio) / (T::TWO * g))
+    let numerator = v + g * (T::from_f64(3.0) + v * v - g2 * (T::ONE - v * v) + T::TWO * g * v) * T::HALF;
+    value(numerator / ((T::ONE + g * v) * (T::ONE + g * v)))
 }
 
 /// The normalized Rayleigh phase function.
