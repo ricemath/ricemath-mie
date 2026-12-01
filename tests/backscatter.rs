@@ -64,8 +64,7 @@ fn back_direction_matches_fixture_amplitude() {
     let t = common::Table::read_file("values.tsv");
     let mut checked = 0;
     for row in &t.rows {
-        if row[t.col("function")] != "amplitude_s1"
-            || common::opt(&row[t.col("a4")]) != Some(-1.0)
+        if row[t.col("function")] != "amplitude_s1" || common::opt(&row[t.col("a4")]) != Some(-1.0)
         {
             continue;
         }

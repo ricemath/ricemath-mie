@@ -1,8 +1,7 @@
 //! The backscattering efficiency of a sphere.
 //!
-//! Status: planned. Row `BACKSCATTERING-EFFICIENCY` writes this module and its test file
+//! Status: implemented. Row `BACKSCATTERING-EFFICIENCY` writes this module and its test file
 //! `tests/backscatter.rs`, and sets `status: implemented` in `spec/backscatter.yaml`.
-//! Nothing else is in this file yet.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -31,3 +30,43 @@
 //!     back = back + (a_n - b_n).scale(c * sign)
 //! q_back = back.norm_sqr() / (x * x)
 //! ```
+
+use crate::complex::Complex;
+use crate::error::Error;
+use crate::float::Float;
+
+/// The backscattering efficiency of a homogeneous sphere:
+/// `q_back = |sum (2n + 1) (-1)^n (a_n - b_n)|^2 / x^2`.
+///
+/// This is `4 pi` times the differential scattering cross section at 180 degrees,
+/// divided by the geometric cross section. `x` is the size parameter and `m` the
+/// refractive index relative to the medium. The caller supplies at least
+/// [`crate::coefficients::work_len`]`(x)` complex elements; their contents are overwritten.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`),
+/// `"m"` (a part not finite or below zero, or a modulus outside `(0, 1000]`),
+/// or `"work"` (shorter than `work_len(x)`), checked in this order.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); ricemath_mie::coefficients::work_len(x).unwrap()];
+/// let q = ricemath_mie::backscatter::q_back(x, Complex::real(1.5), &mut work).unwrap();
+/// // A small dielectric sphere has a positive efficiency below 1e-12.
+/// assert!(q > 0.0 && q < 1e-12);
+/// ```
+pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    let n_max = crate::coefficients::fill_work(x, m, work)?;
+    let mut back = Complex::real(T::ZERO);
+    for n in 1..=n_max {
+        let c = T::from_f64((2 * n + 1) as f64);
+        let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+        back = back + (work[n - 1] - work[n_max + n - 1]).scale(c * sign);
+    }
+    crate::error::value(back.norm_sqr() / (x * x))
+}
