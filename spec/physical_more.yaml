@@ -1,0 +1,29 @@
+name: physical_more
+module: physical
+status: implemented
+row: MIE-PHYSICAL-INVERSE-AND-MASS-HELPERS
+functions: [radius_from_size_parameter, wavelength_from_size_parameter, efficiency_from_cross_section, mass_extinction_coefficient]
+signatures: |
+  pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) -> Result<T, Error>
+  pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) -> Result<T, Error>
+  pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Error>
+  pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) -> Result<T, Error>
+summary: "inverse size parameter helpers, efficiency from cross section, and mass extinction coefficient"
+fixture: ../data/physical_more.tsv radius_from_size_parameter
+formula: "r = x lambda / (2 pi n_medium); lambda = 2 pi r n_medium / x; q = c / (pi r^2); kappa = 3 q_ext / (4 density r)"
+range_note: "positive finite inputs except c and q_ext which are finite and nonnegative; InvalidInput reports the first argument name; NoValue for nonfinite results"
+citations:
+  - source: "The physical definitions in the work packet; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; generated value rows in tests/data/physical_more.tsv and its f32 twin"
+    test: tests/physical_more.rs
+  - route: X
+    what: "numpy float64 mirror values and bound k eps scale"
+    test: tests/physical_more.rs
+  - route: P
+    what: "size and wavelength round trips, cross section inversion, inverse radius scaling of mass extinction"
+    test: tests/physical_more.rs
+types: [f32, f64]
