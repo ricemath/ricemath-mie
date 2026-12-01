@@ -2,8 +2,8 @@
 import argparse
 import datetime
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import mpmath as mp
 import numpy as np
