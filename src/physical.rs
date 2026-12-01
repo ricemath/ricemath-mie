@@ -167,3 +167,54 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
     value(q * T::PI * radius * radius)
 }
+
+/// Recover radius `x * wavelength / (2 * pi * n_medium)`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for the first nonpositive or nonfinite argument, and `NoValue` if the
+/// result is not finite in `T`.
+pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("n_medium", n_medium)?;
+    value(x * wavelength / (T::TWO * T::PI * n_medium))
+}
+
+/// Recover vacuum wavelength `2 * pi * radius * n_medium / x`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for the first nonpositive or nonfinite argument, and `NoValue` if the
+/// result is not finite in `T`.
+pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) -> Result<T, Error> {
+    check_positive("x", x)?;
+    check_positive("radius", radius)?;
+    check_positive("n_medium", n_medium)?;
+    value(T::TWO * T::PI * radius * n_medium / x)
+}
+
+/// Recover efficiency `c / (pi * radius^2)`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` when `c` is negative or nonfinite, or `radius` is nonpositive or
+/// nonfinite. Returns `NoValue` if the result is not finite in `T`.
+pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Error> {
+    check_non_negative("c", c)?;
+    check_positive("radius", radius)?;
+    value(c / (T::PI * radius * radius))
+}
+
+/// Mass extinction coefficient in inverse density-length units of the caller.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` when `q_ext` is negative or nonfinite, or `radius` or `density` is
+/// nonpositive or nonfinite. Returns `NoValue` if the result is not finite in `T`.
+pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) -> Result<T, Error> {
+    check_non_negative("q_ext", q_ext)?;
+    check_positive("radius", radius)?;
+    check_positive("density", density)?;
+    value(T::from_f64(3.0) * q_ext / (T::from_f64(4.0) * density * radius))
+}
