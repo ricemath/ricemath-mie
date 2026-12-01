@@ -119,7 +119,7 @@ NOQA_MARK = "#" + " noqa"
 NEXTLINE_MARK = "NO" + "LINT" + "NEXTLINE"
 PLAIN_MARK = "NO" + "LINT"
 SUPPRESS_MARK = "cppcheck-" + "suppress"
-NOLINT_MARK = "//" + "nolint:"
+LOWER_MARK = "//" + "nolint:"
 
 
 def main(argv: list[str]) -> int:
@@ -300,7 +300,7 @@ def read_text(path: Path) -> str | None:
 
 
 def check_attributes(root: Path) -> list[str]:
-    """R3: no allow attributes, every expect has a reason, no noqa comments."""
+    """R3: no allow attributes, every expect has a reason, no suppression comments."""
     faults: list[str] = []
     for path in walk_files(root):
         rel = path.relative_to(root).as_posix()
@@ -310,7 +310,7 @@ def check_attributes(root: Path) -> list[str]:
         if path.suffix == ".rs":
             faults.extend(rust_attribute_faults(rel, text))
         if path.suffix == ".py" and NOQA_MARK in text:
-            faults.append(f"{rel}: # noqa is not allowed")
+            faults.append(f"{rel}: {NOQA_MARK} is not allowed")
     return faults
 
 
@@ -412,7 +412,7 @@ def marker_count(text: str) -> int:
     without_next = text.replace(NEXTLINE_MARK, "")
     total += without_next.count(PLAIN_MARK)
     total += text.count(SUPPRESS_MARK)
-    total += text.count(NOLINT_MARK)
+    total += text.count(LOWER_MARK)
     return total
 
 

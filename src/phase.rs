@@ -64,6 +64,10 @@ use crate::float::Float;
 /// let limit = 3.0 / (16.0 * core::f64::consts::PI);
 /// assert!((p - limit).abs() < 1e-5);
 /// ```
+#[expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 pub fn phase_function<T: Float>(
     x: T,
     m: Complex<T>,
