@@ -27,7 +27,9 @@ step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 step "lint standard v1"
-python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test
+# Two lines: in an `a && b` list `set -e` ignores a failure of `a`.
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
 
 step "C lint v1"
 C_INC="-I capi/include"

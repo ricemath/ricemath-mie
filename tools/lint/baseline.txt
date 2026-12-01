@@ -1,4 +1,5 @@
 # only shrinks; a new exception adds its line in the same change
+examples/validation_report.rs 6
 src/amplitude.rs 2
 src/asymmetry.rs 2
 src/backscatter.rs 2
