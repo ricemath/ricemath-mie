@@ -50,17 +50,28 @@ fn n_max<T: Float>(x: T) -> usize {
 /// fixtures measured that the terms after `n_max` change no function by more than about
 /// `1e-18` of its value for `x <= 1e4` (`PLAN.md`, design point C6).
 ///
+/// # Usage
+///
+/// Use to size buffers or to learn the number of series terms `n_max`; use [`work_len`] for the `work` slice length.
+/// `x` is the size parameter, finite, in `[2^-20, 1e4]`.
+/// The rule is `floor(x + 8 x^(1/3) + 3)`, computed in `f64` for both float types.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"x"` when `x` is not finite or outside `[2^-20, 1e4]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::coefficients::terms;
 /// assert_eq!(terms(1.0_f64), Ok(12));
 /// assert_eq!(terms(1e4_f32), Ok(10175));
 /// ```
+///
+/// # See also
+///
+/// - [`work_len`]: the work slice length, `2 * terms(x)`.
+/// - [`coefficients`]: the function that fills `n_max` coefficients.
 pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
     check_x(x)?;
     Ok(n_max(x))
@@ -69,11 +80,17 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 /// The length of the work slice that the functions of the series need at the size
 /// parameter `x`: `2 * terms(x)` complex values.
 ///
+/// # Usage
+///
+/// Use to allocate the `work` slice that the efficiency, amplitude and Mueller functions need; use [`terms`] for the term count.
+/// `x` is the size parameter, finite, in `[2^-20, 1e4]`.
+/// Common mistake: a `work` slice sized for a smaller `x`; the callee returns `InvalidInput` for `"work"`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"x"` as [`terms`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::coefficients::work_len;
@@ -81,6 +98,11 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 /// let work = vec![Complex::<f64>::default(); work_len(2.0_f64).unwrap()];
 /// assert_eq!(work.len(), 30);
 /// ```
+///
+/// # See also
+///
+/// - [`terms`]: the number of terms; `work_len` is twice that.
+/// - [`coefficients`]: needs two slices of `terms(x)` each.
 pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
     Ok(2 * terms(x)?)
 }
@@ -92,13 +114,20 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// writes `a_n` to `a[n - 1]` and `b_n` to `b[n - 1]` and returns `n_max = terms(x)`; the
 /// elements after `n_max` are not changed. Method: the module doc.
 ///
+/// # Usage
+///
+/// Use to read the Mie coefficients `a_n`, `b_n` yourself; use [`q_ext`](crate::efficiency::q_ext) and the other functions when you need a result.
+/// `x` is the size parameter in `[2^-20, 1e4]`; `m` is the relative index with parts at least 0 and `0 < |m| <= 1000`.
+/// `a` and `b` need at least [`terms`]`(x)` elements each; this is not `work_len(x)`.
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"` (a part that
 /// is not finite or below 0, a modulus of 0 or above 1000), `"a"` or `"b"` (shorter than
 /// `terms(x)`), in this order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_mie::coefficients::{coefficients, terms};
@@ -111,6 +140,12 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// // A sphere that does not absorb: Re(a_n) = |a_n|^2.
 /// assert!((a[0].re - a[0].norm_sqr()).abs() < 1e-17);
 /// ```
+///
+/// # See also
+///
+/// - [`terms`]: the length each slice needs.
+/// - [`work_len`]: the combined length for the other functions.
+/// - [`q_ext`](crate::efficiency::q_ext): a sum over these coefficients.
 pub fn coefficients<T: Float>(
     x: T,
     m: Complex<T>,
