@@ -11,9 +11,9 @@ signatures: |
   pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
   pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
   pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
-summary: "the phase function (its integral over 4 pi steradians is 1) and the degree of linear polarization -S12/S11 at mu = cos(theta)"
+summary: "Mie phase and polarization, plus normalized Henyey-Greenstein and Rayleigh phase functions and inverse-CDF samples"
 fixture: values.tsv phase_function
-formula: "p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)"
+formula: "Mie p(mu) = (|S1|^2 + |S2|^2) / (4 pi sum (2n+1)(|a_n|^2 + |b_n|^2)); P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2). HG p = (1-g^2)/(4 pi d^(3/2)); HG sample uses the closed form. Rayleigh p = 3(1+mu^2)/(16 pi); sample solves mu^3+3mu=4(2u-1)."
 range_note: "x, m, mu and the work slice in this order: x finite in [2^-20, 1e4]; m with both parts finite and at least 0 and 0 < |m| <= 1000; mu finite in [-1, 1]; work at least work_len(x) elements (InvalidInput with the name of the argument); fixtures: 6 angles per case"
 citations:
   - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
@@ -38,4 +38,13 @@ validation:
   - route: P
     what: "the integral of p over the sphere is 1 (Gauss-Legendre in mu on a small sphere); the integral of mu p is the asymmetry parameter; P = 0 at mu = 1 and -1; -1 <= P <= 1; the Rayleigh limit P = (1 - mu^2)/(1 + mu^2) for a small sphere"
     test: tests/phase.rs
+  - route: O
+    what: "mpmath at 60 digits for closed-form phase rows and independently integrated inverse CDFs"
+    test: tests/phase_sampling.rs
+  - route: X
+    what: "numpy float64 evaluation of the textbook forms"
+    test: tests/phase_sampling.rs
+  - route: P
+    what: "normalization, mean cosine and monotonic inverse samples"
+    test: tests/phase_sampling.rs
 types: [f32, f64]
