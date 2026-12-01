@@ -152,10 +152,36 @@ pub fn linear_polarization<T: Float>(
 ///
 /// `g` must be finite and strictly between -1 and 1; `mu` must be finite in [-1, 1].
 ///
+/// # Usage
+///
+/// Use it as a simple model of the angular density of scattered light when you know only the mean
+/// cosine `g` of the scattering angle. `g` is in the open interval (-1, 1); `g = 0` is isotropic.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]`, not an angle. The density integrates
+/// to 1 over the sphere. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `g` or `mu`, or [`Error::NoValue`]
 /// if the computed density is not finite.
+///
+/// # Examples
+///
+/// With `g = 0` the density is isotropic: `1 / (4 pi)`.
+///
+/// ```
+/// use ricemath_mie::phase::henyey_greenstein_phase;
+///
+/// let p = henyey_greenstein_phase(0.0_f64, 0.3)?;
+/// let isotropic = 1.0 / (4.0 * core::f64::consts::PI);
+/// assert!((p - isotropic).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`henyey_greenstein_sample`]: draw `mu` from this density.
+/// - [`rayleigh_phase`]: the density for a small sphere.
+/// - [`phase_function`]: the density for a Mie sphere.
 pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -170,10 +196,34 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 
 /// Inverse-CDF sample of `mu` for the normalized Henyey-Greenstein phase function.
 ///
+/// # Usage
+///
+/// Use it in a Monte Carlo code to turn a uniform random number `u` in `[0, 1]` into a scattering
+/// cosine `mu` in `[-1, 1]` with the density of [`henyey_greenstein_phase`]. `g` is in the open
+/// interval (-1, 1). The function draws no random number; you give `u`. `u = 0` gives -1 and
+/// `u = 1` gives 1. Supports `f32` and `f64`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `g` or `u`, or [`Error::NoValue`]
 /// if the computed sample is not finite.
+///
+/// # Examples
+///
+/// With `g = 0` the sample is uniform: `mu = 2u - 1`.
+///
+/// ```
+/// use ricemath_mie::phase::henyey_greenstein_sample;
+///
+/// let mu = henyey_greenstein_sample(0.0_f64, 0.75)?;
+/// assert_eq!(mu, 0.5);
+/// # Ok::<(), ricemath_mie::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`henyey_greenstein_phase`]: the density that this function samples.
+/// - [`rayleigh_phase_sample`]: the sample for a small sphere.
 pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
