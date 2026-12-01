@@ -1,77 +1,128 @@
 # ricemath-mie
 
-Mie scattering of light by a homogeneous sphere in Rust for `f32` and `f64`: the Mie coefficients `a_n` and
-`b_n`, the extinction, scattering, absorption and backscattering efficiencies, the asymmetry parameter and
-the radiation pressure efficiency, the amplitude functions `S1` and `S2`, the elements of the Mueller
-matrix, the phase function and the degree of linear polarization, the small-sphere (Rayleigh) limit, and
-helpers from physical units. `no_std`, no allocation (the caller gives a work slice), no unsafe code,
-results bit-identical on every platform (all transcendental math through `libm`).
+Compute Mie scattering by a homogeneous sphere in Rust: dimensionless efficiencies, scattering amplitudes, and Rayleigh limits for engineers and scientists.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-Release 0.1 is ready for the owner. Nothing is on crates.io yet. The crate keeps `publish = false`; the
-owner does the first publish (`docs/release-checklist-0.1.md`).
+- [Compute extinction, scattering, absorption, and backscattering efficiencies](docs/guide/mie-scattering-efficiencies.md).
+- [Compute asymmetry and radiation pressure efficiency](docs/guide/asymmetry-and-radiation-pressure.md).
+- [Compute Mie coefficients and size work slices](docs/guide/mie-coefficients-and-work-slices.md).
+- [Compute amplitude functions S1 and S2 at a scattering angle](docs/guide/scattering-amplitudes.md).
+- [Compute Mueller matrix elements](docs/guide/mueller-matrix-elements.md).
+- [Compute the phase function and linear polarization](docs/guide/phase-function-and-polarization.md).
+- [Compute small-sphere efficiencies in the Rayleigh dipole limit](docs/guide/rayleigh-small-sphere-efficiencies.md).
+- [Convert radius, wavelength, and refractive index to Mie inputs and cross sections](docs/guide/size-parameter-relative-index-and-cross-section.md).
 
-Every function is checked against an mpmath oracle at 50 digits (two independent calculations that must
-agree), against scipy and numpy in float64, and by properties (the energy identity of the coefficients for
-a sphere that does not absorb, the small-sphere limit, the optical theorem). Each tolerance is measured for
-the stated method and is tight enough that the textbook upward recurrence fails for a small sphere. There
-is no comparison with another Mie package yet.
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
 
-```rust
-use ricemath_mie::{Complex, coefficients, terms};
+## Install and compute extinction
 
-let (x, m) = (1.0_f64, Complex::new(1.5, 0.0)); // size parameter, relative refractive index
-let n = terms(x).unwrap(); // 12
-let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
-coefficients(x, m, &mut a, &mut b).unwrap();
+The package name is `ricemath-mie`; the Rust crate name is `ricemath_mie`.
+Release 0.1.0 is not published on crates.io yet. For a local checkout, add this dependency
+and replace the path with the checkout location:
+
+```toml
+[dependencies]
+ricemath-mie = { path = "../ricemath-mie" }
 ```
 
-The size parameter is `x = 2 pi r n_medium / wavelength` in `[2^-20, 1e4]`; the index `m` of the sphere
-relative to the medium has `m.im >= 0` for an absorbing sphere (time factor `exp(-i omega t)`) and a
-modulus of at most 1000. Angles are given as `mu = cos(theta)`.
-
-## Functions
-
-One row for each public function. "What it gives" is taken from the spec field `summary`. "Stated range"
-is the short form of the spec field `range_note`. The last two columns are the largest route O error of
-`f64` and `f32` (`worst` in `docs/validation-report.json`), in units of `eps * scale`.
-
-| Function | What it gives | Stated range | Route O f64 | Route O f32 |
-|---|---|---|---|---|
-| `terms` | the number of terms `n_max` of the Mie series | `x` finite in `[2^-20, 1e4]` | `0.000e0` | `0.000e0` |
-| `work_len` | the length `2 n_max` of the work slice | `x` finite in `[2^-20, 1e4]` | `0.000e0` | `0.000e0` |
-| `coefficients` | the Mie coefficients `a_n` and `b_n` of a homogeneous sphere, `n = 1..n_max`, written to the caller's slices | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `a` and `b` at least `terms(x)` | `2.590e0` | `1.967e0` |
-| `q_ext` | the extinction efficiency `Q_ext` (cross section over `pi r^2`) | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `work` at least `work_len(x)` | `2.549e0` | `3.597e0` |
-| `q_sca` | the scattering efficiency `Q_sca` (cross section over `pi r^2`) | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `work` at least `work_len(x)` | `1.831e0` | `1.431e0` |
-| `q_abs` | the absorption efficiency `Q_abs` (cross section over `pi r^2`) | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `work` at least `work_len(x)` | `1.464e0` | `1.144e0` |
-| `asymmetry` | the asymmetry parameter g = &lt;cos theta&gt; | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `work` at least `work_len(x)` | `1.574e0` | `1.166e0` |
-| `q_pr` | the radiation pressure efficiency `Q_pr = Q_ext - g Q_sca` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `work` at least `work_len(x)` | `1.208e0` | `1.368e0` |
-| `q_back` | the backscattering efficiency `Q_back` (`4 pi` times the differential cross section at 180 degrees, over `pi r^2`) | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `work` at least `work_len(x)` | `7.057e-1` | `7.653e-1` |
-| `amplitude_s1` | the complex amplitude function `S1` (perpendicular) at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `1.100e0` | `1.334e0` |
-| `amplitude_s2` | the complex amplitude function `S2` (parallel) at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `1.574e0` | `1.655e0` |
-| `mueller_s11` | the element `S11` of the Mueller matrix of a sphere at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `1.101e0` | `1.331e0` |
-| `mueller_s12` | the element `S12` of the Mueller matrix of a sphere at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `1.043e0` | `1.019e0` |
-| `mueller_s33` | the element `S33` of the Mueller matrix of a sphere at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `1.574e0` | `1.331e0` |
-| `mueller_s34` | the element `S34` of the Mueller matrix of a sphere at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `4.557e-1` | `9.358e-1` |
-| `phase_function` | the phase function (its integral over `4 pi` steradians is 1) | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `6.506e-1` | `1.330e0` |
-| `linear_polarization` | the degree of linear polarization `-S12/S11` at `mu = cos(theta)` | `x` finite in `[2^-20, 1e4]`; `m` both parts finite and at least 0, modulus in `(0, 1000]`; `mu` finite in `[-1, 1]`; `work` at least `work_len(x)` | `1.046e0` | `1.018e0` |
-| `rayleigh_q_sca` | the scattering efficiency of a small sphere in the Rayleigh (dipole) limit | `x` finite and `> 0`; `m` as for the Mie functions | `2.283e-1` | `2.058e-1` |
-| `rayleigh_q_abs` | the absorption efficiency of a small sphere in the Rayleigh (dipole) limit | `x` finite and `> 0`; `m` as for the Mie functions | `2.380e-1` | `1.362e-1` |
-| `rayleigh_q_ext` | the extinction efficiency of a small sphere in the Rayleigh (dipole) limit | `x` finite and `> 0`; `m` as for the Mie functions | `2.806e-1` | `1.773e-1` |
-| `size_parameter` | the size parameter `2 pi r n_medium / wavelength` | `radius`, `wavelength` and `n_medium` finite and `> 0` | `2.208e-1` | `2.419e-1` |
-| `relative_index` | the relative index `m / n_medium` | `m` as for the Mie functions; `n_medium` finite and `> 0` | `0.000e0` | `6.356e-2` |
-| `cross_section` | a cross section `Q pi r^2` | `q` finite and `>= 0`; `radius` finite and `> 0` | `2.089e-1` | `1.542e-1` |
+Compute extinction efficiency and convert it to a cross section. Both lengths use metres,
+so the cross section is in square metres. The application supplies the work buffer.
 
 ```rust
-use ricemath_mie::{Complex, q_ext, work_len};
-
-let (x, m) = (1.0_f64, Complex::new(1.5, 0.0));
+use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
+let radius = 100e-9_f64; // metres
+let wavelength = 550e-9; // vacuum wavelength, metres
+let x = size_parameter(radius, wavelength, 1.0).unwrap();
+let m = Complex::new(1.5, 0.0); // sphere index relative to the medium
 let mut work = vec![Complex::default(); work_len(x).unwrap()];
 let extinction = q_ext(x, m, &mut work).unwrap();
-assert!(extinction.is_finite());
+let area = cross_section(extinction, radius).unwrap();
+assert!(extinction.is_finite() && area > 0.0);
+println!("Q_ext = {extinction}, extinction cross section = {area} m^2");
 ```
 
-## Licence
+## Function index
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+Every free function re-exported by [the crate root](src/lib.rs) is listed below.
+All functions return `Result<_, Error>`. Except for counts and the stated physical units,
+inputs and outputs are dimensionless. `x` is the size parameter, `m` is the complex relative
+refractive index, and `mu = cos(theta)` is the scattering-angle cosine.
+`work` is a mutable slice of at least `work_len(x)` complex elements.
+The supporting root types are `Complex<T>`, `Float`, and `Error`.
+
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `terms` | Series term count (`usize`) | `x` (dimensionless) | `floor(x + 8 x^(1/3) + 3)`; modified Wiscombe-form rule. |
+| `work_len` | Work element count (`usize`) | `x` (dimensionless) | Twice `terms(x)`. |
+| `coefficients` | Term count; writes complex `a_n`, `b_n` (dimensionless) | `x`, `m` (dimensionless); output slices `a`, `b` | Each output slice needs `terms(x)` elements; Riccati–Bessel recurrences. |
+| `q_ext` | Extinction efficiency (dimensionless) | `x`, `m` (dimensionless), `work` | Extinction cross section divided by `pi r^2`. |
+| `q_sca` | Scattering efficiency (dimensionless) | `x`, `m` (dimensionless), `work` | Scattering cross section divided by `pi r^2`. |
+| `q_abs` | Absorption efficiency (dimensionless) | `x`, `m` (dimensionless), `work` | Difference of extinction and scattering sums. |
+| `asymmetry` | `g = <cos(theta)>` (dimensionless) | `x`, `m` (dimensionless), `work` | Mean cosine of the scattering angle. |
+| `q_pr` | Radiation pressure efficiency (dimensionless) | `x`, `m` (dimensionless), `work` | `Q_ext - g Q_sca`. |
+| `q_back` | Backscattering efficiency (dimensionless) | `x`, `m` (dimensionless), `work` | `4 pi` times the backward differential cross section, divided by `pi r^2`. |
+| `amplitude_s1` | Complex `S1` (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | Perpendicular scattering amplitude. |
+| `amplitude_s2` | Complex `S2` (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | Parallel scattering amplitude. |
+| `mueller_s11` | Mueller element `S11` (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | Half the sum of squared amplitude moduli. |
+| `mueller_s12` | Mueller element `S12` (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | Half the difference of squared amplitude moduli, S2 minus S1. |
+| `mueller_s33` | Mueller element `S33` (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | `Re(S2 conj(S1))`. |
+| `mueller_s34` | Mueller element `S34` (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | `Im(S2 conj(S1))`; sign follows the time convention below. |
+| `phase_function` | Normalized phase function (`sr^-1`) | `x`, `m`, `mu` (dimensionless), `work` | Integral over the sphere is 1 for unpolarized incident light. |
+| `linear_polarization` | Degree of linear polarization (dimensionless) | `x`, `m`, `mu` (dimensionless), `work` | `-S12/S11`; positive means perpendicular polarization. |
+| `rayleigh_q_sca` | Rayleigh scattering efficiency (dimensionless) | `x`, `m` (dimensionless) | Small-sphere dipole approximation; no work slice. |
+| `rayleigh_q_abs` | Rayleigh absorption efficiency (dimensionless) | `x`, `m` (dimensionless) | Small-sphere dipole approximation; no work slice. |
+| `rayleigh_q_ext` | Rayleigh extinction efficiency (dimensionless) | `x`, `m` (dimensionless) | Sum of Rayleigh scattering and absorption. |
+| `size_parameter` | `x = 2 pi r n_medium / wavelength` (dimensionless) | `radius`, vacuum `wavelength` (same length unit); `n_medium` (dimensionless) | Does not enforce the Mie range on its result. |
+| `relative_index` | Complex relative refractive index (dimensionless) | `m_particle`, `n_medium` (dimensionless) | Divides the particle index by the real medium index. |
+| `cross_section` | Cross section (input length unit squared) | `q` (dimensionless), `radius` (length) | `q pi radius^2`; radius in metres gives square metres. |
+
+## Errors and input rules
+
+`Error` is a non-exhaustive enum implementing `Display` and `core::error::Error`.
+`Error::InvalidInput { name, reason }` names the first invalid argument.
+`Error::NoValue { reason }` means valid inputs produced a nonfinite intermediate or result.
+
+- Mie series functions, `terms`, and `work_len` require finite `x` in `[2^-20, 1e4]`.
+  Rayleigh functions instead require finite `x > 0`; use them only where the dipole approximation applies.
+- Refractive indices have finite, nonnegative real and imaginary parts and `0 < |m| <= 1000`.
+  The time convention is `exp(-i omega t)`; absorption has a positive imaginary index.
+  `relative_index` checks this rule on `m_particle`; its output must still satisfy the rule
+  when passed to a Mie function.
+- Angular functions require finite `mu` in `[-1, 1]`. Slice errors name `work`, `a`, or `b`.
+  Checks run in argument order: `x`, `m`, `mu` when present, then slices.
+- `size_parameter` requires finite, positive `radius`, `wavelength`, and `n_medium`.
+  `relative_index` checks the particle index (`name: "m"`), then finite, positive `n_medium`.
+  `cross_section` checks finite `q >= 0`, then finite, positive `radius`.
+- Overflow can return `NoValue`. Undefined phase or polarization at zero scattering or intensity
+  also returns `NoValue`; a Rayleigh pole can do the same.
+
+All numerical functions support `f32` and `f64` through the sealed `Float` trait.
+Use an input suffix such as `1.0_f32` to select single precision.
+For `no_std`, add `default-features = false` to the dependency entry.
+The crate allocates nothing; callers can supply fixed arrays instead of the example buffer.
+Transcendental operations use `libm` in both modes.
+
+## Accuracy and validation
+
+[The validation report](docs/validation-report.json) covers 23 functions in `f64` and `f32`: 46 entries.
+It records 16,075 replay rows, including 522 input-error rows, and 15,121 route X comparisons across both types.
+Route O uses mpmath at 50 digits, cross-checked by route S using another algorithm; route X uses scipy and numpy in float64.
+Route P tests identities and limits, including the optical theorem and phase normalization; its counts are not in the report.
+Worst error is measured in `eps * scale` (machine epsilon times the fixture scale), not relative error; per-row bounds give no universal accuracy guarantee.
+There is no comparison with another Mie package; see [the plan](PLAN.md) for validation limits and [the specs](spec/) for formulas.
+
+## Citations
+
+The [specifications](spec/), [provenance](PROVENANCE.md), and [NOTICE](NOTICE) record the sources and their use.
+The mathematical citations below have `read: none` and `locator: missing`; no source text or upstream Mie code was read or copied:
+
+- Bohren, C. F. and Huffman, D. R. (1983), *Absorption and Scattering of Light by Small Particles*: textbook form of the Mie series.
+- Wiscombe, W. J. (1980), *Improved Mie scattering algorithms*: named by the plan; the implemented term rule uses larger constants.
+- miepython (MIT): named by the plan, not installed or used for validation.
+- The Rayleigh dipole limit: no source text read; no locator recorded.
+
+Reference-value sources are mpmath 1.3.0 (routes O and S), numpy 2.3.5, and scipy 1.16.3 (route X), all BSD-3-Clause.
+Specs mark these value-source citations `read: none`; source code was not read. `libm` is the only library dependency (MIT OR Apache-2.0).
+
+Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
