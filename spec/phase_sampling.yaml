@@ -1,0 +1,30 @@
+# Spec of the closed-form phase functions and samplers.
+name: phase
+module: phase
+status: implemented
+row: MIE-HG-AND-RAYLEIGH-PHASE-SAMPLING
+functions: [henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample]
+signatures: |
+  pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error>
+  pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
+  pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
+  pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
+summary: "normalized Henyey-Greenstein and Rayleigh phase functions and inverse-CDF cosine sampling"
+fixture: ../tests/data/phase_sampling.tsv henyey_greenstein_phase
+formula: "p_HG=(1-g^2)/(4 pi d sqrt(d)), d=(1-g)^2+2g(1-mu); mu_HG is the stated inverse CDF; p_R=3(1+mu^2)/(16 pi); mu_R solves mu^3+3mu=4(2u-1)"
+range_note: "g finite in (-1,1), mu finite in [-1,1], u finite in [0,1]; invalid inputs identify g, mu or u"
+citations:
+  - source: "Textbook forms stated in the task; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60 digit evaluation of the defining forms"
+    test: tests/phase_sampling.rs
+  - route: X
+    what: "numpy float64 evaluation of the defining forms"
+    test: tests/phase_sampling.rs
+  - route: P
+    what: "normalization, mean cosine and monotone inverse samples"
+    test: tests/phase_sampling.rs
+types: [f32, f64]
