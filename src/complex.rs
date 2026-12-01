@@ -22,16 +22,63 @@ pub struct Complex<T> {
 
 impl<T: Float> Complex<T> {
     /// `re + i im`.
+    ///
+    /// # Usage
+    ///
+    /// Use to build a value from its two parts; for a real number use [`Complex::real`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// let z = Complex::new(3.0_f64, -4.0);
+    /// assert_eq!((z.re, z.im), (3.0, -4.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::real`]: a value with a zero imaginary part.
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
     /// The real number `re + i 0`.
+    ///
+    /// # Usage
+    ///
+    /// Use for a real refractive index, for example of a sphere that does not absorb.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// assert_eq!(Complex::real(1.5_f64), Complex::new(1.5, 0.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::new`]: a value from both parts.
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
     /// The complex conjugate `re - i im`.
+    ///
+    /// # Usage
+    ///
+    /// Use to change the sign of the imaginary part.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// let z = Complex::new(3.0_f64, -4.0);
+    /// assert_eq!(z.conj(), Complex::new(3.0, 4.0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::norm_sqr`]: the real part of `z` times its conjugate.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -41,6 +88,21 @@ impl<T: Float> Complex<T> {
     }
 
     /// `re^2 + im^2`.
+    ///
+    /// # Usage
+    ///
+    /// Use for the squared modulus. It needs no square root, but large parts overflow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::Complex;
+    /// assert_eq!(Complex::new(3.0_f64, -4.0).norm_sqr(), 25.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Complex::abs`]: the modulus.
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
