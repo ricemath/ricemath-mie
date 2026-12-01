@@ -20,7 +20,12 @@
 //! through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_mie::{Complex, coefficients, terms};
+//! use ricemath_mie::{
+//!     Complex, q_ext, q_sca, q_abs, asymmetry, q_pr, q_back, amplitude_s1, amplitude_s2,
+//!     mueller_s11, mueller_s12, mueller_s33, mueller_s34, phase_function,
+//!     linear_polarization, rayleigh_q_sca, rayleigh_q_abs, rayleigh_q_ext,
+//!     size_parameter, relative_index, cross_section, terms, work_len, coefficients,
+//! };
 //! let (x, m) = (1.0_f64, Complex::new(1.5, 0.0));
 //! let n = terms(x).unwrap();
 //! let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
@@ -28,6 +33,8 @@
 //! // The extinction efficiency (2 / x^2) sum (2n + 1) Re(a_n + b_n) of a glass sphere at x = 1.
 //! let q: f64 = (0..n).map(|k| (2 * k + 3) as f64 * (a[k].re + b[k].re)).sum::<f64>() * 2.0;
 //! assert!((q - 0.215_097_596_042_885_3).abs() < 1e-13);
+//! let mut work = vec![Complex::default(); work_len(x).unwrap()];
+//! assert_eq!(ricemath_mie::q_ext(x, m, &mut work).unwrap(), q);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 
