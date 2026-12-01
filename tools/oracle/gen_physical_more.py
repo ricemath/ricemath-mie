@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
@@ -43,10 +44,11 @@ def fields(name: str, vals: list[float], count: int) -> list[str]:
     return [name, *map(repr, vals), *( ["-"] if count == 2 else [])]
 
 
-def append_function(lines: list[str], name: str, count: int, formulas: tuple, typ: str,
-                    eps: float) -> None:
+def append_function(lines: list[str], name: str, count: int, formulas: tuple,
+                    output: tuple[str, float]) -> None:
     """Append oracle values, argument errors, and one overflow case."""
     formula_o, formula_x = formulas
+    typ, eps = output
     for seed in VALUES:
         vals = [seed, seed * 0.73 + 1e-6, seed * 1.2 + 0.5][:count]
         if typ == "f32":
@@ -60,18 +62,21 @@ def append_function(lines: list[str], name: str, count: int, formulas: tuple, ty
         scale = max(abs(oracle), 1e-300)
         ratio = abs(mirror - oracle) / (eps * scale)
         k = max(16, 2 ** math.ceil(math.log2(max(ratio * 4, 1))))
-        lines.append("\t".join([*fields(name, vals, count), "-", repr(oracle), repr(scale), repr(k)]))
+        row = [*fields(name, vals, count), "-", repr(oracle), repr(scale), repr(k)]
+        lines.append("\t".join(row))
     append_errors(lines, name, count, formula_o)
     append_overflow(lines, name, count, typ)
 
 
-def append_errors(lines: list[str], name: str, count: int, formula_o) -> None:
+def append_errors(lines: list[str], name: str, count: int,
+                  formula_o: Callable[[list[mp.mpf]], mp.mpf]) -> None:
     """Append zero, negative, NaN, and infinity cases for each argument."""
     for i, arg_name in enumerate(ARGUMENTS[name]):
         for label, bad in BAD:
             vals = [1.0] * count
             vals[i] = bad
-            if bad == 0.0 and name in ("efficiency_from_cross_section", "mass_extinction_coefficient") and i == 0:
+            allows_zero = name in ("efficiency_from_cross_section", "mass_extinction_coefficient")
+            if bad == 0.0 and allows_zero and i == 0:
                 args = fields(name, vals, count)
                 oracle = float(formula_o([mp.mpf(v) for v in vals]))
                 lines.append("\t".join([*args, "-", repr(oracle), repr(1e-300), "16"]))
@@ -106,14 +111,17 @@ def main() -> None:
     out = Path("tests/data")
     for typ, eps in (("f64", 2**-52), ("f32", 2**-23)):
         path = out / ("physical_more.tsv" if typ == "f64" else "physical_more_f32.tsv")
-        lines = [
+        header = (
             f"# generator: tools/oracle/gen_physical_more.py 1.0; python {sys.version.split()[0]}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-            f"date {date}; precision 60; bound k eps scale",
+            f"date {date}; precision 60; bound k eps scale"
+        )
+        lines = [
+            header,
             "# columns: function a1 a2 a3 error oracle scale k",
         ]
         for name, (count, formula_o, formula_x) in FUNCTIONS.items():
-            append_function(lines, name, count, (formula_o, formula_x), typ, eps)
+            append_function(lines, name, count, (formula_o, formula_x), (typ, eps))
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
