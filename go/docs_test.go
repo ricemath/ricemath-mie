@@ -18,14 +18,6 @@ func docsRead(path string) string {
 	return string(must(io.ReadAll(file)))
 }
 
-func docsUnindent(text string) string {
-	lines := strings.Split(strings.Trim(text, "\n"), "\n")
-	for i, line := range lines {
-		lines[i] = strings.TrimPrefix(line, "\t")
-	}
-	return strings.Join(lines, "\n")
-}
-
 func docsExampleOutput(t *testing.T, source, document string) {
 	t.Helper()
 	var output []string
@@ -41,7 +33,7 @@ func docsExampleOutput(t *testing.T, source, document string) {
 		if end <= start {
 			t.Fatalf("%s: missing docs:end", name)
 		}
-		code := docsUnindent(strings.TrimRight(body[start+len("// docs:start\n"):end], "\t"))
+		code := strings.ReplaceAll(strings.Trim(body[start+len("// docs:start\n"):end], "\n\t"), "\n\t", "\n")
 		if !strings.Contains(document, "```go\n"+code+"\n```") {
 			t.Errorf("docs/go.md: missing Go block for %s:\n%s", name, code)
 		}
@@ -49,12 +41,8 @@ func docsExampleOutput(t *testing.T, source, document string) {
 		if !ok {
 			t.Fatalf("%s: missing Output block", name)
 		}
-		for _, line := range strings.Split(after, "\n") {
-			line = strings.TrimSpace(line)
-			if !strings.HasPrefix(line, "//") {
-				break
-			}
-			output = append(output, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
+		for _, line := range regexp.MustCompile(`(?m)^\t// ?(.*)$`).FindAllStringSubmatch(after, -1) {
+			output = append(output, line[1])
 		}
 	}
 	if marked != 2 {
@@ -107,19 +95,12 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	document := docsRead("../docs/go.md")
 	source := docsRead("rayleigh_test.go")
-	_, body, ok := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
-	if !ok {
-		t.Fatal("missing TestEveryRustFunctionHasAGoFunction")
+	pattern := `(?s)func TestEveryRustFunctionHasAGoFunction\(.*?ports := map\[string\]any\{(.*?)\n\t}`
+	match := regexp.MustCompile(pattern).FindStringSubmatch(source)
+	if len(match) != 2 {
+		t.Fatal("missing TestEveryRustFunctionHasAGoFunction ports map")
 	}
-	_, body, ok = strings.Cut(body, "ports := map[string]any{")
-	if !ok {
-		t.Fatal("missing ports map")
-	}
-	body, _, ok = strings.Cut(body, "\n\t}")
-	if !ok {
-		t.Fatal("unclosed ports map")
-	}
-	ports := regexp.MustCompile(`"([a-z0-9_]+)":\s*(\w+)\[float64\]`).FindAllStringSubmatch(body, -1)
+	ports := regexp.MustCompile(`"([a-z0-9_]+)":\s*(\w+)\[float64\]`).FindAllStringSubmatch(match[1], -1)
 	if len(ports) != 44 {
 		t.Fatalf("checked %d functions, want 44", len(ports))
 	}
