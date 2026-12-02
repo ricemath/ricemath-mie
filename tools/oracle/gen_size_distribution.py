@@ -1,6 +1,5 @@
 """Generate independent size-distribution references; no crate code is invoked."""
 import argparse
-import functools
 import importlib
 import pathlib
 import platform
@@ -15,45 +14,44 @@ formulas = importlib.import_module("formulas")
 fixtures = importlib.import_module("gen_fixtures")
 mirror = importlib.import_module("mirror")
 NAMES = ("mean_q_ext", "mean_q_sca", "mean_q_abs")
-@functools.cache
-def node(x: float, re: float, im: float, *, single: bool) -> tuple:
-    """Return O, X and the numpy mirror efficiencies at rounded inputs."""
-    a, b, r = formulas.coefficients_o(mp.mpf(x), mp.mpc(re, im))
-    oracle = formulas.sums(mp.mpf(x), a, b, r)[0]
-    cross = formulas.x_values(x, complex(re, im), [])[2]
-    if not np.isfinite(cross["q_ext"]):
-        # Avoid complex Bessel overflow with equally scaled adjacent J orders.
-        m = complex(re, im)
-        n = np.arange(1, formulas.n_max(x) + 1)
-        z = m * x
-        with np.errstate(all="ignore"):
-            d = scipy.special.jve(n - .5, z) / scipy.special.jve(n + .5, z) - n / z
-        if not np.all(np.isfinite(d)):
-            # Scaled J also underflows at high order; converge the ratio downward.
-            ratio = 0j
-            for order in range(int(abs(z)) + len(n) + 100, 0, -1):
-                ratio = order / z - 1 / (ratio + order / z)
-                if order <= len(n):
-                    d[order - 1] = ratio
-        p = x * scipy.special.spherical_jn(np.arange(len(n) + 1), x)
-        xi = p + 1j * x * scipy.special.spherical_yn(np.arange(len(n) + 1), x)
-        da, db = d / m + n / x, m * d + n / x
-        a = (da * p[1:] - p[:-1]) / (da * xi[1:] - xi[:-1])
-        b = (db * p[1:] - p[:-1]) / (db * xi[1:] - xi[:-1])
-        ext = 2 * np.sum((2 * n + 1) * (a + b).real) / (x * x)
-        sca = 2 * np.sum((2 * n + 1) * (abs(a)**2 + abs(b)**2)) / (x * x)
-        cross = dict(zip(("q_ext", "q_sca", "q_abs"), (ext, sca, ext - sca), strict=True))
-    typ = mirror.Typ(np.float32 if single else np.float64)
-    a, b = mirror.coefficients(typ, x, complex(re, im))
-    measured = mirror.sums(typ, x, a, b)[0]
-    return tuple([values[k] for k in ("q_ext", "q_sca", "q_abs")]
-                 for values in (oracle, cross, measured))
 def case(xs: list, ws: list, m: complex, *, single: bool, albedo: bool = False) -> list:
-    """Combine independent efficiencies and measure a rounding bound."""
+    """Evaluate and combine independent efficiencies with a measured rounding bound."""
     typ = np.float32 if single else np.float64
     xs, ws = list(map(typ, xs)), list(map(typ, ws))
     re, im = float(typ(m.real)), float(typ(m.imag))
-    values = [node(float(x), re, im, single=single) for x in xs]
+    values = []
+    for size in xs:
+        x = float(size)
+        a, b, r = formulas.coefficients_o(mp.mpf(x), mp.mpc(re, im))
+        oracle = formulas.sums(mp.mpf(x), a, b, r)[0]
+        cross = formulas.x_values(x, complex(re, im), [])[2]
+        if not np.isfinite(cross["q_ext"]):
+            # Avoid complex Bessel overflow with equally scaled adjacent J orders.
+            m = complex(re, im)
+            n = np.arange(1, formulas.n_max(x) + 1)
+            z = m * x
+            with np.errstate(all="ignore"):
+                d = scipy.special.jve(n - .5, z) / scipy.special.jve(n + .5, z) - n / z
+            if not np.all(np.isfinite(d)):
+                # Scaled J also underflows at high order; converge the ratio downward.
+                ratio = 0j
+                for order in range(int(abs(z)) + len(n) + 100, 0, -1):
+                    ratio = order / z - 1 / (ratio + order / z)
+                    if order <= len(n):
+                        d[order - 1] = ratio
+            p = x * scipy.special.spherical_jn(np.arange(len(n) + 1), x)
+            xi = p + 1j * x * scipy.special.spherical_yn(np.arange(len(n) + 1), x)
+            da, db = d / m + n / x, m * d + n / x
+            a = (da * p[1:] - p[:-1]) / (da * xi[1:] - xi[:-1])
+            b = (db * p[1:] - p[:-1]) / (db * xi[1:] - xi[:-1])
+            ext = 2 * np.sum((2 * n + 1) * (a + b).real) / (x * x)
+            sca = 2 * np.sum((2 * n + 1) * (abs(a)**2 + abs(b)**2)) / (x * x)
+            cross = dict(zip(("q_ext", "q_sca", "q_abs"), (ext, sca, ext - sca), strict=True))
+        mirror_typ = mirror.Typ(typ)
+        a, b = mirror.coefficients(mirror_typ, x, complex(re, im))
+        measured = mirror.sums(mirror_typ, x, a, b)[0]
+        values.append(tuple([v[k] for k in ("q_ext", "q_sca", "q_abs")]
+                            for v in (oracle, cross, measured)))
     outputs = []
     for route in range(3):
         cast = (mp.mpf, float, typ)[route]
