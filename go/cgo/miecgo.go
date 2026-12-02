@@ -102,20 +102,12 @@ func complexCall[T mie.Float](op int, x T, m mie.Complex[T], mu T, work []mie.Co
 }
 
 // Terms calls Rust terms; TermsF32 uses float32.
-func Terms(x float64) (int, error) {
-	return countResult(0, x, mie.Complex[float64]{}, nil, nil)
-}
-func TermsF32(x float32) (int, error) {
-	return countResult(0, x, mie.Complex[float32]{}, nil, nil)
-}
+func Terms(x float64) (int, error)    { return countResult(0, x, mie.Complex[float64]{}, nil, nil) }
+func TermsF32(x float32) (int, error) { return countResult(0, x, mie.Complex[float32]{}, nil, nil) }
 
 // WorkLen calls Rust work_len; WorkLenF32 uses float32.
-func WorkLen(x float64) (int, error) {
-	return countResult(1, x, mie.Complex[float64]{}, nil, nil)
-}
-func WorkLenF32(x float32) (int, error) {
-	return countResult(1, x, mie.Complex[float32]{}, nil, nil)
-}
+func WorkLen(x float64) (int, error)    { return countResult(1, x, mie.Complex[float64]{}, nil, nil) }
+func WorkLenF32(x float32) (int, error) { return countResult(1, x, mie.Complex[float32]{}, nil, nil) }
 
 // Coefficients calls Rust coefficients; CoefficientsF32 uses float32.
 func Coefficients(x float64, m mie.Complex[float64], a []mie.Complex[float64], b []mie.Complex[float64]) (int, error) {
