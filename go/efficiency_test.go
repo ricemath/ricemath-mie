@@ -110,21 +110,25 @@ func efficiencyData[T Float](t *testing.T, family string, count int) {
 }
 
 func efficiencyList[T Float](s string) []T {
-	var out []T
-	for _, p := range strings.Split(strings.TrimSuffix(s, ","), ",") {
+	if s == "" {
+		return nil
+	}
+	parts := strings.Split(strings.TrimSuffix(s, ","), ",")
+	out := make([]T, 0, len(parts))
+	for _, p := range parts {
 		out = append(out, T(num(p)))
 	}
 	return out
 }
 
 func TestAnomalousDiffractionQExtQAbsGeneratedRows(t *testing.T) {
-	t.Run("f64", func(t *testing.T) { efficiencyData[float64](t, "anomalous_diffraction", 159) })
-	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "anomalous_diffraction", 159) })
+	t.Run("f64", func(t *testing.T) { efficiencyData[float64](t, "anomalous_diffraction", 160) })
+	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "anomalous_diffraction", 160) })
 }
 
 func TestMeanQExtQScaQAbsSingleScatteringAlbedoGeneratedRows(t *testing.T) {
-	t.Run("f64", func(t *testing.T) { efficiencyData[float64](t, "size_distribution", 137) })
-	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "size_distribution", 137) })
+	t.Run("f64", func(t *testing.T) { efficiencyData[float64](t, "size_distribution", 138) })
+	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "size_distribution", 138) })
 }
 
 func TestQAbsRealIndexDoesNotAbsorb(t *testing.T) {
