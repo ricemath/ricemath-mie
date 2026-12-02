@@ -98,7 +98,7 @@ func replayPhaseSampling[T Float](t *testing.T, name string) {
 		bound := num(row[6]) * unit
 		r.value(re(float64(y)), re(oracle), unit, bound, fmt.Sprint(row))
 	}
-	r.check(r.Rows == 223, "rows %d want 223", r.Rows)
+	r.check(r.Rows == 224 && r.ErrorRows == 4, "rows %d errors %d want 224 and 4", r.Rows, r.ErrorRows)
 	finish(t, name, r.failures)
 	t.Logf("%s: %+v", name, r)
 }
