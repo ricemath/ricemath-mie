@@ -199,12 +199,13 @@ pub fn single_scattering_albedo<T: Float>(
     let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
     value(sca / ext).map(|a| a.max(T::ZERO).min(T::ONE))
 }
+type Efficiency<T> = fn(T, Complex<T>, &mut [Complex<T>]) -> Result<T, Error>;
 fn mean<T: Float>(
     xs: &[T],
     weights: &[T],
     m: Complex<T>,
     work: &mut [Complex<T>],
-    q: fn(T, Complex<T>, &mut [Complex<T>]) -> Result<T, Error>,
+    q: Efficiency<T>,
 ) -> Result<T, Error> {
     use crate::error::{check_len, check_m, check_non_negative, check_x};
     check_len("xs", xs.len(), 1)?;
