@@ -112,8 +112,7 @@ func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, e
 	if e != nil {
 		return 0, e
 	}
-	z := m.Scale(x)
-	up := int(math.Floor(float64(x)))
+	z, up := m.Scale(x), int(math.Floor(float64(x)))
 	pm, e := internalStart(x, z, c[:nm], d[:nm], up)
 	if e != nil {
 		return 0, e
