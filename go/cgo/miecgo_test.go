@@ -296,3 +296,26 @@ func BenchmarkSizeParameterGo(b *testing.B)  { benchSize(b, mie.SizeParameter[fl
 func BenchmarkSizeParameterCgo(b *testing.B) { benchSize(b, SizeParameter) }
 func BenchmarkTermsGo(b *testing.B)          { benchTerms(b, mie.Terms[float64]) }
 func BenchmarkTermsCgo(b *testing.B)         { benchTerms(b, Terms) }
+
+func TestBoundaryErrors(t *testing.T) {
+	m := mie.NewComplex(1.5, 0.0)
+	_, g := mie.QExt(1, m, nil)
+	_, c := QExt(1, m, nil)
+	sameError(t, g, c, "InvalidInput:work")
+	_, g = mie.Coefficients(1, m, nil, nil)
+	_, c = Coefficients(1, m, nil, nil)
+	sameError(t, g, c, "InvalidInput:a")
+	m32 := mie.NewComplex(float32(1.5), float32(0))
+	_, g = mie.QExt(float32(1), m32, nil)
+	_, c = QExtF32(1, m32, nil)
+	sameError(t, g, c, "InvalidInput:work")
+	_, g = mie.Coefficients(float32(1), m32, nil, nil)
+	_, c = CoefficientsF32(1, m32, nil, nil)
+	sameError(t, g, c, "InvalidInput:a")
+	_, g = mie.SizeParameter(math.MaxFloat64, 1, 1)
+	_, c = SizeParameter(math.MaxFloat64, 1, 1)
+	sameError(t, g, c, "NoValue")
+	_, g = mie.SizeParameter(float32(math.MaxFloat32), float32(1), float32(1))
+	_, c = SizeParameterF32(math.MaxFloat32, 1, 1)
+	sameError(t, g, c, "NoValue")
+}

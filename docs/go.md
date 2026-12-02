@@ -14,7 +14,7 @@
 | 6 | Phase functions, polarization and sampling | done |
 | 7 | Physical helpers and Rayleigh functions; all 44 ports | done |
 | 8 | Document, checked Go examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -188,3 +188,31 @@ argument = x
 reason = must be finite and between 2^-20 and 1e4
 error = invalid input x: must be finite and between 2^-20 and 1e4
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`. Build the static library first:
+
+```sh
+cargo build --release -p ricemath-mie-capi
+```
+
+This optional package returns Rust results through the C library. It wraps the 23 numerical functions
+in the current header, in float64 and float32 (`F32` suffix), using `mie.Complex` and `mie` error types.
+Its package comment lists the 21 functions available only in pure Go. Each concurrent call needs its own
+work slices. With `CGO_ENABLED=0`, only package documentation builds; numerical wrappers are unavailable.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 100ms ./cgo/`, on
+Intel(R) Xeon(R) CPU @ 2.80GHz, using the first good fixture row for each function:
+
+| Benchmark | ns/op |
+|---|---:|
+| SizeParameterGo | 39.01 |
+| SizeParameterCgo | 428.3 |
+| TermsGo | 36.06 |
+| TermsCgo | 556.2 |
+
+Choose pure Go by default for simple builds and these short calls. Choose cgo when exact Rust results
+are required and a native toolchain is available. These timings include the C call and error handling;
+performance of longer series calls can differ. Agreement tests replay both fixture precisions against
+the oracle and compare Go with cgo, including invalid inputs and concurrent error isolation.
