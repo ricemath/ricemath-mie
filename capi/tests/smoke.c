@@ -16,18 +16,15 @@ static void properties##S(void) { \
     const C coeff = {(T)1.5, (T)0}; \
     T out = (T)9; T ext = (T)0; T sca = (T)0; C z = {(T)0, (T)0}; \
     size_t n = 0; size_t terms = 0; size_t count = 0; \
-    CHECK(sizeof(C) == 2 * sizeof(T)); \
-    CHECK(offsetof(C, re) == 0 && offsetof(C, im) == sizeof(T)); \
-    CHECK(rm_mie_work_len##S((T)2, &n, NULL) == 0 && n == 30); \
-    CHECK(rm_mie_terms##S((T)2, &terms, NULL) == 0 && terms == 15); \
+    CHECK(sizeof(C) == 2 * sizeof(T)); CHECK(offsetof(C, re) == 0 && offsetof(C, im) == sizeof(T)); \
+    CHECK(rm_mie_work_len##S((T)2, &n, NULL) == 0 && n == 30); CHECK(rm_mie_terms##S((T)2, &terms, NULL) == 0 && terms == 15); \
     CHECK(rm_mie_rayleigh_q_sca##S((T)0.01, one, &out, NULL) == 0 && out == (T)0); \
     CHECK(rm_mie_size_parameter##S((T)1, (T)(2 * acos(-1.0)), (T)1, &out, NULL) == 0 && fabs((double)out - 1) <= (EPS)); \
     CHECK(rm_mie_cross_section##S((T)2, (T)1, &out, NULL) == 0 && \
           fabs((double)out / (2 * acos(-1.0)) - 1) <= (EPS)); \
     CHECK(rm_mie_q_abs##S((T)2, real, work, n, &out, NULL) == 0); \
     CHECK(fabs((double)out) <= 10 * (EPS)); \
-    CHECK(rm_mie_q_ext##S((T)2, real, work, n, &ext, NULL) == 0); \
-    CHECK(rm_mie_q_sca##S((T)2, real, work, n, &sca, NULL) == 0); \
+    CHECK(rm_mie_q_ext##S((T)2, real, work, n, &ext, NULL) == 0); CHECK(rm_mie_q_sca##S((T)2, real, work, n, &sca, NULL) == 0); \
     CHECK(fabs((double)ext / (double)sca - 1) <= 10 * (EPS)); \
     CHECK(rm_mie_terms##S((T)0.5, &terms, NULL) == 0); \
     CHECK(rm_mie_coefficients##S((T)0.5, coeff, a, 4096, b, 4096, &count, NULL) == 0 && count == terms); \
@@ -42,10 +39,8 @@ static void suite##S(void) { \
     size_t n = 30; T out = (T)9; C z = {(T)0, (T)0}; \
     SCALARS(S, T) \
     ANGULAR(S, T) \
-    CHECK(rm_mie_amplitude_s1##S((T)2, m, (T)0.5, work, n, &z, NULL) == 0 \
-          && isfinite(z.re) && isfinite(z.im)); \
-    CHECK(rm_mie_amplitude_s2##S((T)2, m, (T)0.5, work, n, &z, NULL) == 0 \
-          && isfinite(z.re) && isfinite(z.im)); \
+    CHECK(rm_mie_amplitude_s1##S((T)2, m, (T)0.5, work, n, &z, NULL) == 0 && isfinite(z.re) && isfinite(z.im)); \
+    CHECK(rm_mie_amplitude_s2##S((T)2, m, (T)0.5, work, n, &z, NULL) == 0 && isfinite(z.re) && isfinite(z.im)); \
     out = (T)9; \
     CHECK(rm_mie_q_ext##S((T)0, m, work, n, &out, NULL) == 257 && out == (T)9); \
     CHECK(rm_mie_q_ext##S((T)2, bad, work, n, &out, NULL) == 513 && out == (T)9); \
@@ -77,16 +72,14 @@ static void details(void) {
     CHECK(strcmp(d.reason, "must be finite and between 2^-20 and 1e4") == 0);
     CHECK(rm_mie_q_ext(2, m, work, 30, NULL, &d) == 1283);
     CHECK(d.code == 1283 && strcmp(d.reason, "the pointer is null") == 0);
-    CHECK(rm_mie_q_ext(2, m, work, 30, &out, &d) == 0);
-    CHECK(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0);
+    CHECK(rm_mie_q_ext(2, m, work, 30, &out, &d) == 0); CHECK(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0);
 }
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer",
                                        "panic", "unknown_error"};
     properties(); properties_f32(); suite(); suite_f32(); details();
     for (int32_t k = 0; k < 6; ++k) { CHECK(strcmp(rm_mie_error_kind_name(k), names[k]) == 0); }
-    CHECK(rm_mie_error_kind(1283) == 3);
-    CHECK(strcmp(rm_mie_error_kind_name(99), "unknown") == 0);
+    CHECK(rm_mie_error_kind(1283) == 3); CHECK(strcmp(rm_mie_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_mie_version()) > 0);
     printf("%u checks\n", checks);
     return failed;
