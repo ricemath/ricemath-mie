@@ -8,3 +8,4 @@ Focused gate step passed static/shared output comparisons in 0.399 s added gate 
 Full gate is running after focused success (0.399 seconds added). Deliberately changed expected output failed with diff and was restored; simulated absent cc passed its skip branch. README needed a Licence heading above its unchanged licence paragraph.
 First full gate failed C lint: macro expansion exceeded cognitive complexity and grouped declarations failed readability. Replaced macro with static check helper and split declarations, keeping example at 58 lines; rerunning gate.
 The revised example passes C lint, including clang-tidy; full gate has reached cargo test. Document checks confirm 23 function rows, byte-exact captured output, and the 58-line example limit.
+Full gate has passed Rust core tests, README documentation checks, and all 24 C API unit tests including detail layout and thread tests; C fixture replay and remaining no_std/doc checks are in progress.
