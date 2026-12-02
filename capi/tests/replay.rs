@@ -51,6 +51,11 @@ fn detail(dirty: bool) -> RmMieErrorDetail {
         reason: [core::ffi::c_char::from_ne_bytes([k]); 128],
     }
 }
+fn same_detail(left: RmMieErrorDetail, right: RmMieErrorDetail) -> bool {
+    left == right
+        && left.expected_value.to_bits() == right.expected_value.to_bits()
+        && left.found_value.to_bits() == right.found_value.to_bits()
+}
 fn check<O: Bits>(
     result: &Result<O, Error>,
     marker: &O,
@@ -62,7 +67,9 @@ fn check<O: Bits>(
     let mut d = detail(true);
     let code = call(&mut out, &raw mut d);
     match result {
-        Ok(value) => code == 0 && error == "-" && out.bits() == value.bits() && d == detail(false),
+        Ok(value) => {
+            code == 0 && error == "-" && out.bits() == value.bits() && same_detail(d, detail(false))
+        }
         Err(e) => {
             let want = error.strip_prefix("InvalidInput:");
             let expected_code = want
@@ -82,7 +89,7 @@ fn check<O: Bits>(
                 && out.bits() == marker.bits()
                 && fresh.bits() == marker.bits()
                 && null_code == code
-                && d == fault_of(e, names).detail()
+                && same_detail(d, fault_of(e, names).detail())
                 && want.is_some_and(|name| field == name.as_bytes())
         }
     }
