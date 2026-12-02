@@ -1,5 +1,4 @@
 """Generate independent size-distribution references; no crate code is invoked."""
-
 import argparse
 import functools
 import importlib
@@ -7,16 +6,13 @@ import math
 import pathlib
 import platform
 import sys
-
 import mpmath as mp
 import numpy as np
 import scipy
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 formulas = importlib.import_module("formulas")
 mirror = importlib.import_module("mirror")
 NAMES = ("mean_q_ext", "mean_q_sca", "mean_q_abs")
-
 def scaled_cross(x: float, m: complex) -> dict:
     """Avoid complex Bessel overflow using equally scaled adjacent J orders."""
     n = np.arange(1, formulas.n_max(x) + 1)
@@ -30,7 +26,6 @@ def scaled_cross(x: float, m: complex) -> dict:
     ext = 2 * np.sum((2 * n + 1) * (a + b).real) / (x * x)
     sca = 2 * np.sum((2 * n + 1) * (abs(a)**2 + abs(b)**2)) / (x * x)
     return dict(zip(("q_ext", "q_sca", "q_abs"), (ext, sca, ext - sca), strict=True))
-
 @functools.cache
 def node(x: float, re: float, im: float, *, single: bool) -> tuple:
     """Return O, X and the numpy mirror efficiencies at rounded inputs."""
@@ -44,7 +39,6 @@ def node(x: float, re: float, im: float, *, single: bool) -> tuple:
     measured = mirror.sums(typ, x, a, b)[0]
     return tuple([values[k] for k in ("q_ext", "q_sca", "q_abs")]
                  for values in (oracle, cross, measured))
-
 def case(xs: list, ws: list, m: complex, *, single: bool, albedo: bool = False) -> list:
     """Combine independent efficiencies and measure a rounding bound."""
     typ = np.float32 if single else np.float64
@@ -73,7 +67,6 @@ def case(xs: list, ws: list, m: complex, *, single: bool, albedo: bool = False) 
                 str(re), str(im), str(2 * formulas.n_max(max(xs)) + 1)]
         rows.append("\t".join([*args, str(o), str(cross), str(scale), str(k), "-"]))
     return rows
-
 def main() -> None:
     """Write both precisions with reproducible metadata and error cases."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -116,6 +109,5 @@ def main() -> None:
         suffix = "_f32" if single else ""
         path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
         (path / f"size_distribution{suffix}.tsv").write_text(header + "\n".join(rows) + "\n")
-
 if __name__ == "__main__":
     main()

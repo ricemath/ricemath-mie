@@ -207,12 +207,7 @@ fn mean<T: Float>(
     part: u8,
 ) -> Result<T, Error> {
     use crate::error::{check_len, check_m, check_non_negative, check_x};
-    if xs.is_empty() {
-        return Err(Error::InvalidInput {
-            name: "xs",
-            reason: "must not be empty",
-        });
-    }
+    check_len("xs", xs.len(), 1)?;
     if xs.len() != weights.len() {
         return Err(Error::InvalidInput {
             name: "weights",
@@ -252,7 +247,6 @@ fn mean<T: Float>(
         if xs.len() == 1 {
             return value(q);
         }
-        // Normalization prevents overflow from a common weight scale.
         let area = (w / max_w) * x * x;
         numerator = numerator + area * q;
         denominator = denominator + area;
