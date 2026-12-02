@@ -2,6 +2,8 @@ package mie
 
 import (
 	"math"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
@@ -35,9 +37,8 @@ func TestForwardAmplitudeBackAmplitudeQExtOpticalTheoremReplay(t *testing.T) {
 
 func replayEdges[T Float](t *testing.T, name string) {
 	t.Helper()
-	table := must(fixture.Read("../tests/data/" + name))
 	r := report{}
-	for _, row := range append([][]string{table.Columns}, table.Rows...) {
+	for _, row := range supplementalRows(t, name) {
 		r.Rows++
 		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
 		w := work(x)
@@ -162,4 +163,24 @@ func TestAmplitudeS1AmplitudeS2ErrorOrder(t *testing.T) {
 			}
 		}
 	}
+}
+
+// supplementalRows accepts trailing error-detail columns, as the Rust replays do.
+func supplementalRows(t *testing.T, name string) [][]string {
+	t.Helper()
+	root := must(os.OpenRoot("../tests/data"))
+	defer func() { _ = root.Close() }()
+	data := must(root.ReadFile(name))
+	rows := make([][]string, 0, 368)
+	for _, line := range strings.Split(string(data), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		row := strings.Split(line, "\t")
+		if len(row) < 9 {
+			t.Fatalf("%s: short row %q", name, line)
+		}
+		rows = append(rows, row)
+	}
+	return rows
 }
