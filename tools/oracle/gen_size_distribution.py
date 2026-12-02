@@ -1,0 +1,106 @@
+"""Generate independent size-distribution references; no crate code is invoked."""
+
+import argparse
+import functools
+import importlib
+import math
+import pathlib
+import platform
+import sys
+
+import mpmath as mp
+import numpy as np
+import scipy
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+formulas = importlib.import_module("formulas")
+mirror = importlib.import_module("mirror")
+NAMES = ("mean_q_ext", "mean_q_sca", "mean_q_abs")
+
+
+@functools.cache
+def node(x: float, re: float, im: float, single: bool) -> tuple:
+    """Return O, X and the numpy mirror efficiencies at rounded inputs."""
+    a, b, r = formulas.coefficients_o(mp.mpf(x), mp.mpc(re, im))
+    oracle = formulas.sums(mp.mpf(x), a, b, r)[0]
+    cross = formulas.x_values(x, complex(re, im), [])[2]
+    typ = mirror.Typ(np.float32 if single else np.float64)
+    a, b = mirror.coefficients(typ, x, (re, im))
+    measured = mirror.sums(typ, x, a, b)[0]
+    return tuple([values[k] for k in ("q_ext", "q_sca", "q_abs")]
+                 for values in (oracle, cross, measured))
+
+
+def case(xs: list, ws: list, m: complex, single: bool, albedo: bool = False) -> list:
+    """Combine independent efficiencies and measure a rounding bound."""
+    typ = np.float32 if single else np.float64
+    xs, ws = list(map(typ, xs)), list(map(typ, ws))
+    re, im = float(typ(m.real)), float(typ(m.imag))
+    values = [node(float(x), re, im, single) for x in xs]
+    outputs = []
+    for route in range(3):
+        cast = (mp.mpf, float, typ)[route]
+        if albedo:
+            outputs.append([values[0][route][1] / values[0][route][0]])
+            continue
+        weights = [cast(float(w)) for w in ws]
+        weights = [w / max(weights) for w in weights]
+        areas = [w * cast(float(x)) * cast(float(x)) for w, x in zip(weights, xs, strict=True)]
+        outputs.append([sum((v[route][j] * w for v, w in zip(values, areas, strict=True)), cast(0))
+                        / sum(areas, cast(0)) for j in range(3)])
+    rows = []
+    for j, name in enumerate(("single_scattering_albedo",) if albedo else NAMES):
+        o, cross, measured = (v[j] for v in outputs)
+        scale = max(abs(o), mp.mpf(1))
+        units = abs(mp.mpf(float(measured)) - o) / (mp.mpf(float(np.finfo(typ).eps)) * scale)
+        k = 2 ** math.ceil(math.log2(max(16, float(units) * 4)))
+        assert abs(cross - float(o)) <= 1e-6 * float(scale)
+        args = [name, ",".join(map(str, map(float, xs))), ",".join(map(str, map(float, ws))),
+                str(re), str(im), str(2 * formulas.n_max(max(xs)) + 1)]
+        rows.append("\t".join([*args, str(o), str(cross), str(scale), str(k), "-"]))
+    return rows
+
+
+def main() -> None:
+    """Write both precisions with reproducible metadata and error cases."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    mp.mp.dps = 60
+    nodes, weights = np.polynomial.hermite.hermgauss(16)
+    indices = [complex(1.33), complex(1.5, 0.01), complex(0.2, 3)]
+    for single in (False, True):
+        rows = []
+        for i in range(20):
+            rows += case([(.001, .1, 1, 10, 100)[i // 4]], [1],
+                         [*indices, complex(4)][i % 4], single, albedo=True)
+        for median in (.5, 5, 50):
+            for sigma in (1.2, 1.5, 2):
+                xs = median * np.exp(np.sqrt(2) * np.log(sigma) * nodes)
+                for m in indices:
+                    rows += case(list(xs), list(weights), m, single)
+        for xs, ws in [([2], [3]), ([.5, 5], [1, 2]), ([.5, 5], [0, 1])]:
+            rows += case(xs, ws, indices[1], single)
+        errors = [("", "", "1.5", "0", "100", "xs"),
+                  ("1,2", "1", "1.5", "0", "100", "weights"),
+                  ("nan", "1", "1.5", "0", "100", "x"),
+                  ("1", "-1", "1.5", "0", "100", "weights"),
+                  ("1", "inf", "1.5", "0", "100", "weights"),
+                  ("1", "nan", "1.5", "0", "100", "weights"),
+                  ("1", "1", "0", "0", "100", "m"),
+                  ("1", "1", "1.5", "0", "0", "work"),
+                  ("1", "0", "1.5", "0", "100", "NoValue")]
+        for name in NAMES:
+            rows += ["\t".join([name, *e[:5], "0", "0", "1", "0", e[5]]) for e in errors]
+        rows += ["single_scattering_albedo\t1\t1\t1\t0\t100\t0\t0\t1\t0\tNoValue"]
+        header = (f"# gen_size_distribution.py v1; date {args.date}; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; dps 60\n"
+                  "# function xs weights m_re m_im work O X scale k error (tab separated)\n"
+                  "# Bound: |y-O| <= k eps scale; k = power-of-two ceiling of max(16,4*mirror error/eps/scale).\n")
+        suffix = "_f32" if single else ""
+        path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+        (path / f"size_distribution{suffix}.tsv").write_text(header + "\n".join(rows) + "\n")
+
+
+if __name__ == "__main__":
+    main()
