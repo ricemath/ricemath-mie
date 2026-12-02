@@ -65,6 +65,9 @@ func TestComplexFloatHelpers(t *testing.T) {
 	if abs(hypot(float32(3e30), float32(4e30))/5e30-1) >= 1e-6 || math.Signbit(abs(math.Copysign(0, -1))) || abs(float32(-2.5)) != 2.5 {
 		t.Fatal("absolute value or scaled hypot")
 	}
+}
+
+func TestComplexFloatMinMaxAndFlags(t *testing.T) {
 	nan, negZero := math.NaN(), math.Copysign(0, -1)
 	if fmin(nan, 2.0) != 2 || fmax(nan, 2.0) != 2 || !isNaN(fmin(2.0, nan)) || !isNaN(fmax(2.0, nan)) || !math.Signbit(fmin(0.0, negZero)) || !math.Signbit(fmax(0.0, negZero)) {
 		t.Fatal("min/max must return second argument on unordered or equal inputs")
