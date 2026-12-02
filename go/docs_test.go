@@ -10,23 +10,12 @@ import (
 	"testing"
 )
 
-func docsRead(t *testing.T, path string) string {
-	t.Helper()
-	root, err := os.OpenRoot(filepath.Dir(path))
-	if err != nil {
-		t.Fatal(err)
-	}
+func docsRead(path string) string {
+	root := must(os.OpenRoot(filepath.Dir(path)))
 	defer func() { _ = root.Close() }()
-	file, err := root.Open(filepath.Base(path))
-	if err != nil {
-		t.Fatal(err)
-	}
+	file := must(root.Open(filepath.Base(path)))
 	defer func() { _ = file.Close() }()
-	data, err := io.ReadAll(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(must(io.ReadAll(file)))
 }
 
 func docsUnindent(text string) string {
@@ -41,7 +30,6 @@ func docsExampleOutput(t *testing.T, source, document string) {
 	t.Helper()
 	var output []string
 	marked := 0
-	blocks := regexp.MustCompile("(?s)```go\n(.*?)\n```").FindAllStringSubmatch(document, -1)
 	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
 	for _, example := range examples {
 		name, body := example[1], example[2]
@@ -54,11 +42,7 @@ func docsExampleOutput(t *testing.T, source, document string) {
 			t.Fatalf("%s: missing docs:end", name)
 		}
 		code := docsUnindent(strings.TrimRight(body[start+len("// docs:start\n"):end], "\t"))
-		found := false
-		for _, block := range blocks {
-			found = found || block[1] == code
-		}
-		if !found {
+		if !strings.Contains(document, "```go\n"+code+"\n```") {
 			t.Errorf("docs/go.md: missing Go block for %s:\n%s", name, code)
 		}
 		_, after, ok := strings.Cut(body[end:], "// Output:\n")
@@ -109,8 +93,8 @@ func docsCompareOutput(document string, expected []string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := docsRead(t, "../docs/go.md")
-	docsExampleOutput(t, docsRead(t, "example_test.go"), document)
+	document := docsRead("../docs/go.md")
+	docsExampleOutput(t, docsRead("example_test.go"), document)
 	t.Run("changed output names the line", func(t *testing.T) {
 		text := "<!-- expected output of go/example_test.go -->\n```text\nwrong\n```"
 		err := docsCompareOutput(text, []string{"terms = 3"})
@@ -121,8 +105,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := docsRead(t, "../docs/go.md")
-	source := docsRead(t, "rayleigh_test.go")
+	document := docsRead("../docs/go.md")
+	source := docsRead("rayleigh_test.go")
 	_, body, ok := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
 	if !ok {
 		t.Fatal("missing TestEveryRustFunctionHasAGoFunction")
