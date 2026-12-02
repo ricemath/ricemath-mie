@@ -34,7 +34,7 @@ def generate(kind):
         a, b, _ = F.coefficients_o(x, complex(*pair))
         nmax = F.n_max(x)
         forward = mp.fsum((2*n+1)*(a[n]+b[n])/2 for n in range(1, nmax+1))
-        back = mp.fsum((2*n+1)*(-1)**n*(a[n]-b[n])/2 for n in range(1, nmax+1))
+        back = mp.fsum((2*n+1)*(-1)**(n+1)*(a[n]-b[n])/2 for n in range(1, nmax+1))
         outputs = {"forward_amplitude": forward, "back_amplitude": back,
                    "q_ext_optical_theorem": 4*mp.re(forward)/(mp.mpf(x)**2)}
         am, bm = M.coefficients(M.Typ(T), x, complex(*pair))
@@ -42,7 +42,7 @@ def generate(kind):
         for n in range(nmax, 0, -1):
             c = T(2*n+1)*T(0.5)
             forward_m = M.cadd(forward_m, M.cscale(M.cadd(am[n], bm[n]), c))
-            sign = T(1) if n % 2 == 0 else T(-1)
+            sign = T(-1) if n % 2 == 0 else T(1)
             back_m = M.cadd(back_m, M.cscale(M.csub(am[n], bm[n]), c*sign))
         mirrors = {"forward_amplitude": forward_m, "back_amplitude": back_m,
                    "q_ext_optical_theorem": T(4)*forward_m[0]/(T(x)*T(x))}

@@ -94,7 +94,7 @@ fn route_p_edge_identities() {
             let b = back_amplitude(x, m, &mut w).unwrap();
             let sb = amplitude_s1(x, m, -1.0, &mut w).unwrap();
             assert!(
-                (b - sb).abs() <= 256.0 * f64::EPSILON * b.abs().max(1e-300),
+                (b - sb).abs() <= 64.0 * f64::EPSILON * b.abs().max(1e-300),
                 "x={x} m={m:?} b={b:?} sb={sb:?} diff={} scale={}",
                 (b - sb).abs(),
                 b.abs()
