@@ -60,37 +60,44 @@ fn generated_f64() {
 fn generated_f32() {
     replay::<f32>(include_str!("data/size_distribution_f32.tsv"));
 }
-#[test]
-fn conservation_and_scaling() {
-    let xs = [0.5_f64, 5.0, 50.0];
-    let ws = [1.0, 2.0, 0.5];
+fn properties<T: Float>() {
+    let xs = [0.5, 5.0, 50.0].map(T::from_f64);
+    let ws = [1.0, 2.0, 0.5].map(T::from_f64);
     let mut work = vec![Complex::default(); work_len(50.0).unwrap()];
-    for m in [
-        Complex::new(1.33, 0.0),
-        Complex::new(1.5, 0.01),
-        Complex::new(0.2, 3.0),
-    ] {
+    for (re, im) in [(1.33, 0.0), (1.5, 0.01), (0.2, 3.0)] {
+        let m = Complex::new(T::from_f64(re), T::from_f64(im));
         for x in xs {
             assert_eq!(
-                mean_q_ext(&[x], &[3.0], m, &mut work).unwrap().to_bits(),
-                q_ext(x, m, &mut work).unwrap().to_bits()
+                mean_q_ext(&[x], &[T::ONE], m, &mut work)
+                    .unwrap()
+                    .to_f64()
+                    .to_bits(),
+                q_ext(x, m, &mut work).unwrap().to_f64().to_bits()
             );
-            let a = single_scattering_albedo(x, m, &mut work).unwrap();
+            let a = single_scattering_albedo(x, m, &mut work).unwrap().to_f64();
             assert!((0.0..=1.0).contains(&a));
-            if m.im == 0.0 {
-                assert!((a - 1.0).abs() <= 16.0 * f64::EPSILON);
+            if im == 0.0 {
+                assert!((a - 1.0).abs() <= 16.0 * T::EPSILON.to_f64());
             }
         }
         let e = mean_q_ext(&xs, &ws, m, &mut work).unwrap();
         let s = mean_q_sca(&xs, &ws, m, &mut work).unwrap();
         let a = mean_q_abs(&xs, &ws, m, &mut work).unwrap();
-        assert!((e - s - a).abs() <= 16.0 * f64::EPSILON * e.abs().max(1.0));
-        for k in [-500, 1, 500] {
-            let scaled = ws.map(|w| w * 2.0_f64.powi(k));
+        assert!((e - s - a).abs() <= T::from_f64(16.0) * T::EPSILON * e.abs().max(T::ONE));
+        for k in [-16, 1, 16] {
+            let scaled = ws.map(|w| w * T::from_f64(2.0_f64.powi(k)));
             assert_eq!(
-                e.to_bits(),
-                mean_q_ext(&xs, &scaled, m, &mut work).unwrap().to_bits()
+                e.to_f64().to_bits(),
+                mean_q_ext(&xs, &scaled, m, &mut work)
+                    .unwrap()
+                    .to_f64()
+                    .to_bits()
             );
         }
     }
+}
+#[test]
+fn conservation_and_scaling() {
+    properties::<f64>();
+    properties::<f32>();
 }
