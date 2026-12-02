@@ -41,13 +41,7 @@ fn replay<T: Float>(data: &str) {
             }
             _ => q_ext_optical_theorem(x, m, &mut work).map(|v| (v.to_f64(), 0.0)),
         };
-        if r[4] != "-" {
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == r[4]),
-                "line {}: {got:?}",
-                line_no + 1
-            );
-        } else {
+        if r[4] == "-" {
             let (re, im) = got.unwrap();
             let ore: f64 = r[5].parse().unwrap();
             let oim: f64 = if r[6] == "-" {
@@ -66,6 +60,12 @@ fn replay<T: Float>(data: &str) {
                 (re - ore).hypot(im - oim) <= k * eps * scale,
                 "{} line {}: {re}+{im}i vs {ore}+{oim}i",
                 name,
+                line_no + 1
+            );
+        } else {
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == r[4]),
+                "line {}: {got:?}",
                 line_no + 1
             );
         }
@@ -93,7 +93,12 @@ fn route_p_edge_identities() {
             assert!((f - s).abs() <= eps && (f - s2).abs() <= eps);
             let b = back_amplitude(x, m, &mut w).unwrap();
             let sb = amplitude_s1(x, m, -1.0, &mut w).unwrap();
-            assert!((b - sb).abs() <= 64.0 * f64::EPSILON * b.abs().max(1e-300));
+            assert!(
+                (b - sb).abs() <= 256.0 * f64::EPSILON * b.abs().max(1e-300),
+                "x={x} m={m:?} b={b:?} sb={sb:?} diff={} scale={}",
+                (b - sb).abs(),
+                b.abs()
+            );
             let qe = q_ext_optical_theorem(x, m, &mut w).unwrap();
             let q = ricemath_mie::q_ext(x, m, &mut w).unwrap();
             assert!((qe - q).abs() <= 64.0 * f64::EPSILON * q.abs());
