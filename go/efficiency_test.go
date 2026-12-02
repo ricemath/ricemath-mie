@@ -131,70 +131,61 @@ func TestMeanQExtQScaQAbsSingleScatteringAlbedoGeneratedRows(t *testing.T) {
 	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "size_distribution", 138) })
 }
 
-func TestQAbsRealIndexDoesNotAbsorb(t *testing.T) {
+func TestQAbsRealIndexDoesNotAbsorbAndAbsorbingIndexConservesEnergy(t *testing.T) {
+	r := report{}
 	for _, x := range []float64{1, 10, 100} {
-		for _, index := range []float64{1.33, 1.5, 4, 0.75} {
-			m, buf := re(index), work(x)
-			ext, a := must(QExt(x, m, buf)), must(QAbs(x, m, buf))
-			if math.Abs(a) > 1e-12*ext {
-				t.Fatalf("x %g m %v abs %g", x, m, a)
-			}
-		}
-	}
-}
-
-func TestQAbsAbsorbingIndexConservesEnergy(t *testing.T) {
-	for _, x := range []float64{1, 10, 100} {
-		for _, m := range []Complex[float64]{NewComplex(1.5, 0.01), NewComplex(0.2, 3.0)} {
+		for _, index := range []Complex[float64]{re(1.33), re(1.5), re(4.0), re(0.75), NewComplex(1.5, 0.01), NewComplex(0.2, 3.0)} {
 			buf := work(x)
-			ext, sca, a := must(QExt(x, m, buf)), must(QSca(x, m, buf)), must(QAbs(x, m, buf))
-			if math.Abs(ext-(sca+a)) > 1e-13*ext || a <= 0 {
-				t.Fatalf("x %g m %v: %g %g %g", x, m, ext, sca, a)
+			ext, sca, a := must(QExt(x, index, buf)), must(QSca(x, index, buf)), must(QAbs(x, index, buf))
+			if index.Im == 0 {
+				r.check(math.Abs(a) <= 1e-12*ext, "x %g m %v abs %g", x, index, a)
+			} else {
+				r.check(math.Abs(ext-sca-a) <= 1e-13*ext && a > 0, "x %g m %v: %g %g %g", x, index, ext, sca, a)
 			}
 		}
 	}
+	finish(t, t.Name(), r.failures)
 }
 
 func TestQExtExtinctionParadox(t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	ext := must(QExt(1e4, re(1.33), work(1e4)))
-	if math.Abs(ext-2) > 0.01 {
-		t.Fatal(ext)
-	}
+	r.check(!(math.Abs(ext-2) > 0.01), "%v", ext)
 }
 
 func TestQScaSmallSphereScatteringLimit(t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	x, index := 1e-3, re(1.5)
 	m2 := index.Mul(index)
 	k := m2.Sub(re(1.0)).Div(m2.Add(re(2.0)))
 	want := (8.0 / 3.0) * math.Pow(x, 4) * k.NormSqr()
 	got := must(QSca(x, index, work(x)))
-	if math.Abs(got-want) > 1e-5*want {
-		t.Fatalf("%g want %g", got, want)
-	}
+	r.check(!(math.Abs(got-want) > 1e-5*want), "%g want %g", got, want)
 }
 
 func invalidEfficiencies[T Float](t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	t.Helper()
 	for _, f := range []func(T, Complex[T], []Complex[T]) (T, error){QExt[T], QSca[T], QAbs[T], SingleScatteringAlbedo[T]} {
 		for _, tc := range []struct {
-			x     T
-			m     Complex[T]
-			short bool
-			name  string
+			x    T
+			m    Complex[T]
+			name string
 		}{
-			{0, NewComplex(T(-1), T(-1)), true, "x"},
-			{1, NewComplex(T(-1), T(0)), true, "m"},
-			{1, re(T(1.5)), true, "work"},
+			{0, NewComplex(T(-1), T(-1)), "x"},
+			{1, NewComplex(T(-1), T(0)), "m"},
+			{1, re(T(1.5)), "work"},
 		} {
 			buf := work(tc.x)
-			if tc.short && len(buf) > 0 {
+			if len(buf) > 0 {
 				buf = buf[:len(buf)-1]
 			}
 			_, err := f(tc.x, tc.m, buf)
 			var input *InvalidInputError
-			if !errors.As(err, &input) || input.Name != tc.name {
-				t.Fatalf("want %s got %v", tc.name, err)
-			}
+			r.check(!(!errors.As(err, &input) || input.Name != tc.name), "want %s got %v", tc.name, err)
 		}
 	}
 }
@@ -206,6 +197,8 @@ func TestQExtQScaQAbsInvalidInputsF64AndF32(t *testing.T) {
 }
 
 func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	checked := 0
 	for _, row := range table.Rows {
@@ -218,17 +211,15 @@ func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
 		ext := must(QExt(x, m(a), work(x)))
 		want := 4 * num(field("o_re")) / (x * x)
 		bound := 4 * num(field("k")) * eps[float64]() * num(field("scale")) / (x * x)
-		if math.Abs(ext-want) > bound {
-			t.Fatalf("%v: %g want %g", a, ext, want)
-		}
+		r.check(!(math.Abs(ext-want) > bound), "%v: %g want %g", a, ext, want)
 		checked++
 	}
-	if checked == 0 {
-		t.Fatal("no forward amplitude fixtures")
-	}
+	r.check(!(checked == 0), "%v", "no forward amplitude fixtures")
 }
 
 func TestAnomalousDiffractionQExtQAbsRealIndexMatchesNonAbsorbingForm(t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	for _, index := range []float64{1.001, 1.05, 1.33, 1.5, 0.8} {
 		for _, x := range []float64{1, 10, 77.7, 1e3, 1e4} {
 			rho := 2 * x * (index - 1)
@@ -240,50 +231,40 @@ func TestAnomalousDiffractionQExtQAbsRealIndexMatchesNonAbsorbingForm(t *testing
 			}
 			want := 2 - 4*math.Sin(rho)/rho + 4*(1-math.Cos(rho))/(rho*rho)
 			got := must(AnomalousDiffractionQExt(x, re(index)))
-			if math.Abs(got-want) > 1e-12*math.Abs(want) {
-				t.Fatalf("m %g x %g: %g want %g", index, x, got, want)
-			}
+			r.check(!(math.Abs(got-want) > 1e-12*math.Abs(want)), "m %g x %g: %g want %g", index, x, got, want)
 		}
 	}
 }
 
 func TestAnomalousDiffractionQExtQAbsLimitsAndBounds(t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	x, im := 1e-3, 0.01
 	ratio := must(AnomalousDiffractionQAbs(x, NewComplex(1.5, im))) / (8 * x * im / 3)
-	if math.Abs(ratio-1) >= 1e-4 {
-		t.Fatal(ratio)
-	}
+	r.check(!(math.Abs(ratio-1) >= 1e-4), "%v", ratio)
 	ext := must(AnomalousDiffractionQExt(1e4, NewComplex(1.2, 0.1)))
-	if math.Abs(ext-2) >= 1e-3 {
-		t.Fatal(ext)
-	}
+	r.check(!(math.Abs(ext-2) >= 1e-3), "%v", ext)
 	for _, x := range []float64{0.01, 1, 30, 1e4} {
 		q := must(AnomalousDiffractionQAbs(x, NewComplex(1.1, 0.05)))
-		if q < 0 || q > 1 {
-			t.Fatal(q)
-		}
+		r.check(!(q < 0 || q > 1), "%v", q)
 	}
 }
 
 func distributionProperties[T Float](t *testing.T) {
+	r := report{}
+	defer func() { finish(t, t.Name(), r.failures) }()
 	t.Helper()
 	xs, ws := []T{0.5, 5, 50}, []T{1, 2, 0.5}
 	buf := work(T(50))
 	for _, index := range []Complex[T]{NewComplex(T(1.33), T(0)), NewComplex(T(1.5), T(0.01)), NewComplex(T(0.2), T(3))} {
 		for _, x := range xs {
 			got, want := must(MeanQExt([]T{x}, []T{1}, index, buf)), must(QExt(x, index, buf))
-			if got != want {
-				t.Fatalf("single node %g want %g", got, want)
-			}
+			r.check(!(got != want), "single node %g want %g", got, want)
 			a := must(SingleScatteringAlbedo(x, index, buf))
-			if a < 0 || a > 1 || (index.Im == 0 && abs(a-1) > 16*epsilon[T]()) {
-				t.Fatal(a)
-			}
+			r.check(!(a < 0 || a > 1 || (index.Im == 0 && abs(a-1) > 16*epsilon[T]())), "%v", a)
 		}
 		e, s, a := must(MeanQExt(xs, ws, index, buf)), must(MeanQSca(xs, ws, index, buf)), must(MeanQAbs(xs, ws, index, buf))
-		if abs(e-s-a) > 16*epsilon[T]()*fmax(abs(e), 1) {
-			t.Fatalf("conservation: %g %g %g", e, s, a)
-		}
+		r.check(!(abs(e-s-a) > 16*epsilon[T]()*fmax(abs(e), 1)), "conservation: %g %g %g", e, s, a)
 		for _, k := range []int{-16, 1, 16} {
 			scaled := make([]T, len(ws))
 			for i, w := range ws {
