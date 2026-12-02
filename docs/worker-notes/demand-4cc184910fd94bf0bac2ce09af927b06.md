@@ -5,3 +5,4 @@ Run focused Go tests and the declared project gate; leave git writes to the laun
 Inspected the four existing Go files; consolidating repeated validation and replay/property setup without changing fixtures or API.
 Shared positive-input validation and replay orchestration; reused existing QExt/QSca and confined source reads for parity checks.
 Reduced duplicate tests and retained argument-order checks; focused race tests started before the gate.
+Focused build exposed Go 1.24 incompatibility in Root.ReadFile; restored Open/ReadAll. Further reduction targets checks already proved by fixture rows.
