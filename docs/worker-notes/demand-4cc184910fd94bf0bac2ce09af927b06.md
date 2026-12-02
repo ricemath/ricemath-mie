@@ -12,3 +12,4 @@ Rayleigh replays and all property tests pass. Gosec flagged variable source path
 Focused race tests pass, including all 44 API mappings. Added explicit rounding before Rayleigh sums to preserve Rust arithmetic on targets that can fuse products and sums.
 Lint caught that os.Root.ReadFile requires Go 1.25 while the module targets 1.24. Replaced it with Root.Open and io.ReadAll; no lint suppression or module change.
 The full gate has passed Rust, no_std, C, and WebAssembly checks, including exact-bit fixture replay. Waiting for Python and Go stages; source and fixtures remain unchanged.
+Go lint reports zero issues. The gate stopped because staticcheck tried to write its cache outside the writable sandbox; rerunning with caches under /tmp. The dependency comparison includes an inherited AGENTS.md change; this row did not edit it.
