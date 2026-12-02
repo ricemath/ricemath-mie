@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,7 +19,12 @@ type Table struct {
 
 // Read reads a table, ignoring lines that start with #.
 func Read(path string) (*Table, error) {
-	file, err := os.Open(path) //nolint:gosec // Test callers choose local fixture paths.
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, fmt.Errorf("open fixture directory: %w", err)
+	}
+	defer func() { _ = root.Close() }()
+	file, err := root.Open(filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
