@@ -3,6 +3,16 @@ package mie
 // ForwardAmplitude returns the dimensionless S(0) = sum (2n+1)(a_n+b_n)/2.
 // InvalidInputError checks dimensionless x, m, then work (at least WorkLen(x)); NoValueError means a nonfinite result.
 func ForwardAmplitude[T Float](x T, m Complex[T], work []Complex[T]) (Complex[T], error) {
+	return edgeAmplitude(x, m, work, false)
+}
+
+// BackAmplitude returns dimensionless S1(pi) = sum (2n+1)(-1)^(n+1)(a_n-b_n)/2.
+// InvalidInputError checks dimensionless x, m, then work (at least WorkLen(x)); NoValueError means a nonfinite result.
+func BackAmplitude[T Float](x T, m Complex[T], work []Complex[T]) (Complex[T], error) {
+	return edgeAmplitude(x, m, work, true)
+}
+
+func edgeAmplitude[T Float](x T, m Complex[T], work []Complex[T], back bool) (Complex[T], error) {
 	nMax, err := fillWork(x, m, work)
 	if err != nil {
 		return Complex[T]{}, err
@@ -10,26 +20,16 @@ func ForwardAmplitude[T Float](x T, m Complex[T], work []Complex[T]) (Complex[T]
 	sum := Complex[T]{}
 	for n := nMax; n >= 1; n-- {
 		c := T(2*n+1) * T(0.5)
-		sum = sum.Add(work[n-1].Add(work[nMax+n-1]).Scale(c))
-	}
-	return sum, finiteComplex(sum)
-}
-
-// BackAmplitude returns dimensionless S1(pi) = sum (2n+1)(-1)^(n+1)(a_n-b_n)/2.
-// InvalidInputError checks dimensionless x, m, then work (at least WorkLen(x)); NoValueError means a nonfinite result.
-func BackAmplitude[T Float](x T, m Complex[T], work []Complex[T]) (Complex[T], error) {
-	nMax, err := fillWork(x, m, work)
-	if err != nil {
-		return Complex[T]{}, err
-	}
-	sum := Complex[T]{}
-	for n := nMax; n >= 1; n-- {
-		sign := T(1)
-		if n%2 == 0 {
-			sign = -1
+		pair := work[n-1].Add(work[nMax+n-1])
+		if back {
+			sign := T(1)
+			if n%2 == 0 {
+				sign = -1
+			}
+			c *= sign
+			pair = work[n-1].Sub(work[nMax+n-1])
 		}
-		c := T(2*n+1) * T(0.5) * sign
-		sum = sum.Add(work[n-1].Sub(work[nMax+n-1]).Scale(c))
+		sum = sum.Add(pair.Scale(c))
 	}
 	return sum, finiteComplex(sum)
 }
@@ -59,14 +59,10 @@ func AmplitudeS2[T Float](x T, m Complex[T], mu T, work []Complex[T]) (Complex[T
 }
 
 func amplitudes[T Float](x T, m Complex[T], mu T, work []Complex[T]) (Complex[T], Complex[T], error) {
-	if err := checkX(x); err != nil {
-		return Complex[T]{}, Complex[T]{}, err
-	}
-	if err := checkM(m); err != nil {
-		return Complex[T]{}, Complex[T]{}, err
-	}
-	if err := checkMu(mu); err != nil {
-		return Complex[T]{}, Complex[T]{}, err
+	for _, err := range [...]error{checkX(x), checkM(m), checkMu(mu)} {
+		if err != nil {
+			return Complex[T]{}, Complex[T]{}, err
+		}
 	}
 	nMax, err := fillWork(x, m, work)
 	if err != nil {
