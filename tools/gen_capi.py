@@ -3,6 +3,7 @@
 import re
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_mie.h"
@@ -31,7 +32,7 @@ typedef struct rm_mie_complex_f32 { float re; float im; } rm_mie_complex_f32;
 """
 
 
-def fail(line: int) -> None:
+def fail(line: int) -> NoReturn:
     """Stop on a Rust interface line that cannot be translated."""
     sys.exit(f"capi/src/lib.rs:{line}: unsupported interface or missing last detail argument")
 
@@ -57,7 +58,7 @@ def arguments(shape: str, tail: str, t: str) -> str:
                                     f"b: *mut {c}, b_len: usize, out: *mut usize"}
     if shape == "shape_floats":
         names = tail.split(";", 1)[0].strip(", ").split(", ")
-        fields[shape] = ", ".join(f"{n}: {t}" for n in [*names, "out"])
+        fields[shape] = ", ".join(f"{n}: {t}" for n in (*names, "out"))
         fields[shape] = fields[shape].removesuffix(t) + f"*mut {t}"
     if shape == "shape_work":
         out = c if "complex" in tail else t
@@ -126,7 +127,7 @@ def generate(source: str) -> str:
         if not match:
             fail(number)
         shape, doc, n64, n32, tail = match.groups()
-        for name, t in [(n64, "f64"), (n32, "f32")]:
+        for name, t in ((n64, "f64"), (n32, "f32")):
             args = arguments(shape, " ".join(tail.split()), t)
             if not args:
                 fail(number)
