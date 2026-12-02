@@ -1,6 +1,6 @@
 //! Independent size-distribution oracle rows and conservation properties.
 use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency as e};
-fn replay<T: Float>(data: &str) {
+fn verify<T: Float>(data: &str) {
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         let y = {
@@ -36,13 +36,7 @@ fn replay<T: Float>(data: &str) {
             );
         }
     }
-}
-#[test]
-fn generated_rows() {
-    replay::<f64>(include_str!("data/size_distribution.tsv"));
-    replay::<f32>(include_str!("data/size_distribution_f32.tsv"));
-}
-fn properties<T: Float>() {
+
     let bits = |y: Result<T, Error>| y.unwrap().to_f64().to_bits();
     let xs = [0.5, 5.0, 50.0].map(T::from_f64);
     let ws = [1.0, 2.0, 0.5].map(T::from_f64);
@@ -76,7 +70,7 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn conservation_and_scaling() {
-    properties::<f64>();
-    properties::<f32>();
+fn generated_rows() {
+    verify::<f64>(include_str!("data/size_distribution.tsv"));
+    verify::<f32>(include_str!("data/size_distribution_f32.tsv"));
 }
