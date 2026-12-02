@@ -4,3 +4,4 @@ Validate focused tests and the project gate; preserve shared helpers and fixture
 CodeGraph has no usable symbols; read named source files directly. Added failing tests; generate oracle rows next.
 Implemented four APIs using one coefficient pass per node and normalized weights. Oracle generator running; next fix lint and replay both precisions.
 Library clippy passes. Corrected generator mirror argument and strict Python lint; independent generation continues.
+Investigating route X disagreement before accepting generated data; no reference values are handwritten.
