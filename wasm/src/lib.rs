@@ -1,9 +1,9 @@
 //! Plain C ABI for WebAssembly: one instance per thread, with module-allocated lists.
 //! A panic is a trap. Argument and result slots always contain f64 values, including f32 calls.
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_mie::{self as mie, Complex, Float};
 use ricemath_mie_capi::{RmMieErrorDetail, fault_of};
-use std::cell::RefCell;
 
 /// Numbered functions, in fixture PLAN order.
 pub const FUNCTION_NAMES: [&CStr; 23] = [
@@ -52,10 +52,10 @@ const EMPTY_DETAIL: RmMieErrorDetail = RmMieErrorDetail {
     field: [0; 32],
     reason: [0; 128],
 };
-fn count(value: usize) -> Result<f64, Fault> {
+fn count(value: usize) -> Result<f64, &'static str> {
     u32::try_from(value)
         .map(f64::from)
-        .map_err(|_| Fault::BadCall("count exceeds u32"))
+        .map_err(|_| "count exceeds u32")
 }
 fn pair<T: Float>(v: Complex<T>) -> [f64; 2] {
     [v.re.to_f64(), v.im.to_f64()]
@@ -87,7 +87,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
             let n = mie::coefficients::coefficients(x, Complex::new(T::from_f64(*r), T::from_f64(*i)), &mut a, &mut b)
                 .map_err(|e| Fault::Core(fault_of(&e, &["x", "m", "a", "a_len", "b", "b_len", "out"]).detail()))?;
-            out.push(count(n)?);
+            out.push(count(n).map_err(Fault::BadCall)?);
             out.extend(a.into_iter().chain(b).flat_map(pair));
         }
         (4, [q,r]) => scalar!(mie::physical::cross_section(T::from_f64(*q), T::from_f64(*r)), &["q", "radius", "out"]),
@@ -110,7 +110,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         (20, [r,w,n]) => scalar!(mie::physical::size_parameter(T::from_f64(*r), T::from_f64(*w), T::from_f64(*n)), &["radius", "wavelength", "n_medium", "out"]),
         (21|22, [x]) => {
             let f = if function == 21 { mie::coefficients::terms } else { mie::coefficients::work_len };
-            out.push(count(f(T::from_f64(*x)).map_err(|e| Fault::Core(fault_of(&e, &["x", "out"]).detail()))?)?);
+            out.push(count(f(T::from_f64(*x)).map_err(|e| Fault::Core(fault_of(&e, &["x", "out"]).detail()))?).map_err(Fault::BadCall)?);
         }
         (0..=22, _) => return Err(Fault::BadCall("wrong argument count")),
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -279,7 +279,7 @@ mod tests {
         for (id, args, code) in [(13, vec![2e4, 1.5, 0.01], 257), (0, vec![2.0, 1.5, 0.01, 1.5], 769), (3, vec![2e4, 1.5, 0.01], 257), (23, vec![], 100), (13, vec![2.0, 1.5, 0.01, 0.25], 100), (21, vec![], 100)] {
             STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.out.push(9.0); });
             assert_eq!(run::<f64>(id), code);
-            STATE.with(|s| { let s = s.borrow(); assert!(s.out.is_empty()); assert_eq!(s.detail.code, code); if code == 257 { assert_eq!(s.detail, detail); } if code == 100 { assert_ne!(s.detail.reason[0], 0); } });
+            STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out, Vec::<f64>::new()); assert_eq!(s.detail.code, code); if code == 257 { assert_eq!(s.detail, detail); } else if code == 100 { assert_ne!(s.detail.reason[0], 0); } });
         }
         let p = args_ptr(3);
         STATE.with(|s| { let s = s.borrow(); assert_eq!(p, s.args.as_ptr().cast_mut()); assert_eq!(s.args, vec![0.0; 3]); });
@@ -293,6 +293,8 @@ mod tests {
         assert_eq!(rm_mie_wasm_function_count(), 23);
         assert_eq!(rm_mie_wasm_function_name(23), 0);
         // SAFETY: both C API pointers refer to static, terminated strings.
-        unsafe { assert_eq!(CStr::from_ptr(kind_name(100)), c"bad_call"); assert_eq!(CStr::from_ptr(ricemath_mie_capi::rm_mie_version()).to_str().unwrap(), mie::VERSION); }
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
+        // SAFETY: the C version pointer refers to a static, terminated string.
+        assert_eq!(unsafe { CStr::from_ptr(ricemath_mie_capi::rm_mie_version()) }.to_str().unwrap(), mie::VERSION);
     }
 }
