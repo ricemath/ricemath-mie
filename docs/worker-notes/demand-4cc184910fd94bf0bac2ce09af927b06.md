@@ -15,3 +15,4 @@ The full gate has passed Rust, no_std, C, and WebAssembly checks, including exac
 Go lint reports zero issues. The gate stopped because staticcheck tried to write its cache outside the writable sandbox; rerunning with caches under /tmp. The dependency comparison includes an inherited AGENTS.md change; this row did not edit it.
 Final arithmetic review matches the Rust formulas and input order. The replay total is 500 rows per precision (300 main, 80 physical, 120 Rayleigh); all requested Rust property tests are represented.
 The second gate passed Python tests (86), Go build and vet, and Go formatting. It is running static analysis with writable caches; git diff --check is clean.
+Go static analysis reports zero issues; the complete Go race suite and benchmark pass. The final gate stage is cross-building all six requested targets.
