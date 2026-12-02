@@ -28,10 +28,7 @@ fn replay<T: Float>(fixture: &str) {
         };
         if c[4] != "-" {
             assert!(
-                matches!(
-                    result,
-                    Err(Error::InvalidInput { .. }) | Err(Error::NoValue { .. })
-                ),
+                matches!(result, Err(Error::InvalidInput { .. } | Error::NoValue { .. })),
                 "{line}"
             );
             continue;
@@ -43,18 +40,16 @@ fn replay<T: Float>(fixture: &str) {
             (value - oracle).abs() <= bound,
             "{line}: got {value}, bound {bound}"
         );
-        if c[8] != "-" {
-            if T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 && im == T::ZERO {
-                let mut work = vec![Complex::default(); work_len(x).unwrap()];
-                let qext = q_ext(x, Complex::new(re, im), &mut work).unwrap();
-                let qback = q_back(x, Complex::new(re, im), &mut work).unwrap();
-                let from_efficiencies =
-                    4.0 * core::f64::consts::PI * qext.to_f64() / qback.to_f64();
-                assert!(
-                    (value - from_efficiencies).abs() <= 64.0 * T::EPSILON.to_f64() * value.abs(),
-                    "{line}"
-                );
-            }
+        if c[8] != "-" && T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 && im == T::ZERO {
+            let mut work = vec![Complex::default(); work_len(x).unwrap()];
+            let ext_value = q_ext(x, Complex::new(re, im), &mut work).unwrap();
+            let back_value = q_back(x, Complex::new(re, im), &mut work).unwrap();
+            let from_efficiencies =
+                4.0 * core::f64::consts::PI * ext_value.to_f64() / back_value.to_f64();
+            assert!(
+                (value - from_efficiencies).abs() <= 64.0 * T::EPSILON.to_f64() * value.abs(),
+                "{line}"
+            );
         }
     }
 }
@@ -93,13 +88,13 @@ fn small_sphere_and_efficiency_identity() {
             let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
             back = back + (a - b).scale(c * sign);
         }
-        let q_ext = 2.0 * ext / (x * x);
-        let q_back = back.norm_sqr() / (x * x);
+        let ext_efficiency = 2.0 * ext / (x * x);
+        let back_efficiency = back.norm_sqr() / (x * x);
         assert!(
-            (ratio - 4.0 * core::f64::consts::PI * q_ext / q_back).abs()
+            (ratio - 4.0 * core::f64::consts::PI * ext_efficiency / back_efficiency).abs()
                 <= 64.0 * f64::EPSILON * ratio
         );
-        if x == 1e-3 {
+        if x < 0.002 {
             assert!((ratio - 8.0 * core::f64::consts::PI / 3.0).abs() < 1e-5 * ratio);
         }
     }
