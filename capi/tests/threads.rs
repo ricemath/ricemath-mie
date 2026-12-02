@@ -76,7 +76,7 @@ macro_rules! threaded {
                 let mut rows = Vec::new();
                 for line in lines {
                     let row: Vec<_> = line.split('\t').collect();
-                    let name = row[col("function")];
+                    let name = *row.get(col("function")).unwrap();
                     if !matches!(
                         name,
                         "q_ext" | "asymmetry" | "amplitude_s1" | "phase_function" | "coefficients"
@@ -84,7 +84,7 @@ macro_rules! threaded {
                         continue;
                     }
                     let args = ["a1", "a2", "a3", "a4"].map(|key| {
-                        let text = row[col(key)];
+                        let text = *row.get(col(key)).unwrap();
                         if text == "-" {
                             0.0
                         } else {
