@@ -23,7 +23,7 @@ pub enum Fault {
     /// Invalid call shape.
     BadCall(&'static str),
     /// Error from a core function.
-    Core(RmMieErrorDetail),
+    Core(Box<RmMieErrorDetail>),
 }
 const EMPTY_DETAIL: RmMieErrorDetail = RmMieErrorDetail {
     code: 0,
@@ -51,8 +51,8 @@ fn pair<T: Float>(v: Complex<T>) -> [f64; 2] {
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    macro_rules! scalar { ($e:expr, $names:expr) => { out.push($e.map_err(|e| Fault::Core(fault_of(&e, $names).detail()))?.to_f64()) }; }
-    macro_rules! complex { ($e:expr, $names:expr) => { out.extend(pair($e.map_err(|e| Fault::Core(fault_of(&e, $names).detail()))?)) }; }
+    macro_rules! scalar { ($e:expr, $names:expr) => { out.push($e.map_err(|e| Fault::Core(Box::new(fault_of(&e, $names).detail())))?.to_f64()) }; }
+    macro_rules! complex { ($e:expr, $names:expr) => { out.extend(pair($e.map_err(|e| Fault::Core(Box::new(fault_of(&e, $names).detail())))?)) }; }
     macro_rules! series {
         ($f:path, $x:expr, $r:expr, $i:expr, $emit:ident $(, $mu:expr)?) => {{
             let x = T::from_f64(*$x);
@@ -70,7 +70,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let n = mie::coefficients::terms(x).unwrap_or(0);
             let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
             let n = mie::coefficients::coefficients(x, Complex::new(T::from_f64(*r), T::from_f64(*i)), &mut a, &mut b)
-                .map_err(|e| Fault::Core(fault_of(&e, &["x", "m", "a", "a_len", "b", "b_len", "out"]).detail()))?;
+                .map_err(|e| Fault::Core(Box::new(fault_of(&e, &["x", "m", "a", "a_len", "b", "b_len", "out"]).detail())))?;
             out.push(count(n).map_err(Fault::BadCall)?);
             out.extend(a.into_iter().chain(b).flat_map(pair));
         }
@@ -94,7 +94,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         (20, [r,w,n]) => scalar!(mie::physical::size_parameter(T::from_f64(*r), T::from_f64(*w), T::from_f64(*n)), &["radius", "wavelength", "n_medium", "out"]),
         (21|22, [x]) => {
             let f = if function == 21 { mie::coefficients::terms } else { mie::coefficients::work_len };
-            out.push(count(f(T::from_f64(*x)).map_err(|e| Fault::Core(fault_of(&e, &["x", "out"]).detail()))?).map_err(Fault::BadCall)?);
+            out.push(count(f(T::from_f64(*x)).map_err(|e| Fault::Core(Box::new(fault_of(&e, &["x", "out"]).detail())))?).map_err(Fault::BadCall)?);
         }
         (0..=22, _) => return Err(Fault::BadCall("wrong argument count")),
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -124,7 +124,7 @@ fn run<T: Float>(function: u32) -> i32 {
         let State { args, out, detail } = &mut *s;
         *detail = match call::<T>(function, args, out) {
             Ok(()) => EMPTY_DETAIL,
-            Err(Fault::Core(d)) => d,
+            Err(Fault::Core(d)) => *d,
             Err(Fault::BadCall(text)) => {
                 let mut d = EMPTY_DETAIL;
                 d.code = RM_MIE_WASM_BAD_CALL;
@@ -208,19 +208,19 @@ pub extern "C" fn rm_mie_wasm_version() -> u32 {
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    fn check<T: Float>() {
+    fn check<T: Float>() -> Result<(), Box<dyn core::error::Error>> {
         let (x, m, mu) = (T::from_f64(2.0), Complex::new(T::from_f64(1.5), T::from_f64(0.01)), T::from_f64(0.25));
-        let mut work = vec![Complex::default(); mie::work_len(x).unwrap()];
+        let mut work = vec![Complex::default(); mie::work_len(x)?];
         let mut expected: Vec<Vec<f64>> = Vec::new();
-        macro_rules! scalar { ($e:expr) => { expected.push(vec![$e.unwrap().to_f64()]) }; }
-        macro_rules! complex { ($e:expr) => { { let v = $e.unwrap(); expected.push(vec![v.re.to_f64(), v.im.to_f64()]); } }; }
+        macro_rules! scalar { ($e:expr) => { expected.push(vec![$e?.to_f64()]) }; }
+        macro_rules! complex { ($e:expr) => { { let v = $e?; expected.push(vec![v.re.to_f64(), v.im.to_f64()]); } }; }
         complex!(mie::amplitude_s1(x, m, mu, &mut work));
         complex!(mie::amplitude_s2(x, m, mu, &mut work));
         scalar!(mie::asymmetry(x, m, &mut work));
-        let n = mie::terms(x).unwrap();
+        let n = mie::terms(x)?;
         let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
         assert_eq!(mie::coefficients(x, m, &mut a, &mut b), Ok(n));
-        let mut co = vec![f64::from(u32::try_from(n).unwrap())];
+        let mut co = vec![f64::from(u32::try_from(n)?)];
         for v in a.iter().chain(&b) { co.extend([v.re.to_f64(), v.im.to_f64()]); }
         expected.push(co);
         scalar!(mie::cross_section(T::from_f64(3.9), T::from_f64(0.5)));
@@ -240,8 +240,8 @@ mod tests {
         scalar!(mie::rayleigh_q_sca(x, m));
         complex!(mie::relative_index(Complex::new(T::from_f64(1.33), T::ZERO), T::from_f64(1.33)));
         scalar!(mie::size_parameter(T::from_f64(0.5), T::from_f64(0.55), T::ONE));
-        expected.push(vec![f64::from(u32::try_from(mie::terms(x).unwrap()).unwrap())]);
-        expected.push(vec![f64::from(u32::try_from(mie::work_len(x).unwrap()).unwrap())]);
+        expected.push(vec![f64::from(u32::try_from(mie::terms(x)?)?)]);
+        expected.push(vec![f64::from(u32::try_from(mie::work_len(x)?)?)]);
         for (id, want) in (0..23).zip(expected) {
             let args: &[f64] = match id { 4 => &[3.9, 0.5], 19 => &[1.33, 0.0, 1.33], 20 => &[0.5, 0.55, 1.0], 21|22 => &[2.0], 0|1|5..=10 => &[2.0, 1.5, 0.01, 0.25], _ => &[2.0, 1.5, 0.01] };
             let mut got = vec![99.0];
@@ -251,9 +251,10 @@ mod tests {
             assert_eq!(run::<T>(id), 0);
             STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail, EMPTY_DETAIL); assert_eq!(s.out, got); });
         }
+        Ok(())
     }
     #[test]
-    fn all_functions_both_types() { check::<f64>(); check::<f32>(); }
+    fn all_functions_both_types() -> Result<(), Box<dyn core::error::Error>> { check::<f64>()?; check::<f32>() }
     #[test]
     fn fault_stays_compact() {
         assert!(size_of::<Fault>() <= 32);
@@ -268,9 +269,11 @@ mod tests {
             STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.out.push(9.0); });
             assert_eq!(run::<f64>(id), code);
             STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out, Vec::<f64>::new()); assert_eq!(s.detail.code, code); if code == 257 { assert_eq!(s.detail, detail); } else if code == 100 {
-                let Err(Fault::BadCall(reason)) = call::<f64>(id, &s.args, &mut Vec::new()) else { panic!("expected bad call"); };
+                let fault = call::<f64>(id, &s.args, &mut Vec::new());
+                assert!(matches!(fault, Err(Fault::BadCall(_))));
+                if let Err(Fault::BadCall(reason)) = fault {
                 let text: Vec<_> = s.detail.reason.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
-                assert_eq!(text, reason.as_bytes());
+                assert_eq!(text, reason.as_bytes()); }
             } });
         }
         let p = args_ptr(3);
@@ -280,13 +283,13 @@ mod tests {
     fn names_and_version() {
         let source = include_str!("../../tests/fixtures.rs");
         let plan: Vec<_> = source.lines().skip_while(|l| !l.starts_with("const PLAN:")).skip(1).take_while(|l| !l.starts_with("];")).map(|l| l.trim().trim_end_matches(',').trim_matches('"')).collect();
-        assert_eq!(FUNCTION_NAMES.map(|n| n.to_str().unwrap()).as_slice(), plan);
+        assert_eq!(FUNCTION_NAMES.map(CStr::to_bytes).as_slice(), plan.iter().map(|n| n.as_bytes()).collect::<Vec<_>>());
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
         assert_eq!(rm_mie_wasm_function_count(), 23);
         assert_eq!(rm_mie_wasm_function_name(23), 0);
         // SAFETY: both C API pointers refer to static, terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         // SAFETY: the C version pointer refers to a static, terminated string.
-        assert_eq!(unsafe { CStr::from_ptr(ricemath_mie_capi::rm_mie_version()) }.to_str().unwrap(), mie::VERSION);
+        assert_eq!(unsafe { CStr::from_ptr(ricemath_mie_capi::rm_mie_version()) }.to_bytes(), mie::VERSION.as_bytes());
     }
 }
