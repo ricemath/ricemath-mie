@@ -299,16 +299,16 @@ macro_rules! shape_coefficients {
             detail: *mut RmMieErrorDetail,
         ) -> i32 {
             let result = run(|| {
-            null_check!(a => 2, b => 4, out => 6);
-            // SAFETY: `a` is non-null; the caller guarantees `a_len` writable elements.
-            let a = unsafe { core::slice::from_raw_parts_mut(a, a_len) };
-            // SAFETY: `b` is non-null; the caller guarantees `b_len` writable elements.
-            let b = unsafe { core::slice::from_raw_parts_mut(b, b_len) };
-            let names = ["x", "m", "a", "a_len", "b", "b_len", "out"];
-            let value = $core(x, m, a, b).map_err(|e| fault_of(&e, &names))?;
-            // SAFETY: `out` is non-null; the caller guarantees it is writable.
-            unsafe { out.write(value) };
-            Ok(())
+                null_check!(a => 2, b => 4, out => 6);
+                // SAFETY: `a` is non-null; the caller guarantees `a_len` writable elements.
+                let a = unsafe { core::slice::from_raw_parts_mut(a, a_len) };
+                // SAFETY: `b` is non-null; the caller guarantees `b_len` writable elements.
+                let b = unsafe { core::slice::from_raw_parts_mut(b, b_len) };
+                let names = ["x", "m", "a", "a_len", "b", "b_len", "out"];
+                let value = $core(x, m, a, b).map_err(|e| fault_of(&e, &names))?;
+                // SAFETY: `out` is non-null; the caller guarantees it is writable.
+                unsafe { out.write(value) };
+                Ok(())
             });
             finish(result, detail)
         }
