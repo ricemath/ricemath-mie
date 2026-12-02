@@ -9,3 +9,5 @@ Focused build exposed Go 1.24 incompatibility in Root.ReadFile; restored Open/Re
 Focused race tests passed all replays, physical/Rayleigh properties, and 44-function parity. Four Go files now total 400 lines; running full gate.
 Four Go files total exactly 400 lines. Gate passed Rust, C, and WebAssembly checks; remaining package and Go checks are running.
 Gate reached Go lint, then staticcheck could not write its external cache. Rerunning with temporary writable cache paths; no repository configuration change.
+Gate rerun passed fixture integrity, Rust/no_std, C, WebAssembly, Python, and Go build/format checks; Go analysis now uses writable temporary caches.
+Complete: four Go files reduced from 568 to 400 lines. Focused race tests passed; full tools/gate.sh exited 0 with GATE GREEN using temporary lint caches. All requested property behaviors remain covered directly or by fixture replays.
