@@ -2,18 +2,21 @@ package mie
 
 import "math"
 
+func positiveInputs[T Float](names []string, values ...T) error {
+	for i, value := range values {
+		if err := checkPositive(names[i], value); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // SizeParameter returns x = 2*pi*radius*nMedium/wavelength (dimensionless).
 // Radius and vacuum wavelength share a length unit. Errors: InvalidInputError
 // names radius, wavelength, then n_medium for nonpositive or nonfinite inputs;
 // NoValueError means the result is nonfinite.
 func SizeParameter[T Float](radius T, wavelength T, nMedium T) (T, error) {
-	if err := checkPositive("radius", radius); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("wavelength", wavelength); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("n_medium", nMedium); err != nil {
+	if err := positiveInputs([]string{"radius", "wavelength", "n_medium"}, radius, wavelength, nMedium); err != nil {
 		return 0, err
 	}
 	return scalarValue(T(2) * T(math.Pi) * radius * nMedium / wavelength)
@@ -58,13 +61,7 @@ func CrossSection[T Float](q T, radius T) (T, error) {
 // Errors: InvalidInputError names x, wavelength, then n_medium for nonpositive
 // or nonfinite inputs; NoValueError means the result is nonfinite.
 func RadiusFromSizeParameter[T Float](x T, wavelength T, nMedium T) (T, error) {
-	if err := checkPositive("x", x); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("wavelength", wavelength); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("n_medium", nMedium); err != nil {
+	if err := positiveInputs([]string{"x", "wavelength", "n_medium"}, x, wavelength, nMedium); err != nil {
 		return 0, err
 	}
 	return scalarValue(x * wavelength / (T(2) * T(math.Pi) * nMedium))
@@ -74,13 +71,7 @@ func RadiusFromSizeParameter[T Float](x T, wavelength T, nMedium T) (T, error) {
 // Errors: InvalidInputError names x, radius, then n_medium for nonpositive
 // or nonfinite inputs; NoValueError means the result is nonfinite.
 func WavelengthFromSizeParameter[T Float](x T, radius T, nMedium T) (T, error) {
-	if err := checkPositive("x", x); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("radius", radius); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("n_medium", nMedium); err != nil {
+	if err := positiveInputs([]string{"x", "radius", "n_medium"}, x, radius, nMedium); err != nil {
 		return 0, err
 	}
 	return scalarValue(T(2) * T(math.Pi) * radius * nMedium / x)
