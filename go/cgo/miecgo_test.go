@@ -14,127 +14,73 @@ import (
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
 )
 
-type (
-	replayCall[T mie.Float] func([]T, int, string) (mie.Complex[T], error)
-	pair[T mie.Float]       struct{ goCall, cCall replayCall[T] }
-)
-
-func realValue[T mie.Float](v T, err error) (mie.Complex[T], error) { return mie.ComplexReal(v), err }
-
-func countCall[T mie.Float](f func(T) (int, error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) { n, e := f(a[0]); return realValue(T(n), e) }
-}
-
-func twoCall[T mie.Float](f func(T, T) (T, error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) { return realValue(f(a[0], a[1])) }
-}
-
-func threeCall[T mie.Float](f func(T, T, T) (T, error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) { return realValue(f(a[0], a[1], a[2])) }
-}
-
-func relativeCall[T mie.Float](f func(mie.Complex[T], T) (mie.Complex[T], error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) { return f(mie.NewComplex(a[0], a[1]), a[2]) }
-}
-
-func rayleighCall[T mie.Float](f func(T, mie.Complex[T]) (T, error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
-		return realValue(f(a[0], mie.NewComplex(a[1], a[2])))
-	}
-}
-
-func scratch[T mie.Float](x T) []mie.Complex[T] {
-	n, _ := mie.WorkLen(x)
-	return make([]mie.Complex[T], n)
-}
-
-func seriesCall[T mie.Float](f func(T, mie.Complex[T], []mie.Complex[T]) (T, error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
-		return realValue(f(a[0], mie.NewComplex(a[1], a[2]), scratch(a[0])))
-	}
-}
-
-func angularCall[T mie.Float](f func(T, mie.Complex[T], T, []mie.Complex[T]) (T, error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
-		return realValue(f(a[0], mie.NewComplex(a[1], a[2]), a[3], scratch(a[0])))
-	}
-}
-
-func amplitudeCall[T mie.Float](f func(T, mie.Complex[T], T, []mie.Complex[T]) (mie.Complex[T], error)) replayCall[T] {
-	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
-		return f(a[0], mie.NewComplex(a[1], a[2]), a[3], scratch(a[0]))
-	}
-}
-
-func coefficientCall[T mie.Float](f func(T, mie.Complex[T], []mie.Complex[T], []mie.Complex[T]) (int, error)) replayCall[T] {
-	return func(a []T, n int, part string) (mie.Complex[T], error) {
-		count, _ := mie.Terms(a[0])
-		p, q := make([]mie.Complex[T], count), make([]mie.Complex[T], count)
-		_, err := f(a[0], mie.NewComplex(a[1], a[2]), p, q)
-		if err != nil {
-			return mie.Complex[T]{}, err
+// invoke adapts the public signatures to fixture arguments for either precision.
+func invoke[T mie.Float](f any, a []T, n int, part string) (mie.Complex[T], error) {
+	m := mie.NewComplex(a[1], a[2])
+	count, _ := mie.WorkLen(a[0])
+	work := make([]mie.Complex[T], count)
+	switch f := f.(type) {
+	case func(T) (int, error):
+		v, e := f(a[0])
+		return mie.ComplexReal(T(v)), e
+	case func(T, T) (T, error):
+		v, e := f(a[0], a[1])
+		return mie.ComplexReal(v), e
+	case func(T, T, T) (T, error):
+		v, e := f(a[0], a[1], a[2])
+		return mie.ComplexReal(v), e
+	case func(mie.Complex[T], T) (mie.Complex[T], error):
+		return f(mie.NewComplex(a[0], a[1]), a[2])
+	case func(T, mie.Complex[T]) (T, error):
+		v, e := f(a[0], m)
+		return mie.ComplexReal(v), e
+	case func(T, mie.Complex[T], []mie.Complex[T]) (T, error):
+		v, e := f(a[0], m, work)
+		return mie.ComplexReal(v), e
+	case func(T, mie.Complex[T], T, []mie.Complex[T]) (T, error):
+		v, e := f(a[0], m, a[3], work)
+		return mie.ComplexReal(v), e
+	case func(T, mie.Complex[T], T, []mie.Complex[T]) (mie.Complex[T], error):
+		return f(a[0], m, a[3], work)
+	case func(T, mie.Complex[T], []mie.Complex[T], []mie.Complex[T]) (int, error):
+		q := make([]mie.Complex[T], count)
+		_, e := f(a[0], m, work, q)
+		if e != nil {
+			return mie.Complex[T]{}, e
 		}
 		if part == "b" {
-			p = q
+			work = q
 		}
-		return p[n-1], nil
+		return work[n-1], nil
+	default:
+		panic("unhandled public signature")
 	}
 }
 
-func pairs() map[string]pair[float64] {
-	return map[string]pair[float64]{
-		"terms":               {countCall(mie.Terms[float64]), countCall(Terms)},
-		"work_len":            {countCall(mie.WorkLen[float64]), countCall(WorkLen)},
-		"coefficients":        {coefficientCall(mie.Coefficients[float64]), coefficientCall(Coefficients)},
-		"size_parameter":      {threeCall(mie.SizeParameter[float64]), threeCall(SizeParameter)},
-		"relative_index":      {relativeCall(mie.RelativeIndex[float64]), relativeCall(RelativeIndex)},
-		"cross_section":       {twoCall(mie.CrossSection[float64]), twoCall(CrossSection)},
-		"rayleigh_q_sca":      {rayleighCall(mie.RayleighQSca[float64]), rayleighCall(RayleighQSca)},
-		"rayleigh_q_abs":      {rayleighCall(mie.RayleighQAbs[float64]), rayleighCall(RayleighQAbs)},
-		"rayleigh_q_ext":      {rayleighCall(mie.RayleighQExt[float64]), rayleighCall(RayleighQExt)},
-		"q_ext":               {seriesCall(mie.QExt[float64]), seriesCall(QExt)},
-		"q_sca":               {seriesCall(mie.QSca[float64]), seriesCall(QSca)},
-		"q_abs":               {seriesCall(mie.QAbs[float64]), seriesCall(QAbs)},
-		"asymmetry":           {seriesCall(mie.Asymmetry[float64]), seriesCall(Asymmetry)},
-		"q_pr":                {seriesCall(mie.QPr[float64]), seriesCall(QPr)},
-		"q_back":              {seriesCall(mie.QBack[float64]), seriesCall(QBack)},
-		"amplitude_s1":        {amplitudeCall(mie.AmplitudeS1[float64]), amplitudeCall(AmplitudeS1)},
-		"amplitude_s2":        {amplitudeCall(mie.AmplitudeS2[float64]), amplitudeCall(AmplitudeS2)},
-		"mueller_s11":         {angularCall(mie.MuellerS11[float64]), angularCall(MuellerS11)},
-		"mueller_s12":         {angularCall(mie.MuellerS12[float64]), angularCall(MuellerS12)},
-		"mueller_s33":         {angularCall(mie.MuellerS33[float64]), angularCall(MuellerS33)},
-		"mueller_s34":         {angularCall(mie.MuellerS34[float64]), angularCall(MuellerS34)},
-		"phase_function":      {angularCall(mie.PhaseFunction[float64]), angularCall(PhaseFunction)},
-		"linear_polarization": {angularCall(mie.LinearPolarization[float64]), angularCall(LinearPolarization)},
-	}
-}
-
-func pairsF32() map[string]pair[float32] {
-	return map[string]pair[float32]{
-		"terms":               {countCall(mie.Terms[float32]), countCall(TermsF32)},
-		"work_len":            {countCall(mie.WorkLen[float32]), countCall(WorkLenF32)},
-		"coefficients":        {coefficientCall(mie.Coefficients[float32]), coefficientCall(CoefficientsF32)},
-		"size_parameter":      {threeCall(mie.SizeParameter[float32]), threeCall(SizeParameterF32)},
-		"relative_index":      {relativeCall(mie.RelativeIndex[float32]), relativeCall(RelativeIndexF32)},
-		"cross_section":       {twoCall(mie.CrossSection[float32]), twoCall(CrossSectionF32)},
-		"rayleigh_q_sca":      {rayleighCall(mie.RayleighQSca[float32]), rayleighCall(RayleighQScaF32)},
-		"rayleigh_q_abs":      {rayleighCall(mie.RayleighQAbs[float32]), rayleighCall(RayleighQAbsF32)},
-		"rayleigh_q_ext":      {rayleighCall(mie.RayleighQExt[float32]), rayleighCall(RayleighQExtF32)},
-		"q_ext":               {seriesCall(mie.QExt[float32]), seriesCall(QExtF32)},
-		"q_sca":               {seriesCall(mie.QSca[float32]), seriesCall(QScaF32)},
-		"q_abs":               {seriesCall(mie.QAbs[float32]), seriesCall(QAbsF32)},
-		"asymmetry":           {seriesCall(mie.Asymmetry[float32]), seriesCall(AsymmetryF32)},
-		"q_pr":                {seriesCall(mie.QPr[float32]), seriesCall(QPrF32)},
-		"q_back":              {seriesCall(mie.QBack[float32]), seriesCall(QBackF32)},
-		"amplitude_s1":        {amplitudeCall(mie.AmplitudeS1[float32]), amplitudeCall(AmplitudeS1F32)},
-		"amplitude_s2":        {amplitudeCall(mie.AmplitudeS2[float32]), amplitudeCall(AmplitudeS2F32)},
-		"mueller_s11":         {angularCall(mie.MuellerS11[float32]), angularCall(MuellerS11F32)},
-		"mueller_s12":         {angularCall(mie.MuellerS12[float32]), angularCall(MuellerS12F32)},
-		"mueller_s33":         {angularCall(mie.MuellerS33[float32]), angularCall(MuellerS33F32)},
-		"mueller_s34":         {angularCall(mie.MuellerS34[float32]), angularCall(MuellerS34F32)},
-		"phase_function":      {angularCall(mie.PhaseFunction[float32]), angularCall(PhaseFunctionF32)},
-		"linear_polarization": {angularCall(mie.LinearPolarization[float32]), angularCall(LinearPolarizationF32)},
-	}
+var calls = map[string][4]any{
+	"terms":               {mie.Terms[float64], Terms, mie.Terms[float32], TermsF32},
+	"work_len":            {mie.WorkLen[float64], WorkLen, mie.WorkLen[float32], WorkLenF32},
+	"coefficients":        {mie.Coefficients[float64], Coefficients, mie.Coefficients[float32], CoefficientsF32},
+	"size_parameter":      {mie.SizeParameter[float64], SizeParameter, mie.SizeParameter[float32], SizeParameterF32},
+	"relative_index":      {mie.RelativeIndex[float64], RelativeIndex, mie.RelativeIndex[float32], RelativeIndexF32},
+	"cross_section":       {mie.CrossSection[float64], CrossSection, mie.CrossSection[float32], CrossSectionF32},
+	"rayleigh_q_sca":      {mie.RayleighQSca[float64], RayleighQSca, mie.RayleighQSca[float32], RayleighQScaF32},
+	"rayleigh_q_abs":      {mie.RayleighQAbs[float64], RayleighQAbs, mie.RayleighQAbs[float32], RayleighQAbsF32},
+	"rayleigh_q_ext":      {mie.RayleighQExt[float64], RayleighQExt, mie.RayleighQExt[float32], RayleighQExtF32},
+	"q_ext":               {mie.QExt[float64], QExt, mie.QExt[float32], QExtF32},
+	"q_sca":               {mie.QSca[float64], QSca, mie.QSca[float32], QScaF32},
+	"q_abs":               {mie.QAbs[float64], QAbs, mie.QAbs[float32], QAbsF32},
+	"asymmetry":           {mie.Asymmetry[float64], Asymmetry, mie.Asymmetry[float32], AsymmetryF32},
+	"q_pr":                {mie.QPr[float64], QPr, mie.QPr[float32], QPrF32},
+	"q_back":              {mie.QBack[float64], QBack, mie.QBack[float32], QBackF32},
+	"amplitude_s1":        {mie.AmplitudeS1[float64], AmplitudeS1, mie.AmplitudeS1[float32], AmplitudeS1F32},
+	"amplitude_s2":        {mie.AmplitudeS2[float64], AmplitudeS2, mie.AmplitudeS2[float32], AmplitudeS2F32},
+	"mueller_s11":         {mie.MuellerS11[float64], MuellerS11, mie.MuellerS11[float32], MuellerS11F32},
+	"mueller_s12":         {mie.MuellerS12[float64], MuellerS12, mie.MuellerS12[float32], MuellerS12F32},
+	"mueller_s33":         {mie.MuellerS33[float64], MuellerS33, mie.MuellerS33[float32], MuellerS33F32},
+	"mueller_s34":         {mie.MuellerS34[float64], MuellerS34, mie.MuellerS34[float32], MuellerS34F32},
+	"phase_function":      {mie.PhaseFunction[float64], PhaseFunction, mie.PhaseFunction[float32], PhaseFunctionF32},
+	"linear_polarization": {mie.LinearPolarization[float64], LinearPolarization, mie.LinearPolarization[float32], LinearPolarizationF32},
 }
 
 func number(t testing.TB, s string) float64 {
@@ -179,7 +125,7 @@ func sameError(t *testing.T, a, b error, want string) {
 	}
 }
 
-func agreement[T mie.Float](t *testing.T, file string, calls map[string]pair[T], eps float64) {
+func agreement[T mie.Float](t *testing.T, file string, precision int, eps float64) {
 	t.Helper()
 	table := readTable(t, file)
 	seen := make(map[string]int)
@@ -193,8 +139,8 @@ func agreement[T mie.Float](t *testing.T, file string, calls map[string]pair[T],
 		seen[field("function")]++
 		t.Run(field("function")+"/"+strconv.Itoa(seen[field("function")]), func(t *testing.T) {
 			a := []T{T(number(t, field("a1"))), T(number(t, field("a2"))), T(number(t, field("a3"))), T(number(t, field("a4")))}
-			g, ge := f.goCall(a, int(number(t, field("n"))), field("part"))
-			c, ce := f.cCall(a, int(number(t, field("n"))), field("part"))
+			g, ge := invoke(f[precision], a, int(number(t, field("n"))), field("part"))
+			c, ce := invoke(f[precision+1], a, int(number(t, field("n"))), field("part"))
 			sameError(t, ge, ce, field("error"))
 			if ge != nil {
 				return
@@ -220,8 +166,8 @@ func agreement[T mie.Float](t *testing.T, file string, calls map[string]pair[T],
 }
 
 func TestFixtureAgreement(t *testing.T) {
-	t.Run("f64", func(t *testing.T) { agreement(t, "values.tsv", pairs(), 0x1p-52) })
-	t.Run("f32", func(t *testing.T) { agreement(t, "values_f32.tsv", pairsF32(), 0x1p-23) })
+	t.Run("f64", func(t *testing.T) { agreement[float64](t, "values.tsv", 0, 0x1p-52) })
+	t.Run("f32", func(t *testing.T) { agreement[float32](t, "values_f32.tsv", 2, 0x1p-23) })
 }
 
 func TestConcurrentCalls(t *testing.T) {
@@ -252,8 +198,8 @@ func TestConcurrentCalls(t *testing.T) {
 				_, ce = SizeParameter(a[0], a[1], a[2])
 				sameError(t, ge, ce, "InvalidInput:"+[]string{"radius", "wavelength", "n_medium"}[slot])
 				m := mie.NewComplex(1.5, float64(i)/100)
-				_, ge = mie.QExt(1, m, scratch(1.0))
-				_, ce = QExt(1, m, scratch(1.0))
+				_, ge = mie.QExt(1, m, make([]mie.Complex[float64], 24))
+				_, ce = QExt(1, m, make([]mie.Complex[float64], 24))
 				sameError(t, ge, ce, "-")
 			}
 		}()
