@@ -68,9 +68,8 @@ func TestLidarRatioReplay(t *testing.T) {
 
 func replayLidar[T Float](t *testing.T, name string) {
 	t.Helper()
-	table := must(fixture.Read("../tests/data/" + name))
 	r := report{}
-	for _, row := range append([][]string{table.Columns}, table.Rows...) {
+	for _, row := range supplementalRows(t, name) {
 		r.Rows++
 		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
 		w := work(x)

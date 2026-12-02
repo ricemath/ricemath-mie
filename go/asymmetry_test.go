@@ -79,7 +79,8 @@ func TestAsymmetryQPrQBackLidarRatioForwardAmplitudeBackAmplitudeQExtOpticalTheo
 
 func scalarErrorOrder[T Float](t *testing.T) {
 	t.Helper()
-	calls := []func(T, Complex[T], []Complex[T]) (T, error){Asymmetry[T], QPr[T], QBack[T], LidarRatio[T], QExtOpticalTheorem[T]}
+	calls := make([]func(T, Complex[T], []Complex[T]) (T, error), 0, 7)
+	calls = append(calls, Asymmetry[T], QPr[T], QBack[T], LidarRatio[T], QExtOpticalTheorem[T])
 	for _, f := range []func(T, Complex[T], []Complex[T]) (Complex[T], error){ForwardAmplitude[T], BackAmplitude[T]} {
 		calls = append(calls, func(x T, index Complex[T], w []Complex[T]) (T, error) { z, err := f(x, index, w); return z.Re, err })
 	}
