@@ -4,7 +4,6 @@ import importlib
 import pathlib
 import platform
 import sys
-from typing import Any
 
 import numpy as np
 
@@ -18,7 +17,7 @@ XS = (1e-3, 1e-2, 0.1, 1, 10, 20, 100, 1e3, 1e4)
 INDICES = (1.001, 1.05, 1.05 + 0.01j, 1.1 + 0.05j, 1.33, 1.5 + 0.1j, 0.8, 2 + 1j)
 
 
-def k_o(w: Any) -> Any:
+def k_o(w: complex) -> mp.mpc:
     """K(w) at the working precision of mpmath."""
     w = mp.mpc(w)
     if w == 0:
@@ -27,9 +26,9 @@ def k_o(w: Any) -> Any:
     return mp.mpf(1) / 2 + e / w + (e - 1) / (w * w)
 
 
-def k_mirror(w: Any, typ: Any) -> Any:
+def k_mirror(w: complex, typ: type) -> complex:
     """Evaluate the method of the crate in numpy arithmetic of the given type."""
-    ctyp: Any = np.complex64 if typ is np.float32 else np.complex128
+    ctyp = np.complex64 if typ is np.float32 else np.complex128
     w = ctyp(w)
     if abs(w) ** 2 < typ(0.25):
         term = w / typ(3)
@@ -45,28 +44,36 @@ def k_mirror(w: Any, typ: Any) -> Any:
         return ctyp(typ(0.5) + e / w + (e - 1) / (w * w))
 
 
-def row(name: str, x: Any, m: Any, *, single: bool) -> str:
+def args_of(name: str, x: object, m: object) -> tuple:
+    """Return the factor and the argument w of K."""
+    s = 2 * x
+    if name.endswith("q_ext"):
+        return 4, complex(s * m.imag, -s * (m.real - 1))
+    return 2, complex(4 * x * m.imag, 0.0)
+
+
+def mie(x: float, m: complex, name: str) -> float:
+    """Return the full Mie efficiency for route X."""
+    a, b, r = formulas.coefficients_o(mp.mpf(x), mp.mpc(m.real, m.imag))
+    v = formulas.sums(mp.mpf(x), a, b, r)[0]
+    return float(v["q_ext" if name.endswith("q_ext") else "q_abs"])
+
+
+def row(name: str, x: float, m: complex, *, single: bool) -> str:
     """Return one data row."""
-    typ: Any = np.float32 if single else np.float64
-    ext = name.endswith("q_ext")
+    typ = np.float32 if single else np.float64
     x, m = float(typ(x)), complex(float(typ(m.real)), float(typ(m.imag)))
-
-    def arg(xv: Any, mv: Any) -> tuple[int, complex]:
-        if ext:
-            return 4, complex(2 * xv * mv.imag, -2 * xv * (mv.real - 1))
-        return 2, complex(4 * xv * mv.imag, 0.0)
-
-    factor, w = arg(mp.mpf(x), mp.mpc(m.real, m.imag))
+    factor, w = args_of(name, mp.mpf(x), mp.mpc(m.real, m.imag))
     o = factor * mp.re(k_o(w))
-    factor, wm = arg(typ(x), complex(typ(m.real), typ(m.imag)))
+    factor, wm = args_of(name, typ(x), complex(typ(m.real), typ(m.imag)))
     measured = factor * float(k_mirror(wm, typ).real)
     scale = abs(o) if o != 0 else mp.mpf(1)
     units = abs(mp.mpf(measured) - o) / (mp.mpf(fixtures.eps_of(single)) * scale)
     k = fixtures.pow2_at_least(float(units) * 4)
     cross = "-"
-    if 20 <= x <= 100 and abs(m.real - 1) <= 0.1 and m.imag <= 0.05 and (ext or m.imag > 0):
-        a, b, r = formulas.coefficients_o(mp.mpf(x), mp.mpc(m.real, m.imag))
-        y = float(formulas.sums(mp.mpf(x), a, b, r)[0]["q_ext" if ext else "q_abs"])
+    if 20 <= x <= 100 and abs(m.real - 1) <= 0.1 and m.imag <= 0.05 and (
+            name.endswith("q_ext") or m.imag > 0):
+        y = mie(x, m, name)
         if abs(float(o) / y - 1) > 0.15:
             msg = f"ADA differs from Mie by more than 15 %: {name} {x} {m}"
             raise SystemExit(msg)
