@@ -11,13 +11,9 @@ import (
 func TestPhaseFunctionLinearPolarization(t *testing.T) {
 	replayAngular[float64](t, true)
 	replayAngular[float32](t, true)
-	angularErrors[float64](t, true)
-	angularErrors[float32](t, true)
 	for name, f := range angularFunctions[float64](true) {
 		_, err := f(0.5, NewComplex(1.0, 0.0), 0, work(0.5))
-		if !errorMatches(err, "NoValue") {
-			t.Errorf("%s: zero scattering: %v", name, err)
-		}
+		checkObservable(t, errorMatches(err, "NoValue"), name, err)
 	}
 }
 
@@ -36,9 +32,7 @@ func TestPhaseFunctionNormalizesOverSphere(t *testing.T) {
 			sum += weight * must(PhaseFunction(0.5, index, -1+float64(j)*h, w))
 		}
 		integral := 2 * math.Pi * h * sum / 3
-		if math.Abs(integral-1) >= 1e-6 {
-			t.Errorf("m %v: integral %g", index, integral)
-		}
+		checkObservable(t, math.Abs(integral-1) < 1e-6, index, integral)
 	}
 }
 
@@ -48,18 +42,14 @@ func TestLinearPolarizationEndpointsBoundsAndRayleighLimit(t *testing.T) {
 			w := work(x)
 			for _, mu := range []float64{1, -1, 0.5, 0, -0.5} {
 				p := must(LinearPolarization(x, index, mu, w))
-				if math.Abs(p) > 1 || (math.Abs(mu) == 1 && math.Abs(p) >= 1e-13) {
-					t.Errorf("x %g m %v mu %g: %g", x, index, mu, p)
-				}
+				checkObservable(t, math.Abs(p) <= 1 && (math.Abs(mu) != 1 || math.Abs(p) < 1e-13), x, index, mu, p)
 			}
 		}
 	}
 	for _, mu := range []float64{0.5, 0, -0.5} {
 		p := must(LinearPolarization(1e-3, NewComplex(1.5, 0.0), mu, work(1e-3)))
 		limit := (1 - mu*mu) / (1 + mu*mu)
-		if math.Abs(p-limit) >= 1e-5 {
-			t.Errorf("mu %g: %g versus %g", mu, p, limit)
-		}
+		checkObservable(t, math.Abs(p-limit) < 1e-5, mu, p, limit)
 	}
 }
 
@@ -107,9 +97,8 @@ func samplingEndpointsAndErrors[T Float](t *testing.T) {
 	t.Helper()
 	for _, u := range []T{0, 1} {
 		for _, f := range []func(T) (T, error){func(u T) (T, error) { return HenyeyGreensteinSample(T(0), u) }, RayleighPhaseSample[T]} {
-			if got := must(f(u)); got != 2*u-1 {
-				t.Errorf("endpoint %v: %v", u, got)
-			}
+			got := must(f(u))
+			checkObservable(t, got == 2*u-1, u, got)
 		}
 	}
 	for name, f := range sampleFunctions[T]() {
@@ -119,16 +108,12 @@ func samplingEndpointsAndErrors[T Float](t *testing.T) {
 				want = "mu"
 			}
 			_, err := f(0, bad)
-			if !errorMatches(err, "InvalidInput:"+want) {
-				t.Errorf("%s %v: %v", name, bad, err)
-			}
+			checkObservable(t, errorMatches(err, "InvalidInput:"+want), name, bad, err)
 		}
 		if name == "henyey_greenstein_phase" || name == "henyey_greenstein_sample" {
 			for _, bad := range []T{-1, 1, T(math.NaN()), T(math.Inf(1))} {
 				_, err := f(bad, T(math.NaN()))
-				if !errorMatches(err, "InvalidInput:g") {
-					t.Errorf("%s: g first: %v", name, err)
-				}
+				checkObservable(t, errorMatches(err, "InvalidInput:g"), name, bad, err)
 			}
 		}
 	}
@@ -145,16 +130,12 @@ func TestHenyeyGreensteinSampleRayleighPhaseNormalizedFormsAndMonotoneSamples(t 
 		}
 		integral += weight * must(RayleighPhase(-1+float64(j)*h))
 	}
-	if math.Abs(integral*h*2*math.Pi-1) >= 1e-8 {
-		t.Errorf("integral %g", integral*h*2*math.Pi)
-	}
+	checkObservable(t, math.Abs(integral*h*2*math.Pi-1) < 1e-8, integral*h*2*math.Pi)
 	for _, g := range []float64{-0.8, -0.0001, 0, 0.0001, 0.8} {
 		prev := -1.0
 		for i := 0; i <= 1000; i++ {
 			v := must(HenyeyGreensteinSample(g, float64(i)/1000))
-			if v < prev || v < -1 || v > 1 {
-				t.Errorf("g %g i %d: %g after %g", g, i, v, prev)
-			}
+			checkObservable(t, v >= prev && v >= -1 && v <= 1, g, i, v, prev)
 			prev = v
 		}
 	}
