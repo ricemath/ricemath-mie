@@ -15,10 +15,11 @@ formulas = importlib.import_module("formulas")
 fixtures = importlib.import_module("gen_fixtures")
 NAMES = ("anomalous_diffraction_q_ext", "anomalous_diffraction_q_abs")
 XS = (1e-3, 1e-2, 0.1, 1, 10, 20, 100, 1e3, 1e4)
+Num = Any  # numpy and mpmath scalars have no common stub type
 INDICES = (1.001, 1.05, 1.05 + 0.01j, 1.1 + 0.05j, 1.33, 1.5 + 0.1j, 0.8, 2 + 1j)
 
 
-def k_o(w: Any) -> Any:
+def k_o(w: Num) -> Num:
     """K(w) at the working precision of mpmath."""
     w = mp.mpc(w)
     if w == 0:
@@ -27,7 +28,7 @@ def k_o(w: Any) -> Any:
     return mp.mpf(1) / 2 + e / w + (e - 1) / (w * w)
 
 
-def k_mirror(w: Any, typ: Any) -> Any:
+def k_mirror(w: Num, typ: Num) -> Num:
     """Evaluate the method of the crate in numpy arithmetic of the given type."""
     ctyp: Any = np.complex64 if typ is np.float32 else np.complex128
     w = ctyp(w)
@@ -45,13 +46,13 @@ def k_mirror(w: Any, typ: Any) -> Any:
         return ctyp(typ(0.5) + e / w + (e - 1) / (w * w))
 
 
-def row(name: str, x: Any, m: Any, *, single: bool) -> str:
+def row(name: str, x: Num, m: Num, *, single: bool) -> str:
     """Return one data row."""
     typ: Any = np.float32 if single else np.float64
     ext = name.endswith("q_ext")
     x, m = float(typ(x)), complex(float(typ(m.real)), float(typ(m.imag)))
 
-    def arg(xv: Any, mv: Any) -> tuple[int, complex]:
+    def arg(xv: Num, mv: Num) -> tuple[int, complex]:
         if ext:
             return 4, complex(2 * xv * mv.imag, -2 * xv * (mv.real - 1))
         return 2, complex(4 * xv * mv.imag, 0.0)
