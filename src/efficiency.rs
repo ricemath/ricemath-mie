@@ -187,7 +187,7 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// # Errors
 /// Input errors follow [`q_ext`]; zero extinction gives [`Error::NoValue`].
 /// # Examples
-/// A single node with unit weight returns the corresponding sphere value.
+/// A real refractive index gives albedo one, within rounding.
 /// # See also
 /// [`q_ext`], [`q_sca`].
 pub fn single_scattering_albedo<T: Float>(
@@ -267,7 +267,7 @@ fn mean<T: Float>(
 /// Invalid slices name `xs` or `weights`; node, index and work errors follow [`q_ext`].
 /// All-zero weights or a nonfinite result give [`Error::NoValue`].
 /// # Examples
-/// A single node with unit weight returns the corresponding sphere value.
+/// A single node returns its sphere efficiency.
 /// # See also
 /// [`mean_q_sca`], [`mean_q_abs`].
 pub fn mean_q_ext<T: Float>(
@@ -284,7 +284,7 @@ pub fn mean_q_ext<T: Float>(
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
 /// # Examples
-/// A single node with unit weight returns the corresponding sphere value.
+/// A single node returns its sphere efficiency.
 /// # See also
 /// [`mean_q_ext`], [`mean_q_abs`].
 pub fn mean_q_sca<T: Float>(
@@ -301,7 +301,7 @@ pub fn mean_q_sca<T: Float>(
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
 /// # Examples
-/// A single node with unit weight returns the corresponding sphere value.
+/// A single node returns its sphere efficiency.
 /// # See also
 /// [`mean_q_ext`], [`mean_q_sca`].
 pub fn mean_q_abs<T: Float>(
