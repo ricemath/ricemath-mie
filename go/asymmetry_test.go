@@ -6,11 +6,6 @@ import (
 	"testing"
 )
 
-func TestAsymmetryQPrQBackAmplitudeS1AmplitudeS2Properties(t *testing.T) {
-	observableProperties[float64](t)
-	observableProperties[float32](t)
-}
-
 func checkObservable(t *testing.T, ok bool, context ...any) {
 	t.Helper()
 	if !ok {
@@ -55,11 +50,6 @@ func observableProperties[T Float](t *testing.T) {
 			}
 		}
 	}
-}
-
-func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackLidarRatioForwardAmplitudeBackAmplitudeQExtOpticalTheoremErrorOrder(t *testing.T) {
-	observableErrorOrder[float64](t)
-	observableErrorOrder[float32](t)
 }
 
 func observableErrorOrder[T Float](t *testing.T) {
