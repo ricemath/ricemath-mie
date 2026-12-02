@@ -108,8 +108,8 @@ def detail_struct(source: str) -> list[str]:
             if not re.fullmatch(r"\w+: (i32|u32|u64|f64|\[c_char; (32|128)\])", arg):
                 fail(lines.index(field) + 1)
             result.append(f"{declaration(arg)};")
-    return ["typedef struct rm_mie_error_detail { " + " ".join(result)
-            + " } rm_mie_error_detail;"]
+    return ["typedef struct rm_mie_error_detail {", "    " + " ".join(result[:5]),
+            "    " + " ".join(result[5:]), "} rm_mie_error_detail;"]
 
 
 def generate(source: str) -> str:
