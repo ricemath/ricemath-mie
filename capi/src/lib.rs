@@ -118,7 +118,6 @@ pub extern "C" fn rm_mie_version() -> *const c_char {
     VERSION_C.as_ptr().cast()
 }
 
-/// Emits a shape's `@one` arm for `f64` and for `f32`.
 macro_rules! both {
     ($mac:ident, $doc:literal, $n:ident, $n32:ident, $($r:tt)*) => {
         $mac!(@one $doc, $n, f64, $($r)*);
@@ -126,14 +125,12 @@ macro_rules! both {
     };
 }
 
-/// Returns the null code of the first null pointer, with its argument position.
 macro_rules! null_check {
     ($($p:expr => $k:expr),+) => {
         $(if $p.is_null() { return null_code($k); })+
     };
 }
 
-/// One export; `$o` is the output type, `$k` the position of `out`, `$call` the core call.
 macro_rules! export {
     ($doc:literal, $n:ident, $o:ty, $k:expr, ($($a:ident: $at:ty),*), $names:expr, $call:expr) => {
         #[doc = $doc]
@@ -149,7 +146,6 @@ macro_rules! export {
     };
 }
 
-/// Shape `x`: one float in, one `usize` out.
 macro_rules! shape_x {
     ($doc:literal, $n:ident, $n32:ident, $($r:tt)*) => { both!(shape_x, $doc, $n, $n32, $($r)*); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path, $x:ident) => {
@@ -157,17 +153,13 @@ macro_rules! shape_x {
     };
 }
 
-/// Shape `floats`: float arguments in, one float out.
 macro_rules! shape_floats {
-    ($doc:literal, $n:ident, $n32:ident, $core:path, $($a:ident),+; $k:expr) => {
-        both!(shape_floats, $doc, $n, $n32, $core, $($a),+; $k);
-    };
+    ($doc:literal, $n:ident, $n32:ident, $core:path, $($a:ident),+; $k:expr) => { both!(shape_floats, $doc, $n, $n32, $core, $($a),+; $k); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path, $($a:ident),+; $k:expr) => {
         export!($doc, $n, $t, $k, ($($a: $t),+), &[$(stringify!($a),)+ "out"], $core($($a),+));
     };
 }
 
-/// Shape `x, m`: a float and a complex index in, one float out.
 macro_rules! shape_x_m {
     ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_x_m, $doc, $n, $n32, $core); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
@@ -175,23 +167,15 @@ macro_rules! shape_x_m {
     };
 }
 
-/// Shape `m, float`: a complex index and a float in, a complex value out.
 macro_rules! shape_m_float {
-    ($doc:literal, $n:ident, $n32:ident, $core:path, $f:ident) => {
-        both!(shape_m_float, $doc, $n, $n32, $core, $f);
-    };
+    ($doc:literal, $n:ident, $n32:ident, $core:path, $f:ident) => { both!(shape_m_float, $doc, $n, $n32, $core, $f); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path, $f:ident) => {
-        export!($doc, $n, Complex<$t>, 2, (m: Complex<$t>, $f: $t), &["m", stringify!($f), "out"],
-            $core(m, $f));
+        export!($doc, $n, Complex<$t>, 2, (m: Complex<$t>, $f: $t), &["m", stringify!($f), "out"], $core(m, $f));
     };
 }
 
-/// Shape `coefficients`: `x`, `m` and two output buffers `a`, `b`; `out` gets `n_max`.
 macro_rules! shape_coefficients {
-    ($doc:literal, $n:ident, $n32:ident, $core:path) => {
-        shape_coefficients!(@one $doc, $n, f64, $core);
-        shape_coefficients!(@one $doc, $n32, f32, $core);
-    };
+    ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_coefficients, $doc, $n, $n32, $core); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
         #[doc = $doc]
         ///
@@ -227,46 +211,20 @@ shape_x!(
     ricemath_mie::coefficients::terms,
     x
 );
-shape_x!(
-    "Length of the work buffer for size parameter `x`.",
-    rm_mie_work_len,
-    rm_mie_work_len_f32,
-    ricemath_mie::coefficients::work_len,
-    x
-);
-shape_coefficients!(
-    "Mie coefficients `a_n`, `b_n`; `out` gets `n_max`.",
-    rm_mie_coefficients,
-    rm_mie_coefficients_f32,
-    ricemath_mie::coefficients::coefficients
-);
+#[rustfmt::skip]
+shape_x!("Length of the work buffer for size parameter `x`.", rm_mie_work_len, rm_mie_work_len_f32, ricemath_mie::coefficients::work_len, x);
+#[rustfmt::skip]
+shape_coefficients!("Mie coefficients `a_n`, `b_n`; `out` gets `n_max`.", rm_mie_coefficients, rm_mie_coefficients_f32, ricemath_mie::coefficients::coefficients);
 shape_floats!("Size parameter from radius, wavelength and medium index.", rm_mie_size_parameter, rm_mie_size_parameter_f32, ricemath_mie::physical::size_parameter, radius, wavelength, n_medium; 3);
-shape_m_float!(
-    "Relative refractive index of a particle in a medium.",
-    rm_mie_relative_index,
-    rm_mie_relative_index_f32,
-    ricemath_mie::physical::relative_index,
-    n_medium
-);
+#[rustfmt::skip]
+shape_m_float!("Relative refractive index of a particle in a medium.", rm_mie_relative_index, rm_mie_relative_index_f32, ricemath_mie::physical::relative_index, n_medium);
 shape_floats!("Cross section from an efficiency and a radius.", rm_mie_cross_section, rm_mie_cross_section_f32, ricemath_mie::physical::cross_section, q, radius; 2);
-shape_x_m!(
-    "Rayleigh scattering efficiency.",
-    rm_mie_rayleigh_q_sca,
-    rm_mie_rayleigh_q_sca_f32,
-    ricemath_mie::rayleigh::rayleigh_q_sca
-);
-shape_x_m!(
-    "Rayleigh absorption efficiency.",
-    rm_mie_rayleigh_q_abs,
-    rm_mie_rayleigh_q_abs_f32,
-    ricemath_mie::rayleigh::rayleigh_q_abs
-);
-shape_x_m!(
-    "Rayleigh extinction efficiency.",
-    rm_mie_rayleigh_q_ext,
-    rm_mie_rayleigh_q_ext_f32,
-    ricemath_mie::rayleigh::rayleigh_q_ext
-);
+#[rustfmt::skip]
+shape_x_m!("Rayleigh scattering efficiency.", rm_mie_rayleigh_q_sca, rm_mie_rayleigh_q_sca_f32, ricemath_mie::rayleigh::rayleigh_q_sca);
+#[rustfmt::skip]
+shape_x_m!("Rayleigh absorption efficiency.", rm_mie_rayleigh_q_abs, rm_mie_rayleigh_q_abs_f32, ricemath_mie::rayleigh::rayleigh_q_abs);
+#[rustfmt::skip]
+shape_x_m!("Rayleigh extinction efficiency.", rm_mie_rayleigh_q_ext, rm_mie_rayleigh_q_ext_f32, ricemath_mie::rayleigh::rayleigh_q_ext);
 
 #[cfg(test)]
 mod tests {
@@ -402,34 +360,10 @@ mod tests {
         };
     }
 
-    suite!(
-        f64s,
-        f64,
-        core::f64::consts::TAU,
-        rm_mie_terms,
-        rm_mie_work_len,
-        rm_mie_coefficients,
-        rm_mie_size_parameter,
-        rm_mie_relative_index,
-        rm_mie_cross_section,
-        rm_mie_rayleigh_q_sca,
-        rm_mie_rayleigh_q_abs,
-        rm_mie_rayleigh_q_ext
-    );
-    suite!(
-        f32s,
-        f32,
-        core::f32::consts::TAU,
-        rm_mie_terms_f32,
-        rm_mie_work_len_f32,
-        rm_mie_coefficients_f32,
-        rm_mie_size_parameter_f32,
-        rm_mie_relative_index_f32,
-        rm_mie_cross_section_f32,
-        rm_mie_rayleigh_q_sca_f32,
-        rm_mie_rayleigh_q_abs_f32,
-        rm_mie_rayleigh_q_ext_f32
-    );
+    #[rustfmt::skip]
+    suite!(f64s, f64, core::f64::consts::TAU, rm_mie_terms, rm_mie_work_len, rm_mie_coefficients, rm_mie_size_parameter, rm_mie_relative_index, rm_mie_cross_section, rm_mie_rayleigh_q_sca, rm_mie_rayleigh_q_abs, rm_mie_rayleigh_q_ext);
+    #[rustfmt::skip]
+    suite!(f32s, f32, core::f32::consts::TAU, rm_mie_terms_f32, rm_mie_work_len_f32, rm_mie_coefficients_f32, rm_mie_size_parameter_f32, rm_mie_relative_index_f32, rm_mie_cross_section_f32, rm_mie_rayleigh_q_sca_f32, rm_mie_rayleigh_q_abs_f32, rm_mie_rayleigh_q_ext_f32);
 
     #[test]
     fn error_code_rules() {
