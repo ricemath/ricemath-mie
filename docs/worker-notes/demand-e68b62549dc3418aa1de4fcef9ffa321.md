@@ -3,3 +3,4 @@ Then generator tools/oracle/gen_anomalous_diffraction.py, data TSVs, tests/anoma
 Turn ~6: read repo patterns (size_distribution row); writing Rust code now.
 tests/spec/gen done; running gate
 lint fixed; gate rerun, then done
+gate green; final commit
