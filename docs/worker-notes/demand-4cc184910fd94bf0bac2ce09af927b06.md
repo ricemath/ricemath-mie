@@ -7,3 +7,4 @@ Shared positive-input validation and replay orchestration; reused existing QExt/
 Reduced duplicate tests and retained argument-order checks; focused race tests started before the gate.
 Focused build exposed Go 1.24 incompatibility in Root.ReadFile; restored Open/ReadAll. Further reduction targets checks already proved by fixture rows.
 Focused race tests passed all replays, physical/Rayleigh properties, and 44-function parity. Four Go files now total 400 lines; running full gate.
+Four Go files total exactly 400 lines. Gate passed Rust, C, and WebAssembly checks; remaining package and Go checks are running.
