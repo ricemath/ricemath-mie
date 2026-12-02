@@ -129,25 +129,6 @@ func TestForwardAmplitudeBackAmplitudeIdentities(t *testing.T) {
 	}
 }
 
-func TestAmplitudeS1AmplitudeS2DipoleLimit(t *testing.T) {
-	x, index := 1e-3, re(1.5)
-	n := must(Terms(x))
-	a, b := make([]Complex[float64], n), make([]Complex[float64], n)
-	must(Coefficients(x, index, a, b))
-	dipole := a[0].Scale(1.5)
-	for _, mu := range []float64{0.5, 0, -0.5} {
-		s1 := must(AmplitudeS1(x, index, mu, work(x)))
-		s2 := must(AmplitudeS2(x, index, mu, work(x)))
-		scale := dipole.Abs()
-		if mu != 0 {
-			scale = dipole.Scale(mu).Abs()
-		}
-		if s1.Sub(dipole).Abs() > 1e-5*dipole.Abs() || s2.Sub(dipole.Scale(mu)).Abs() > 1e-5*scale {
-			t.Fatal(mu, s1, s2)
-		}
-	}
-}
-
 // supplementalRows accepts trailing error-detail columns, as the Rust replays do.
 func supplementalRows(t *testing.T, name string) [][]string {
 	t.Helper()

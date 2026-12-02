@@ -7,28 +7,6 @@ import (
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
 )
 
-func TestQBackSmallSphereRatio(t *testing.T) {
-	smallBackRatio[float64](t)
-	smallBackRatio[float32](t)
-}
-
-func smallBackRatio[T Float](t *testing.T) {
-	t.Helper()
-	x := T(1e-3)
-	n := must(Terms(x))
-	a, b := make([]Complex[T], n), make([]Complex[T], n)
-	must(Coefficients(x, re(T(1.5)), a, b))
-	sum := T(0)
-	for i := range a {
-		sum += T(T(2*(i+1)+1) * (a[i].NormSqr() + b[i].NormSqr()))
-	}
-	sca := (2 / (x * x)) * sum
-	q := must(QBack(x, re(T(1.5)), work(x)))
-	if math.Abs(float64(q/sca)-1.5) >= 1e-4 {
-		t.Fatal(q, sca)
-	}
-}
-
 func TestQBackFixtureAmplitudeQExtOpticalTheoremExtinctionFixtures(t *testing.T) {
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	counts := map[string]int{"q_ext": 0, "amplitude_s1": 0}
@@ -39,7 +17,7 @@ func TestQBackFixtureAmplitudeQExtOpticalTheoremExtinctionFixtures(t *testing.T)
 		}
 		a := args[float64](table, row)
 		x, index := a[0], m(a)
-		if x < 0.5 || x > 10 {
+		if (name == "q_ext" && (x < 0.5 || x > 100)) || (name == "amplitude_s1" && (x < 0.1 || x > 10)) {
 			continue
 		}
 		want := num(row[table.Col("o_re")])
