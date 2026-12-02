@@ -114,4 +114,3 @@ func TestInternalCoefficientsReplay(t *testing.T) {
 	replayInternal[float64](t, "internal_coefficients.tsv", 217)
 	replayInternal[float32](t, "internal_coefficients_f32.tsv", 211)
 }
-
