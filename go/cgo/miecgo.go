@@ -6,7 +6,6 @@ package miecgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_mie_capi.a -ldl -lpthread -lm
 #include "ricemath_mie.h"
-// The dispatcher keeps each result and error record local to one synchronous call.
 typedef struct { double re, im; size_t count; int32_t code; rm_mie_error_detail detail; } result;
 #define DISPATCH(T, Z, SUFFIX) \
 static result dispatch##SUFFIX(int op, T x, Z m, T mu, Z *a, size_t na, Z *b, size_t nb) { \
@@ -83,7 +82,6 @@ func call[T mie.Float](op int, x T, m mie.Complex[T], mu T, a, b []mie.Complex[T
 	return mie.NewComplex(T(r.re), T(r.im)), int(r.count), err
 }
 
-// operation binds a C entry point to each public argument shape.
 type operation[T mie.Float] int
 
 func (op operation[T]) count(x T) (int, error) {
