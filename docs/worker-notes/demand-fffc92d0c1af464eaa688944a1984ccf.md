@@ -19,3 +19,4 @@ Baseline failure verified with source restored afterward. f32 reference generati
 Compact test imports keep implementation, test, generator and spec within the row code budget. Full f32 oracle grid is still computing.
 Both generated precision files replay successfully; focused suite passes in 0.17 s. Gate confirms 14 specs and 37 implemented functions; full gate running.
 Gate found one test-only clippy branch-style issue; inverted the replay branches and reran the full gate.
+Complete: four APIs, spec, generator, and 138 rows per precision. Focused tests and full gate pass, including no_std host tests and microcontroller build; final gate line is GATE GREEN.
