@@ -82,7 +82,8 @@ def read_results() -> tuple[list[Row], int]:
                 end = int(count)
                 continue
             fields = line.rstrip("\n").split("\t")
-            assert len(fields) == 9 and fields[0] == "R", "invalid R record"
+            assert len(fields) == 9, "invalid R column count"
+            assert fields[0] == "R", "invalid R tag"
             row = Row(*fields[1:])
             assert row.precision in ("f64", "f32"), "unknown precision"
             rows.append(row)
@@ -121,16 +122,20 @@ def compare_row(row: Row) -> None:
         function = getattr(mie, row.function + "_f32")
     args = decode([_from_bits(value) for value in row.arguments.split(",")])
     expected_code = int(row.code)
+    actual_code, actual_field = 0, ""
+    result = None
     try:
         result = function(*args)
     except mie.MieError as error:
-        assert expected_code != 0, f"unexpected error {error.code}: {error.field}"
-        assert error.code == expected_code, f"code {error.code}, expected {expected_code}"
+        actual_code, actual_field = error.code, error.field
+    assert actual_code == expected_code, f"code {actual_code}, expected {expected_code}"
+    if expected_code:
         expected_field = "" if row.field == "-" else row.field
-        assert error.field == expected_field, f"field {error.field!r}, expected {expected_field!r}"
+        assert actual_field == expected_field, (
+            f"field {actual_field!r}, expected {expected_field!r}"
+        )
         assert row.expected == "-", "error row has result bits"
     else:
-        assert expected_code == 0, f"succeeded, expected error {expected_code}: {row.field}"
         actual = _bits(_result_parts(row, result))
         assert actual == row.expected, f"bits {actual}, expected {row.expected}"
 
@@ -144,8 +149,8 @@ def test_fixture_rows_replay() -> None:
             compare_row(row)
         except (AssertionError, KeyError, ValueError, TypeError, IndexError, mie.MieError) as error:
             differences.append(f"{row.precision} {row.function} {row.location}: {error}")
-    assert not differences, (
-        f"{len(differences)} fixture differences:\n" + "\n".join(differences[:10])
+    assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
+        differences[:10]
     )
 
 
@@ -163,10 +168,9 @@ def test_results_environment_required() -> None:
     """Given no results variable, when loading rows, then fail and name it."""
     with patch.dict(os.environ):
         os.environ.pop("RICEMATH_MIE_RESULTS", None)
+        message = ""
         try:
             read_results()
         except RuntimeError as error:
-            assert "RICEMATH_MIE_RESULTS" in str(error)
-        else:
-            message = "missing RICEMATH_MIE_RESULTS did not fail"
-            raise AssertionError(message)
+            message = str(error)
+        assert "RICEMATH_MIE_RESULTS" in message
