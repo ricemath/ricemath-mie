@@ -37,9 +37,9 @@ func TestErrors(t *testing.T) {
 	input := &InvalidInputError{Name: "x", Reason: "must be finite"}
 	value := &NoValueError{Reason: "not finite"}
 	for _, tc := range []struct {
-		err error
+		err        error
 		own, other error
-		text string
+		text       string
 	}{
 		{input, ErrInvalidInput, ErrNoValue, "invalid input x: must be finite"},
 		{value, ErrNoValue, ErrInvalidInput, "no value: not finite"},
