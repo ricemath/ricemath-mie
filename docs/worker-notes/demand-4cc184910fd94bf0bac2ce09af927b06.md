@@ -9,3 +9,5 @@ The preimplementation test failed on undefined functions as required. The four G
 Focused replay found a missing-argument marker in the two-argument physical fixture rows. The helper now treats that unused field as optional; the full gate is running.
 All numerical and property checks pass. Physical fixture files actually contain 80 rows each, not the packet count of 79; corrected only the test count, preserving every fixture row.
 Rayleigh replays and all property tests pass. Gosec flagged variable source paths in API coverage; switched to a bounded os.Root, matching the existing fixture reader.
+Focused race tests pass, including all 44 API mappings. Added explicit rounding before Rayleigh sums to preserve Rust arithmetic on targets that can fuse products and sums.
+Lint caught that os.Root.ReadFile requires Go 1.25 while the module targets 1.24. Replaced it with Root.Open and io.ReadAll; no lint suppression or module change.
