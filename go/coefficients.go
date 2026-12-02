@@ -2,10 +2,7 @@ package mie
 
 import "math"
 
-func nMax[T Float](x T) int {
-	v := float64(x)
-	return int(math.Floor(v + float64(8*math.Cbrt(v)) + 3))
-}
+func nMax[T Float](x T) int { v := float64(x); return int(math.Floor(v + float64(8*math.Cbrt(v)) + 3)) }
 
 // Terms returns floor(x + 8 cbrt(x) + 3) in float64 for dimensionless x.
 // InvalidInputError names x unless finite and in [2^-20, 1e4].
@@ -18,10 +15,7 @@ func Terms[T Float](x T) (int, error) {
 
 // WorkLen returns 2*Terms(x), a count of complex work elements for dimensionless
 // x. InvalidInputError names x when it is nonfinite or outside [2^-20, 1e4].
-func WorkLen[T Float](x T) (int, error) {
-	n, e := Terms(x)
-	return 2 * n, e
-}
+func WorkLen[T Float](x T) (int, error) { n, e := Terms(x); return 2 * n, e }
 
 // Coefficients writes dimensionless a_n, b_n for dimensionless x, m.
 // For D=psi′(mx)/psi(mx), xi=psi-i chi, and u=n/x,
