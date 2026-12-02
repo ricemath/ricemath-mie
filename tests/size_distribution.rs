@@ -1,9 +1,5 @@
 //! Independent size-distribution oracle rows and conservation properties.
-use ricemath_mie::{
-    Complex, Error, Float,
-    coefficients::work_len,
-    efficiency::{mean_q_abs, mean_q_ext, mean_q_sca, q_ext, single_scattering_albedo},
-};
+use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency as e};
 fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     let parse = |s: &str| T::from_f64(s.parse().unwrap());
     let list = |s: &str| s.split_terminator(',').map(parse).collect::<Vec<T>>();
@@ -11,10 +7,10 @@ fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     let m = Complex::new(parse(c[3]), parse(c[4]));
     let mut work = vec![Complex::default(); c[5].parse().unwrap()];
     match c[0] {
-        "single_scattering_albedo" => single_scattering_albedo(xs[0], m, &mut work),
-        "mean_q_ext" => mean_q_ext(&xs, &ws, m, &mut work),
-        "mean_q_sca" => mean_q_sca(&xs, &ws, m, &mut work),
-        "mean_q_abs" => mean_q_abs(&xs, &ws, m, &mut work),
+        "single_scattering_albedo" => e::single_scattering_albedo(xs[0], m, &mut work),
+        "mean_q_ext" => e::mean_q_ext(&xs, &ws, m, &mut work),
+        "mean_q_sca" => e::mean_q_sca(&xs, &ws, m, &mut work),
+        "mean_q_abs" => e::mean_q_abs(&xs, &ws, m, &mut work),
         _ => panic!("unknown function"),
     }
 }
@@ -58,24 +54,26 @@ fn properties<T: Float>() {
         let m = Complex::new(T::from_f64(re), T::from_f64(im));
         for x in xs {
             assert_eq!(
-                bits(mean_q_ext(&[x], &[T::ONE], m, &mut work)),
-                bits(q_ext(x, m, &mut work))
+                bits(e::mean_q_ext(&[x], &[T::ONE], m, &mut work)),
+                bits(e::q_ext(x, m, &mut work))
             );
-            let a = single_scattering_albedo(x, m, &mut work).unwrap().to_f64();
+            let a = e::single_scattering_albedo(x, m, &mut work)
+                .unwrap()
+                .to_f64();
             assert!((0.0..=1.0).contains(&a));
             if im == 0.0 {
                 assert!((a - 1.0).abs() <= 16.0 * T::EPSILON.to_f64());
             }
         }
-        let e = mean_q_ext(&xs, &ws, m, &mut work).unwrap();
-        let s = mean_q_sca(&xs, &ws, m, &mut work).unwrap();
-        let a = mean_q_abs(&xs, &ws, m, &mut work).unwrap();
+        let e = e::mean_q_ext(&xs, &ws, m, &mut work).unwrap();
+        let s = e::mean_q_sca(&xs, &ws, m, &mut work).unwrap();
+        let a = e::mean_q_abs(&xs, &ws, m, &mut work).unwrap();
         assert!((e - s - a).abs() <= T::from_f64(16.0) * T::EPSILON * e.abs().max(T::ONE));
         for k in [-16, 1, 16] {
             let scaled = ws.map(|w| w * T::from_f64(2.0_f64.powi(k)));
             assert_eq!(
                 e.to_f64().to_bits(),
-                bits(mean_q_ext(&xs, &scaled, m, &mut work))
+                bits(e::mean_q_ext(&xs, &scaled, m, &mut work))
             );
         }
     }
