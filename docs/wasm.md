@@ -204,7 +204,6 @@ and 20 wrapper checks. The type check compares source exports, declarations, and
 Success prints `types check: 3 exports, 8 declarations, 53 members match` and
 `wasm replay: 16075 fixture rows with equal bits (f64 8230, f32 7845), 20 wrapper checks`.
 
-
 ## Example
 
 [`wasm/js/example.mjs`](../wasm/js/example.mjs) models the C example's water droplet:
