@@ -81,17 +81,7 @@ func fill[T Float](x T, m Complex[T], a, b []Complex[T]) {
 	p1, h1 := s/x-c, c/x+s
 	for n := 1; n <= len(a); n++ {
 		nt := T(n)
-		if n >= 2 {
-			k := T(2*n-1) / x
-			p2 := p1 / (b[n-1].Re + nt/x)
-			if n <= up {
-				p2 = T(k*p1) - p0
-			}
-			h0, h1 = h1, T(k*h1)-h0
-			p0, p1 = p1, p2
-		} else if up < 1 {
-			p1 = p0 / (b[0].Re + 1/x)
-		}
+		riccatiStep(x, n, up, b[n-1].Re, &p0, &p1, &h0, &h1)
 		xi, prev := NewComplex(p1, -h1), NewComplex(p0, -h0)
 		nx, dn := ComplexReal(nt/x), a[n-1]
 		da, db := dn.Div(m).Add(nx), m.Mul(dn).Add(nx)
@@ -123,17 +113,7 @@ func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, e
 	im := NewComplex(-m.Im, m.Re)
 	for n := 1; n <= nm; n++ {
 		nt := T(n)
-		if n >= 2 {
-			k := T(2*n-1) / x
-			p2 := p1 / (d[n-1].Re + nt/x)
-			if n <= up {
-				p2 = T(k*p1) - p0
-			}
-			p0, p1 = p1, p2
-			h0, h1 = h1, T(k*h1)-h0
-		} else if up < 1 {
-			p1 = p0 / (d[0].Re + 1/x)
-		}
+		riccatiStep(x, n, up, d[n-1].Re, &p0, &p1, &h0, &h1)
 		dn := c[n-1]
 		pm = pm.Div(dn.Add(ComplexReal(nt).Div(z)))
 		if e = finiteComplex(pm); e != nil {
@@ -175,4 +155,19 @@ func internalStart[T Float](x T, z Complex[T], c, d []Complex[T], up int) (Compl
 	logDerivativeReal(x, up, d)
 	pm := NewComplex(sin(z.Re)*T(math.Cosh(float64(z.Im))), cos(z.Re)*T(math.Sinh(float64(z.Im))))
 	return pm, finiteComplex(pm)
+}
+
+func riccatiStep[T Float](x T, n, up int, derivative T, p0, p1, h0, h1 *T) {
+	nt := T(n)
+	if n >= 2 {
+		k := T(2*n-1) / x
+		p2 := *p1 / (derivative + nt/x)
+		if n <= up {
+			p2 = T(k * *p1) - *p0
+		}
+		*h0, *h1 = *h1, T(k * *h1)-*h0
+		*p0, *p1 = *p1, p2
+	} else if up < 1 {
+		*p1 = *p0 / (derivative + 1/x)
+	}
 }
