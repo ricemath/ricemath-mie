@@ -69,7 +69,7 @@ func replayEdges[T Float](t *testing.T, name string) {
 			r.value(NewComplex(float64(y.Re), float64(y.Im)), NewComplex(num(row[5]), opt(row[6])), unit, num(row[8])*unit, row[0])
 		}
 	}
-	if r.Rows != 368 {
+	if r.Rows != 369 {
 		t.Fatalf("%s: %d rows", name, r.Rows)
 	}
 	finish(t, name, r.failures)
@@ -174,7 +174,7 @@ func supplementalRows(t *testing.T, name string) [][]string {
 	file := must(root.Open(name))
 	defer func() { _ = file.Close() }()
 	data := must(io.ReadAll(file))
-	rows := make([][]string, 0, 368)
+	rows := make([][]string, 0, 369)
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue

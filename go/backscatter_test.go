@@ -2,6 +2,7 @@ package mie
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
@@ -73,12 +74,12 @@ func replayLidar[T Float](t *testing.T, name string) {
 		r.Rows++
 		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
 		w := work(x)
-		if row[4] == "work" {
+		if strings.TrimPrefix(row[4], "InvalidInput:") == "work" {
 			w = nil
 		}
 		y, err := LidarRatio(x, index, w)
 		if row[4] != "-" {
-			want := row[4]
+			want := strings.TrimPrefix(row[4], "InvalidInput:")
 			if want != "NoValue" {
 				want = "InvalidInput:" + want
 			}
@@ -94,7 +95,7 @@ func replayLidar[T Float](t *testing.T, name string) {
 		r.XRows++
 		r.check(math.Abs(float64(y)-cross) <= bound+math.Abs(cross-oracle), "%v: route X failed", row[:5])
 	}
-	if r.Rows != 26 {
+	if r.Rows != 27 {
 		t.Fatalf("%s: %d rows", name, r.Rows)
 	}
 	finish(t, name, r.failures)
