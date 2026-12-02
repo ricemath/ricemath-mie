@@ -10,7 +10,7 @@ signatures: |
   pub fn q_ext_optical_theorem<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
 summary: "forward and backward Mie amplitudes and extinction from the optical theorem"
 fixture: ../data/edge_amplitudes.tsv all
-formula: "S(0)=S1(0)=S2(0)=1/2 sum (2n+1)(a_n+b_n); S1(pi)=-S2(pi)=1/2 sum (2n+1)(-1)^n(a_n-b_n); Q_ext=4 Re(S(0))/x^2; sum from highest order down"
+formula: "S(0)=S1(0)=S2(0)=1/2 sum (2n+1)(a_n+b_n); S1(pi)=-S2(pi)=1/2 sum (2n+1)(-1)^(n+1)(a_n-b_n); Q_ext=4 Re(S(0))/x^2; sum from highest order down"
 range_note: "x and m checked by fill_work in that order; work needs work_len(x) elements; computed results must be finite"
 citations:
   - source: "Mie series and Riccati-Bessel functions; no source text was read"
