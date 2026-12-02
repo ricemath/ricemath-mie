@@ -21,7 +21,6 @@ type replayLog interface {
 	Logf(string, ...any)
 }
 
-// num and opt accept round-trip numbers, NaN and infinities; dash is absent.
 func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
@@ -67,8 +66,6 @@ func finish(t replayLog, file string, failures []string) {
 	}
 }
 
-// replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
-// Real rows ignore imaginary results; errors match kind and name; no rows fails.
 func replay[T Float](t replayLog, function string, f func([]T, int, string) (Complex[T], error)) report {
 	name := map[bool]string{false: "values.tsv", true: "values_f32.tsv"}[is32[T]()]
 	table := must(fixture.Read("../tests/fixtures/" + name))
@@ -97,7 +94,6 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 	return r
 }
 
-// Internal tables have no column line; Columns holds the first data row.
 func replayInternal[T Float](t *testing.T, name string, count int) {
 	table := must(fixture.Read("../tests/data/" + name))
 	rows := append([][]string{table.Columns}, table.Rows...)

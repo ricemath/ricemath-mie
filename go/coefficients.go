@@ -74,7 +74,6 @@ func finiteComplex[T Float](v Complex[T]) error {
 	return nil
 }
 
-// fill shares the real Riccati-Bessel recurrence for internal and external fields.
 func fill[T Float](x T, m Complex[T], a, b []Complex[T], internal bool) error {
 	z, up := m.Scale(x), int(math.Floor(float64(x)))
 	logDerivative(z, a)
