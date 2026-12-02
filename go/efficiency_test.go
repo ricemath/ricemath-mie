@@ -70,11 +70,7 @@ func efficiencyData[T Float](t *testing.T, family string, count int) {
 		at := fmt.Sprint(row)
 		if row[ei] != "-" {
 			r.ErrorRows++
-			want := row[ei]
-			if want != "NoValue" {
-				want = "InvalidInput:" + want
-			}
-			r.check(errorMatches(err, want), "%s: expected %s got %v", at, want, err)
+			r.check(errorMatches(err, row[ei]), "%s: expected %s got %v", at, row[ei], err)
 			continue
 		}
 		r.check(err == nil, "%s: %v", at, err)
