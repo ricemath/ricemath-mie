@@ -22,26 +22,30 @@ func callObservable[T Float](name string, x T, index Complex[T], mu T, w []Compl
 	default:
 		q, err := map[string]func(T, Complex[T], []Complex[T]) (T, error){
 			"asymmetry": Asymmetry[T], "q_pr": QPr[T], "q_back": QBack[T],
-			"q_ext_optical_theorem": QExtOpticalTheorem[T], "lidar_ratio": LidarRatio[T],
+			"q_ext": QExtOpticalTheorem[T], "q_ext_optical_theorem": QExtOpticalTheorem[T], "lidar_ratio": LidarRatio[T],
 		}[name](x, index, w)
 		return re(q), err
 	}
 }
 
-func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackReplay(t *testing.T) {
+func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackQExtOpticalTheoremReplay(t *testing.T) {
 	replayObservables[float64](t, 699, 699)
 	replayObservables[float32](t, 693, 687)
 }
 
 func replayObservables[T Float](t *testing.T, s1, s2 int) {
 	t.Helper()
-	for name, count := range map[string][2]int{"amplitude_s1": {s1, 15}, "amplitude_s2": {s2, 15}, "asymmetry": {126, 12}, "q_pr": {126, 12}, "q_back": {126, 12}} {
+	for name, count := range map[string][2]int{"amplitude_s1": {s1, 15}, "amplitude_s2": {s2, 15}, "asymmetry": {126, 12}, "q_pr": {126, 12}, "q_back": {126, 12}, "q_ext": {126, 12}} {
 		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) {
 			mu := T(0)
 			if len(a) > 3 {
 				mu = a[3]
 			}
-			return callObservable(name, a[0], m(a), mu, work(a[0]))
+			y, err := callObservable(name, a[0], m(a), mu, work(a[0]))
+			if name == "amplitude_s1" && err == nil {
+				checkBackAmplitude(t, a, y)
+			}
+			return y, err
 		})
 		checkObservable(t, r.Rows == count[0] && r.ErrorRows == count[1], name, r)
 	}
