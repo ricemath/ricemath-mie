@@ -11,3 +11,4 @@ All numerical and property checks pass. Physical fixture files actually contain 
 Rayleigh replays and all property tests pass. Gosec flagged variable source paths in API coverage; switched to a bounded os.Root, matching the existing fixture reader.
 Focused race tests pass, including all 44 API mappings. Added explicit rounding before Rayleigh sums to preserve Rust arithmetic on targets that can fuse products and sums.
 Lint caught that os.Root.ReadFile requires Go 1.25 while the module targets 1.24. Replaced it with Root.Open and io.ReadAll; no lint suppression or module change.
+The full gate has passed Rust, no_std, C, and WebAssembly checks, including exact-bit fixture replay. Waiting for Python and Go stages; source and fixtures remain unchanged.
