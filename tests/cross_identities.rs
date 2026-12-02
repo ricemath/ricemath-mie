@@ -1,5 +1,6 @@
 //! Cross-function identities for Mie amplitudes, angular quantities, and efficiencies.
 
+use ricemath_mie::Complex;
 use ricemath_mie::amplitude::{amplitude_s1, amplitude_s2};
 use ricemath_mie::asymmetry::asymmetry;
 use ricemath_mie::backscatter::q_back;
@@ -7,7 +8,6 @@ use ricemath_mie::coefficients::work_len;
 use ricemath_mie::efficiency::{mean_q_ext, q_abs, q_ext, q_sca};
 use ricemath_mie::mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
 use ricemath_mie::phase::{linear_polarization, phase_function};
-use ricemath_mie::Complex;
 
 fn close(got: f64, expected: f64, scale: f64, label: &str) {
     let bound = 64.0 * f64::EPSILON * scale.max(f64::MIN_POSITIVE);
