@@ -1,5 +1,5 @@
 [workspace]
-members = ["capi"]
+members = ["capi", "wasm"]
 
 [package]
 name = "ricemath-mie"
