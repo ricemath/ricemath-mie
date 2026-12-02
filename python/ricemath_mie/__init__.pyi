@@ -1,11 +1,11 @@
 from typing import TypeAlias
 
-_Index: TypeAlias = complex | float
-
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import MieError as MieError
 from ._errors import NoValueError as NoValueError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+
+_Index: TypeAlias = complex | float
 
 __version__: str
 
