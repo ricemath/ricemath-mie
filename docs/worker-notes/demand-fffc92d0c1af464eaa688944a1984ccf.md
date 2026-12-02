@@ -17,3 +17,4 @@ Independent f64 data is on disk; generation of f32 uses rounded nodes, weights a
 f64 replay and properties for both types pass in 0.07 s. Confirmed final tests fail without the four new APIs. No-index-material albedo returns NoValue.
 Baseline failure verified with source restored afterward. f32 reference generation remains running; no tolerance changed from crate results.
 Compact test imports keep implementation, test, generator and spec within the row code budget. Full f32 oracle grid is still computing.
+Both generated precision files replay successfully; focused suite passes in 0.17 s. Gate confirms 14 specs and 37 implemented functions; full gate running.
