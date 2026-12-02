@@ -28,6 +28,7 @@ func num(field string) float64 {
 	}
 	return v
 }
+
 func opt(field string) float64 {
 	if field == "-" {
 		return 0
@@ -48,9 +49,11 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	}
 	return a
 }
+
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
+
 func finish(t replayLog, file string, failures []string) {
 	t.Helper()
 	if len(failures) > 0 {
