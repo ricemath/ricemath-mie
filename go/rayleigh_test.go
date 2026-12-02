@@ -1,7 +1,6 @@
 package mie
 
 import (
-	"io"
 	"math"
 	"os"
 	"regexp"
@@ -82,17 +81,8 @@ func TestRayleighQAbsRealIndexRayleighQBackSmallSphereLimitAndInputs(t *testing.
 func TestRayleighQScaRayleighQExtSmallSphereMatchesMieSeries(t *testing.T) {
 	x := 1e-4
 	for _, index := range []Complex[float64]{NewComplex(1.5, 0.0), NewComplex(1.5, 0.01), NewComplex(0.2, 3.0)} {
-		n := must(Terms(x))
-		a, b := make([]Complex[float64], n), make([]Complex[float64], n)
-		checkObservable(t, must(Coefficients(x, index, a, b)) == n, n)
-		sca, ext := 0.0, 0.0
-		for i := range a {
-			weight := float64(2*(i+1) + 1)
-			sca += weight * (a[i].NormSqr() + b[i].NormSqr())
-			ext += weight * a[i].Add(b[i]).Re
-		}
-		sca *= 2 / (x * x)
-		ext *= 2 / (x * x)
+		sca := must(QSca(x, index, work(x)))
+		ext := must(QExt(x, index, work(x)))
 		checkObservable(t, math.Abs(must(RayleighQSca(x, index))-sca) <= 1e-6*math.Abs(sca), index, sca)
 		if index.Im > 0 {
 			checkObservable(t, math.Abs(must(RayleighQExt(x, index))-ext) <= 1e-6*math.Abs(ext), index, ext)
@@ -102,75 +92,35 @@ func TestRayleighQScaRayleighQExtSmallSphereMatchesMieSeries(t *testing.T) {
 
 func TestRayleighQExtSecondOrderImprovesAbsorbingExtinction(t *testing.T) {
 	x, index := 0.05, NewComplex(1.5, 0.01)
-	n := must(Terms(x))
-	a, b := make([]Complex[float64], n), make([]Complex[float64], n)
-	checkObservable(t, must(Coefficients(x, index, a, b)) == n, n)
-	ext := 0.0
-	for i := range a {
-		ext += float64(2*(i+1)+1) * a[i].Add(b[i]).Re
-	}
-	ext *= 2 / (x * x)
+	ext := must(QExt(x, index, work(x)))
 	first, second := must(RayleighQExt(x, index)), must(RayleighQExtSecondOrder(x, index))
 	checkObservable(t, math.Abs(second-ext) < math.Abs(first-ext), first, second, ext)
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
-		"forward_amplitude":              ForwardAmplitude[float64],
-		"back_amplitude":                 BackAmplitude[float64],
-		"q_ext_optical_theorem":          QExtOpticalTheorem[float64],
-		"amplitude_s1":                   AmplitudeS1[float64],
-		"amplitude_s2":                   AmplitudeS2[float64],
-		"asymmetry":                      Asymmetry[float64],
-		"q_pr":                           QPr[float64],
-		"q_back":                         QBack[float64],
-		"lidar_ratio":                    LidarRatio[float64],
-		"terms":                          Terms[float64],
-		"work_len":                       WorkLen[float64],
-		"coefficients":                   Coefficients[float64],
-		"internal_coefficients":          InternalCoefficients[float64],
-		"q_ext":                          QExt[float64],
-		"q_sca":                          QSca[float64],
-		"q_abs":                          QAbs[float64],
-		"single_scattering_albedo":       SingleScatteringAlbedo[float64],
-		"mean_q_ext":                     MeanQExt[float64],
-		"mean_q_sca":                     MeanQSca[float64],
-		"mean_q_abs":                     MeanQAbs[float64],
-		"anomalous_diffraction_q_ext":    AnomalousDiffractionQExt[float64],
-		"anomalous_diffraction_q_abs":    AnomalousDiffractionQAbs[float64],
-		"mueller_s11":                    MuellerS11[float64],
-		"mueller_s12":                    MuellerS12[float64],
-		"mueller_s33":                    MuellerS33[float64],
-		"mueller_s34":                    MuellerS34[float64],
-		"phase_function":                 PhaseFunction[float64],
-		"linear_polarization":            LinearPolarization[float64],
-		"henyey_greenstein_phase":        HenyeyGreensteinPhase[float64],
-		"henyey_greenstein_sample":       HenyeyGreensteinSample[float64],
-		"rayleigh_phase":                 RayleighPhase[float64],
-		"rayleigh_phase_sample":          RayleighPhaseSample[float64],
-		"size_parameter":                 SizeParameter[float64],
-		"relative_index":                 RelativeIndex[float64],
-		"cross_section":                  CrossSection[float64],
-		"radius_from_size_parameter":     RadiusFromSizeParameter[float64],
-		"wavelength_from_size_parameter": WavelengthFromSizeParameter[float64],
-		"efficiency_from_cross_section":  EfficiencyFromCrossSection[float64],
-		"mass_extinction_coefficient":    MassExtinctionCoefficient[float64],
-		"rayleigh_q_sca":                 RayleighQSca[float64],
-		"rayleigh_q_abs":                 RayleighQAbs[float64],
-		"rayleigh_q_ext":                 RayleighQExt[float64],
-		"rayleigh_q_back":                RayleighQBack[float64],
-		"rayleigh_q_ext_second_order":    RayleighQExtSecondOrder[float64],
+		"forward_amplitude": ForwardAmplitude[float64], "back_amplitude": BackAmplitude[float64], "q_ext_optical_theorem": QExtOpticalTheorem[float64],
+		"amplitude_s1": AmplitudeS1[float64], "amplitude_s2": AmplitudeS2[float64], "asymmetry": Asymmetry[float64],
+		"q_pr": QPr[float64], "q_back": QBack[float64], "lidar_ratio": LidarRatio[float64],
+		"terms": Terms[float64], "work_len": WorkLen[float64], "coefficients": Coefficients[float64],
+		"internal_coefficients": InternalCoefficients[float64], "q_ext": QExt[float64], "q_sca": QSca[float64],
+		"q_abs": QAbs[float64], "single_scattering_albedo": SingleScatteringAlbedo[float64], "mean_q_ext": MeanQExt[float64],
+		"mean_q_sca": MeanQSca[float64], "mean_q_abs": MeanQAbs[float64], "anomalous_diffraction_q_ext": AnomalousDiffractionQExt[float64],
+		"anomalous_diffraction_q_abs": AnomalousDiffractionQAbs[float64], "mueller_s11": MuellerS11[float64], "mueller_s12": MuellerS12[float64],
+		"mueller_s33": MuellerS33[float64], "mueller_s34": MuellerS34[float64], "phase_function": PhaseFunction[float64],
+		"linear_polarization": LinearPolarization[float64], "henyey_greenstein_phase": HenyeyGreensteinPhase[float64], "henyey_greenstein_sample": HenyeyGreensteinSample[float64],
+		"rayleigh_phase": RayleighPhase[float64], "rayleigh_phase_sample": RayleighPhaseSample[float64], "size_parameter": SizeParameter[float64],
+		"relative_index": RelativeIndex[float64], "cross_section": CrossSection[float64], "radius_from_size_parameter": RadiusFromSizeParameter[float64],
+		"wavelength_from_size_parameter": WavelengthFromSizeParameter[float64], "efficiency_from_cross_section": EfficiencyFromCrossSection[float64], "mass_extinction_coefficient": MassExtinctionCoefficient[float64],
+		"rayleigh_q_sca": RayleighQSca[float64], "rayleigh_q_abs": RayleighQAbs[float64], "rayleigh_q_ext": RayleighQExt[float64],
+		"rayleigh_q_back": RayleighQBack[float64], "rayleigh_q_ext_second_order": RayleighQExtSecondOrder[float64],
 	}
 	root := must(os.OpenRoot("../src"))
 	defer func() { _ = root.Close() }()
 	rust := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, file := range []string{"amplitude", "asymmetry", "backscatter", "coefficients", "efficiency", "mueller", "phase", "physical", "rayleigh"} {
-		source := must(root.Open(file + ".rs"))
-		content := string(must(io.ReadAll(source)))
-		if err := source.Close(); err != nil {
-			t.Fatal(err)
-		}
+		content := string(must(root.ReadFile(file + ".rs")))
 		content = strings.Split(content, "#[cfg(test)]")[0]
 		for _, match := range declaration.FindAllStringSubmatch(content, -1) {
 			name := match[1]
