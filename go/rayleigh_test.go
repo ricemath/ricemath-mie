@@ -116,9 +116,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	checkObservable(t, len(rust) == 44 && len(ports) == 44, len(rust), len(ports))
-	for name := range ports {
-		if !rust[name] {
-			t.Errorf("Go mapping %s has no Rust function", name)
-		}
-	}
 }

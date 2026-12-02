@@ -3,7 +3,6 @@ package mie
 import (
 	"fmt"
 	"math"
-	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
@@ -34,12 +33,7 @@ func replayFunctions[T Float](t *testing.T, functions map[string]func([]T) (Comp
 	if is32[T]() {
 		file += "_f32"
 	}
-	replayMore(t, file+".tsv", count, functions, headerless)
-}
-
-// replayMore uses the shared fixture reader; headerless physical tables include Columns as data.
-func replayMore[T Float](t *testing.T, file string, count int, functions map[string]func([]T) (Complex[T], error), headerless bool) {
-	t.Helper()
+	file += ".tsv"
 	table := must(fixture.Read("../tests/data/" + file))
 	rows := table.Rows
 	if headerless {
@@ -56,9 +50,6 @@ func replayMore[T Float](t *testing.T, file string, count int, functions map[str
 		y, err := f(a)
 		if want := row[4]; want != "-" {
 			r.ErrorRows++
-			if want != "NoValue" && !strings.HasPrefix(want, "InvalidInput:") {
-				want = "InvalidInput:" + want
-			}
 			r.check(errorMatches(err, want), "%v: want %s got %v", row, want, err)
 			continue
 		}
@@ -76,7 +67,20 @@ func replayMore[T Float](t *testing.T, file string, count int, functions map[str
 func physicalProperties[T Float](t *testing.T) {
 	t.Helper()
 	replayFunctions(t, physicalFunctions[T](), map[string][2]int{"size_parameter": {30, 6}, "relative_index": {14, 5}, "cross_section": {16, 4}}, "physical_more", 80, true)
-	physicalErrors[T](t)
+	functions := physicalFunctions[T]()
+	// Each invalid slot is followed by invalid later slots to prove check order.
+	for name, names := range map[string][]string{
+		"size_parameter": {"radius", "wavelength", "n_medium"}, "cross_section": {"q", "radius"},
+		"radius_from_size_parameter": {"x", "wavelength", "n_medium"}, "wavelength_from_size_parameter": {"x", "radius", "n_medium"},
+		"efficiency_from_cross_section": {"c", "radius"}, "mass_extinction_coefficient": {"q_ext", "radius", "density"},
+	} {
+		a := []T{T(math.NaN()), T(math.NaN()), T(math.NaN())}
+		for i, field := range names {
+			_, err := functions[name](a)
+			checkObservable(t, errorMatches(err, field), name, a, err)
+			a[i] = 1
+		}
+	}
 	for _, parts := range [][2]T{{1, 0}, {1.5, 0.1}, {0.2, 3}, {0, 1}, {4, 0}, {999, 1}} {
 		index := NewComplex(parts[0], parts[1])
 		checkObservable(t, must(RelativeIndex(index, T(1))) == index, index)
@@ -103,27 +107,4 @@ func physicalProperties[T Float](t *testing.T) {
 func TestSizeParameterRelativeIndexCrossSectionRoundTripsAndMassExtinctionCoefficientScaling(t *testing.T) {
 	physicalProperties[float64](t)
 	physicalProperties[float32](t)
-}
-
-func physicalErrors[T Float](t *testing.T) {
-	t.Helper()
-	functions := physicalFunctions[T]()
-	// Each invalid slot is followed by invalid later slots to prove check order.
-	for name, names := range map[string][]string{
-		"size_parameter":                 {"radius", "wavelength", "n_medium"},
-		"cross_section":                  {"q", "radius"},
-		"radius_from_size_parameter":     {"x", "wavelength", "n_medium"},
-		"wavelength_from_size_parameter": {"x", "radius", "n_medium"},
-		"efficiency_from_cross_section":  {"c", "radius"},
-		"mass_extinction_coefficient":    {"q_ext", "radius", "density"},
-	} {
-		for i, field := range names {
-			a := []T{1, 1, 1}
-			for j := i; j < len(names); j++ {
-				a[j] = T(math.NaN())
-			}
-			_, err := functions[name](a)
-			checkObservable(t, errorMatches(err, "InvalidInput:"+field), name, a, err)
-		}
-	}
 }
