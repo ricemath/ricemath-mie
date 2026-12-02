@@ -255,6 +255,10 @@ mod tests {
     #[test]
     fn all_functions_both_types() { check::<f64>(); check::<f32>(); }
     #[test]
+    fn fault_stays_compact() {
+        assert!(size_of::<Fault>() <= 32);
+    }
+    #[test]
     fn failures_and_reset() {
         let mut detail = EMPTY_DETAIL;
         let (mut work, mut out) = ([Complex::default(); 1], 0.0);
