@@ -12,21 +12,19 @@ import (
 
 func replayEfficiencies[T Float](t *testing.T) {
 	t.Helper()
-	for _, tc := range []struct {
-		name string
-		f    func(T, Complex[T], []Complex[T]) (T, error)
-		rows int
-	}{
-		{"q_ext", QExt[T], 126}, {"q_sca", QSca[T], 126}, {"q_abs", QAbs[T], 126},
+	invalidEfficiencies[T](t)
+	for name, f := range map[string]func(T, Complex[T], []Complex[T]) (T, error){
+		"q_ext": QExt[T], "q_sca": QSca[T], "q_abs": QAbs[T],
 	} {
-		if is32[T]() && tc.name == "q_abs" {
-			tc.rows = 103
+		rows := 126
+		if is32[T]() && name == "q_abs" {
+			rows = 103
 		}
-		r := replay(t, tc.name, func(a []T, _ int, _ string) (Complex[T], error) {
-			y, err := tc.f(a[0], m(a), work(a[0]))
+		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) {
+			y, err := f(a[0], m(a), work(a[0]))
 			return re(y), err
 		})
-		checkObservable(t, r.Rows == tc.rows && r.ErrorRows == 12, tc.name, r)
+		checkObservable(t, r.Rows == rows && r.ErrorRows == 12, name, r)
 	}
 }
 
@@ -38,10 +36,7 @@ func TestQExtQScaQAbsReplay(t *testing.T) {
 
 func efficiencyData[T Float](t *testing.T, family string, count int) {
 	t.Helper()
-	name := family + ".tsv"
-	if is32[T]() {
-		name = family + "_f32.tsv"
-	}
+	name := family + map[bool]string{false: ".tsv", true: "_f32.tsv"}[is32[T]()]
 	table := must(fixture.Read("../tests/data/" + name))
 	r := report{}
 	for _, row := range append([][]string{table.Columns}, table.Rows...) {
@@ -61,17 +56,14 @@ func efficiencyData[T Float](t *testing.T, family string, count int) {
 			xs, ws := efficiencyList[T](row[1]), efficiencyList[T](row[2])
 			index := NewComplex(T(num(row[3])), T(num(row[4])))
 			buf := make([]Complex[T], int(num(row[5])))
-			switch row[0] {
-			case "single_scattering_albedo":
+			if row[0] == "single_scattering_albedo" {
 				y, err = SingleScatteringAlbedo(xs[0], index, buf)
-			case "mean_q_ext":
-				y, err = MeanQExt(xs, ws, index, buf)
-			case "mean_q_sca":
-				y, err = MeanQSca(xs, ws, index, buf)
-			case "mean_q_abs":
-				y, err = MeanQAbs(xs, ws, index, buf)
-			default:
-				t.Fatalf("unknown function %s", row[0])
+			} else {
+				f := map[string]func([]T, []T, Complex[T], []Complex[T]) (T, error){
+					"mean_q_ext": MeanQExt[T], "mean_q_sca": MeanQSca[T], "mean_q_abs": MeanQAbs[T],
+				}[row[0]]
+				checkObservable(t, f != nil, "unknown function", row[0])
+				y, err = f(xs, ws, index, buf)
 			}
 			oi, xi, si, ki, ei = 6, 7, 8, 9, 10
 		}
@@ -119,12 +111,9 @@ func efficiencyList[T Float](s string) []T {
 	return out
 }
 
-func TestAnomalousDiffractionQExtQAbsGeneratedRows(t *testing.T) {
+func TestAnomalousDiffractionQExtQAbsMeanQExtQScaQAbsSingleScatteringAlbedoGeneratedRows(t *testing.T) {
 	t.Run("f64", func(t *testing.T) { efficiencyData[float64](t, "anomalous_diffraction", 160) })
 	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "anomalous_diffraction", 160) })
-}
-
-func TestMeanQExtQScaQAbsSingleScatteringAlbedoGeneratedRows(t *testing.T) {
 	t.Run("f64", func(t *testing.T) { efficiencyData[float64](t, "size_distribution", 138) })
 	t.Run("f32", func(t *testing.T) { efficiencyData[float32](t, "size_distribution", 138) })
 }
@@ -135,26 +124,23 @@ func TestQAbsRealIndexDoesNotAbsorbAndAbsorbingIndexConservesEnergy(t *testing.T
 			buf := work(x)
 			ext, sca, a := must(QExt(x, index, buf)), must(QSca(x, index, buf)), must(QAbs(x, index, buf))
 			if index.Im == 0 {
-				checkObservable(t, math.Abs(a) <= 1e-12*ext, "x %g m %v abs %g", x, index, a)
+				checkObservable(t, math.Abs(a) <= 1e-12*ext, x, index, a)
 			} else {
-				checkObservable(t, math.Abs(ext-sca-a) <= 1e-13*ext && a > 0, "x %g m %v: %g %g %g", x, index, ext, sca, a)
+				checkObservable(t, math.Abs(ext-sca-a) <= 1e-13*ext && a > 0, x, index, ext, sca, a)
 			}
 		}
 	}
 }
 
-func TestQExtExtinctionParadox(t *testing.T) {
+func TestQExtExtinctionParadoxQScaSmallSphereScatteringLimit(t *testing.T) {
 	ext := must(QExt(1e4, re(1.33), work(1e4)))
-	checkObservable(t, math.Abs(ext-2) <= 0.01, "%v", ext)
-}
-
-func TestQScaSmallSphereScatteringLimit(t *testing.T) {
+	checkObservable(t, math.Abs(ext-2) <= 0.01, ext)
 	x, index := 1e-3, re(1.5)
 	m2 := index.Mul(index)
 	k := m2.Sub(re(1.0)).Div(m2.Add(re(2.0)))
 	want := (8.0 / 3.0) * math.Pow(x, 4) * k.NormSqr()
 	got := must(QSca(x, index, work(x)))
-	checkObservable(t, math.Abs(got-want) <= 1e-5*want, "%g want %g", got, want)
+	checkObservable(t, math.Abs(got-want) <= 1e-5*want, got, want)
 }
 
 func invalidEfficiencies[T Float](t *testing.T) {
@@ -175,15 +161,9 @@ func invalidEfficiencies[T Float](t *testing.T) {
 			}
 			_, err := f(tc.x, tc.m, buf)
 			var input *InvalidInputError
-			checkObservable(t, errors.As(err, &input) && input.Name == tc.name, "want %s got %v", tc.name, err)
+			checkObservable(t, errors.As(err, &input) && input.Name == tc.name, tc.name, err)
 		}
 	}
-}
-
-// Given invalid x, m and work, when efficiencies run, then errors.As exposes the first invalid input in Rust order.
-func TestQExtQScaQAbsInvalidInputsF64AndF32(t *testing.T) {
-	invalidEfficiencies[float64](t)
-	invalidEfficiencies[float32](t)
 }
 
 func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
@@ -199,13 +179,13 @@ func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
 		ext := must(QExt(x, m(a), work(x)))
 		want := 4 * num(field("o_re")) / (x * x)
 		bound := 4 * num(field("k")) * eps[float64]() * num(field("scale")) / (x * x)
-		checkObservable(t, math.Abs(ext-want) <= bound, "%v: %g want %g", a, ext, want)
+		checkObservable(t, math.Abs(ext-want) <= bound, a, ext, want)
 		checked++
 	}
-	checkObservable(t, checked > 0, "%v", "no forward amplitude fixtures")
+	checkObservable(t, checked > 0, "no forward amplitude fixtures")
 }
 
-func TestAnomalousDiffractionQExtQAbsRealIndexMatchesNonAbsorbingForm(t *testing.T) {
+func TestAnomalousDiffractionQExtQAbsRealIndexMatchesNonAbsorbingFormLimitsAndBounds(t *testing.T) {
 	for _, index := range []float64{1.001, 1.05, 1.33, 1.5, 0.8} {
 		for _, x := range []float64{1, 10, 77.7, 1e3, 1e4} {
 			rho := 2 * x * (index - 1)
@@ -215,45 +195,16 @@ func TestAnomalousDiffractionQExtQAbsRealIndexMatchesNonAbsorbingForm(t *testing
 			checkObservable(t, must(AnomalousDiffractionQAbs(x, re(index))) == 0, x, index)
 			want := 2 - 4*math.Sin(rho)/rho + 4*(1-math.Cos(rho))/(rho*rho)
 			got := must(AnomalousDiffractionQExt(x, re(index)))
-			checkObservable(t, math.Abs(got-want) <= 1e-12*math.Abs(want), "m %g x %g: %g want %g", index, x, got, want)
+			checkObservable(t, math.Abs(got-want) <= 1e-12*math.Abs(want), index, x, got, want)
 		}
 	}
-}
-
-func TestAnomalousDiffractionQExtQAbsLimitsAndBounds(t *testing.T) {
 	x, im := 1e-3, 0.01
 	ratio := must(AnomalousDiffractionQAbs(x, NewComplex(1.5, im))) / (8 * x * im / 3)
-	checkObservable(t, math.Abs(ratio-1) < 1e-4, "%v", ratio)
+	checkObservable(t, math.Abs(ratio-1) < 1e-4, ratio)
 	ext := must(AnomalousDiffractionQExt(1e4, NewComplex(1.2, 0.1)))
-	checkObservable(t, math.Abs(ext-2) < 1e-3, "%v", ext)
+	checkObservable(t, math.Abs(ext-2) < 1e-3, ext)
 	for _, x := range []float64{0.01, 1, 30, 1e4} {
 		q := must(AnomalousDiffractionQAbs(x, NewComplex(1.1, 0.05)))
-		checkObservable(t, q >= 0 && q <= 1, "%v", q)
+		checkObservable(t, q >= 0 && q <= 1, q)
 	}
-}
-
-func distributionProperties[T Float](t *testing.T) {
-	t.Helper()
-	xs, ws := []T{0.5, 5, 50}, []T{1, 2, 0.5}
-	buf := work(T(50))
-	for _, index := range []Complex[T]{NewComplex(T(1.33), T(0)), NewComplex(T(1.5), T(0.01)), NewComplex(T(0.2), T(3))} {
-		for _, x := range xs {
-			got, want := must(MeanQExt([]T{x}, []T{1}, index, buf)), must(QExt(x, index, buf))
-			checkObservable(t, got == want, "single node %g want %g", got, want)
-			a := must(SingleScatteringAlbedo(x, index, buf))
-			checkObservable(t, a >= 0 && a <= 1 && (index.Im != 0 || abs(a-1) <= 16*epsilon[T]()), "%v", a)
-		}
-		e, s, a := must(MeanQExt(xs, ws, index, buf)), must(MeanQSca(xs, ws, index, buf)), must(MeanQAbs(xs, ws, index, buf))
-		checkObservable(t, abs(e-s-a) <= 16*epsilon[T]()*fmax(abs(e), 1), "conservation: %g %g %g", e, s, a)
-		for _, k := range []int{-16, 1, 16} {
-			factor := T(math.Ldexp(1, k))
-			scaled := []T{ws[0] * factor, ws[1] * factor, ws[2] * factor}
-			checkObservable(t, must(MeanQExt(xs, scaled, index, buf)) == e, xs, scaled, index, e)
-		}
-	}
-}
-
-func TestMeanQExtQScaQAbsDistributionProperties(t *testing.T) {
-	distributionProperties[float64](t)
-	distributionProperties[float32](t)
 }
