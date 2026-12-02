@@ -6,7 +6,7 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 type Check = Result<(), Box<dyn core::error::Error>>;
-fn equal<T: core::fmt::Debug + PartialEq>(got: T, want: T, label: &str) -> Check {
+fn equal<T: core::fmt::Debug + PartialEq + Copy>(got: T, want: T, label: &str) -> Check {
     if got != want {
         return Err(format!("{label}: got {got:?}, expected {want:?}").into());
     }
@@ -86,6 +86,91 @@ fn hex(values: &[f64]) -> String {
         .collect::<Vec<_>>()
         .join(",")
 }
+fn row<T: Float>(columns: &[&str], fields: &[&str], at: &str, out: &mut impl Write) -> Check {
+    equal(fields.len(), columns.len(), "column count")?;
+    let get = |name| -> Result<&str, Box<dyn core::error::Error>> {
+        let index = columns
+            .iter()
+            .position(|c| *c == name)
+            .ok_or("missing column")?;
+        Ok(*fields.get(index).ok_or("missing field")?)
+    };
+    let name = get("function")?;
+    let id = u32::try_from(
+        FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_bytes() == name.as_bytes())
+            .ok_or("unknown function")?,
+    )?;
+    let args = ["a1", "a2", "a3", "a4"]
+        .into_iter()
+        .map(get)
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
+        .filter(|s| *s != "-")
+        .map(str::parse::<f64>)
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut got = Vec::new();
+    let dispatched = call::<T>(id, &args, &mut got);
+    let reference = direct::<T>(id, &args);
+    let (code, detail) = match (dispatched, reference) {
+        (Ok(()), Ok(want)) => {
+            equal(
+                hex(&got).as_str(),
+                hex(&want).as_str(),
+                "dispatcher/core bits",
+            )?;
+            equal(get("error")?, "-", "expected fixture error")?;
+            (0, "-".to_owned())
+        }
+        (Err(Fault::Core(d)), Err(e)) => {
+            equal(
+                *d,
+                fault_of(&e, names(id)).detail(),
+                "dispatcher/core detail",
+            )?;
+            equal(
+                get("error")?,
+                format!("InvalidInput:{}", field(&d)).as_str(),
+                "fixture error field",
+            )?;
+            (d.code, field(&d))
+        }
+        (a, b) => return Err(format!("dispatcher/core mismatch: {a:?}, {b:?}").into()),
+    };
+    let selection = if id == 3 {
+        format!("{}:{}", get("n")?, get("part")?)
+    } else {
+        "-".to_owned()
+    };
+    let results = if code != 0 {
+        "-".to_owned()
+    } else if id == 3 {
+        let n: usize = get("n")?.parse()?;
+        let terms = got.len().saturating_sub(1) / 4;
+        let offset = 1 + 2
+            * (n.checked_sub(1).ok_or("zero coefficient order")?
+                + if get("part")? == "b" { terms } else { 0 });
+        hex(&[
+            *got.first().ok_or("missing count")?,
+            *got.get(offset).ok_or("coefficient re")?,
+            *got.get(offset + 1).ok_or("coefficient im")?,
+        ])
+    } else {
+        hex(&got)
+    };
+    let precision = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    writeln!(
+        out,
+        "R\t{precision}\t{name}\t{at}\t{}\t{selection}\t{code}\t{results}\t{detail}",
+        hex(&args)
+    )?;
+    Ok(())
+}
 fn table<T: Float>(
     file: &str,
     text: &str,
@@ -104,87 +189,7 @@ fn table<T: Float>(
         count += 1;
         let fields: Vec<_> = row.split('\t').collect();
         let at = format!("{file}:{}", line + 1);
-        let check = (|| -> Check {
-            equal(fields.len(), columns.len(), "column count")?;
-            let get = |name| -> Result<&str, Box<dyn core::error::Error>> {
-                let index = columns
-                    .iter()
-                    .position(|c| *c == name)
-                    .ok_or("missing column")?;
-                Ok(*fields.get(index).ok_or("missing field")?)
-            };
-            let name = get("function")?;
-            let id = u32::try_from(
-                FUNCTION_NAMES
-                    .iter()
-                    .position(|n| n.to_bytes() == name.as_bytes())
-                    .ok_or("unknown function")?,
-            )?;
-            let args = ["a1", "a2", "a3", "a4"]
-                .into_iter()
-                .map(get)
-                .collect::<Result<Vec<_>, _>>()?
-                .into_iter()
-                .filter(|s| *s != "-")
-                .map(str::parse::<f64>)
-                .collect::<Result<Vec<_>, _>>()?;
-            let mut got = Vec::new();
-            let dispatched = call::<T>(id, &args, &mut got);
-            let core = direct::<T>(id, &args);
-            let (code, detail) = match (dispatched, core) {
-                (Ok(()), Ok(want)) => {
-                    equal(hex(&got), hex(&want), "dispatcher/core bits")?;
-                    equal(get("error")?, "-", "expected fixture error")?;
-                    (0, "-".to_owned())
-                }
-                (Err(Fault::Core(d)), Err(e)) => {
-                    equal(
-                        *d,
-                        fault_of(&e, names(id)).detail(),
-                        "dispatcher/core detail",
-                    )?;
-                    equal(
-                        get("error")?,
-                        format!("InvalidInput:{}", field(&d)).as_str(),
-                        "fixture error field",
-                    )?;
-                    (d.code, field(&d))
-                }
-                (a, b) => return Err(format!("dispatcher/core mismatch: {a:?}, {b:?}").into()),
-            };
-            let selection = if id == 3 {
-                format!("{}:{}", get("n")?, get("part")?)
-            } else {
-                "-".to_owned()
-            };
-            let results = if code != 0 {
-                "-".to_owned()
-            } else if id == 3 {
-                let n: usize = get("n")?.parse()?;
-                let terms = got.len().saturating_sub(1) / 4;
-                let offset = 1 + 2
-                    * (n.checked_sub(1).ok_or("zero coefficient order")?
-                        + if get("part")? == "b" { terms } else { 0 });
-                hex(&[
-                    *got.first().ok_or("missing count")?,
-                    *got.get(offset).ok_or("coefficient re")?,
-                    *got.get(offset + 1).ok_or("coefficient im")?,
-                ])
-            } else {
-                hex(&got)
-            };
-            let precision = if T::MANTISSA_DIGITS == 53 {
-                "f64"
-            } else {
-                "f32"
-            };
-            writeln!(
-                out,
-                "R\t{precision}\t{name}\t{at}\t{}\t{selection}\t{code}\t{results}\t{detail}",
-                hex(&args)
-            )?;
-            Ok(())
-        })();
+        let check = row::<T>(&columns, &fields, &at, out);
         // Collect failures so every failing fixture is identified.
         if let Err(e) = check {
             writeln!(io::stderr().lock(), "{at}: {e}")?;
