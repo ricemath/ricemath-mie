@@ -14,7 +14,7 @@
 | 6 | Phase functions, polarization and sampling | done |
 | 7 | Physical helpers and Rayleigh functions; all 44 ports | done |
 | 8 | Document, checked Go examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -188,3 +188,13 @@ argument = x
 reason = must be finite and between 2^-20 and 1e4
 error = invalid input x: must be finite and between 2^-20 and 1e4
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`; first run `cargo build --release -p ricemath-mie-capi`. It gives Rust results through the C library for 23 numerical functions in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
+Choose pure Go for simple builds and short calls; choose cgo for Rust results with a native toolchain. One run from `go/`, first good fixture arguments, `go test -run '^$' -bench . -benchtime 100ms ./cgo/`, Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | Go ns/op | cgo ns/op |
+|---|---:|---:|
+| SizeParameter | 18.49 | 371.3 |
+| Terms | 22.74 | 438.6 |
