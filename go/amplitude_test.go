@@ -28,9 +28,17 @@ func callObservable[T Float](name string, x T, index Complex[T], mu T, w []Compl
 	}
 }
 
-func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackQExtOpticalTheoremReplay(t *testing.T) {
+func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackQExtOpticalTheoremLidarRatioForwardAmplitudeBackAmplitude(t *testing.T) {
 	replayObservables[float64](t, 699, 699)
 	replayObservables[float32](t, 693, 687)
+	observableProperties[float64](t)
+	observableProperties[float32](t)
+	observableErrorOrder[float64](t)
+	observableErrorOrder[float32](t)
+	for _, name := range []string{"edge_amplitudes", "lidar_ratio"} {
+		replaySupplement[float64](t, name+".tsv", name == "lidar_ratio")
+		replaySupplement[float32](t, name+"_f32.tsv", name == "lidar_ratio")
+	}
 }
 
 func replayObservables[T Float](t *testing.T, s1, s2 int) {
@@ -48,13 +56,6 @@ func replayObservables[T Float](t *testing.T, s1, s2 int) {
 			return y, err
 		})
 		checkObservable(t, r.Rows == count[0] && r.ErrorRows == count[1], name, r)
-	}
-}
-
-func TestForwardAmplitudeBackAmplitudeQExtOpticalTheoremLidarRatioReplay(t *testing.T) {
-	for _, name := range []string{"edge_amplitudes", "lidar_ratio"} {
-		replaySupplement[float64](t, name+".tsv", name == "lidar_ratio")
-		replaySupplement[float32](t, name+"_f32.tsv", name == "lidar_ratio")
 	}
 }
 

@@ -1,13 +1,11 @@
 package mie
 
-// ForwardAmplitude returns the dimensionless S(0) = sum (2n+1)(a_n+b_n)/2.
-// InvalidInputError checks dimensionless x, m, then work (at least WorkLen(x)); NoValueError means a nonfinite result.
+// ForwardAmplitude returns the dimensionless S(0) = sum (2n+1)(a_n+b_n)/2. Errors: InvalidInputError (x, m, short work); NoValueError (nonfinite result).
 func ForwardAmplitude[T Float](x T, m Complex[T], work []Complex[T]) (Complex[T], error) {
 	return edgeAmplitude(x, m, work, false)
 }
 
-// BackAmplitude returns dimensionless S1(pi) = sum (2n+1)(-1)^(n+1)(a_n-b_n)/2.
-// InvalidInputError checks dimensionless x, m, then work (at least WorkLen(x)); NoValueError means a nonfinite result.
+// BackAmplitude returns dimensionless S1(pi) = sum (2n+1)(-1)^(n+1)(a_n-b_n)/2. Errors: InvalidInputError (x, m, short work); NoValueError (nonfinite result).
 func BackAmplitude[T Float](x T, m Complex[T], work []Complex[T]) (Complex[T], error) {
 	return edgeAmplitude(x, m, work, true)
 }
@@ -22,11 +20,9 @@ func edgeAmplitude[T Float](x T, m Complex[T], work []Complex[T], back bool) (Co
 		c := T(2*n+1) * T(0.5)
 		pair := work[n-1].Add(work[nMax+n-1])
 		if back {
-			sign := T(1)
 			if n%2 == 0 {
-				sign = -1
+				c = -c
 			}
-			c *= sign
 			pair = work[n-1].Sub(work[nMax+n-1])
 		}
 		sum = sum.Add(pair.Scale(c))
@@ -34,8 +30,7 @@ func edgeAmplitude[T Float](x T, m Complex[T], work []Complex[T], back bool) (Co
 	return sum, finiteComplex(sum)
 }
 
-// QExtOpticalTheorem returns dimensionless extinction efficiency 4 Re(S(0))/x^2.
-// InvalidInputError checks dimensionless x, m, then work (at least WorkLen(x)); NoValueError means a nonfinite result.
+// QExtOpticalTheorem returns dimensionless extinction efficiency 4 Re(S(0))/x^2. Errors: InvalidInputError (x, m, short work); NoValueError (nonfinite result).
 func QExtOpticalTheorem[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	s, err := ForwardAmplitude(x, m, work)
 	if err != nil {
@@ -44,15 +39,13 @@ func QExtOpticalTheorem[T Float](x T, m Complex[T], work []Complex[T]) (T, error
 	return scalarValue(4 * s.Re / (x * x))
 }
 
-// AmplitudeS1 returns dimensionless S1 = sum (2n+1)/(n(n+1)) (a_n pi_n+b_n tau_n).
-// InvalidInputError checks dimensionless x, m, mu (cosine in [-1,1]), then work (at least WorkLen(x)); NoValueError means either amplitude is nonfinite.
+// AmplitudeS1 returns dimensionless S1 = sum (2n+1)/(n(n+1)) (a_n pi_n+b_n tau_n). Errors: InvalidInputError (x, m, mu outside [-1,1], short work); NoValueError (nonfinite amplitude).
 func AmplitudeS1[T Float](x T, m Complex[T], mu T, work []Complex[T]) (Complex[T], error) {
 	s1, _, err := amplitudes(x, m, mu, work)
 	return s1, err
 }
 
-// AmplitudeS2 returns dimensionless S2 = sum (2n+1)/(n(n+1)) (a_n tau_n+b_n pi_n).
-// InvalidInputError checks dimensionless x, m, mu (cosine in [-1,1]), then work (at least WorkLen(x)); NoValueError means either amplitude is nonfinite.
+// AmplitudeS2 returns dimensionless S2 = sum (2n+1)/(n(n+1)) (a_n tau_n+b_n pi_n). Errors: InvalidInputError (x, m, mu outside [-1,1], short work); NoValueError (nonfinite amplitude).
 func AmplitudeS2[T Float](x T, m Complex[T], mu T, work []Complex[T]) (Complex[T], error) {
 	_, s2, err := amplitudes(x, m, mu, work)
 	return s2, err
