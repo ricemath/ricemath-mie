@@ -6,3 +6,4 @@ Inspected the four existing Go files; consolidating repeated validation and repl
 Shared positive-input validation and replay orchestration; reused existing QExt/QSca and confined source reads for parity checks.
 Reduced duplicate tests and retained argument-order checks; focused race tests started before the gate.
 Focused build exposed Go 1.24 incompatibility in Root.ReadFile; restored Open/ReadAll. Further reduction targets checks already proved by fixture rows.
+Focused race tests passed all replays, physical/Rayleigh properties, and 44-function parity. Four Go files now total 400 lines; running full gate.
