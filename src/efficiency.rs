@@ -196,7 +196,9 @@ pub fn single_scattering_albedo<T: Float>(
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
-    if m.re == T::ONE && m.im == T::ZERO { return value(T::NAN); }
+    if m.re == T::ONE && m.im == T::ZERO {
+        return value(T::NAN);
+    }
     let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
     value(sca / ext).map(|a| a.max(T::ZERO).min(T::ONE))
 }
