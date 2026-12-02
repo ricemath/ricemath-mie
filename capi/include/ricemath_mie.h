@@ -9,8 +9,8 @@ extern "C" {
 /* Codes: 0 success; otherwise kind + 256 * (k + 1), k the 0-based argument
  * position (kind alone if unnamed). Kinds: 1 invalid_input, 2 no_value,
  * 3 null_pointer, 4 panic, 5 unknown_error. Inputs: x in [2^-20, 1e4];
- * m finite parts >= 0, 0 < |m| <= 1000; mu in [-1, 1].
- * Work: at least rm_mie_work_len(x) elements, scratch contents unspecified.
+ * m finite parts >= 0, 0 < |m| <= 1000; mu in [-1, 1]. Work needs at least
+ * rm_mie_work_len(x) elements; scratch contents unspecified after the call.
  * Code 0 writes outputs; other codes write none. Every pointer is required,
  * even at length 0, except detail may be null. Success zeros detail; use one
  * struct per call in progress, with no overlap with another argument.
