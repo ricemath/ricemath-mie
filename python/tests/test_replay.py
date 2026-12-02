@@ -96,11 +96,14 @@ def _from_bits(text: str) -> float:
 
 
 def _bits(values: tuple[float, ...]) -> str:
-    return ",".join(struct.pack("<d", float(value))[::-1].hex() for value in values)
+    return ",".join(struct.pack("<d", value)[::-1].hex() for value in values)
 
 
-def _result_parts(row: Row, result: object) -> tuple[float, ...]:
+def _result_parts(
+    row: Row, result: complex | tuple[list[complex], list[complex]] | None
+) -> tuple[float, ...]:
     if row.function == "coefficients":
+        assert isinstance(result, tuple), "expected coefficient arrays"
         a, b = result
         assert len(a) == len(b), "coefficient array lengths differ"
         order, part = row.selection.split(":")
@@ -112,7 +115,8 @@ def _result_parts(row: Row, result: object) -> tuple[float, ...]:
     assert row.selection == "-", "unexpected coefficient selection"
     if isinstance(result, complex):
         return result.real, result.imag
-    return (float(result),)
+    assert isinstance(result, (float, int)), "expected scalar result"
+    return (result,)
 
 
 def compare_row(row: Row) -> None:
