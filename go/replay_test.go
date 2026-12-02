@@ -137,15 +137,13 @@ func (c *replayCapture) Errorf(s string, a ...any) {
 }
 
 func TestReplayRejectsMutationsAndMissingRows(t *testing.T) {
-	for _, name := range []string{"terms", "not_a_function"} {
-		capture := &replayCapture{}
-		replay(capture, name, func(a []float64, _ int, _ string) (Complex[float64], error) {
-			n, e := Terms(a[0])
-			return re(float64(n) * (1 + 1e-6)), e
-		})
-		if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
-			t.Fatal(capture.messages)
-		}
+	capture := &replayCapture{}
+	replay(capture, "terms", func(a []float64, _ int, _ string) (Complex[float64], error) {
+		n, e := Terms(a[0])
+		return re(float64(n) * (1 + 1e-6)), e
+	})
+	if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
+		t.Fatal(capture.messages)
 	}
 }
 

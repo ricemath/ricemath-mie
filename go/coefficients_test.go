@@ -5,6 +5,8 @@ import "testing"
 func TestCoefficientsReplay(t *testing.T) {
 	replayCoefficients[float64](t, 1542)
 	replayCoefficients[float32](t, 1275)
+	replayInternal[float64](t, "internal_coefficients.tsv", 217)
+	replayInternal[float32](t, "internal_coefficients_f32.tsv", 211)
 }
 
 func replayCoefficients[T Float](t *testing.T, count int) {
@@ -28,13 +30,6 @@ func coefficient[T Float](a []T, n int, part string) (Complex[T], error) {
 	if err != nil {
 		return Complex[T]{}, err
 	}
-	if part == "a" {
-		return p[n-1], nil
-	}
-	return q[n-1], nil
-}
-
-func TestInternalCoefficientsReplay(t *testing.T) {
-	replayInternal[float64](t, "internal_coefficients.tsv", 217)
-	replayInternal[float32](t, "internal_coefficients_f32.tsv", 211)
+	_, err = Coefficients(a[0], m(a), p, q)
+	return map[string][]Complex[T]{"a": p, "b": q}[part][n-1], err
 }
