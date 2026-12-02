@@ -90,7 +90,7 @@ if __name__ == "__main__":
                                        ("nan", "1.05", "0", "x"), ("inf", "1.05", "0", "x"),
                                        ("10", "0", "0", "m"), ("10", "-1", "0", "m"),
                                        ("10", "1.05", "-0.1", "m"), ("10", "nan", "0", "m")):
-                    rows.append("\t".join([n, x, re, im, "0", "-", "1", "0", err]))
+                    rows.append(f"{n}\t{x}\t{re}\t{im}\t0\t-\t1\t0\t{err}")
             header = (f"# gen_anomalous_diffraction.py v1; date {args.date}; "
                       f"Python {platform.python_version()}; mpmath {mp.__version__}; "
                       f"numpy {np.__version__}; scipy {scipy.__version__}; dps 50\n"
