@@ -196,5 +196,5 @@ Choose pure Go for simple builds and short calls; choose cgo for Rust results wi
 
 | Benchmark | Go ns/op | cgo ns/op |
 |---|---:|---:|
-| SizeParameter | 25.21 | 250.9 |
-| Terms | 35.41 | 268.1 |
+| SizeParameter | 18.49 | 371.3 |
+| Terms | 22.74 | 438.6 |
