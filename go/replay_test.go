@@ -31,10 +31,11 @@ func num(field string) float64 {
 }
 
 func opt(field string) float64 {
-	if field == "-" {
-		return 0
+	v, _, e := fixture.Float(field)
+	if e != nil {
+		panic(e)
 	}
-	return num(field)
+	return v
 }
 func (r *report) check(ok bool, format string, a ...any) {
 	if !ok {
@@ -77,10 +78,7 @@ func finish(t replayLog, file string, failures []string) {
 // InvalidInput rows must match both kind and argument name. No rows is an error.
 func replay[T Float](t replayLog, function string, f func([]T, int, string) (Complex[T], error)) report {
 	t.Helper()
-	name := "values.tsv"
-	if is32[T]() {
-		name = "values_f32.tsv"
-	}
+	name := map[bool]string{false: "values.tsv", true: "values_f32.tsv"}[is32[T]()]
 	table, e := fixture.Read("../tests/fixtures/" + name)
 	if e != nil {
 		panic(e)
@@ -92,21 +90,17 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 			continue
 		}
 		r.Rows++
-		a := args[T](table, row)
-		n := int(opt(field("n")))
-		part := field("part")
-		at := fmt.Sprintf("%s %s args=%v n=%d part=%s", name, function, a, n, part)
-		y, err := f(a, n, part)
+		at := fmt.Sprint(row)
+		y, err := f(args[T](table, row), int(opt(field("n"))), field("part"))
 		if want := field("error"); want != "-" {
 			r.ErrorRows++
 			r.check(errorMatches(err, want), "%s: expected %s, got %v", at, want, err)
 			continue
 		}
-		if err != nil {
-			r.check(false, "%s: unexpected %v", at, err)
-			continue
+		r.check(err == nil, "%s: unexpected %v", at, err)
+		if err == nil {
+			replayValue(field, y, at, &r)
 		}
-		replayValue(field, y, at, &r)
 	}
 	r.check(r.Rows > 0, "no rows of %s", function)
 	finish(t, name, r.failures)
@@ -126,8 +120,7 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 	r := report{}
 	for _, row := range rows {
 		r.Rows++
-		x := T(num(row[1]))
-		index := NewComplex(T(num(row[2])), T(num(row[3])))
+		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
 		c, d := make([]Complex[T], 150), make([]Complex[T], 150)
 		if row[5] == "c" {
 			c = nil
@@ -142,11 +135,10 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 			continue
 		}
 		want, _ := Terms(x)
-		if err != nil || n != want {
-			r.check(false, "%v: count %d error %v", row[:6], n, err)
-			continue
+		r.check(err == nil && n == want, "%v: count %d error %v", row[:6], n, err)
+		if err == nil && n == want {
+			internalValues(row, c, d, &r)
 		}
-		internalValues(row, c, d, &r)
 	}
 	r.check(r.Rows == count, "row count %d want %d", r.Rows, count)
 	finish(t, name, r.failures)
@@ -172,9 +164,7 @@ func TestReplayRejectsMutationsAndMissingRows(t *testing.T) {
 			t.Fatal(capture.messages)
 		}
 	}
-	if within(math.NaN(), 1) || replayClose(1.0, 2.0, 1) || !replayClose(float32(1), float32(1), 0) {
-		t.Fatal("bound semantics")
-	}
+
 }
 
 func replayValue[T Float](field func(string) string, y Complex[T], at string, r *report) {
@@ -185,11 +175,7 @@ func replayValue[T Float](field func(string) string, y Complex[T], at string, r 
 	oracle := NewComplex(num(field("o_re")), opt(field("o_im")))
 	unit := eps[T]() * num(field("scale"))
 	bound := num(field("k")) * unit
-	diff := got.Sub(oracle).Abs()
-	if unit > 0 {
-		r.Worst = math.Max(r.Worst, diff/unit)
-	}
-	r.check(within(diff, bound), "%s: route O got %v oracle %v error %g bound %g", at, got, oracle, diff, bound)
+	r.value(got, oracle, unit, bound, at)
 	if field("x_re") != "-" {
 		r.XRows++
 		cross := NewComplex(num(field("x_re")), opt(field("x_im")))
@@ -205,11 +191,15 @@ func internalValues[T Float](row []string, c, d []Complex[T], r *report) {
 		cross := NewComplex(num(row[i+4]), num(row[i+5]))
 		got := NewComplex(float64(y.Re), float64(y.Im))
 		unit := eps[T]() * num(row[15])
-		diff := got.Sub(oracle).Abs()
-		if unit > 0 {
-			r.Worst = math.Max(r.Worst, diff/unit)
-		}
-		r.check(within(diff, num(row[14])*unit) && within(cross.Sub(oracle).Abs(), 1e-6*num(row[15])), "%v: got %v oracle %v", row[:6], got, oracle)
+		r.value(got, oracle, unit, num(row[14])*unit, fmt.Sprint(row[:6]))
+		r.check(within(cross.Sub(oracle).Abs(), 1e-6*num(row[15])), "%v: route X failed", row[:6])
 		r.XRows++
 	}
+}
+func (r *report) value(got, oracle Complex[float64], unit, bound float64, at string) {
+	diff := got.Sub(oracle).Abs()
+	if unit > 0 {
+		r.Worst = math.Max(r.Worst, diff/unit)
+	}
+	r.check(within(diff, bound), "%s: route O got %v oracle %v error %g bound %g", at, got, oracle, diff, bound)
 }

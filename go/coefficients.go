@@ -78,13 +78,18 @@ func fillWork[T Float](x T, m Complex[T], work []Complex[T]) (int, error) {
 // overflow). Scratch values may remain on that error; extra elements never change.
 func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, error) {
 	n, e := coefficientInputs(x, m, "c", "d", len(c), len(d))
-	if e == nil { e = fill(x, m, c[:n], d[:n], true) }
+	if e == nil {
+		e = fill(x, m, c[:n], d[:n], true)
+	}
 	return n, e
 }
 func finiteComplex[T Float](v Complex[T]) error {
-	if !v.IsFinite() { return &NoValueError{Reason: "the result is not a finite value of the type"} }
+	if !v.IsFinite() {
+		return &NoValueError{Reason: "the result is not a finite value of the type"}
+	}
 	return nil
 }
+
 // fill shares the real Riccati-Bessel recurrence for internal and external fields.
 func fill[T Float](x T, m Complex[T], a, b []Complex[T], internal bool) error {
 	z, up := m.Scale(x), int(math.Floor(float64(x)))
@@ -93,7 +98,9 @@ func fill[T Float](x T, m Complex[T], a, b []Complex[T], internal bool) error {
 	pm := Complex[T]{}
 	if internal {
 		pm = NewComplex(sin(z.Re)*T(math.Cosh(float64(z.Im))), cos(z.Re)*T(math.Sinh(float64(z.Im))))
-		if e := finiteComplex(pm); e != nil { return e }
+		if e := finiteComplex(pm); e != nil {
+			return e
+		}
 	}
 	s, c := sin(x), cos(x)
 	p0, h0, p1, h1 := s, c, s/x-c, c/x+s
@@ -102,14 +109,20 @@ func fill[T Float](x T, m Complex[T], a, b []Complex[T], internal bool) error {
 		if n >= 2 {
 			k := T(2*n-1) / x
 			p2 := p1 / (b[n-1].Re + nt/x)
-			if n <= up { p2 = T(k*p1) - p0 }
+			if n <= up {
+				p2 = T(k*p1) - p0
+			}
 			h0, h1 = h1, T(k*h1)-h0
 			p0, p1 = p1, p2
-		} else if up < 1 { p1 = p0 / (b[0].Re + 1/x) }
+		} else if up < 1 {
+			p1 = p0 / (b[0].Re + 1/x)
+		}
 		xi, prev, dn := NewComplex(p1, -h1), NewComplex(p0, -h0), a[n-1]
 		if internal {
 			pm = pm.Div(dn.Add(ComplexReal(nt).Div(z)))
-			if e := internalStep(m, dn, pm, xi, prev.Sub(xi.Scale(nt/x)), &a[n-1], &b[n-1]); e != nil { return e }
+			if e := internalStep(m, dn, pm, xi, prev.Sub(xi.Scale(nt/x)), &a[n-1], &b[n-1]); e != nil {
+				return e
+			}
 		} else {
 			nx, pc := ComplexReal(nt/x), ComplexReal(p0)
 			da, db := dn.Div(m).Add(nx), m.Mul(dn).Add(nx)
@@ -122,11 +135,15 @@ func fill[T Float](x T, m Complex[T], a, b []Complex[T], internal bool) error {
 func internalStep[T Float](m, dn, pm, xi, dx Complex[T], c, d *Complex[T]) error {
 	dc, dd := pm.Mul(dx.Sub(m.Mul(dn).Mul(xi))), pm.Mul(m.Mul(dx).Sub(dn.Mul(xi)))
 	for _, v := range []Complex[T]{pm, xi, dc, dd} {
-		if e := finiteComplex(v); e != nil { return e }
+		if e := finiteComplex(v); e != nil {
+			return e
+		}
 	}
 	im := NewComplex(-m.Im, m.Re)
 	*c = im.Div(dc)
-	if e := finiteComplex(*c); e != nil { return e }
+	if e := finiteComplex(*c); e != nil {
+		return e
+	}
 	*d = im.Div(dd)
 	return finiteComplex(*d)
 }
