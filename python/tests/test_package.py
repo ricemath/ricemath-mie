@@ -29,11 +29,13 @@ def test_package() -> None:
         if name in functions:
             function = getattr(mie, name)
             assert list(inspect.signature(function).parameters) == functions[name]
-            assert function.__doc__ and function.__annotations__
+            assert function.__doc__
+            assert function.__annotations__
         else:
             assert name in names
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
-    assert version and mie.__version__ == version[1]
+    assert version
+    assert mie.__version__ == version[1]
     assert mie.size_parameter(n_medium=1.0, wavelength=0.55, radius=0.5) == mie.size_parameter(
         0.5, 0.55, 1.0
     )
@@ -50,14 +52,15 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr and missing in result.stderr
+    assert "LibraryNotFoundError" in result.stderr
+    assert missing in result.stderr
     assert "target/release" in result.stderr
 
 
 def test_abi() -> None:
     """Given the C header, bind every export with a correctly sized detail last."""
     header = (ROOT / "capi/include/ricemath_mie.h").read_text()
-    names = re.findall(r"\b(rm_mie_\w+)\(", header)
+    names = set(re.findall(r"\b(rm_mie_\w+)\(", header))
     assert len(names) == 49
     assert ct.sizeof(ERROR_DETAIL) == 208
     for name in names:

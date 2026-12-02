@@ -13,23 +13,16 @@ ERROR_DETAIL = type(
     "ERROR_DETAIL",
     (ct.Structure,),
     {
-        "_fields_": [
-            ("code", ct.c_int32),
-            ("set", ct.c_uint32),
-            ("expected", ct.c_uint64),
-            ("found", ct.c_uint64),
-            ("index", ct.c_uint64),
-            ("expected_value", ct.c_double),
-            ("found_value", ct.c_double),
-            ("field", ct.c_char * 32),
-            ("reason", ct.c_char * 128),
-        ]
+        "_fields_": [("code", ct.c_int32), ("set", ct.c_uint32)]
+        + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+        + [(name, ct.c_double) for name in ("expected_value", "found_value")]
+        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
     },
 )
 assert ct.sizeof(ERROR_DETAIL) == 208
 
 # Argument letters: scalar, complex, count; uppercase letters denote pointers.
-PROTOTYPES = {
+_ARGUMENTS = {
     "terms": "sN",
     "work_len": "sN",
     "coefficients": "scCnCnN",
@@ -40,17 +33,34 @@ PROTOTYPES = {
     **dict.fromkeys(("q_ext", "q_sca", "q_abs", "asymmetry", "q_pr", "q_back"), "scCnS"),
     **dict.fromkeys(("amplitude_s1", "amplitude_s2"), "scsCnC"),
     **dict.fromkeys(
-        (
+        [
             "mueller_s11",
             "mueller_s12",
             "mueller_s33",
             "mueller_s34",
             "phase_function",
             "linear_polarization",
-        ),
+        ],
         "scsCnS",
     ),
 }
+
+PROTOTYPES = {}
+for _suffix, _scalar, _pair in (("", ct.c_double, COMPLEX), ("_f32", ct.c_float, COMPLEX_F32)):
+    _types = {"s": _scalar, "c": _pair, "n": ct.c_size_t}
+    _types.update({key.upper(): ct.POINTER(value) for key, value in list(_types.items())})
+    for _name, _args in _ARGUMENTS.items():
+        PROTOTYPES["rm_mie_" + _name + _suffix] = (
+            [_types[key] for key in _args] + [ct.POINTER(ERROR_DETAIL)],
+            ct.c_int32,
+        )
+PROTOTYPES.update(
+    {
+        "rm_mie_error_kind": ([ct.c_int32], ct.c_int32),
+        "rm_mie_error_kind_name": ([ct.c_int32], ct.c_char_p),
+        "rm_mie_version": ([], ct.c_char_p),
+    }
+)
 
 
 class LibraryNotFoundError(OSError):
@@ -69,19 +79,8 @@ def load() -> ct.CDLL:
     except OSError as error:
         message = f"Cannot load RICEMATH_MIE_LIB={requested!r}; repository library: {fallback}"
         raise LibraryNotFoundError(message) from error
-    for suffix, scalar, pair in (("", ct.c_double, COMPLEX), ("_f32", ct.c_float, COMPLEX_F32)):
-        types = {"s": scalar, "c": pair, "n": ct.c_size_t}
-        types.update({key.upper(): ct.POINTER(value) for key, value in list(types.items())})
-        for name, arguments in PROTOTYPES.items():
-            function = getattr(library, "rm_mie_" + name + suffix)
-            function.argtypes = [types[key] for key in arguments] + [ct.POINTER(ERROR_DETAIL)]
-            function.restype = ct.c_int32
-    for name, arguments, result in (
-        ("error_kind", [ct.c_int32], ct.c_int32),
-        ("error_kind_name", [ct.c_int32], ct.c_char_p),
-        ("version", [], ct.c_char_p),
-    ):
-        function = getattr(library, "rm_mie_" + name)
+    for name, (arguments, result) in PROTOTYPES.items():
+        function = getattr(library, name)
         function.argtypes, function.restype = arguments, result
     return library
 

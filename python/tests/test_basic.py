@@ -19,19 +19,19 @@ def test_example() -> None:
 @pytest.mark.parametrize(
     ("name", "args", "bits64", "bits32"),
     [
-        ("terms", (9.999999974752427e-07,), "4008000000000000", "40400000"),
-        ("terms", (0.10000000149011612,), "4018000000000000", "40c00000"),
-        ("work_len", (9.999999974752427e-07,), "4018000000000000", "40c00000"),
-        ("work_len", (0.10000000149011612,), "4028000000000000", "41400000"),
+        ("terms", (1e-6,), "4008000000000000", "40400000"),
+        ("terms", (0.1,), "4018000000000000", "40c00000"),
+        ("work_len", (1e-6,), "4018000000000000", "40c00000"),
+        ("work_len", (0.1,), "4028000000000000", "41400000"),
         (
             "size_parameter",
-            (9.999999717180685e-10, 4.0000000467443897e-07, 1.0),
+            (1e-9, 4e-7, 1.0),
             "3f9015bf874dfcc3",
             "3c80adfc",
         ),
         (
             "size_parameter",
-            (9.999999717180685e-10, 4.0000000467443897e-07, 1.3300000429153442),
+            (1e-9, 4e-7, 1.33),
             "3f95649af02d2451",
             "3cab24d7",
         ),
@@ -43,59 +43,62 @@ def test_example() -> None:
         ),
         (
             "relative_index",
-            ((1.5 + 0j), 1.3300000429153442),
+            ((1.5 + 0j), 1.33),
             "3ff20b8c791e51ca,0000000000000000",
             "3f905c64,00000000",
         ),
-        ("cross_section", (0.0, 9.999999717180685e-10), "0000000000000000", "00000000"),
+        ("cross_section", (0.0, 1e-9), "0000000000000000", "00000000"),
         (
             "cross_section",
-            (9.999999682655225e-21, 9.999999717180685e-10),
+            (1e-20, 1e-9),
             "3825616d05a0a107",
             "012b0b69",
         ),
         (
             "rayleigh_q_sca",
-            (9.999999974752427e-07, (1.3300000429153442 + 0j)),
+            (1e-6, (1.33 + 0j)),
             "3ac12cb895e8645a",
             "160965c6",
         ),
-        ("rayleigh_q_sca", (9.999999974752427e-07, (1.5 + 0j)), "3ad1d9191f9399e4", "168ec8ca"),
+        ("rayleigh_q_sca", (1e-6, (1.5 + 0j)), "3ad1d9191f9399e4", "168ec8ca"),
         (
             "rayleigh_q_abs",
-            (9.999999974752427e-07, (1.3300000429153442 + 0j)),
+            (1e-6, (1.33 + 0j)),
             "0000000000000000",
             "00000000",
         ),
         (
             "rayleigh_q_abs",
-            (9.999999974752427e-07, (1.5 + 0.009999999776482582j)),
+            (1e-6, (1.5 + 0.01j)),
             "3e55668527ffb914",
             "32ab342a",
         ),
         (
             "rayleigh_q_ext",
-            (9.999999974752427e-07, (1.3300000429153442 + 0j)),
+            (1e-6, (1.33 + 0j)),
             "3ac12cb895e8645a",
             "160965c6",
         ),
-        ("rayleigh_q_ext", (9.999999974752427e-07, (1.5 + 0j)), "3ad1d9191f9399e4", "168ec8ca"),
+        ("rayleigh_q_ext", (1e-6, (1.5 + 0j)), "3ad1d9191f9399e4", "168ec8ca"),
     ],
 )
 def test_core_bits(name: str, args: tuple[complex, ...], bits64: str, bits32: str) -> None:
     """Given two valid inputs per helper, preserve Rust bits in both precisions."""
+
+    # Native replay uses f32-representable inputs in both precisions.
+    def rounded(value: float) -> float:
+        return struct.unpack("<f", struct.pack("<f", value))[0]
+
+    args = tuple(
+        complex(rounded(v.real), rounded(v.imag)) if isinstance(v, complex) else rounded(v)
+        for v in args
+    )
     for suffix, expected, fmt in (("", bits64, "<d"), ("_f32", bits32, "<f")):
         result = getattr(mie, name + suffix)(*args)
         values = (result.real, result.imag) if isinstance(result, complex) else (result,)
         assert ",".join(struct.pack(fmt, value)[::-1].hex() for value in values) == expected
-        assert isinstance(
-            result,
-            int
-            if name in {"terms", "work_len"}
-            else complex
-            if name == "relative_index"
-            else float,
-        )
+        expected_type = {"terms": int, "work_len": int, "relative_index": complex}.get(name, float)
+        assert isinstance(result, expected_type)
 
 
 @pytest.mark.parametrize(
@@ -116,4 +119,5 @@ def test_invalid(name: str, args: tuple[complex, ...], code: int, field: str) ->
         error = caught.value
         assert (error.code, error.status, error.position) == (code, 1, (code >> 8) - 1)
         assert error.field == field
-        assert error.reason and error.kind_name == "invalid_input"
+        assert error.reason
+        assert error.kind_name == "invalid_input"
