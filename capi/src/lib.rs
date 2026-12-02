@@ -63,9 +63,8 @@ fn null_code(k: i32) -> i32 {
 /// `out` must be non-null, aligned and writable.
 unsafe fn finish<R>(f: impl FnOnce() -> Result<R, Error>, out: *mut R, names: &[&str]) -> i32 {
     #[cfg(feature = "std")]
-    let r = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(r) => r,
-        Err(_) => return RM_MIE_PANIC,
+    let Ok(r) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_MIE_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let r = f();
@@ -103,8 +102,13 @@ pub extern "C" fn rm_mie_error_kind_name(code: i32) -> *const c_char {
 const VERSION_LEN: usize = ricemath_mie::VERSION.len();
 static VERSION_C: [u8; VERSION_LEN + 1] = {
     let mut a = [0_u8; VERSION_LEN + 1];
-    let (head, _) = a.split_at_mut(VERSION_LEN);
-    head.copy_from_slice(ricemath_mie::VERSION.as_bytes());
+    let mut src = ricemath_mie::VERSION.as_bytes();
+    let mut dst = a.as_mut_slice();
+    while let (Some((s, sr)), Some((d, dr))) = (src.split_first(), dst.split_first_mut()) {
+        *d = *s;
+        src = sr;
+        dst = dr;
+    }
     a
 };
 
@@ -235,28 +239,68 @@ macro_rules! shape_coefficients {
     };
 }
 
-shape_x!("Number of terms of the series for size parameter `x`.", rm_mie_terms, rm_mie_terms_f32, ricemath_mie::coefficients::terms, x);
-shape_x!("Length of the work buffer for size parameter `x`.", rm_mie_work_len, rm_mie_work_len_f32, ricemath_mie::coefficients::work_len, x);
-shape_coefficients!("Mie coefficients `a_n`, `b_n`; `out` gets `n_max`.", rm_mie_coefficients, rm_mie_coefficients_f32, ricemath_mie::coefficients::coefficients);
+shape_x!(
+    "Number of terms of the series for size parameter `x`.",
+    rm_mie_terms,
+    rm_mie_terms_f32,
+    ricemath_mie::coefficients::terms,
+    x
+);
+shape_x!(
+    "Length of the work buffer for size parameter `x`.",
+    rm_mie_work_len,
+    rm_mie_work_len_f32,
+    ricemath_mie::coefficients::work_len,
+    x
+);
+shape_coefficients!(
+    "Mie coefficients `a_n`, `b_n`; `out` gets `n_max`.",
+    rm_mie_coefficients,
+    rm_mie_coefficients_f32,
+    ricemath_mie::coefficients::coefficients
+);
 shape_floats!("Size parameter from radius, wavelength and medium index.", rm_mie_size_parameter, rm_mie_size_parameter_f32, ricemath_mie::physical::size_parameter, radius, wavelength, n_medium; 3);
-shape_m_float!("Relative refractive index of a particle in a medium.", rm_mie_relative_index, rm_mie_relative_index_f32, ricemath_mie::physical::relative_index, n_medium);
+shape_m_float!(
+    "Relative refractive index of a particle in a medium.",
+    rm_mie_relative_index,
+    rm_mie_relative_index_f32,
+    ricemath_mie::physical::relative_index,
+    n_medium
+);
 shape_floats!("Cross section from an efficiency and a radius.", rm_mie_cross_section, rm_mie_cross_section_f32, ricemath_mie::physical::cross_section, q, radius; 2);
-shape_x_m!("Rayleigh scattering efficiency.", rm_mie_rayleigh_q_sca, rm_mie_rayleigh_q_sca_f32, ricemath_mie::rayleigh::rayleigh_q_sca);
-shape_x_m!("Rayleigh absorption efficiency.", rm_mie_rayleigh_q_abs, rm_mie_rayleigh_q_abs_f32, ricemath_mie::rayleigh::rayleigh_q_abs);
-shape_x_m!("Rayleigh extinction efficiency.", rm_mie_rayleigh_q_ext, rm_mie_rayleigh_q_ext_f32, ricemath_mie::rayleigh::rayleigh_q_ext);
+shape_x_m!(
+    "Rayleigh scattering efficiency.",
+    rm_mie_rayleigh_q_sca,
+    rm_mie_rayleigh_q_sca_f32,
+    ricemath_mie::rayleigh::rayleigh_q_sca
+);
+shape_x_m!(
+    "Rayleigh absorption efficiency.",
+    rm_mie_rayleigh_q_abs,
+    rm_mie_rayleigh_q_abs_f32,
+    ricemath_mie::rayleigh::rayleigh_q_abs
+);
+shape_x_m!(
+    "Rayleigh extinction efficiency.",
+    rm_mie_rayleigh_q_ext,
+    rm_mie_rayleigh_q_ext_f32,
+    ricemath_mie::rayleigh::rayleigh_q_ext
+);
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::ptr::{null_mut, from_mut};
+    use core::ptr::{from_mut, null_mut};
     use ricemath_mie as core_mie;
 
     macro_rules! suite {
-        ($m:ident, $t:ty, $terms:ident, $wl:ident, $co:ident, $sp:ident, $ri:ident, $cs:ident, $qs:ident, $qa:ident, $qe:ident) => {
+        ($m:ident, $t:ty, $tau:expr, $terms:ident, $wl:ident, $co:ident, $sp:ident, $ri:ident, $cs:ident, $qs:ident, $qa:ident, $qe:ident) => {
             mod $m {
                 use super::*;
                 type T = $t;
-                fn c(re: T, im: T) -> Complex<T> { Complex::new(re, im) }
+                fn c(re: T, im: T) -> Complex<T> {
+                    Complex::new(re, im)
+                }
                 fn same(a: Complex<T>, b: Complex<T>) -> bool {
                     a.re.to_bits() == b.re.to_bits() && a.im.to_bits() == b.im.to_bits()
                 }
@@ -286,7 +330,9 @@ mod tests {
                             let (mut a, mut b) = (vec![mark; n + 2], vec![mark; n + 2]);
                             let mut out = 0_usize;
                             // SAFETY: buffers have at least `n` elements; `out` is live.
-                            let code = unsafe { $co(x, m, a.as_mut_ptr(), n, b.as_mut_ptr(), n, &raw mut out) };
+                            let code = unsafe {
+                                $co(x, m, a.as_mut_ptr(), n, b.as_mut_ptr(), n, &raw mut out)
+                            };
                             assert_eq!((code, out), (0, n));
                             let (mut ea, mut eb) = (vec![mark; n], vec![mark; n]);
                             core_mie::coefficients(x, m, &mut ea, &mut eb).unwrap();
@@ -305,7 +351,12 @@ mod tests {
                     for (r, w, nm) in [(1.0, 2.0, 1.0), (0.3, 0.55, 1.33), (5.0, 0.4, 1.5)] {
                         // SAFETY: `o` is a live local.
                         assert_eq!(unsafe { $sp(r, w, nm, &raw mut o) }, 0);
-                        assert_eq!(o.to_bits(), core_mie::physical::size_parameter(r, w, nm).unwrap().to_bits());
+                        assert_eq!(
+                            o.to_bits(),
+                            core_mie::physical::size_parameter(r, w, nm)
+                                .unwrap()
+                                .to_bits()
+                        );
                     }
                     for (m, nm) in [(c(1.5, 0.1), 1.0), (c(1.2, 0.0), 1.33)] {
                         // SAFETY: `oc` is a live local.
@@ -315,25 +366,40 @@ mod tests {
                     for (q, r) in [(2.0, 1.0), (0.5, 3.0), (1.0, 0.1)] {
                         // SAFETY: `o` is a live local.
                         assert_eq!(unsafe { $cs(q, r, &raw mut o) }, 0);
-                        assert_eq!(o.to_bits(), core_mie::physical::cross_section(q, r).unwrap().to_bits());
+                        assert_eq!(
+                            o.to_bits(),
+                            core_mie::physical::cross_section(q, r).unwrap().to_bits()
+                        );
                     }
-                    for (x, m) in [(0.01, c(1.5, 0.1)), (0.1, c(1.33, 0.0)), (0.05, c(2.0, 0.5))] {
+                    for (x, m) in [
+                        (0.01, c(1.5, 0.1)),
+                        (0.1, c(1.33, 0.0)),
+                        (0.05, c(2.0, 0.5)),
+                    ] {
                         // SAFETY: `o` is a live local.
                         unsafe {
                             assert_eq!($qs(x, m, &raw mut o), 0);
-                            assert_eq!(o.to_bits(), core_mie::rayleigh::rayleigh_q_sca(x, m).unwrap().to_bits());
+                            assert_eq!(
+                                o.to_bits(),
+                                core_mie::rayleigh::rayleigh_q_sca(x, m).unwrap().to_bits()
+                            );
                             assert_eq!($qa(x, m, &raw mut o), 0);
-                            assert_eq!(o.to_bits(), core_mie::rayleigh::rayleigh_q_abs(x, m).unwrap().to_bits());
+                            assert_eq!(
+                                o.to_bits(),
+                                core_mie::rayleigh::rayleigh_q_abs(x, m).unwrap().to_bits()
+                            );
                             assert_eq!($qe(x, m, &raw mut o), 0);
-                            assert_eq!(o.to_bits(), core_mie::rayleigh::rayleigh_q_ext(x, m).unwrap().to_bits());
+                            assert_eq!(
+                                o.to_bits(),
+                                core_mie::rayleigh::rayleigh_q_ext(x, m).unwrap().to_bits()
+                            );
                         }
                     }
                     // SAFETY: `o` is a live local.
                     assert_eq!(unsafe { $qs(0.01, c(1.0, 0.0), &raw mut o) }, 0);
                     assert_eq!(o.to_bits(), 0);
-                    let two_pi = 2.0 * core::f64::consts::PI;
                     // SAFETY: `o` is a live local.
-                    assert_eq!(unsafe { $sp(1.0, two_pi as T, 1.0, &raw mut o) }, 0);
+                    assert_eq!(unsafe { $sp(1.0, $tau, 1.0, &raw mut o) }, 0);
                     assert!((o - 1.0).abs() <= 4.0 * T::EPSILON);
                 }
 
@@ -342,12 +408,13 @@ mod tests {
                     let mark: T = 9.0;
                     let mut o = mark;
                     let mut t = 5_usize;
+                    let mut oc = c(0.0, 0.0);
                     // SAFETY: pointers are live locals or deliberately null.
                     unsafe {
                         assert_eq!($terms(0.0, &raw mut t), 257);
                         assert_eq!(t, 5);
                         assert_eq!($qs(1.0, c(-1.0, 0.0), &raw mut o), 513);
-                        assert_eq!($ri(c(1.5, 0.0), 0.0, &raw mut [c(0.0, 0.0)][0]), 513);
+                        assert_eq!($ri(c(1.5, 0.0), 0.0, &raw mut oc), 513);
                         assert_eq!($cs(1.0, -1.0, &raw mut o), 513);
                         assert_eq!(o, mark);
                     }
@@ -357,10 +424,54 @@ mod tests {
                     let mut out = 5_usize;
                     // SAFETY: lengths are within the buffers; `out` is live.
                     unsafe {
-                        assert_eq!($co(2.0, c(1.5, 0.0), a.as_mut_ptr(), n - 1, b.as_mut_ptr(), n, &raw mut out), 769);
-                        assert_eq!($co(2.0, c(1.5, 0.0), a.as_mut_ptr(), n, b.as_mut_ptr(), n - 1, &raw mut out), 1281);
-                        assert_eq!($co(2.0, c(1.5, 0.0), null_mut(), 0, b.as_mut_ptr(), n, &raw mut out), 771);
-                        assert_eq!($co(2.0, c(1.5, 0.0), a.as_mut_ptr(), n, b.as_mut_ptr(), n, null_mut()), 1795);
+                        assert_eq!(
+                            $co(
+                                2.0,
+                                c(1.5, 0.0),
+                                a.as_mut_ptr(),
+                                n - 1,
+                                b.as_mut_ptr(),
+                                n,
+                                &raw mut out
+                            ),
+                            769
+                        );
+                        assert_eq!(
+                            $co(
+                                2.0,
+                                c(1.5, 0.0),
+                                a.as_mut_ptr(),
+                                n,
+                                b.as_mut_ptr(),
+                                n - 1,
+                                &raw mut out
+                            ),
+                            1281
+                        );
+                        assert_eq!(
+                            $co(
+                                2.0,
+                                c(1.5, 0.0),
+                                null_mut(),
+                                0,
+                                b.as_mut_ptr(),
+                                n,
+                                &raw mut out
+                            ),
+                            771
+                        );
+                        assert_eq!(
+                            $co(
+                                2.0,
+                                c(1.5, 0.0),
+                                a.as_mut_ptr(),
+                                n,
+                                b.as_mut_ptr(),
+                                n,
+                                null_mut()
+                            ),
+                            1795
+                        );
                     }
                     assert_eq!(out, 5);
                     assert!(a.iter().chain(b.iter()).all(|v| same(*v, mk)));
@@ -369,20 +480,71 @@ mod tests {
         };
     }
 
-    suite!(f64s, f64, rm_mie_terms, rm_mie_work_len, rm_mie_coefficients, rm_mie_size_parameter, rm_mie_relative_index, rm_mie_cross_section, rm_mie_rayleigh_q_sca, rm_mie_rayleigh_q_abs, rm_mie_rayleigh_q_ext);
-    suite!(f32s, f32, rm_mie_terms_f32, rm_mie_work_len_f32, rm_mie_coefficients_f32, rm_mie_size_parameter_f32, rm_mie_relative_index_f32, rm_mie_cross_section_f32, rm_mie_rayleigh_q_sca_f32, rm_mie_rayleigh_q_abs_f32, rm_mie_rayleigh_q_ext_f32);
+    suite!(
+        f64s,
+        f64,
+        core::f64::consts::TAU,
+        rm_mie_terms,
+        rm_mie_work_len,
+        rm_mie_coefficients,
+        rm_mie_size_parameter,
+        rm_mie_relative_index,
+        rm_mie_cross_section,
+        rm_mie_rayleigh_q_sca,
+        rm_mie_rayleigh_q_abs,
+        rm_mie_rayleigh_q_ext
+    );
+    suite!(
+        f32s,
+        f32,
+        core::f32::consts::TAU,
+        rm_mie_terms_f32,
+        rm_mie_work_len_f32,
+        rm_mie_coefficients_f32,
+        rm_mie_size_parameter_f32,
+        rm_mie_relative_index_f32,
+        rm_mie_cross_section_f32,
+        rm_mie_rayleigh_q_sca_f32,
+        rm_mie_rayleigh_q_abs_f32,
+        rm_mie_rayleigh_q_ext_f32
+    );
 
     #[test]
     fn error_code_rules() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["x"]), 2);
-        assert_eq!(error_code(&Error::InvalidInput { name: "x", reason: "r" }, &["x"]), 257);
-        assert_eq!(error_code(&Error::InvalidInput { name: "q", reason: "r" }, &["x"]), 1);
+        assert_eq!(
+            error_code(
+                &Error::InvalidInput {
+                    name: "x",
+                    reason: "r"
+                },
+                &["x"]
+            ),
+            257
+        );
+        assert_eq!(
+            error_code(
+                &Error::InvalidInput {
+                    name: "q",
+                    reason: "r"
+                },
+                &["x"]
+            ),
+            1
+        );
     }
 
     #[test]
     fn names_and_version() {
         let name = |c: i32| rm_mie_error_kind_name(c);
-        let names = ["ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"];
+        let names = [
+            "ok",
+            "invalid_input",
+            "no_value",
+            "null_pointer",
+            "panic",
+            "unknown_error",
+        ];
         for (i, n) in names.iter().enumerate() {
             let code = i32::try_from(i).unwrap();
             // SAFETY: the pointers are static C strings.
@@ -390,9 +552,15 @@ mod tests {
         }
         // SAFETY: the pointers are static C strings.
         unsafe {
-            assert_eq!(CStr::from_ptr(name(1281)).to_str().unwrap(), "invalid_input");
+            assert_eq!(
+                CStr::from_ptr(name(1281)).to_str().unwrap(),
+                "invalid_input"
+            );
             assert_eq!(CStr::from_ptr(name(99)).to_str().unwrap(), "unknown");
-            assert_eq!(CStr::from_ptr(rm_mie_version()).to_str().unwrap(), ricemath_mie::VERSION);
+            assert_eq!(
+                CStr::from_ptr(rm_mie_version()).to_str().unwrap(),
+                ricemath_mie::VERSION
+            );
         }
         assert_eq!(rm_mie_error_kind(1281), 1);
     }
@@ -400,8 +568,14 @@ mod tests {
     #[test]
     fn layouts() {
         use core::mem::{offset_of, size_of};
-        assert_eq!((size_of::<Complex<f64>>(), offset_of!(Complex<f64>, im)), (16, 8));
-        assert_eq!((size_of::<Complex<f32>>(), offset_of!(Complex<f32>, im)), (8, 4));
+        assert_eq!(
+            (size_of::<Complex<f64>>(), offset_of!(Complex<f64>, im)),
+            (16, 8)
+        );
+        assert_eq!(
+            (size_of::<Complex<f32>>(), offset_of!(Complex<f32>, im)),
+            (8, 4)
+        );
         let _ = (null_mut::<u8>, from_mut::<u8>);
     }
 }
