@@ -97,10 +97,25 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
 /// A zero backscatter gives [`Error::NoValue`]. For a small non-absorbing sphere,
 /// the limit is `8 pi / 3`.
 ///
+/// # Usage
+///
+/// Use when retrieval code needs extinction divided by differential backscatter per steradian.
+/// Provide the workspace from [`crate::coefficients::work_len`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or `work`, in that order.
 /// Returns [`Error::NoValue`] when backscatter is zero or the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, backscatter::lidar_ratio, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let ratio = lidar_ratio(x, Complex::real(1.33), &mut work).unwrap();
+/// assert!((ratio - 8.0 * core::f64::consts::PI / 3.0).abs() < 1e-5);
+/// ```
 ///
 /// # See also
 ///
