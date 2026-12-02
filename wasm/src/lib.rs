@@ -6,30 +6,14 @@ use ricemath_mie::{self as mie, Complex, Float};
 use ricemath_mie_capi::{RmMieErrorDetail, fault_of};
 
 /// Numbered functions, in fixture PLAN order.
+#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 23] = [
-    c"amplitude_s1",
-    c"amplitude_s2",
-    c"asymmetry",
-    c"coefficients",
-    c"cross_section",
-    c"linear_polarization",
-    c"mueller_s11",
-    c"mueller_s12",
-    c"mueller_s33",
-    c"mueller_s34",
-    c"phase_function",
-    c"q_abs",
-    c"q_back",
-    c"q_ext",
-    c"q_pr",
-    c"q_sca",
-    c"rayleigh_q_abs",
-    c"rayleigh_q_ext",
-    c"rayleigh_q_sca",
-    c"relative_index",
-    c"size_parameter",
-    c"terms",
-    c"work_len",
+    c"amplitude_s1", c"amplitude_s2", c"asymmetry", c"coefficients",
+    c"cross_section", c"linear_polarization", c"mueller_s11", c"mueller_s12",
+    c"mueller_s33", c"mueller_s34", c"phase_function", c"q_abs",
+    c"q_back", c"q_ext", c"q_pr", c"q_sca",
+    c"rayleigh_q_abs", c"rayleigh_q_ext", c"rayleigh_q_sca", c"relative_index",
+    c"size_parameter", c"terms", c"work_len",
 ];
 /// Unknown function number or wrong argument count.
 pub const RM_MIE_WASM_BAD_CALL: i32 = 100;
@@ -279,7 +263,11 @@ mod tests {
         for (id, args, code) in [(13, vec![2e4, 1.5, 0.01], 257), (0, vec![2.0, 1.5, 0.01, 1.5], 769), (3, vec![2e4, 1.5, 0.01], 257), (23, vec![], 100), (13, vec![2.0, 1.5, 0.01, 0.25], 100), (21, vec![], 100)] {
             STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.out.push(9.0); });
             assert_eq!(run::<f64>(id), code);
-            STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out, Vec::<f64>::new()); assert_eq!(s.detail.code, code); if code == 257 { assert_eq!(s.detail, detail); } else if code == 100 { assert_ne!(s.detail.reason[0], 0); } });
+            STATE.with(|s| { let s = s.borrow(); assert_eq!(s.out, Vec::<f64>::new()); assert_eq!(s.detail.code, code); if code == 257 { assert_eq!(s.detail, detail); } else if code == 100 {
+                let Err(Fault::BadCall(reason)) = call::<f64>(id, &s.args, &mut Vec::new()) else { panic!("expected bad call"); };
+                let text: Vec<_> = s.detail.reason.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+                assert_eq!(text, reason.as_bytes());
+            } });
         }
         let p = args_ptr(3);
         STATE.with(|s| { let s = s.borrow(); assert_eq!(p, s.args.as_ptr().cast_mut()); assert_eq!(s.args, vec![0.0; 3]); });
