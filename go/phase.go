@@ -48,7 +48,7 @@ func HenyeyGreensteinPhase[T Float](g T, mu T) (T, error) {
 		return 0, err
 	}
 	d := T((1-g)*(1-g)) + T(2*g*(1-mu))
-	return scalarValue((1 - g*g) / (T(4) * T(math.Pi) * d * sqrt(d)))
+	return scalarValue((1 - T(g*g)) / (T(4) * T(math.Pi) * d * sqrt(d)))
 }
 
 // HenyeyGreensteinSample returns the dimensionless inverse-CDF cosine
@@ -72,7 +72,7 @@ func HenyeyGreensteinSample[T Float](g T, u T) (T, error) {
 	v := T(2*u) - 1
 	g2 := g * g
 	if abs(g) < T(0.001) {
-		return scalarValue(v + T(T(1.5)*g*(1-v*v)))
+		return scalarValue(v + T(T(1.5)*g*(1-T(v*v))))
 	}
 	denominator := (1 - g) + T(2*g*u)
 	ratio := (1 - g2) / denominator
@@ -86,7 +86,7 @@ func RayleighPhase[T Float](mu T) (T, error) {
 	if err := checkMu(mu); err != nil {
 		return 0, err
 	}
-	result := T(3) * (1 + mu*mu) / (T(16) * T(math.Pi))
+	result := T(3) * (1 + T(mu*mu)) / (T(16) * T(math.Pi))
 	return scalarValue(result)
 }
 
