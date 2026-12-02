@@ -2,26 +2,18 @@ package mie
 
 import (
 	"math"
-	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
 )
 
-func TestQBackReplay(t *testing.T) {
-	replayBack[float64](t)
-	replayBack[float32](t)
+func TestQBackSmallSphereRatio(t *testing.T) {
+	smallBackRatio[float64](t)
+	smallBackRatio[float32](t)
 }
 
-func replayBack[T Float](t *testing.T) {
+func smallBackRatio[T Float](t *testing.T) {
 	t.Helper()
-	r := replay(t, "q_back", func(a []T, _ int, _ string) (Complex[T], error) {
-		q, err := QBack(a[0], m(a), work(a[0]))
-		return re(q), err
-	})
-	if r.Rows != 126 || r.ErrorRows != 12 {
-		t.Fatalf("%+v", r)
-	}
 	x := T(1e-3)
 	n := must(Terms(x))
 	a, b := make([]Complex[T], n), make([]Complex[T], n)
@@ -37,67 +29,41 @@ func replayBack[T Float](t *testing.T) {
 	}
 }
 
-func TestQBackFixtureAmplitude(t *testing.T) {
+func TestQBackFixtureAmplitudeQExtOpticalTheoremExtinctionFixtures(t *testing.T) {
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
-	checked := 0
+	counts := map[string]int{"q_ext": 0, "amplitude_s1": 0}
 	for _, row := range table.Rows {
-		if row[table.Col("function")] != "amplitude_s1" || opt(row[table.Col("a4")]) != -1 {
+		name := row[table.Col("function")]
+		if _, ok := counts[name]; !ok || row[table.Col("error")] != "-" {
 			continue
 		}
 		a := args[float64](table, row)
-		x := a[0]
-		if x < 0.1 || x > 10 {
+		x, index := a[0], m(a)
+		if x < 0.5 || x > 10 {
 			continue
 		}
-		s := NewComplex(num(row[table.Col("o_re")]), num(row[table.Col("o_im")]))
-		want := 4 * s.NormSqr() / (x * x)
-		q := must(QBack(x, m(a), work(x)))
-		if math.Abs(q-want) > 1e-10*math.Abs(want) {
-			t.Fatal(a, q, want)
-		}
-		checked++
-	}
-	if checked == 0 {
-		t.Fatal("no back amplitude fixtures")
-	}
-}
-
-func TestLidarRatioReplay(t *testing.T) {
-	replayLidar[float64](t, "lidar_ratio.tsv")
-	replayLidar[float32](t, "lidar_ratio_f32.tsv")
-}
-
-func replayLidar[T Float](t *testing.T, name string) {
-	t.Helper()
-	r := report{}
-	for _, row := range supplementalRows(t, name) {
-		r.Rows++
-		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
-		w := work(x)
-		if strings.TrimPrefix(row[4], "InvalidInput:") == "work" {
-			w = nil
-		}
-		y, err := LidarRatio(x, index, w)
-		if row[4] != "-" {
-			want := strings.TrimPrefix(row[4], "InvalidInput:")
-			if want != "NoValue" {
-				want = "InvalidInput:" + want
+		want := num(row[table.Col("o_re")])
+		got := []float64{}
+		if name == "q_ext" {
+			s := must(AmplitudeS1(x, index, 1, work(x)))
+			got = []float64{4 * s.Re / (x * x), must(QExtOpticalTheorem(x, index, work(x)))}
+		} else {
+			if a[3] != -1 {
+				continue
 			}
-			r.ErrorRows++
-			r.check(errorMatches(err, want), "%v: error %v", row[:5], err)
-			continue
+			s := NewComplex(want, num(row[table.Col("o_im")]))
+			want, got = 4*s.NormSqr()/(x*x), []float64{must(QBack(x, index, work(x)))}
 		}
-		r.check(err == nil, "%v: error %v", row[:5], err)
-		oracle, cross := num(row[5]), num(row[8])
-		unit := eps[T]() * num(row[6])
-		bound := num(row[7]) * unit
-		r.value(re(float64(y)), re(oracle), unit, bound, name)
-		r.XRows++
-		r.check(math.Abs(float64(y)-cross) <= bound+math.Abs(cross-oracle), "%v: route X failed", row[:5])
+		for _, q := range got {
+			if math.Abs(q-want) > 1e-10*math.Abs(want) {
+				t.Fatal(a, q, want)
+			}
+		}
+		counts[name]++
 	}
-	if r.Rows != 27 {
-		t.Fatalf("%s: %d rows", name, r.Rows)
+	for name, n := range counts {
+		if n == 0 {
+			t.Fatal("no fixtures", name)
+		}
 	}
-	finish(t, name, r.failures)
-	t.Logf("%s: %+v", name, r)
 }

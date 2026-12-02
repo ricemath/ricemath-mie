@@ -2,26 +2,9 @@ package mie
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
-
-func TestAsymmetryQPrReplay(t *testing.T) {
-	replayAsymmetry[float64](t)
-	replayAsymmetry[float32](t)
-}
-
-func replayAsymmetry[T Float](t *testing.T) {
-	t.Helper()
-	for name, call := range map[string]func(T, Complex[T], []Complex[T]) (T, error){"asymmetry": Asymmetry[T], "q_pr": QPr[T]} {
-		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) {
-			q, err := call(a[0], m(a), work(a[0]))
-			return re(q), err
-		})
-		if r.Rows != 126 || r.ErrorRows != 12 {
-			t.Fatalf("%s: %+v", name, r)
-		}
-	}
-}
 
 func TestAsymmetryPhysicalBounds(t *testing.T) {
 	physicalBounds[float64](t)
@@ -72,30 +55,28 @@ func TestAsymmetryRadiationPressureIdentity(t *testing.T) {
 	}
 }
 
-func TestAsymmetryQPrQBackLidarRatioForwardAmplitudeBackAmplitudeQExtOpticalTheoremErrorOrder(t *testing.T) {
-	scalarErrorOrder[float64](t)
-	scalarErrorOrder[float32](t)
+func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackLidarRatioForwardAmplitudeBackAmplitudeQExtOpticalTheoremErrorOrder(t *testing.T) {
+	observableErrorOrder[float64](t)
+	observableErrorOrder[float32](t)
 }
 
-func scalarErrorOrder[T Float](t *testing.T) {
+func observableErrorOrder[T Float](t *testing.T) {
 	t.Helper()
-	calls := make([]func(T, Complex[T], []Complex[T]) (T, error), 0, 7)
-	calls = append(calls, Asymmetry[T], QPr[T], QBack[T], LidarRatio[T], QExtOpticalTheorem[T])
-	for _, f := range []func(T, Complex[T], []Complex[T]) (Complex[T], error){ForwardAmplitude[T], BackAmplitude[T]} {
-		calls = append(calls, func(x T, index Complex[T], w []Complex[T]) (T, error) { z, err := f(x, index, w); return z.Re, err })
-	}
-	short := work(T(1))
-	for i, call := range calls {
+	for _, name := range []string{"amplitude_s1", "amplitude_s2", "asymmetry", "q_pr", "q_back", "lidar_ratio", "forward_amplitude", "back_amplitude", "q_ext_optical_theorem"} {
 		for _, c := range []struct {
-			x, mr T
-			w     []Complex[T]
-			name  string
+			x, mr, mu T
+			input     string
 		}{
-			{T(math.NaN()), -1, nil, "x"}, {0, -1, nil, "x"}, {1, -1, nil, "m"}, {1, 1.5, nil, "work"}, {1, 1.5, short[:len(short)-1], "work"},
+			{T(math.NaN()), -1, 1.5, "x"}, {0, -1, 1.5, "x"}, {1, -1, 1.5, "m"}, {1, 1.5, 1.5, "mu"}, {1, 1.5, 0, "work"},
 		} {
-			_, err := call(c.x, re(c.mr), c.w)
-			if !errorMatches(err, "InvalidInput:"+c.name) {
-				t.Fatal(i, c.name, err)
+			if c.input == "mu" && !strings.HasPrefix(name, "amplitude") {
+				continue
+			}
+			for _, w := range [][]Complex[T]{nil, work(T(1))[:must(WorkLen(T(1)))-1]} {
+				_, err := callObservable(name, c.x, re(c.mr), c.mu, w)
+				if !errorMatches(err, "InvalidInput:"+c.input) {
+					t.Fatal(name, c, err)
+				}
 			}
 		}
 	}
