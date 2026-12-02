@@ -7,7 +7,7 @@ The module allocates its argument, result and work lists; each thread has one in
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 23 functions | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -70,3 +70,62 @@ Complex results are `re, im`. All other results are one scalar, except coefficie
 | 20 | size_parameter | radius, wavelength, n_medium | size parameter |
 | 21 | terms | x | n_max |
 | 22 | work_len | x | work length |
+
+
+## JavaScript wrapper
+
+`wasm/js/mie.js` is an ES module for Node 22 and browsers, with declarations in `mie.d.ts`.
+Its exports are `STATUS` (a frozen status-kind object), `MieError`, and async `load(source)`.
+Give `load` an `ArrayBuffer`, typed array, or compiled `WebAssembly.Module`; it instantiates with
+an empty import object and performs no network requests. The package does not include the `.wasm` file.
+The returned object has exactly `version`, raw `exports`, frozen `functionNames`, `f64`, and `f32`.
+Function numbers are discovered from the module's names.
+
+Both precision objects have the following 24 members. `m` accepts a real number (imaginary part zero)
+or `{ re, im }`. Each complex result is a new frozen `{ re, im }` object.
+
+| Member | Arguments | Result |
+|---|---|---|
+| `call` | name, args (flat numbers in Module ABI order) | copied `Float64Array` |
+| `terms` | x | number |
+| `workLen` | x | number |
+| `sizeParameter` | radius, wavelength, nMedium | number |
+| `crossSection` | q, radius | number |
+| `relativeIndex` | m, nMedium | complex |
+| `rayleighQSca` | x, m | number |
+| `rayleighQAbs` | x, m | number |
+| `rayleighQExt` | x, m | number |
+| `qExt` | x, m | number |
+| `qSca` | x, m | number |
+| `qAbs` | x, m | number |
+| `asymmetry` | x, m | number |
+| `qPr` | x, m | number |
+| `qBack` | x, m | number |
+| `amplitudeS1` | x, m, mu | complex |
+| `amplitudeS2` | x, m, mu | complex |
+| `muellerS11` | x, m, mu | number |
+| `muellerS12` | x, m, mu | number |
+| `muellerS33` | x, m, mu | number |
+| `muellerS34` | x, m, mu | number |
+| `phaseFunction` | x, m, mu | number |
+| `linearPolarization` | x, m, mu | number |
+| `coefficients` | x, m | `{ terms, a, b }`, arrays of `terms` complex objects |
+
+`f32` rounds each float input to f32 and each result is an f32 value widened exactly to a JavaScript
+number. `terms`, `workLen`, and coefficient counts are integer counts. The wrapper performs no physics
+calculations. Returned copies remain valid across later calls and memory growth.
+
+Failures throw `MieError`. Its `name` is `"MieError"`; `code` is the full returned code;
+`status` is `code & 255` (100 for `BAD_CALL`); `kindName` is the module's kind text.
+`position` is the zero-based C argument position, `(code >> 8) - 1`, or `null` when code is below 256.
+`field` and `reason` are decoded UTF-8 detail strings (`field` is empty when absent).
+The message is `kindName (code N)`, followed by nonempty field and reason texts separated by `: `.
+An unknown `call` name throws code 100 before invoking a numbered function.
+
+```js
+import { load } from './wasm/js/mie.js';
+// bytes is an ArrayBuffer or typed array supplied by the caller.
+const mie = await load(bytes);
+const q = mie.f64.qExt(2, { re: 1.5, im: 0 });
+console.log(mie.version, q);
+```
