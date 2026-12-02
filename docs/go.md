@@ -32,12 +32,11 @@ Import `"github.com/ricemath/ricemath-mie-rust/go"`; adjust the replacement path
 Call `WorkLen(x)`, check the error, then allocate `make([]mie.Complex[float64], n)` for series calls.
 Reuse scratch between calls; concurrent calls need separate slices. Counts are `int`.
 `Coefficients` takes `a`, `b`; `InternalCoefficients` takes `c`, `d`, each at least `Terms(x)` elements.
-Check the returned `error` before using a result. No error record is stored between calls.
+Check the returned `error` before using a result.
 
 ## API
 
 `Float` is the type set `~float32 | ~float64`, including named types with those underlying types.
-A call's numeric inputs share its type parameter.
 
 | Rust type, variant or member | Go name |
 |---|---|
@@ -124,7 +123,7 @@ no value: {reason}
 Go takes the steps of the Rust code, but Go's `math` transcendentals are not the Rust `libm` algorithms.
 Go computes `float32` transcendentals in `float64`, then converts back. Results can differ in the last bits;
 they are not bit-identical to Rust. Go tests hold every replayed result within its fixture row's tolerance,
-using the same bounds as Rust tests. These bounds give no universal relative-error guarantee.
+using the same bounds as Rust tests.
 Products feeding a sum use `T(x*y) + z`: explicit rounding prevents fusion into an FMA (fused multiply-add)
 on any architecture. This rule also applies to subtraction and complex arithmetic.
 
@@ -133,8 +132,6 @@ on any architecture. This rule also applies to subtraction and complex arithmeti
 Tests replay `tests/fixtures/values.tsv`, `values_f32.tsv` and the `tests/data/` fixture pairs:
 `internal_coefficients`, `anomalous_diffraction`, `size_distribution`, `edge_amplitudes`, `lidar_ratio`,
 `phase_sampling`, `physical_more`, `rayleigh_more` (`.tsv` for float64, `_f32.tsv` for float32).
-`TestDocsGoHoldsTheExample` checks the marked code and output, reporting output mismatch line numbers.
-`TestDocsGoNamesEveryFunction` checks the 44-function map in `TestEveryRustFunctionHasAGoFunction`.
 From the root run `nice -n 10 tools/gate.sh`. Its Go steps are below; optional missing tools are skipped:
 
 ```sh
@@ -158,8 +155,8 @@ The cross builds include big-endian linux/s390x. Focused checks: `cd go && go te
 
 ## Example
 
-These marked bodies come from [go/example_test.go](../go/example_test.go); place each inside a function.
-Import `fmt`, `errors` and `"github.com/ricemath/ricemath-mie-rust/go"` as needed.
+Marked bodies from [go/example_test.go](../go/example_test.go); place each inside a function with imports
+`fmt`, `errors` and `"github.com/ricemath/ricemath-mie-rust/go"` as needed.
 `ExampleTerms` uses the first good `terms` row of `values.tsv`; `Example_errors` uses its first error row
 (`terms`, `InvalidInput:x`). `ExampleQExt` and `ExampleMuellerS11` use their first good rows.
 There is no `forward_amplitude` row: `ExampleForwardAmplitude` uses the first `amplitude_s1` row at `mu = 1`.
