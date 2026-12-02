@@ -3,3 +3,4 @@ Preserve the twelve public functions, fixture replays, and meaningful property c
 Inspect shared helpers before consolidating duplicate validation and test setup.
 Run focused Go tests and the declared project gate; leave git writes to the launcher.
 Inspected the four existing Go files; consolidating repeated validation and replay/property setup without changing fixtures or API.
+Shared positive-input validation and replay orchestration; reused existing QExt/QSca and confined source reads for parity checks.
