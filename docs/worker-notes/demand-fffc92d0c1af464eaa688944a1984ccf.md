@@ -8,3 +8,5 @@ Focused tests pass after consolidation; full independent oracle regeneration is 
 AST/source count confirms eight new functions. Python type checking, Ruff, Refurb and Vulture pass; gate is running.
 Full project gate passed, including default/no_std tests, lint checks, docs and the microcontroller build; final line GATE GREEN. Oracle regeneration remains in progress.
 Oracle regeneration is still running without reported errors; source changes are limited to test consolidation and generator helper consolidation.
+All validation except the full oracle reproduction is complete; waiting for generation before the final byte comparison.
+Full oracle regeneration completed successfully; both data files match the prior committed bytes exactly. Final result: eight new functions, focused tests and Python checks pass, project gate GATE GREEN.
