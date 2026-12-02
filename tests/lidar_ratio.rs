@@ -9,7 +9,15 @@ fn replay<T: Float>(fixture: &str) {
         let c: Vec<_> = line.split('\t').collect();
         let parse = |s: &str| s.parse::<f64>().unwrap();
         let (x, re, im) = (T::from_f64(parse(c[1])), T::from_f64(parse(c[2])), T::from_f64(parse(c[3])));
-        let result = lidar_ratio(x, Complex::new(re, im), &mut vec![Complex::default(); work_len(x).unwrap()]);
+        let result = if c[4] == "InvalidInput:work" {
+            let mut short = vec![Complex::default(); work_len(x).unwrap() - 1];
+            lidar_ratio(x, Complex::new(re, im), &mut short)
+        } else if c[4] == "InvalidInput:x" {
+            lidar_ratio(x, Complex::new(re, im), &mut [])
+        } else {
+            let mut work = vec![Complex::default(); work_len(x).unwrap()];
+            lidar_ratio(x, Complex::new(re, im), &mut work)
+        };
         if c[4] != "-" {
             assert!(matches!(result, Err(Error::InvalidInput { .. }) | Err(Error::NoValue { .. })), "{line}");
             continue;
