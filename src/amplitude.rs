@@ -53,6 +53,26 @@ use crate::float::Float;
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use this angle-free sum for the forward scattering amplitude. The caller supplies at least
+/// [`crate::coefficients::work_len`]`(x)` complex elements; their contents are overwritten.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::forward_amplitude, coefficients::work_len};
+/// let x = 1.0_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let s = forward_amplitude(x, Complex::real(1.5), &mut work).unwrap();
+/// assert!(s.re.is_finite() && s.im.is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`back_amplitude`]: the amplitude in the backward direction.
+/// - [`q_ext_optical_theorem`]: extinction from this forward amplitude.
 pub fn forward_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -73,6 +93,26 @@ pub fn forward_amplitude<T: Float>(
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use this angle-free sum for the backward amplitude, with the same sign convention as
+/// [`amplitude_s1`] at `mu = -1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::back_amplitude, coefficients::work_len};
+/// let x = 1.0_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let s = back_amplitude(x, Complex::real(1.5), &mut work).unwrap();
+/// assert!(s.re.is_finite() && s.im.is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`forward_amplitude`]: the amplitude in the forward direction.
+/// - [`amplitude_s1`]: the angular form of the perpendicular amplitude.
 pub fn back_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -95,6 +135,26 @@ pub fn back_amplitude<T: Float>(
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use this as an alternate calculation of the extinction efficiency from the optical theorem.
+/// The work slice must contain at least [`crate::coefficients::work_len`]`(x)` elements.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::q_ext_optical_theorem, coefficients::work_len};
+/// let x = 1.0_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let q = q_ext_optical_theorem(x, Complex::real(1.5), &mut work).unwrap();
+/// assert!(q.is_finite() && q >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`forward_amplitude`]: the forward amplitude used by this calculation.
+/// - [`crate::efficiency::q_ext`]: the coefficient sum for extinction.
 pub fn q_ext_optical_theorem<T: Float>(
     x: T,
     m: Complex<T>,
