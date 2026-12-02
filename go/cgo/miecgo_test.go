@@ -6,8 +6,6 @@ import (
 	"errors"
 	"math"
 	"reflect"
-	"strconv"
-	"sync"
 	"testing"
 
 	mie "github.com/ricemath/ricemath-mie-rust/go"
@@ -22,11 +20,11 @@ func invoke[T mie.Float](f any, a []T, n int, part string) (mie.Complex[T], erro
 	buffers := make([][]mie.Complex[T], 0, 2)
 	pos := 0
 	for i := range args {
-		switch fn.Type().In(i).Kind() {
-		case reflect.Struct:
+		switch {
+		case fn.Type().In(i).Kind() == reflect.Struct:
 			args[i] = reflect.ValueOf(mie.NewComplex(a[pos], a[pos+1]))
 			pos += 2
-		case reflect.Slice:
+		case fn.Type().In(i).Kind() == reflect.Slice:
 			buffers = append(buffers, make([]mie.Complex[T], count))
 			args[i] = reflect.ValueOf(buffers[len(buffers)-1])
 		default:
@@ -75,10 +73,7 @@ var calls = map[string][4]any{
 
 func number(t testing.TB, s string) float64 {
 	t.Helper()
-	if s == "-" {
-		return 0
-	}
-	v, err := strconv.ParseFloat(s, 64)
+	v, _, err := fixture.Float(s)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,24 +123,22 @@ func agreement[T mie.Float](t *testing.T, file string, precision int, eps float6
 			continue
 		}
 		seen[field("function")]++
-		{
-			a := []T{T(number(t, field("a1"))), T(number(t, field("a2"))), T(number(t, field("a3"))), T(number(t, field("a4")))}
-			g, ge := invoke(f[precision], a, int(number(t, field("n"))), field("part"))
-			c, ce := invoke(f[precision+1], a, int(number(t, field("n"))), field("part"))
-			sameError(t, ge, ce, field("error"))
-			if ge != nil {
-				continue
-			}
-			oracle := mie.NewComplex(number(t, field("o_re")), number(t, field("o_im")))
-			gv, cv := mie.NewComplex(float64(g.Re), float64(g.Im)), mie.NewComplex(float64(c.Re), float64(c.Im))
-			bound := number(t, field("k")) * eps * number(t, field("scale"))
-			if !(gv.Sub(oracle).Abs() <= bound && cv.Sub(oracle).Abs() <= bound && gv.Sub(cv).Abs() <= 2*bound) {
-				t.Fatalf("Go %v cgo %v oracle %v bound %g", gv, cv, oracle, bound)
-			}
-			values++
-			if math.Float64bits(gv.Re) == math.Float64bits(cv.Re) && math.Float64bits(gv.Im) == math.Float64bits(cv.Im) {
-				equal++
-			}
+		a := []T{T(number(t, field("a1"))), T(number(t, field("a2"))), T(number(t, field("a3"))), T(number(t, field("a4")))}
+		g, ge := invoke(f[precision], a, int(number(t, field("n"))), field("part"))
+		c, ce := invoke(f[precision+1], a, int(number(t, field("n"))), field("part"))
+		sameError(t, ge, ce, field("error"))
+		if ge != nil {
+			continue
+		}
+		oracle := mie.NewComplex(number(t, field("o_re")), number(t, field("o_im")))
+		gv, cv := mie.NewComplex(float64(g.Re), float64(g.Im)), mie.NewComplex(float64(c.Re), float64(c.Im))
+		bound := number(t, field("k")) * eps * number(t, field("scale"))
+		if !(gv.Sub(oracle).Abs() <= bound && cv.Sub(oracle).Abs() <= bound && gv.Sub(cv).Abs() <= 2*bound) {
+			t.Fatalf("Go %v cgo %v oracle %v bound %g", gv, cv, oracle, bound)
+		}
+		values++
+		if math.Float64bits(gv.Re) == math.Float64bits(cv.Re) && math.Float64bits(gv.Im) == math.Float64bits(cv.Im) {
+			equal++
 		}
 	}
 	for name := range calls {
@@ -162,11 +155,9 @@ func TestFixtureAgreement(t *testing.T) {
 }
 
 func TestConcurrentCalls(t *testing.T) {
-	var wg sync.WaitGroup
 	for i := range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		t.Run(string(rune('a'+i)), func(t *testing.T) {
+			t.Parallel()
 			a := []float64{float64(i + 1), 2, 3}
 			want := "-"
 			if i >= 2 {
@@ -179,9 +170,8 @@ func TestConcurrentCalls(t *testing.T) {
 			if g != c {
 				t.Errorf("worker %d: %g / %g", i, g, c)
 			}
-		}()
+		})
 	}
-	wg.Wait()
 }
 
 func benchmarkArgs(b *testing.B, name string) []float64 {

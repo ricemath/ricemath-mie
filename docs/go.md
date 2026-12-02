@@ -191,24 +191,17 @@ error = invalid input x: must be finite and between 2^-20 and 1e4
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`. Build the static library first:
-```sh
-cargo build --release -p ricemath-mie-capi
-```
-This optional package returns Rust results through the C library. It wraps the 23 numerical functions
-in the current header, in float64 and float32 (`F32` suffix), using `mie.Complex` and `mie` error types.
-Its package comment lists the 21 functions available only in pure Go. Each concurrent call needs its own
-work slices. With `CGO_ENABLED=0`, only package documentation builds; numerical wrappers are unavailable.
-One run of `cd go && go test -run '^$' -bench . -benchtime 100ms ./cgo/`, on
-Intel(R) Xeon(R) CPU @ 2.80GHz, using the first good fixture row for each function:
+Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`. First build with
+`cargo build --release -p ricemath-mie-capi`. The package provides Rust results through the C library:
+23 numerical functions, in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
+The package comment lists pure Go only functions. Concurrent calls require separate work slices.
+With `CGO_ENABLED=0`, only documentation builds. Choose pure Go for simple builds and short calls;
+choose cgo for Rust results with a native toolchain. One run with the first good fixture arguments,
+`go test -run '^$' -bench . -benchtime 100ms ./cgo/` from `go/`, Intel(R) Xeon(R) CPU @ 2.80GHz:
+
 | Benchmark | ns/op |
 |---|---:|
-| SizeParameterGo | 39.01 |
-| SizeParameterCgo | 428.3 |
-| TermsGo | 36.06 |
-| TermsCgo | 556.2 |
-
-Choose pure Go by default for simple builds and these short calls. Choose cgo when exact Rust results
-are required and a native toolchain is available. These timings include the C call and error handling;
-performance of longer series calls can differ. Agreement tests replay both fixture precisions against
-the oracle and compare Go with cgo, including invalid inputs and concurrent error isolation.
+| SizeParameterGo | 25.21 |
+| SizeParameterCgo | 250.9 |
+| TermsGo | 35.41 |
+| TermsCgo | 268.1 |
