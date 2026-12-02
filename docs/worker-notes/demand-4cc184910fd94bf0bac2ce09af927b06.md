@@ -3,3 +3,4 @@ Write table-driven fixture and property tests first, including public API covera
 Change only the four assigned Go files plus this required worker note.
 Run focused Go tests and the project gate; record any limits here.
 Read the Rust implementations and tests; CodeGraph has no source symbols, so direct source reads are needed. Writing failing Go tests now.
+Both test files now cover 499 fixture rows per precision, physical properties, Rayleigh limits, ordered errors and all 44 public Rust functions. Running the expected failing build before implementation.
