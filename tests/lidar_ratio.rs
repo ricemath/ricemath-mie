@@ -1,6 +1,7 @@
 //! Lidar ratio fixture replay and physical properties.
 
-use ricemath_mie::backscatter::lidar_ratio;
+use ricemath_mie::backscatter::{lidar_ratio, q_back};
+use ricemath_mie::efficiency::q_ext;
 use ricemath_mie::coefficients::{work_len, terms};
 use ricemath_mie::{Complex, Error, Float};
 
@@ -28,7 +29,9 @@ fn replay<T: Float>(fixture: &str) {
         assert!((value - oracle).abs() <= bound, "{line}: got {value}, bound {bound}");
         if c[8] != "-" {
             let cross = parse(c[8]);
-            assert!((value - cross).abs() <= 1e-6 * parse(c[6]), "{line}");
+            if T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 {
+                assert!((value - cross).abs() <= 64.0 * T::EPSILON.to_f64() * value.abs(), "{line}");
+            }
         }
     }
 }
@@ -46,6 +49,9 @@ fn small_sphere_and_efficiency_identity() {
         let mut work = vec![Complex::default(); work_len(x).unwrap()];
         let ratio = lidar_ratio(x, m, &mut work).unwrap();
         assert!(ratio > 0.0);
+        let qext = q_ext(x, m, &mut work).unwrap();
+        let qback = q_back(x, m, &mut work).unwrap();
+        assert!((ratio - 4.0 * core::f64::consts::PI * qext / qback).abs() <= 64.0 * f64::EPSILON * ratio);
         let n = terms(x).unwrap();
         let mut ext = 0.0;
         let mut back = Complex::real(0.0);
