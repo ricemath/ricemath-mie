@@ -1,9 +1,12 @@
 """Check series results, coefficients, and native input errors."""
 
+import ctypes as ct
 import struct
 
 import pytest
 import ricemath_mie as mie
+from ricemath_mie import _series
+from ricemath_mie._native import COMPLEX, COMPLEX_F32, LIB
 
 
 def test_example() -> None:
@@ -142,3 +145,42 @@ def test_coefficient_bits(imaginary: float, bits64: str, bits32: str) -> None:
         assert len(a) == len(b) == getattr(mie, "terms" + suffix)(x)
         parts = [v for z in a + b for v in (z.real, z.imag)]
         assert ",".join(struct.pack(fmt, v)[::-1].hex() for v in parts) == expected
+
+
+@pytest.mark.parametrize("name", _series.FUNCTIONS)
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_call_storage(name: str, suffix: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given repeated calls, when C runs, then buffers and details belong to each call."""
+    count_name = "rm_mie_" + ("terms" if name == "coefficients" else "work_len") + suffix
+    native_name = "rm_mie_" + name + suffix
+    count, native = getattr(LIB, count_name), getattr(LIB, native_name)
+    calls, details = [], []
+    offset = 3 if "mu" in _series.FUNCTIONS[name][0].split() else 2
+
+    def counted(*args: object) -> int:
+        details.append(args[-1]._obj)
+        return count(*args)
+
+    def called(*args: object) -> int:
+        calls.append(args)
+        details.append(args[-1]._obj)
+        return native(*args)
+
+    monkeypatch.setattr(LIB, count_name, counted)
+    monkeypatch.setattr(LIB, native_name, called)
+    function = _series.make_function(name, _series.FUNCTIONS[name], suffix)
+    inputs = {"m": 1.5, "x": 2.0}
+    if offset == 3:
+        inputs["mu"] = 0.5
+    assert function(**inputs) == function(**inputs)
+    assert len(calls) == 2
+    assert len({id(detail) for detail in details}) == 4
+    buffers = [args[offset] for args in calls]
+    if name == "coefficients":
+        buffers += [args[offset + 2] for args in calls]
+    assert len({ct.addressof(buffer) for buffer in buffers}) == len(buffers)
+    for buffer in buffers:
+        assert buffer._type_ is (COMPLEX_F32 if suffix else COMPLEX)
+        assert len(buffer) == (mie.terms_f32(2.0) if suffix else mie.terms(2.0)) * (
+            1 if name == "coefficients" else 2
+        )
