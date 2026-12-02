@@ -1,23 +1,22 @@
 //! Independent size-distribution oracle rows and conservation properties.
 use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency as e};
-fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
-    let parse = |s: &str| T::from_f64(s.parse().unwrap());
-    let list = |s: &str| s.split_terminator(',').map(parse).collect::<Vec<T>>();
-    let (xs, ws) = (list(c[1]), list(c[2]));
-    let m = Complex::new(parse(c[3]), parse(c[4]));
-    let mut work = vec![Complex::default(); c[5].parse().unwrap()];
-    match c[0] {
-        "single_scattering_albedo" => e::single_scattering_albedo(xs[0], m, &mut work),
-        "mean_q_ext" => e::mean_q_ext(&xs, &ws, m, &mut work),
-        "mean_q_sca" => e::mean_q_sca(&xs, &ws, m, &mut work),
-        "mean_q_abs" => e::mean_q_abs(&xs, &ws, m, &mut work),
-        _ => panic!("unknown function"),
-    }
-}
 fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        let y = evaluate::<T>(&c);
+        let y = {
+            let parse = |s: &str| T::from_f64(s.parse().unwrap());
+            let list = |s: &str| s.split_terminator(',').map(parse).collect::<Vec<T>>();
+            let (xs, ws) = (list(c[1]), list(c[2]));
+            let m = Complex::new(parse(c[3]), parse(c[4]));
+            let mut work = vec![Complex::default(); c[5].parse().unwrap()];
+            match c[0] {
+                "single_scattering_albedo" => e::single_scattering_albedo(xs[0], m, &mut work),
+                "mean_q_ext" => e::mean_q_ext(&xs, &ws, m, &mut work),
+                "mean_q_sca" => e::mean_q_sca(&xs, &ws, m, &mut work),
+                "mean_q_abs" => e::mean_q_abs(&xs, &ws, m, &mut work),
+                _ => panic!("unknown function"),
+            }
+        };
         if c[10] == "-" {
             let o: f64 = c[6].parse().unwrap();
             let x: f64 = c[7].parse().unwrap();
@@ -43,10 +42,8 @@ fn generated_rows() {
     replay::<f64>(include_str!("data/size_distribution.tsv"));
     replay::<f32>(include_str!("data/size_distribution_f32.tsv"));
 }
-fn bits<T: Float>(y: Result<T, Error>) -> u64 {
-    y.unwrap().to_f64().to_bits()
-}
 fn properties<T: Float>() {
+    let bits = |y: Result<T, Error>| y.unwrap().to_f64().to_bits();
     let xs = [0.5, 5.0, 50.0].map(T::from_f64);
     let ws = [1.0, 2.0, 0.5].map(T::from_f64);
     let mut work = vec![Complex::default(); work_len(50.0).unwrap()];
