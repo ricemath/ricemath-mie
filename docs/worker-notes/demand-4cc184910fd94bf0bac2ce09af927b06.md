@@ -16,3 +16,4 @@ Go lint reports zero issues. The gate stopped because staticcheck tried to write
 Final arithmetic review matches the Rust formulas and input order. The replay total is 500 rows per precision (300 main, 80 physical, 120 Rayleigh); all requested Rust property tests are represented.
 The second gate passed Python tests (86), Go build and vet, and Go formatting. It is running static analysis with writable caches; git diff --check is clean.
 Go static analysis reports zero issues; the complete Go race suite and benchmark pass. The final gate stage is cross-building all six requested targets.
+Completed: all 12 Go functions, 1,000 fixture replays across both precisions, all requested property tests, and the 44-function coverage check. The full gate exited 0 with GATE GREEN, including race tests and six cross-build targets. Only the four assigned Go files and this required note were authored; no tests were omitted.
