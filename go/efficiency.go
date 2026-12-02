@@ -11,14 +11,15 @@ func efficiencySums[T Float](x T, m Complex[T], work []Complex[T]) (T, T, error)
 	for i := 0; i < n; i++ {
 		a, b := work[i], work[n+i]
 		c := T(2*(i+1) + 1)
-		ext = T(c*(a.Re+b.Re)) + ext
-		sca = T(c*(a.NormSqr()+b.NormSqr())) + sca
+		ext += T(c * (a.Re + b.Re))
+		sca += T(c * (a.NormSqr() + b.NormSqr()))
 	}
 	return ext, sca, nil
 }
 
 // QExt returns dimensionless extinction efficiency (2/x²) sum (2n+1) Re(a_n+b_n).
-// It checks finite x in [2^-20, 1e4], index m, then WorkLen(x) workspace.
+// It checks finite x in [2^-20, 1e4], then finite nonnegative parts of m with
+// 0 < |m| <= 1000, then WorkLen(x) workspace.
 // Errors: InvalidInputError names x, m or work; NoValueError means a nonfinite result.
 func QExt[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	ext, _, err := efficiencySums(x, m, work)
@@ -138,8 +139,8 @@ func meanEfficiency[T Float](xs, weights []T, m Complex[T], work []Complex[T], q
 			return scalarValue(y)
 		}
 		area := T((w/maxW)*x) * x
-		numerator = numerator + T(area*y)
-		denominator = denominator + area
+		numerator += T(area * y)
+		denominator += area
 	}
 	return scalarValue(numerator / denominator)
 }
