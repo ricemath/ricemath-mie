@@ -19,7 +19,15 @@ def scaled_cross(x: float, m: complex) -> dict:
     """Avoid complex Bessel overflow using equally scaled adjacent J orders."""
     n = np.arange(1, formulas.n_max(x) + 1)
     z = m * x
-    d = scipy.special.jve(n - .5, z) / scipy.special.jve(n + .5, z) - n / z
+    with np.errstate(all="ignore"):
+        d = scipy.special.jve(n - .5, z) / scipy.special.jve(n + .5, z) - n / z
+    if not np.all(np.isfinite(d)):
+        # Scaled J also underflows at high order; converge the ratio downward.
+        ratio = 0j
+        for order in range(int(abs(z)) + len(n) + 100, 0, -1):
+            ratio = order / z - 1 / (ratio + order / z)
+            if order <= len(n):
+                d[order - 1] = ratio
     p = x * scipy.special.spherical_jn(np.arange(len(n) + 1), x)
     xi = p + 1j * x * scipy.special.spherical_yn(np.arange(len(n) + 1), x)
     da, db = d / m + n / x, m * d + n / x
