@@ -204,7 +204,7 @@ fn mean<T: Float>(
     weights: &[T],
     m: Complex<T>,
     work: &mut [Complex<T>],
-    part: u8,
+    q: fn(T, Complex<T>, &mut [Complex<T>]) -> Result<T, Error>,
 ) -> Result<T, Error> {
     use crate::error::{check_len, check_m, check_non_negative, check_x};
     check_len("xs", xs.len(), 1)?;
@@ -236,14 +236,7 @@ fn mean<T: Float>(
         if w == T::ZERO {
             continue;
         }
-        let n = crate::coefficients::fill_work(x, m, work)?;
-        let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
-        let sum = match part {
-            0 => ext,
-            1 => sca,
-            _ => ext - sca,
-        };
-        let q = T::TWO * sum / (x * x);
+        let q = q(x, m, work)?;
         if xs.len() == 1 {
             return value(q);
         }
@@ -270,7 +263,7 @@ pub fn mean_q_ext<T: Float>(
     m: Complex<T>,
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
-    mean(xs, weights, m, work, 0)
+    mean(xs, weights, m, work, q_ext)
 }
 /// The area-weighted scattering efficiency; inputs and weighting follow [`mean_q_ext`].
 /// # Usage
@@ -287,7 +280,7 @@ pub fn mean_q_sca<T: Float>(
     m: Complex<T>,
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
-    mean(xs, weights, m, work, 1)
+    mean(xs, weights, m, work, q_sca)
 }
 /// The area-weighted absorption efficiency; inputs and weighting follow [`mean_q_ext`].
 /// # Usage
@@ -304,5 +297,5 @@ pub fn mean_q_abs<T: Float>(
     m: Complex<T>,
     work: &mut [Complex<T>],
 ) -> Result<T, Error> {
-    mean(xs, weights, m, work, 2)
+    mean(xs, weights, m, work, q_abs)
 }

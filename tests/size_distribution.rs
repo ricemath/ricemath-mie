@@ -1,14 +1,8 @@
 //! Independent size-distribution oracle rows and conservation properties.
 use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency::*};
-
 fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     let parse = |s: &str| T::from_f64(s.parse().unwrap());
-    let list = |s: &str| {
-        s.split(',')
-            .filter(|s| !s.is_empty())
-            .map(parse)
-            .collect::<Vec<T>>()
-    };
+    let list = |s: &str| s.split_terminator(',').map(parse).collect::<Vec<T>>();
     let (xs, ws) = (list(c[1]), list(c[2]));
     let m = Complex::new(parse(c[3]), parse(c[4]));
     let mut work = vec![Complex::default(); c[5].parse().unwrap()];
@@ -21,10 +15,7 @@ fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     }
 }
 fn replay<T: Float>(data: &str) {
-    for line in data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.is_empty())
-    {
+    for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         let y = evaluate::<T>(&c);
         if c[10] != "-" {
@@ -48,9 +39,8 @@ fn replay<T: Float>(data: &str) {
     }
 }
 #[test]
-fn generated_f64() {
+fn generated_rows() {
     replay::<f64>(include_str!("data/size_distribution.tsv"));
-
     replay::<f32>(include_str!("data/size_distribution_f32.tsv"));
 }
 fn bits<T: Float>(y: Result<T, Error>) -> u64 {
