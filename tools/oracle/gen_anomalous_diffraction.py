@@ -88,7 +88,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with mp.workdps(50):
         for single in (False, True):
-            rows = [row(n, x, complex(m), single=single) for n in NAMES for m in INDICES for x in XS]
+            rows = [row(n, x, complex(m), single=single)
+                    for n in NAMES for m in INDICES for x in XS]
             for n in NAMES:
                 for x, re, im, err in (("0", "1.05", "0", "x"), ("-1", "1.05", "0", "x"),
                                        ("nan", "1.05", "0", "x"), ("inf", "1.05", "0", "x"),
