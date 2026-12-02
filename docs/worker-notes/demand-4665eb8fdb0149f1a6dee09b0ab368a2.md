@@ -7,3 +7,4 @@ Named Rust sources reviewed; CodeGraph contains no indexed code. Added table-dri
 Tests failed on the base with missing function errors, as required. Implemented all ten functions, preserving explicit product rounding and validation order; focused replay run started.
 All 4194 f64 and 4117 f32 Mie replay rows pass. Both sampling files actually contain 224 rows (including four errors), not the packet stated 223; all values pass and the row-count assertion now covers all 224 without fixture edits.
 Focused replay values all pass; Go lint reports zero issues. Race tests and full gate are running. Reviewed explicit product rounding in the analytic phase formulas.
+Focused race tests pass in 5.032 seconds. Diff against the dependency head contains exactly four Go files plus the required worker notes; all Rust test ports retained. Full gate has passed fixture, spec, doc, Rust lint, C lint, JavaScript lint, Python lint, and shell checks.
