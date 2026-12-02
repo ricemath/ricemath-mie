@@ -1,17 +1,21 @@
 # WebAssembly module and JavaScript wrapper
 `wasm/` provides a plain C ABI with numbered calls for all 23 core functions in f64 and f32, without host imports or callbacks.
 The module allocates its argument, result and work lists; each thread has one instance, and a panic traps.
+
 ## Status
+
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 23 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | planned |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
+
 ## Module ABI
 All addresses are u32 byte offsets into exported `memory`. Arguments and results use f64 slots,
 including f32 calls: each argument is rounded to f32 before the core call and each result is widened exactly.
 The module has these exports (besides memory and linker exports):
+
 | Export | Input | Result |
 |---|---|---|
 | `rm_mie_wasm_args` | count: u32 | u32 address of count zeroed argument slots |
@@ -40,6 +44,7 @@ unknown function number or wrong argument count, with an explanation in `reason`
 See [the C ABI](c-api.md) for argument positions and input domains.
 Complex results are `re, im`. All other results are one scalar, except coefficients:
 `n_max`, a_1 through a_n_max as re/im pairs, then b_1 through b_n_max as re/im pairs (1 + 4 n_max slots).
+
 | Number | Function | Arguments | Results |
 |---|---|---|---|
 | 0 | amplitude_s1 | x, m_re, m_im, mu | re, im |
