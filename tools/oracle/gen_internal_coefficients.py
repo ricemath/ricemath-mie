@@ -90,7 +90,7 @@ def generate(dtype: type, date: str) -> None:
     lines = [(f"# generator: gen_internal_coefficients.py 1.0; python {sys.version.split()[0]}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
              f"date {date}; precision 60 digits; bound |y-o| <= k eps scale; "
-             "scale=max(|o|,1); k=max(64,next_power_of_two(4*mirror_error/(eps*scale)))"),
+             "scale=max(|c|,|d|,1e-300); k=max(64,next_power_of_two(4*mirror_error/(eps*scale)))"),
              "# function x mr mi n error c_re c_im d_re d_im xc_re xc_im xd_re xd_im k scale"]
     for seed in [1e-3, 0.01, 0.1, 0.5, 1.0, 3.0, 10.0, 100.0]:
         x = float(dtype(seed))
@@ -106,7 +106,7 @@ def generate(dtype: type, date: str) -> None:
                 if n > len(values):
                     continue
                 o, v = oracle(x, m, n), cross(x, m, n)
-                scale = max(1.0, *map(abs, o))
+                scale = max(1e-300, *map(abs, o))
                 assert max(abs(a - b) for a, b in zip(o, v, strict=True)) <= 1e-6 * scale
                 ratio = max(abs(a - b) for a, b in zip(o, values[n - 1], strict=True))
                 k = max(64, 2 ** math.ceil(math.log2(max(1, 4 * ratio / (eps * scale)))))
