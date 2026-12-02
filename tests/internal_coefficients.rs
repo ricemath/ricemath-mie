@@ -6,12 +6,18 @@ use ricemath_mie::{Complex, Error, Float};
 
 #[test]
 fn matched_medium() {
-    let mut c = [Complex::real(0.0_f64); 150];
+    matched::<f32>();
+    matched::<f64>();
+}
+
+fn matched<T: Float>() {
+    let mut c = [Complex::real(T::ZERO); 150];
     let mut d = c;
     for x in [0.001, 0.1, 1.0, 10.0, 100.0] {
-        let n = internal_coefficients(x, Complex::real(1.0), &mut c, &mut d).unwrap();
+        let n =
+            internal_coefficients(T::from_f64(x), Complex::real(T::ONE), &mut c, &mut d).unwrap();
         for y in c[..n].iter().chain(&d[..n]) {
-            assert!((*y - Complex::real(1.0)).abs() <= 64.0 * f64::EPSILON);
+            assert!((*y - Complex::real(T::ONE)).abs().to_f64() <= 64.0 * T::EPSILON.to_f64());
         }
     }
 }
@@ -111,7 +117,12 @@ fn rayleigh_and_surface_continuity() {
                 (p0, p) = (p, (2.0 * nt + 1.0) / x * p - p0);
                 (h0, h) = (h, (2.0 * nt + 1.0) / x * h - h0);
             }
-            assert!(c[nm..].iter().all(|y| *y == Complex::real(0.0)));
+            assert!(
+                c[nm..]
+                    .iter()
+                    .chain(&d[nm..])
+                    .all(|y| *y == Complex::real(0.0))
+            );
         }
     }
 }
