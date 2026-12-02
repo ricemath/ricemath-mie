@@ -163,9 +163,9 @@ func riccatiStep[T Float](x T, n, up int, derivative T, p0, p1, h0, h1 *T) {
 		k := T(2*n-1) / x
 		p2 := *p1 / (derivative + nt/x)
 		if n <= up {
-			p2 = T(k * *p1) - *p0
+			p2 = T(k**p1) - *p0
 		}
-		*h0, *h1 = *h1, T(k * *h1)-*h0
+		*h0, *h1 = *h1, T(k**h1)-*h0
 		*p0, *p1 = *p1, p2
 	} else if up < 1 {
 		*p1 = *p0 / (derivative + 1/x)

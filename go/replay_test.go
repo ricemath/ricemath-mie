@@ -13,6 +13,7 @@ import (
 type report struct {
 	Rows, ErrorRows, XRows int
 	Worst                  float64
+	failures               []string
 }
 type replayLog interface {
 	Helper()
@@ -34,6 +35,15 @@ func opt(field string) float64 {
 		return 0
 	}
 	return num(field)
+}
+func (r *report) check(ok bool, format string, a ...any) {
+	if !ok {
+		r.failures = append(r.failures, fmt.Sprintf(format, a...))
+	}
+}
+func errorMatches(err error, want string) bool {
+	var input *InvalidInputError
+	return (errors.As(err, &input) && input.Name == strings.TrimPrefix(want, "InvalidInput:")) || (want == "NoValue" && errors.Is(err, ErrNoValue))
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
@@ -76,7 +86,6 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 		panic(e)
 	}
 	r := report{}
-	var failures []string
 	for _, row := range table.Rows {
 		field := func(col string) string { return row[table.Col(col)] }
 		if field("function") != function {
@@ -90,22 +99,17 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 		y, err := f(a, n, part)
 		if want := field("error"); want != "-" {
 			r.ErrorRows++
-			var input *InvalidInputError
-			if !errors.As(err, &input) || "InvalidInput:"+input.Name != want {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, want, err))
-			}
+			r.check(errorMatches(err, want), "%s: expected %s, got %v", at, want, err)
 			continue
 		}
 		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
+			r.check(false, "%s: unexpected %v", at, err)
 			continue
 		}
-		failures = append(failures, replayValue(field, y, at, &r)...)
+		replayValue(field, y, at, &r)
 	}
-	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+function)
-	}
-	finish(t, name, failures)
+	r.check(r.Rows > 0, "no rows of %s", function)
+	finish(t, name, r.failures)
 	t.Logf("%s %s: %+v", name, function, r)
 	return r
 }
@@ -120,7 +124,6 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 	}
 	rows := append([][]string{table.Columns}, table.Rows...)
 	r := report{}
-	var failures []string
 	for _, row := range rows {
 		r.Rows++
 		x := T(num(row[1]))
@@ -135,27 +138,18 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 		n, err := InternalCoefficients(x, index, c, d)
 		if row[5] != "-" {
 			r.ErrorRows++
-			var input *InvalidInputError
-			good := errors.As(err, &input) && input.Name == row[5]
-			if row[5] == "NoValue" {
-				good = errors.Is(err, ErrNoValue)
-			}
-			if !good {
-				failures = append(failures, fmt.Sprintf("%v: error %v", row[:6], err))
-			}
+			r.check(errorMatches(err, row[5]), "%v: error %v", row[:6], err)
 			continue
 		}
 		want, _ := Terms(x)
 		if err != nil || n != want {
-			failures = append(failures, fmt.Sprintf("%v: count %d error %v", row[:6], n, err))
+			r.check(false, "%v: count %d error %v", row[:6], n, err)
 			continue
 		}
-		failures = append(failures, internalValues(row, c, d, &r)...)
+		internalValues(row, c, d, &r)
 	}
-	if r.Rows != count {
-		failures = append(failures, fmt.Sprintf("row count %d want %d", r.Rows, count))
-	}
-	finish(t, name, failures)
+	r.check(r.Rows == count, "row count %d want %d", r.Rows, count)
+	finish(t, name, r.failures)
 	t.Logf("%s: %+v", name, r)
 }
 
@@ -183,8 +177,7 @@ func TestReplayRejectsMutationsAndMissingRows(t *testing.T) {
 	}
 }
 
-func replayValue[T Float](field func(string) string, y Complex[T], at string, r *report) []string {
-	var failures []string
+func replayValue[T Float](field func(string) string, y Complex[T], at string, r *report) {
 	got := NewComplex(float64(y.Re), float64(y.Im))
 	if field("o_im") == "-" {
 		got.Im = 0
@@ -196,21 +189,15 @@ func replayValue[T Float](field func(string) string, y Complex[T], at string, r 
 	if unit > 0 {
 		r.Worst = math.Max(r.Worst, diff/unit)
 	}
-	if !within(diff, bound) {
-		failures = append(failures, fmt.Sprintf("%s: route O got %v oracle %v error %g bound %g", at, got, oracle, diff, bound))
-	}
+	r.check(within(diff, bound), "%s: route O got %v oracle %v error %g bound %g", at, got, oracle, diff, bound)
 	if field("x_re") != "-" {
 		r.XRows++
 		cross := NewComplex(num(field("x_re")), opt(field("x_im")))
-		if !within(got.Sub(cross).Abs(), bound+cross.Sub(oracle).Abs()) {
-			failures = append(failures, at+": route X failed")
-		}
+		r.check(within(got.Sub(cross).Abs(), bound+cross.Sub(oracle).Abs()), "%s: route X failed", at)
 	}
-	return failures
 }
 
-func internalValues[T Float](row []string, c, d []Complex[T], r *report) []string {
-	var failures []string
+func internalValues[T Float](row []string, c, d []Complex[T], r *report) {
 	order := int(num(row[4])) - 1
 	for j, y := range []Complex[T]{c[order], d[order]} {
 		i := 6 + 2*j
@@ -222,10 +209,7 @@ func internalValues[T Float](row []string, c, d []Complex[T], r *report) []strin
 		if unit > 0 {
 			r.Worst = math.Max(r.Worst, diff/unit)
 		}
-		if !within(diff, num(row[14])*unit) || !within(cross.Sub(oracle).Abs(), 1e-6*num(row[15])) {
-			failures = append(failures, fmt.Sprintf("%v: got %v oracle %v", row[:6], got, oracle))
-		}
+		r.check(within(diff, num(row[14])*unit) && within(cross.Sub(oracle).Abs(), 1e-6*num(row[15])), "%v: got %v oracle %v", row[:6], got, oracle)
 		r.XRows++
 	}
-	return failures
 }
