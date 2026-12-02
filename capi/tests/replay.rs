@@ -19,7 +19,7 @@ impl Bits for f32 {
 }
 impl Bits for usize {
     fn bits(&self) -> Vec<u64> {
-        vec![u64::try_from(*self).unwrap()]
+        self.to_ne_bytes().into_iter().map(u64::from).collect()
     }
 }
 impl<T: Bits> Bits for Complex<T> {
@@ -47,12 +47,12 @@ fn detail(dirty: bool) -> RmMieErrorDetail {
         index: u64::from(k),
         expected_value: f64::from(k),
         found_value: f64::from(k),
-        field: [i8::from_ne_bytes([k]); 32],
-        reason: [i8::from_ne_bytes([k]); 128],
+        field: [core::ffi::c_char::from_ne_bytes([k]); 32],
+        reason: [core::ffi::c_char::from_ne_bytes([k]); 128],
     }
 }
 fn check<O: Bits>(
-    core: &Result<O, Error>,
+    result: &Result<O, Error>,
     marker: &O,
     names: &[&str],
     error: &str,
@@ -61,13 +61,14 @@ fn check<O: Bits>(
     let mut out = marker.clone();
     let mut d = detail(true);
     let code = call(&mut out, &raw mut d);
-    match core {
+    match result {
         Ok(value) => code == 0 && error == "-" && out.bits() == value.bits() && d == detail(false),
         Err(e) => {
             let want = error.strip_prefix("InvalidInput:");
             let expected_code = want
                 .and_then(|name| names.iter().position(|n| *n == name))
-                .map(|k| 1 + 256 * i32::try_from(k + 1).unwrap());
+                .and_then(|k| i32::try_from(k + 1).ok())
+                .map(|k| 1 + 256 * k);
             let field: Vec<u8> = d
                 .field
                 .iter()
