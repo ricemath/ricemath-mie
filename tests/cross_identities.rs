@@ -1,6 +1,5 @@
 //! Cross-function identities for Mie amplitudes, angular quantities, and efficiencies.
 
-use ricemath_mie::Complex;
 use ricemath_mie::amplitude::{amplitude_s1, amplitude_s2};
 use ricemath_mie::asymmetry::asymmetry;
 use ricemath_mie::backscatter::q_back;
@@ -8,12 +7,13 @@ use ricemath_mie::coefficients::work_len;
 use ricemath_mie::efficiency::{mean_q_ext, q_abs, q_ext, q_sca};
 use ricemath_mie::mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
 use ricemath_mie::phase::{linear_polarization, phase_function};
+use ricemath_mie::Complex;
 
-fn close(got: f64, expected: f64, scale: f64, x: f64, m: Complex<f64>, mu: f64, label: &str) {
+fn close(got: f64, expected: f64, scale: f64, label: &str) {
     let bound = 64.0 * f64::EPSILON * scale.max(f64::MIN_POSITIVE);
     assert!(
         (got - expected).abs() <= bound,
-        "{label}: x={x} m={m:?} mu={mu}, got={got:.17e}, expected={expected:.17e}, bound={bound:.3e}"
+        "{label}: got={got:.17e}, expected={expected:.17e}, bound={bound:.3e}"
     );
 }
 
@@ -62,7 +62,7 @@ fn angular_identities_from_amplitudes_and_mueller() {
                     ),
                 ];
                 for (got, expected, scale, name) in elements {
-                    close(got, expected, scale, x, m, mu, name);
+                    close(got, expected, scale, name);
                 }
                 let s11 = mueller_s11(x, m, mu, &mut work).unwrap();
                 let s12 = mueller_s12(x, m, mu, &mut work).unwrap();
@@ -70,9 +70,6 @@ fn angular_identities_from_amplitudes_and_mueller() {
                     linear_polarization(x, m, mu, &mut work).unwrap(),
                     -s12 / s11,
                     1.0,
-                    x,
-                    m,
-                    mu,
                     "polarization",
                 );
                 let phase = phase_function(x, m, mu, &mut work).unwrap();
@@ -80,9 +77,6 @@ fn angular_identities_from_amplitudes_and_mueller() {
                     phase,
                     s11 / (core::f64::consts::PI * x * x * q),
                     phase.max(s11 / (core::f64::consts::PI * x * x * q)),
-                    x,
-                    m,
-                    mu,
                     "phase normalization",
                 );
             }
@@ -91,9 +85,6 @@ fn angular_identities_from_amplitudes_and_mueller() {
                 q_back(x, m, &mut work).unwrap(),
                 4.0 * core::f64::consts::PI * q * p_back,
                 q_back(x, m, &mut work).unwrap().abs(),
-                x,
-                m,
-                -1.0,
                 "backscatter",
             );
         }
@@ -117,31 +108,12 @@ fn efficiency_and_phase_integral_identities() {
                 q_abs(x, m, &mut work).unwrap(),
                 ext - sca,
                 ext.abs(),
-                x,
-                m,
-                0.0,
                 "absorption",
             );
             let albedo = sca / ext;
-            close(
-                albedo * ext,
-                sca,
-                sca.abs(),
-                x,
-                m,
-                0.0,
-                "single scattering albedo",
-            );
+            close(albedo * ext, sca, sca.abs(), "single scattering albedo");
             let mean = mean_q_ext(&[x], &[1.0], m, &mut work).unwrap();
-            close(
-                mean,
-                ext,
-                ext.abs(),
-                x,
-                m,
-                0.0,
-                "single-node mean extinction",
-            );
+            close(mean, ext, ext.abs(), "single-node mean extinction");
 
             let intervals = 4000;
             let step = 2.0 / f64::from(intervals);
@@ -162,7 +134,7 @@ fn efficiency_and_phase_integral_identities() {
             let g = asymmetry(x, m, &mut work).unwrap();
             assert!(
                 (integral - g).abs() <= 1e-6,
-                "g quadrature: x={x} m={m:?}, integral={integral:.12e}, g={g:.12e}"
+                "g quadrature x={x} m={m:?}: {integral} vs {g}"
             );
         }
     }
