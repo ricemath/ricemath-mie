@@ -81,7 +81,8 @@ pub fn back_amplitude<T: Float>(
     let n_max = fill_work(x, m, work)?;
     let mut sum = Complex::real(T::ZERO);
     for n in (1..=n_max).rev() {
-        let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+        // `amplitude_s1` at mu = -1 uses (-1)^(n + 1) for this convention.
+        let sign = if n % 2 == 0 { -T::ONE } else { T::ONE };
         let c = T::from_f64((2 * n + 1) as f64) * T::HALF * sign;
         sum = sum + (work[n - 1] - work[n_max + n - 1]).scale(c);
     }
