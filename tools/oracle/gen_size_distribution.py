@@ -74,7 +74,7 @@ def case(xs: list, ws: list, m: complex, *, single: bool, albedo: bool = False) 
         k = 2 ** math.ceil(math.log2(max(16, float(units) * 4)))
         assert abs(cross - float(o)) <= 1e-6 * float(scale), (xs, m, name, o, cross)
         args = [name, ",".join(map(str, map(float, xs))), ",".join(map(str, map(float, ws))),
-                str(re), str(im), str(2 * formulas.n_max(max(xs)) + 1)]
+                str(re), str(im), str(2 * formulas.n_max(float(max(xs))) + 1)]
         rows.append("\t".join([*args, str(o), str(cross), str(scale), str(k), "-"]))
     return rows
 def main() -> None:

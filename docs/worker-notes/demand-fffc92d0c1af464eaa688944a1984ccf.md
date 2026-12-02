@@ -12,3 +12,4 @@ Scaled route X is implemented. Generator still computes the full 27 lognormal ca
 Extreme metal node also underflows scaled Bessel J; converge its logarithmic derivative downward while keeping independent scipy exterior Bessel functions.
 Mean helper now calls each existing efficiency kernel once per positive-weight node; reduces duplicate code and preserves singleton bits.
 Library clippy passes after factoring the efficiency callback type. Full oracle generation reruns with stable complex ratios; next run baseline failure and the gate.
+f64 oracle data generated successfully. Fixed numpy f32 conversion in workspace sizing; regenerating both files before Rust replay.
