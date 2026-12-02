@@ -1,6 +1,5 @@
 package mie
 
-// rayleighFactor checks x before m and returns K = (m^2-1)/(m^2+2) and m^2.
 func rayleighFactor[T Float](x T, m Complex[T]) (Complex[T], Complex[T], error) {
 	if err := checkPositive("x", x); err != nil {
 		return Complex[T]{}, Complex[T]{}, err
