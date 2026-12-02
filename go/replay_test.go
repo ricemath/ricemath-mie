@@ -136,7 +136,7 @@ func (c *replayCapture) Errorf(s string, a ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(s, a...))
 }
 
-func TestReplayRejectsMutationsAndMissingRows(t *testing.T) {
+func TestReplayRejectsMutations(t *testing.T) {
 	capture := &replayCapture{}
 	replay(capture, "terms", func(a []float64, _ int, _ string) (Complex[float64], error) {
 		n, e := Terms(a[0])
