@@ -6,54 +6,31 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 is success; otherwise kind + 256 * (k + 1), where k is the
- * 0-based argument position (kind alone if no argument is named).
- * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
- * Inputs: x in [2^-20, 1e4]; m has finite parts >= 0 and 0 < |m| <= 1000;
- * mu in [-1, 1]. Small-sphere functions also accept x below 2^-20.
- * Work: at least rm_mie_work_len(x) elements; scratch contents unspecified
- * after the call. Code 0 writes outputs; another code writes no outputs.
- * Every pointer is required, even with length 0, except detail may be null.
- * Detail: success makes it all zero; use one struct per call in progress,
- * with no overlap with another argument. No shared state: calls with separate
- * work buffers may run at the same time. A no_std static library is supported.
- * Returned strings are static and must not be freed.
+/* Codes: 0 success; otherwise kind + 256 * (k + 1), k the 0-based argument
+ * position (kind alone if unnamed). Kinds: 1 invalid_input, 2 no_value,
+ * 3 null_pointer, 4 panic, 5 unknown_error. Inputs: x in [2^-20, 1e4],
+ * m finite parts >= 0 and 0 < |m| <= 1000, mu in [-1, 1].
+ * Work: at least rm_mie_work_len(x) elements, scratch contents unspecified.
+ * Code 0 writes outputs; other codes write none. Every pointer is required,
+ * even at length 0, except detail may be null. Success zeros detail; use one
+ * struct per call in progress, with no overlap with another argument.
+ * No shared state: separate work buffers permit simultaneous calls.
+ * Supports a no_std static library. Returned strings are static: do not free.
  */
 typedef struct rm_mie_complex { double re; double im; } rm_mie_complex;
 typedef struct rm_mie_complex_f32 { float re; float im; } rm_mie_complex_f32;
-/* Success. */
-#define RM_MIE_OK 0
-/* An input is invalid (`Error::InvalidInput`). */
-#define RM_MIE_INVALID_INPUT 1
-/* The inputs are valid but there is no finite result (`Error::NoValue`). */
-#define RM_MIE_NO_VALUE 2
-/* A pointer argument is null. */
-#define RM_MIE_NULL_POINTER 3
-/* The core function panicked. */
-#define RM_MIE_PANIC 4
-/* An error variant that this version does not know (`Error` is `#[non_exhaustive]`). */
-#define RM_MIE_UNKNOWN_ERROR 5
-/* The expected count is valid. */
-#define RM_MIE_DETAIL_EXPECTED 1
-/* The actual count is valid. */
-#define RM_MIE_DETAIL_FOUND 2
-/* The index is valid. */
-#define RM_MIE_DETAIL_INDEX 4
-/* The expected value is valid. */
-#define RM_MIE_DETAIL_EXPECTED_VALUE 8
-/* The actual value is valid. */
-#define RM_MIE_DETAIL_FOUND_VALUE 16
-typedef struct rm_mie_error_detail {
-    int32_t code;
-    uint32_t set;
-    uint64_t expected;
-    uint64_t found;
-    uint64_t index;
-    double expected_value;
-    double found_value;
-    char field[32];
-    char reason[128];
-} rm_mie_error_detail;
+#define RM_MIE_OK 0 /* Success. */
+#define RM_MIE_INVALID_INPUT 1 /* An input is invalid (`Error::InvalidInput`). */
+#define RM_MIE_NO_VALUE 2 /* The inputs are valid but there is no finite result (`Error::NoValue`). */
+#define RM_MIE_NULL_POINTER 3 /* A pointer argument is null. */
+#define RM_MIE_PANIC 4 /* The core function panicked. */
+#define RM_MIE_UNKNOWN_ERROR 5 /* An error variant that this version does not know (`Error` is `#[non_exhaustive]`). */
+#define RM_MIE_DETAIL_EXPECTED 1 /* The expected count is valid. */
+#define RM_MIE_DETAIL_FOUND 2 /* The actual count is valid. */
+#define RM_MIE_DETAIL_INDEX 4 /* The index is valid. */
+#define RM_MIE_DETAIL_EXPECTED_VALUE 8 /* The expected value is valid. */
+#define RM_MIE_DETAIL_FOUND_VALUE 16 /* The actual value is valid. */
+typedef struct rm_mie_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_mie_error_detail;
 /*The kind of a code (`code & 255`). */
 int32_t rm_mie_error_kind(int32_t code);
 /*The name of the kind of a code, as a static C string. */
