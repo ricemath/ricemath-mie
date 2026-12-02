@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_mie.h`, every function in f64 and f32, an optional caller error detail struct, not published).
+- `Complex<T>` is `#[repr(C)]` (the C struct `rm_mie_complex`).
+
 ## 0.1.0 (not yet published)
 
 Release 0.1 is ready for the owner. Nothing is on crates.io. The crate keeps `publish = false`.
