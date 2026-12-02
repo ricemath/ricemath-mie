@@ -160,10 +160,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"rayleigh_q_back":                RayleighQBack[float64],
 		"rayleigh_q_ext_second_order":    RayleighQExtSecondOrder[float64],
 	}
+	root := must(os.OpenRoot("../src"))
+	defer func() { _ = root.Close() }()
 	rust := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, file := range []string{"amplitude", "asymmetry", "backscatter", "coefficients", "efficiency", "mueller", "phase", "physical", "rayleigh"} {
-		content := string(must(os.ReadFile("../src/" + file + ".rs")))
+		content := string(must(root.ReadFile(file + ".rs")))
 		content = strings.Split(content, "#[cfg(test)]")[0]
 		for _, match := range declaration.FindAllStringSubmatch(content, -1) {
 			name := match[1]
