@@ -15,8 +15,9 @@ func ExampleTerms() {
 	}
 	fmt.Printf("terms = %d\n", n)
 	// docs:end
+
 	// Output:
-	// pending
+	// terms = 3
 }
 
 func ExampleForwardAmplitude() {
@@ -32,7 +33,7 @@ func ExampleForwardAmplitude() {
 	}
 	fmt.Printf("forward_amplitude = %.10g %.10g\n", value.Re, value.Im)
 	// Output:
-	// pending
+	// forward_amplitude = 2.774721056e-38 -2.040118032e-19
 }
 
 func ExampleQExt() {
@@ -47,7 +48,7 @@ func ExampleQExt() {
 	}
 	fmt.Printf("q_ext = %.10g\n", value)
 	// Output:
-	// pending
+	// q_ext = 1.109888428e-25
 }
 
 func ExampleMuellerS11() {
@@ -62,7 +63,7 @@ func ExampleMuellerS11() {
 	}
 	fmt.Printf("mueller_s11 = %.10g\n", value)
 	// Output:
-	// pending
+	// mueller_s11 = 4.162081584e-38
 }
 
 func Example_errors() {
@@ -75,6 +76,10 @@ func Example_errors() {
 	}
 	fmt.Printf("error = %v\n", err)
 	// docs:end
+
 	// Output:
-	// pending
+	// invalid input = true
+	// argument = x
+	// reason = must be finite and between 2^-20 and 1e4
+	// error = invalid input x: must be finite and between 2^-20 and 1e4
 }
