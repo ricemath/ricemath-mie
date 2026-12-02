@@ -2,10 +2,10 @@ package mie
 
 import "math"
 
-func efficiencySums[T Float](x T, m Complex[T], work []Complex[T]) (T, T, error) {
+func efficiency[T Float](x T, m Complex[T], work []Complex[T], kind string) (T, error) {
 	n, err := fillWork(x, m, work)
 	if err != nil {
-		return 0, 0, err
+		return 0, err
 	}
 	ext, sca := T(0), T(0)
 	for i := 0; i < n; i++ {
@@ -14,59 +14,48 @@ func efficiencySums[T Float](x T, m Complex[T], work []Complex[T]) (T, T, error)
 		ext += T(c * (a.Re + b.Re))
 		sca += T(c * (a.NormSqr() + b.NormSqr()))
 	}
-	return ext, sca, nil
+	switch kind {
+	case "ext":
+		return scalarValue(2 * ext / (x * x))
+	case "sca":
+		return scalarValue(2 * sca / (x * x))
+	case "abs":
+		return scalarValue(2 * (ext - sca) / (x * x))
+	default: // Single-scattering albedo.
+		if m.Re == 1 && m.Im == 0 {
+			return 0, &NoValueError{Reason: "the result is not finite"}
+		}
+		a, err := scalarValue(sca / ext)
+		return fmin(fmax(a, 0), 1), err
+	}
 }
 
 // QExt returns dimensionless extinction efficiency (2/x²) sum (2n+1) Re(a_n+b_n).
-// It checks finite x in [2^-20, 1e4], then finite nonnegative parts of m with
-// 0 < |m| <= 1000, then WorkLen(x) workspace.
+// Checks: finite x in [2^-20, 1e4], then nonnegative finite m with 0 < |m| <= 1000, then WorkLen(x) workspace.
 // Errors: InvalidInputError names x, m or work; NoValueError means a nonfinite result.
 func QExt[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
-	ext, _, err := efficiencySums(x, m, work)
-	if err != nil {
-		return 0, err
-	}
-	return scalarValue(2 * ext / (x * x))
+	return efficiency(x, m, work, "ext")
 }
 
 // QSca returns dimensionless scattering efficiency (2/x²) sum (2n+1)(|a_n|²+|b_n|²).
 // Input checks follow QExt. Errors: InvalidInputError names x, m or work;
 // NoValueError means a nonfinite result.
 func QSca[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
-	_, sca, err := efficiencySums(x, m, work)
-	if err != nil {
-		return 0, err
-	}
-	return scalarValue(2 * sca / (x * x))
+	return efficiency(x, m, work, "sca")
 }
 
 // QAbs returns dimensionless absorption efficiency 2(s_ext-s_sca)/x².
 // Real indices may give small negative roundoff. Input checks follow QExt.
 // Errors: InvalidInputError names x, m or work; NoValueError means a nonfinite result.
 func QAbs[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
-	ext, sca, err := efficiencySums(x, m, work)
-	if err != nil {
-		return 0, err
-	}
-	return scalarValue(2 * (ext - sca) / (x * x))
+	return efficiency(x, m, work, "abs")
 }
 
 // SingleScatteringAlbedo returns dimensionless QSca/QExt, bounded to [0,1].
 // Input checks follow QExt. Errors: InvalidInputError names x, m or work;
 // NoValueError means zero extinction, an index equal to one, or a nonfinite ratio.
 func SingleScatteringAlbedo[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
-	ext, sca, err := efficiencySums(x, m, work)
-	if err != nil {
-		return 0, err
-	}
-	if m.Re == 1 && m.Im == 0 {
-		return 0, &NoValueError{Reason: "the result is not finite"}
-	}
-	a, err := scalarValue(sca / ext)
-	if err != nil {
-		return 0, err
-	}
-	return fmin(fmax(a, 0), 1), nil
+	return efficiency(x, m, work, "albedo")
 }
 
 // MeanQExt returns dimensionless area-weighted sum(w x² QExt)/sum(w x²).
@@ -78,15 +67,13 @@ func MeanQExt[T Float](xs, weights []T, m Complex[T], work []Complex[T]) (T, err
 }
 
 // MeanQSca returns dimensionless sum(w x² QSca)/sum(w x²).
-// Checks and errors follow MeanQExt: InvalidInputError for xs, weights, x, m or
-// work; NoValueError for all-zero weights or a nonfinite result.
+// Checks/errors follow MeanQExt: InvalidInputError for xs, weights, x, m or work; NoValueError for zero weights or nonfinite output.
 func MeanQSca[T Float](xs, weights []T, m Complex[T], work []Complex[T]) (T, error) {
 	return meanEfficiency(xs, weights, m, work, QSca[T])
 }
 
 // MeanQAbs returns dimensionless sum(w x² QAbs)/sum(w x²).
-// Checks and errors follow MeanQExt: InvalidInputError for xs, weights, x, m or
-// work; NoValueError for all-zero weights or a nonfinite result.
+// Checks/errors follow MeanQExt: InvalidInputError for xs, weights, x, m or work; NoValueError for zero weights or nonfinite output.
 func MeanQAbs[T Float](xs, weights []T, m Complex[T], work []Complex[T]) (T, error) {
 	return meanEfficiency(xs, weights, m, work, QAbs[T])
 }
@@ -166,7 +153,7 @@ func adaK[T Float](w Complex[T]) Complex[T] {
 
 // AnomalousDiffractionQExt returns dimensionless 4 Re K(2x(m.im-i(m.re-1))),
 // where K(w)=1/2+exp(-w)/w+(exp(-w)-1)/w², for a large soft sphere.
-// The approximation regime is not checked. Checks: finite positive x, then m.
+// Checks: finite positive x, then m; approximation regime unchecked.
 // Errors: InvalidInputError names x or m; NoValueError means a nonfinite result.
 func AnomalousDiffractionQExt[T Float](x T, m Complex[T]) (T, error) {
 	if err := checkPositive("x", x); err != nil {
@@ -182,7 +169,7 @@ func AnomalousDiffractionQExt[T Float](x T, m Complex[T]) (T, error) {
 
 // AnomalousDiffractionQAbs returns dimensionless 2 K(4 x m.im), for a large soft
 // sphere, and zero for real m. K is defined by AnomalousDiffractionQExt.
-// The approximation regime is not checked. Checks: finite positive x, then m.
+// Checks: finite positive x, then m; approximation regime unchecked.
 // Errors: InvalidInputError names x or m; NoValueError means a nonfinite result.
 func AnomalousDiffractionQAbs[T Float](x T, m Complex[T]) (T, error) {
 	if err := checkPositive("x", x); err != nil {
