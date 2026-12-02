@@ -88,147 +88,143 @@ func call[T mie.Float](op int, x T, m mie.Complex[T], mu T, a, b []mie.Complex[T
 	return mie.NewComplex(T(r.re), T(r.im)), int(r.count), err
 }
 
-func realCall[T mie.Float](op int, x T, m mie.Complex[T], mu T, work []mie.Complex[T]) (T, error) {
-	z, _, err := call(op, x, m, mu, work, nil)
-	return z.Re, err
-}
-func countResult[T mie.Float](op int, x T, m mie.Complex[T], a, b []mie.Complex[T]) (int, error) {
-	_, n, err := call(op, x, m, T(0), a, b)
-	return n, err
-}
-func complexCall[T mie.Float](op int, x T, m mie.Complex[T], mu T, work []mie.Complex[T]) (mie.Complex[T], error) {
-	z, _, err := call(op, x, m, mu, work, nil)
-	return z, err
+// operation binds a C entry point to each public argument shape.
+type operation[T mie.Float] int
+
+func (op operation[T]) count(x T) (int, error) {
+	_, n, e := call(int(op), x, mie.Complex[T]{}, T(0), nil, nil)
+	return n, e
 }
 
-// These aliases keep boundary signatures readable; their types are mie.Complex.
-type z64 = mie.Complex[float64]
-type z32 = mie.Complex[float32]
-
-// Terms calls Rust terms; TermsF32 uses float32.
-func Terms(x float64) (int, error)    { return countResult(0, x, z64{}, nil, nil) }
-func TermsF32(x float32) (int, error) { return countResult(0, x, z32{}, nil, nil) }
-
-// WorkLen calls Rust work_len; WorkLenF32 uses float32.
-func WorkLen(x float64) (int, error)    { return countResult(1, x, z64{}, nil, nil) }
-func WorkLenF32(x float32) (int, error) { return countResult(1, x, z32{}, nil, nil) }
-
-// Coefficients calls Rust coefficients; CoefficientsF32 uses float32.
-func Coefficients(x float64, m z64, a, b []z64) (int, error)    { return countResult(2, x, m, a, b) }
-func CoefficientsF32(x float32, m z32, a, b []z32) (int, error) { return countResult(2, x, m, a, b) }
-
-// SizeParameter calls Rust size_parameter; SizeParameterF32 uses float32.
-func SizeParameter(radius, wavelength, nMedium float64) (float64, error) {
-	return realCall(3, radius, mie.ComplexReal(wavelength), nMedium, nil)
-}
-func SizeParameterF32(radius, wavelength, nMedium float32) (float32, error) {
-	return realCall(3, radius, mie.ComplexReal(wavelength), nMedium, nil)
+func (op operation[T]) coefficients(x T, m mie.Complex[T], a, b []mie.Complex[T]) (int, error) {
+	_, n, e := call(int(op), x, m, T(0), a, b)
+	return n, e
 }
 
-// RelativeIndex calls Rust relative_index; RelativeIndexF32 uses float32.
-func RelativeIndex(m z64, nMedium float64) (z64, error)    { return complexCall(4, nMedium, m, 0, nil) }
-func RelativeIndexF32(m z32, nMedium float32) (z32, error) { return complexCall(4, nMedium, m, 0, nil) }
-
-// CrossSection calls Rust cross_section; CrossSectionF32 uses float32.
-func CrossSection(q, radius float64) (float64, error)    { return realCall(5, q, z64{}, radius, nil) }
-func CrossSectionF32(q, radius float32) (float32, error) { return realCall(5, q, z32{}, radius, nil) }
-
-// RayleighQSca calls Rust rayleigh_q_sca; RayleighQScaF32 uses float32.
-func RayleighQSca(x float64, m z64) (float64, error)    { return realCall(6, x, m, 0, nil) }
-func RayleighQScaF32(x float32, m z32) (float32, error) { return realCall(6, x, m, 0, nil) }
-
-// RayleighQAbs calls Rust rayleigh_q_abs; RayleighQAbsF32 uses float32.
-func RayleighQAbs(x float64, m z64) (float64, error)    { return realCall(7, x, m, 0, nil) }
-func RayleighQAbsF32(x float32, m z32) (float32, error) { return realCall(7, x, m, 0, nil) }
-
-// RayleighQExt calls Rust rayleigh_q_ext; RayleighQExtF32 uses float32.
-func RayleighQExt(x float64, m z64) (float64, error)    { return realCall(8, x, m, 0, nil) }
-func RayleighQExtF32(x float32, m z32) (float32, error) { return realCall(8, x, m, 0, nil) }
-
-// QExt calls Rust q_ext; QExtF32 uses float32.
-func QExt(x float64, m z64, work []z64) (float64, error)    { return realCall(9, x, m, 0, work) }
-func QExtF32(x float32, m z32, work []z32) (float32, error) { return realCall(9, x, m, 0, work) }
-
-// QSca calls Rust q_sca; QScaF32 uses float32.
-func QSca(x float64, m z64, work []z64) (float64, error)    { return realCall(10, x, m, 0, work) }
-func QScaF32(x float32, m z32, work []z32) (float32, error) { return realCall(10, x, m, 0, work) }
-
-// QAbs calls Rust q_abs; QAbsF32 uses float32.
-func QAbs(x float64, m z64, work []z64) (float64, error)    { return realCall(11, x, m, 0, work) }
-func QAbsF32(x float32, m z32, work []z32) (float32, error) { return realCall(11, x, m, 0, work) }
-
-// Asymmetry calls Rust asymmetry; AsymmetryF32 uses float32.
-func Asymmetry(x float64, m z64, work []z64) (float64, error)    { return realCall(12, x, m, 0, work) }
-func AsymmetryF32(x float32, m z32, work []z32) (float32, error) { return realCall(12, x, m, 0, work) }
-
-// QPr calls Rust q_pr; QPrF32 uses float32.
-func QPr(x float64, m z64, work []z64) (float64, error)    { return realCall(13, x, m, 0, work) }
-func QPrF32(x float32, m z32, work []z32) (float32, error) { return realCall(13, x, m, 0, work) }
-
-// QBack calls Rust q_back; QBackF32 uses float32.
-func QBack(x float64, m z64, work []z64) (float64, error)    { return realCall(14, x, m, 0, work) }
-func QBackF32(x float32, m z32, work []z32) (float32, error) { return realCall(14, x, m, 0, work) }
-
-// AmplitudeS1 calls Rust amplitude_s1; AmplitudeS1F32 uses float32.
-func AmplitudeS1(x float64, m z64, mu float64, work []z64) (z64, error) {
-	return complexCall(15, x, m, mu, work)
-}
-func AmplitudeS1F32(x float32, m z32, mu float32, work []z32) (z32, error) {
-	return complexCall(15, x, m, mu, work)
+func (op operation[T]) size(radius, wavelength, nMedium T) (T, error) {
+	z, _, e := call(int(op), radius, mie.ComplexReal(wavelength), nMedium, nil, nil)
+	return z.Re, e
 }
 
-// AmplitudeS2 calls Rust amplitude_s2; AmplitudeS2F32 uses float32.
-func AmplitudeS2(x float64, m z64, mu float64, work []z64) (z64, error) {
-	return complexCall(16, x, m, mu, work)
-}
-func AmplitudeS2F32(x float32, m z32, mu float32, work []z32) (z32, error) {
-	return complexCall(16, x, m, mu, work)
+func (op operation[T]) relative(m mie.Complex[T], nMedium T) (mie.Complex[T], error) {
+	z, _, e := call(int(op), nMedium, m, T(0), nil, nil)
+	return z, e
 }
 
-// MuellerS11 calls Rust mueller_s11; MuellerS11F32 uses float32.
-func MuellerS11(x float64, m z64, mu float64, work []z64) (float64, error) {
-	return realCall(17, x, m, mu, work)
-}
-func MuellerS11F32(x float32, m z32, mu float32, work []z32) (float32, error) {
-	return realCall(17, x, m, mu, work)
+func (op operation[T]) cross(q, radius T) (T, error) {
+	z, _, e := call(int(op), q, mie.Complex[T]{}, radius, nil, nil)
+	return z.Re, e
 }
 
-// MuellerS12 calls Rust mueller_s12; MuellerS12F32 uses float32.
-func MuellerS12(x float64, m z64, mu float64, work []z64) (float64, error) {
-	return realCall(18, x, m, mu, work)
-}
-func MuellerS12F32(x float32, m z32, mu float32, work []z32) (float32, error) {
-	return realCall(18, x, m, mu, work)
+func (op operation[T]) rayleigh(x T, m mie.Complex[T]) (T, error) {
+	return op.series(x, m, nil)
 }
 
-// MuellerS33 calls Rust mueller_s33; MuellerS33F32 uses float32.
-func MuellerS33(x float64, m z64, mu float64, work []z64) (float64, error) {
-	return realCall(19, x, m, mu, work)
-}
-func MuellerS33F32(x float32, m z32, mu float32, work []z32) (float32, error) {
-	return realCall(19, x, m, mu, work)
+func (op operation[T]) series(x T, m mie.Complex[T], work []mie.Complex[T]) (T, error) {
+	return op.angular(x, m, T(0), work)
 }
 
-// MuellerS34 calls Rust mueller_s34; MuellerS34F32 uses float32.
-func MuellerS34(x float64, m z64, mu float64, work []z64) (float64, error) {
-	return realCall(20, x, m, mu, work)
-}
-func MuellerS34F32(x float32, m z32, mu float32, work []z32) (float32, error) {
-	return realCall(20, x, m, mu, work)
+func (op operation[T]) angular(x T, m mie.Complex[T], mu T, work []mie.Complex[T]) (T, error) {
+	z, e := op.amplitude(x, m, mu, work)
+	return z.Re, e
 }
 
-// PhaseFunction calls Rust phase_function; PhaseFunctionF32 uses float32.
-func PhaseFunction(x float64, m z64, mu float64, work []z64) (float64, error) {
-	return realCall(21, x, m, mu, work)
-}
-func PhaseFunctionF32(x float32, m z32, mu float32, work []z32) (float32, error) {
-	return realCall(21, x, m, mu, work)
+func (op operation[T]) amplitude(x T, m mie.Complex[T], mu T, work []mie.Complex[T]) (mie.Complex[T], error) {
+	z, _, e := call(int(op), x, m, mu, work, nil)
+	return z, e
 }
 
-// LinearPolarization calls Rust linear_polarization; LinearPolarizationF32 uses float32.
-func LinearPolarization(x float64, m z64, mu float64, work []z64) (float64, error) {
-	return realCall(22, x, m, mu, work)
-}
-func LinearPolarizationF32(x float32, m z32, mu float32, work []z32) (float32, error) {
-	return realCall(22, x, m, mu, work)
-}
+var (
+	// Terms calls the corresponding Rust function with float64 values.
+	Terms = operation[float64](0).count
+	// TermsF32 calls the corresponding Rust function with float32 values.
+	TermsF32 = operation[float32](0).count
+	// WorkLen calls the corresponding Rust function with float64 values.
+	WorkLen = operation[float64](1).count
+	// WorkLenF32 calls the corresponding Rust function with float32 values.
+	WorkLenF32 = operation[float32](1).count
+	// Coefficients calls the corresponding Rust function with float64 values.
+	Coefficients = operation[float64](2).coefficients
+	// CoefficientsF32 calls the corresponding Rust function with float32 values.
+	CoefficientsF32 = operation[float32](2).coefficients
+	// SizeParameter calls the corresponding Rust function with float64 values.
+	SizeParameter = operation[float64](3).size
+	// SizeParameterF32 calls the corresponding Rust function with float32 values.
+	SizeParameterF32 = operation[float32](3).size
+	// RelativeIndex calls the corresponding Rust function with float64 values.
+	RelativeIndex = operation[float64](4).relative
+	// RelativeIndexF32 calls the corresponding Rust function with float32 values.
+	RelativeIndexF32 = operation[float32](4).relative
+	// CrossSection calls the corresponding Rust function with float64 values.
+	CrossSection = operation[float64](5).cross
+	// CrossSectionF32 calls the corresponding Rust function with float32 values.
+	CrossSectionF32 = operation[float32](5).cross
+	// RayleighQSca calls the corresponding Rust function with float64 values.
+	RayleighQSca = operation[float64](6).rayleigh
+	// RayleighQScaF32 calls the corresponding Rust function with float32 values.
+	RayleighQScaF32 = operation[float32](6).rayleigh
+	// RayleighQAbs calls the corresponding Rust function with float64 values.
+	RayleighQAbs = operation[float64](7).rayleigh
+	// RayleighQAbsF32 calls the corresponding Rust function with float32 values.
+	RayleighQAbsF32 = operation[float32](7).rayleigh
+	// RayleighQExt calls the corresponding Rust function with float64 values.
+	RayleighQExt = operation[float64](8).rayleigh
+	// RayleighQExtF32 calls the corresponding Rust function with float32 values.
+	RayleighQExtF32 = operation[float32](8).rayleigh
+	// QExt calls the corresponding Rust function with float64 values.
+	QExt = operation[float64](9).series
+	// QExtF32 calls the corresponding Rust function with float32 values.
+	QExtF32 = operation[float32](9).series
+	// QSca calls the corresponding Rust function with float64 values.
+	QSca = operation[float64](10).series
+	// QScaF32 calls the corresponding Rust function with float32 values.
+	QScaF32 = operation[float32](10).series
+	// QAbs calls the corresponding Rust function with float64 values.
+	QAbs = operation[float64](11).series
+	// QAbsF32 calls the corresponding Rust function with float32 values.
+	QAbsF32 = operation[float32](11).series
+	// Asymmetry calls the corresponding Rust function with float64 values.
+	Asymmetry = operation[float64](12).series
+	// AsymmetryF32 calls the corresponding Rust function with float32 values.
+	AsymmetryF32 = operation[float32](12).series
+	// QPr calls the corresponding Rust function with float64 values.
+	QPr = operation[float64](13).series
+	// QPrF32 calls the corresponding Rust function with float32 values.
+	QPrF32 = operation[float32](13).series
+	// QBack calls the corresponding Rust function with float64 values.
+	QBack = operation[float64](14).series
+	// QBackF32 calls the corresponding Rust function with float32 values.
+	QBackF32 = operation[float32](14).series
+	// AmplitudeS1 calls the corresponding Rust function with float64 values.
+	AmplitudeS1 = operation[float64](15).amplitude
+	// AmplitudeS1F32 calls the corresponding Rust function with float32 values.
+	AmplitudeS1F32 = operation[float32](15).amplitude
+	// AmplitudeS2 calls the corresponding Rust function with float64 values.
+	AmplitudeS2 = operation[float64](16).amplitude
+	// AmplitudeS2F32 calls the corresponding Rust function with float32 values.
+	AmplitudeS2F32 = operation[float32](16).amplitude
+	// MuellerS11 calls the corresponding Rust function with float64 values.
+	MuellerS11 = operation[float64](17).angular
+	// MuellerS11F32 calls the corresponding Rust function with float32 values.
+	MuellerS11F32 = operation[float32](17).angular
+	// MuellerS12 calls the corresponding Rust function with float64 values.
+	MuellerS12 = operation[float64](18).angular
+	// MuellerS12F32 calls the corresponding Rust function with float32 values.
+	MuellerS12F32 = operation[float32](18).angular
+	// MuellerS33 calls the corresponding Rust function with float64 values.
+	MuellerS33 = operation[float64](19).angular
+	// MuellerS33F32 calls the corresponding Rust function with float32 values.
+	MuellerS33F32 = operation[float32](19).angular
+	// MuellerS34 calls the corresponding Rust function with float64 values.
+	MuellerS34 = operation[float64](20).angular
+	// MuellerS34F32 calls the corresponding Rust function with float32 values.
+	MuellerS34F32 = operation[float32](20).angular
+	// PhaseFunction calls the corresponding Rust function with float64 values.
+	PhaseFunction = operation[float64](21).angular
+	// PhaseFunctionF32 calls the corresponding Rust function with float32 values.
+	PhaseFunctionF32 = operation[float32](21).angular
+	// LinearPolarization calls the corresponding Rust function with float64 values.
+	LinearPolarization = operation[float64](22).angular
+	// LinearPolarizationF32 calls the corresponding Rust function with float32 values.
+	LinearPolarizationF32 = operation[float32](22).angular
+)
