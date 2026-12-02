@@ -158,12 +158,12 @@ def test_call_storage(name: str, suffix: str, monkeypatch: pytest.MonkeyPatch) -
     offset = 3 if "mu" in _series.FUNCTIONS[name][0].split() else 2
 
     def counted(*args: object) -> int:
-        details.append(args[-1]._obj)
+        details.append(args[-1])
         return count(*args)
 
     def called(*args: object) -> int:
         calls.append(args)
-        details.append(args[-1]._obj)
+        details.append(args[-1])
         return native(*args)
 
     monkeypatch.setattr(LIB, count_name, counted)
@@ -174,7 +174,7 @@ def test_call_storage(name: str, suffix: str, monkeypatch: pytest.MonkeyPatch) -
         inputs["mu"] = 0.5
     assert function(**inputs) == function(**inputs)
     assert len(calls) == 2
-    assert len({id(detail) for detail in details}) == 4
+    assert len({ct.cast(detail, ct.c_void_p).value for detail in details}) == 4
     buffers = [args[offset] for args in calls]
     if name == "coefficients":
         buffers += [args[offset + 2] for args in calls]
