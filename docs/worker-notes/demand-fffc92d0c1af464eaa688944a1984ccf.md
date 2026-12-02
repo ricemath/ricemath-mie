@@ -7,3 +7,4 @@ Reused eps_of and pow2_at_least instead of NumPy dtype inspection and duplicate 
 Pyright reports zero errors; Ruff, Vulture, and Refurb pass. Removed four named functions with unchanged test coverage; the gate has passed standard tests and is checking no_std.
 Full project gate completed with GATE GREEN, including no_std host and microcontroller builds. Waiting for the independent oracle regeneration to confirm byte-for-byte stability.
 Gate and all four Python post-check tools passed. Oracle regeneration has written the first precision; checking any generated-data differences before final verification.
+Git diff confirms the generated data remains unchanged so far; direct git blob reads are truncated by the runner and cannot establish equality. Regeneration remains active.
