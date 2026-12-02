@@ -79,27 +79,12 @@ def arguments(shape: str, tail: str, t: str) -> str:
     return fields.get(shape, "")
 
 
-def generate(source: str) -> str:
-    """Read the limited Rust interface grammar and emit the complete header."""
+def fixed_exports(source: str) -> list[str]:
+    """Validate export signatures and translate the three fixed functions."""
     lines = source.splitlines()
-    result = [PREAMBLE.rstrip()]
-    for number, line in enumerate(lines, 1):
-        if line.startswith("pub const RM_"):
-            match = re.fullmatch(r"pub const (RM_\w+): (i32|u32) = (\d+);", line)
-            if not match:
-                fail(number)
-            result.append(f"/* {lines[number - 2][4:]} */\n#define {match[1]} {match[3]}")
-    body = source.split("pub struct RmMieErrorDetail {", 1)[1].split("}", 1)[0]
-    result.append("typedef struct rm_mie_error_detail {")
-    for field in body.splitlines():
-        if field.strip().startswith("pub "):
-            arg = field.strip()[4:].rstrip(",")
-            if not re.fullmatch(r"\w+: (i32|u32|u64|f64|\[c_char; (32|128)\])", arg):
-                fail(lines.index(field) + 1)
-            result.append(f"    {declaration(arg)};")
-    result.append("} rm_mie_error_detail;")
+    result: list[str] = []
     exports = list(re.finditer(r'pub (?:unsafe )?extern "C" fn (\S+)\((.*?)\) -> ([^{]+)',
-                               source, re.S))
+                               source, re.DOTALL))
     if len(exports) != source.count("#[unsafe(no_mangle)]"):
         fail(1)
     for export in exports:
@@ -114,9 +99,40 @@ def generate(source: str) -> str:
         doc = lines[number - 3].removeprefix("/// ")
         params = declaration(args) if args else "void"
         result.append(f"/* {doc} */\n{ctype(ret)} {name}({params});".replace("* ", "*"))
-    for call in re.finditer(r"^shape_\w+!\(.*?\);", source, re.M | re.S):
+    return result
+
+
+def detail_struct(source: str) -> list[str]:
+    """Read the detail fields from the Rust repr(C) struct."""
+    lines = source.splitlines()
+    result: list[str] = []
+    body = source.split("pub struct RmMieErrorDetail {", 1)[1].split("}", 1)[0]
+    result.append("typedef struct rm_mie_error_detail {")
+    for field in body.splitlines():
+        if field.strip().startswith("pub "):
+            arg = field.strip()[4:].rstrip(",")
+            if not re.fullmatch(r"\w+: (i32|u32|u64|f64|\[c_char; (32|128)\])", arg):
+                fail(lines.index(field) + 1)
+            result.append(f"    {declaration(arg)};")
+    result.append("} rm_mie_error_detail;")
+    return result
+
+
+def generate(source: str) -> str:
+    """Read the limited Rust interface grammar and emit the complete header."""
+    lines = source.splitlines()
+    result = [PREAMBLE.rstrip()]
+    for number, line in enumerate(lines, 1):
+        if line.startswith("pub const RM_"):
+            match = re.fullmatch(r"pub const (RM_\w+): (i32|u32) = (\d+);", line)
+            if not match:
+                fail(number)
+            result.append(f"/* {lines[number - 2][4:]} */\n#define {match[1]} {match[3]}")
+    result.extend(detail_struct(source))
+    result.extend(fixed_exports(source))
+    for call in re.finditer(r"^shape_\w+!\(.*?\);", source, re.MULTILINE | re.DOTALL):
         match = re.fullmatch(r'(shape_\w+)!\(\s*"([^"]+)",\s*(\w+),\s*(\w+),\s*'
-                             r"[\w:]+(.*?)\);", call[0], re.S)
+                             r"[\w:]+(.*?)\);", call[0], re.DOTALL)
         number = source[:call.start()].count("\n") + 1
         if not match:
             fail(number)
@@ -128,7 +144,7 @@ def generate(source: str) -> str:
             args += ", detail: *mut RmMieErrorDetail"
             params = ", ".join(declaration(arg) for arg in args.split(", "))
             result.append(f"/* {doc} */\nint32_t {name}({params});")
-    return "\n".join(result) + '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return "\n".join(result) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> int:
