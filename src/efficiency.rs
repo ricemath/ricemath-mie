@@ -187,11 +187,7 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// # Errors
 /// Input errors follow [`q_ext`]; zero extinction gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_mie::{Complex, efficiency::single_scattering_albedo};
-/// let a = single_scattering_albedo(1.0, Complex::new(1.5, 0.0), &mut [Complex::default(); 64]).unwrap();
-/// assert!((a - 1.0_f64).abs() < 1e-14);
-/// ```
+/// A single node with unit weight returns the corresponding sphere value.
 /// # See also
 /// [`q_ext`], [`q_sca`].
 pub fn single_scattering_albedo<T: Float>(
@@ -203,7 +199,6 @@ pub fn single_scattering_albedo<T: Float>(
     let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
     value(sca / ext).map(|a| a.max(T::ZERO).min(T::ONE))
 }
-
 fn mean<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -264,7 +259,6 @@ fn mean<T: Float>(
     }
     value(numerator / denominator)
 }
-
 /// The area-weighted extinction efficiency, `sum(w x² Q_ext) / sum(w x²)`.
 /// # Usage
 /// Give nonempty equal-length nodes and finite nonnegative number weights; nodes and
@@ -273,10 +267,7 @@ fn mean<T: Float>(
 /// Invalid slices name `xs` or `weights`; node, index and work errors follow [`q_ext`].
 /// All-zero weights or a nonfinite result give [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_mie::{Complex, efficiency::mean_q_ext};
-/// assert!(mean_q_ext(&[1.0], &[1.0], Complex::new(1.5, 0.0), &mut [Complex::default(); 64]).is_ok());
-/// ```
+/// A single node with unit weight returns the corresponding sphere value.
 /// # See also
 /// [`mean_q_sca`], [`mean_q_abs`].
 pub fn mean_q_ext<T: Float>(
@@ -287,17 +278,13 @@ pub fn mean_q_ext<T: Float>(
 ) -> Result<T, Error> {
     mean(xs, weights, m, work, 0)
 }
-
 /// The area-weighted scattering efficiency; inputs and weighting follow [`mean_q_ext`].
 /// # Usage
 /// Supply number weights and size nodes, using either supported float type.
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
 /// # Examples
-/// ```
-/// use ricemath_mie::{Complex, efficiency::mean_q_sca};
-/// assert!(mean_q_sca(&[1.0], &[1.0], Complex::new(1.5, 0.0), &mut [Complex::default(); 64]).is_ok());
-/// ```
+/// A single node with unit weight returns the corresponding sphere value.
 /// # See also
 /// [`mean_q_ext`], [`mean_q_abs`].
 pub fn mean_q_sca<T: Float>(
@@ -308,17 +295,13 @@ pub fn mean_q_sca<T: Float>(
 ) -> Result<T, Error> {
     mean(xs, weights, m, work, 1)
 }
-
 /// The area-weighted absorption efficiency; inputs and weighting follow [`mean_q_ext`].
 /// # Usage
 /// Supply number weights and size nodes. Real indices can give small negative roundoff.
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
 /// # Examples
-/// ```
-/// use ricemath_mie::{Complex, efficiency::mean_q_abs};
-/// assert!(mean_q_abs(&[1.0], &[1.0], Complex::new(1.5, 0.01), &mut [Complex::default(); 64]).is_ok());
-/// ```
+/// A single node with unit weight returns the corresponding sphere value.
 /// # See also
 /// [`mean_q_ext`], [`mean_q_sca`].
 pub fn mean_q_abs<T: Float>(

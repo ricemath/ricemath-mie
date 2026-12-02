@@ -5,3 +5,4 @@ CodeGraph has no usable symbols; read named source files directly. Added failing
 Implemented four APIs using one coefficient pass per node and normalized weights. Oracle generator running; next fix lint and replay both precisions.
 Library clippy passes. Corrected generator mirror argument and strict Python lint; independent generation continues.
 Investigating route X disagreement before accepting generated data; no reference values are handwritten.
+Route X overflow found in absorbing large nodes. Added scaled adjacent Bessel-J ratio fallback in the new generator; shared oracle files unchanged.
