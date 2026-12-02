@@ -9,3 +9,4 @@ Route X overflow found in absorbing large nodes. Added scaled adjacent Bessel-J 
 Added conservation, albedo, singleton and power-of-two scaling properties for both f32 and f64. Waiting for independently generated reference data.
 Rustdoc check passes; Python generator lint passes. Kept tests compact for the row line budget.
 Scaled route X is implemented. Generator still computes the full 27 lognormal cases per precision at 60 digits; checks remain pending until data exists.
+Extreme metal node also underflows scaled Bessel J; converge its logarithmic derivative downward while keeping independent scipy exterior Bessel functions.
