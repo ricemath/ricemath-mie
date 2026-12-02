@@ -33,7 +33,15 @@ def outcome(row: Row) -> object:
     try:
         return bits(function(*arguments))
     except mie.MieError as error:
-        return type(error), error.code, error.field, error.status, error.position, error.reason
+        return (
+            type(error),
+            error.code,
+            error.field,
+            error.status,
+            error.position,
+            error.kind_name,
+            error.reason,
+        )
 
 
 def test_concurrent_calls_equal_serial_bits() -> None:
@@ -43,7 +51,7 @@ def test_concurrent_calls_equal_serial_bits() -> None:
     rows = [
         row
         for row in rows
-        if row.function != "coefficients" or _from_bits(row.arguments.split(",")[0]) <= 100
+        if not (row.function == "coefficients" and _from_bits(row.arguments.split(",")[0]) > 100)
     ]
     assert {(row.precision, row.function) for row in rows} == {
         (precision, name) for precision in ("f64", "f32") for name in FUNCTIONS
