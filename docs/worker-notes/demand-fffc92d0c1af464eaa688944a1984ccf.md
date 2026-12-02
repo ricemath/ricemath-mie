@@ -7,3 +7,4 @@ Library clippy passes. Corrected generator mirror argument and strict Python lin
 Investigating route X disagreement before accepting generated data; no reference values are handwritten.
 Route X overflow found in absorbing large nodes. Added scaled adjacent Bessel-J ratio fallback in the new generator; shared oracle files unchanged.
 Added conservation, albedo, singleton and power-of-two scaling properties for both f32 and f64. Waiting for independently generated reference data.
+Rustdoc check passes; Python generator lint passes. Kept tests compact for the row line budget.
