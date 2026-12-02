@@ -1,5 +1,6 @@
 //! Cross-function identities for Mie amplitudes, angular quantities, and efficiencies.
 
+use ricemath_mie::Complex;
 use ricemath_mie::amplitude::{amplitude_s1, amplitude_s2};
 use ricemath_mie::asymmetry::asymmetry;
 use ricemath_mie::backscatter::q_back;
@@ -7,7 +8,6 @@ use ricemath_mie::coefficients::work_len;
 use ricemath_mie::efficiency::{mean_q_ext, q_abs, q_ext, q_sca};
 use ricemath_mie::mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
 use ricemath_mie::phase::{linear_polarization, phase_function};
-use ricemath_mie::{Complex, Float};
 
 fn close(got: f64, expected: f64, scale: f64, x: f64, m: Complex<f64>, mu: f64, label: &str) {
     let bound = 64.0 * f64::EPSILON * scale.max(f64::MIN_POSITIVE);
@@ -38,7 +38,7 @@ fn angular_identities_from_amplitudes_and_mueller() {
                 let elements = [
                     (
                         mueller_s11(x, m, mu, &mut work).unwrap(),
-                        (i1 + i2) * 0.5,
+                        f64::midpoint(i1, i2),
                         (i1 + i2).max(i1).max(i2),
                         "S11",
                     ),
@@ -144,10 +144,10 @@ fn efficiency_and_phase_integral_identities() {
             );
 
             let intervals = 4000;
-            let step = 2.0 / intervals as f64;
+            let step = 2.0 / f64::from(intervals);
             let mut weighted = 0.0;
             for j in 0..=intervals {
-                let mu = -1.0 + j as f64 * step;
+                let mu = -1.0 + f64::from(j) * step;
                 let p = phase_function(x, m, mu, &mut work).unwrap();
                 let weight = if j == 0 || j == intervals {
                     1.0
