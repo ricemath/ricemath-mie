@@ -89,3 +89,32 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
     }
     crate::error::value(back.norm_sqr() / (x * x))
 }
+
+/// The lidar ratio `S = C_ext / (dC_sca/dOmega at 180 degrees)`, in steradians.
+///
+/// It evaluates the extinction and backscatter series in one pass. `x` and `m` follow
+/// [`q_back`] input rules, and `work` must contain at least `work_len(x)` elements.
+/// A zero backscatter gives [`Error::NoValue`]. For a small non-absorbing sphere,
+/// the limit is `8 pi / 3`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or `work`, in that order.
+/// Returns [`Error::NoValue`] when backscatter is zero or the result is not finite.
+///
+/// # See also
+///
+/// [`q_back`], [`crate::efficiency::q_ext`].
+pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    let n_max = crate::coefficients::fill_work(x, m, work)?;
+    let (mut s_ext, mut back) = (T::ZERO, Complex::real(T::ZERO));
+    for n in 1..=n_max {
+        let c = T::from_f64((2 * n + 1) as f64);
+        let a = work[n - 1];
+        let b = work[n_max + n - 1];
+        s_ext = s_ext + c * (a.re + b.re);
+        let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+        back = back + (a - b).scale(c * sign);
+    }
+    crate::error::value(T::from_f64(8.0) * T::PI * s_ext / back.norm_sqr())
+}
