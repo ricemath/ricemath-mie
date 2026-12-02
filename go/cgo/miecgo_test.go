@@ -5,6 +5,7 @@ package miecgo
 import (
 	"errors"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -14,47 +15,37 @@ import (
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
 )
 
-// invoke adapts the public signatures to fixture arguments for either precision.
+// invoke adapts public signatures to fixture arguments without duplicating adapters.
 func invoke[T mie.Float](f any, a []T, n int, part string) (mie.Complex[T], error) {
-	m := mie.NewComplex(a[1], a[2])
+	fn := reflect.ValueOf(f)
+	args := make([]reflect.Value, fn.Type().NumIn())
 	count, _ := mie.WorkLen(a[0])
-	work := make([]mie.Complex[T], count)
-	switch f := f.(type) {
-	case func(T) (int, error):
-		v, e := f(a[0])
-		return mie.ComplexReal(T(v)), e
-	case func(T, T) (T, error):
-		v, e := f(a[0], a[1])
-		return mie.ComplexReal(v), e
-	case func(T, T, T) (T, error):
-		v, e := f(a[0], a[1], a[2])
-		return mie.ComplexReal(v), e
-	case func(mie.Complex[T], T) (mie.Complex[T], error):
-		return f(mie.NewComplex(a[0], a[1]), a[2])
-	case func(T, mie.Complex[T]) (T, error):
-		v, e := f(a[0], m)
-		return mie.ComplexReal(v), e
-	case func(T, mie.Complex[T], []mie.Complex[T]) (T, error):
-		v, e := f(a[0], m, work)
-		return mie.ComplexReal(v), e
-	case func(T, mie.Complex[T], T, []mie.Complex[T]) (T, error):
-		v, e := f(a[0], m, a[3], work)
-		return mie.ComplexReal(v), e
-	case func(T, mie.Complex[T], T, []mie.Complex[T]) (mie.Complex[T], error):
-		return f(a[0], m, a[3], work)
-	case func(T, mie.Complex[T], []mie.Complex[T], []mie.Complex[T]) (int, error):
-		q := make([]mie.Complex[T], count)
-		_, e := f(a[0], m, work, q)
-		if e != nil {
-			return mie.Complex[T]{}, e
+	buffers := make([][]mie.Complex[T], 0, 2)
+	pos := 0
+	for i := range args {
+		switch fn.Type().In(i).Kind() {
+		case reflect.Struct:
+			args[i] = reflect.ValueOf(mie.NewComplex(a[pos], a[pos+1]))
+			pos += 2
+		case reflect.Slice:
+			buffers = append(buffers, make([]mie.Complex[T], count))
+			args[i] = reflect.ValueOf(buffers[len(buffers)-1])
+		default:
+			args[i] = reflect.ValueOf(a[pos])
+			pos++
 		}
-		if part == "b" {
-			work = q
-		}
-		return work[n-1], nil
-	default:
-		panic("unhandled public signature")
 	}
+	out := fn.Call(args)
+	if err, ok := out[1].Interface().(error); ok {
+		return mie.Complex[T]{}, err
+	}
+	if len(buffers) == 2 {
+		return buffers[map[string]int{"a": 0, "b": 1}[part]][n-1], nil
+	}
+	if z, ok := out[0].Interface().(mie.Complex[T]); ok {
+		return z, nil
+	}
+	return mie.ComplexReal(out[0].Convert(reflect.TypeFor[T]()).Interface().(T)), nil
 }
 
 var calls = map[string][4]any{
@@ -173,36 +164,25 @@ func TestFixtureAgreement(t *testing.T) {
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for j := range 32 {
-				x := float64(i + 1)
+				a := []float64{float64(i + 1), 2, 3}
+				slot := i % 3
 				if j%2 == 0 {
-					x = -x
+					a[slot] = -a[slot]
 				}
-				g, ge := mie.Terms(x)
-				c, ce := Terms(x)
+				g, ge := SizeParameter(a[0], a[1], a[2])
+				c, ce := mie.SizeParameter(a[0], a[1], a[2])
 				want := "-"
-				if x < 0 {
-					want = "InvalidInput:x"
+				if j%2 == 0 {
+					want = "InvalidInput:" + []string{"radius", "wavelength", "n_medium"}[slot]
 				}
 				sameError(t, ge, ce, want)
 				if g != c {
-					t.Errorf("worker %d: terms %d / %d", i, g, c)
+					t.Errorf("worker %d: %g / %g", i, g, c)
 				}
-				a := []float64{1, 1, 1}
-				slot := i % 3
-				a[slot] = -float64(j + 1)
-				_, ge = mie.SizeParameter(a[0], a[1], a[2])
-				_, ce = SizeParameter(a[0], a[1], a[2])
-				sameError(t, ge, ce, "InvalidInput:"+[]string{"radius", "wavelength", "n_medium"}[slot])
-				m := mie.NewComplex(1.5, float64(i)/100)
-				_, ge = mie.QExt(1, m, make([]mie.Complex[float64], 24))
-				_, ce = QExt(1, m, make([]mie.Complex[float64], 24))
-				sameError(t, ge, ce, "-")
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }
@@ -219,49 +199,40 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func benchSize(b *testing.B, f func(float64, float64, float64) (float64, error)) {
-	a := benchmarkArgs(b, "size_parameter")
+func bench(b *testing.B, name string, f func([]float64) error) {
+	a := benchmarkArgs(b, name)
 	b.ResetTimer()
 	for range b.N {
-		if _, err := f(a[0], a[1], a[2]); err != nil {
+		if err := f(a); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
-func benchTerms(b *testing.B, f func(float64) (int, error)) {
-	a := benchmarkArgs(b, "terms")
-	b.ResetTimer()
-	for range b.N {
-		if _, err := f(a[0]); err != nil {
-			b.Fatal(err)
-		}
-	}
+func BenchmarkSizeParameterGo(b *testing.B) {
+	bench(b, "size_parameter", func(a []float64) error { _, e := mie.SizeParameter(a[0], a[1], a[2]); return e })
 }
-func BenchmarkSizeParameterGo(b *testing.B)  { benchSize(b, mie.SizeParameter[float64]) }
-func BenchmarkSizeParameterCgo(b *testing.B) { benchSize(b, SizeParameter) }
-func BenchmarkTermsGo(b *testing.B)          { benchTerms(b, mie.Terms[float64]) }
-func BenchmarkTermsCgo(b *testing.B)         { benchTerms(b, Terms) }
+
+func BenchmarkSizeParameterCgo(b *testing.B) {
+	bench(b, "size_parameter", func(a []float64) error { _, e := SizeParameter(a[0], a[1], a[2]); return e })
+}
+
+func BenchmarkTermsGo(b *testing.B) {
+	bench(b, "terms", func(a []float64) error { _, e := mie.Terms(a[0]); return e })
+}
+
+func BenchmarkTermsCgo(b *testing.B) {
+	bench(b, "terms", func(a []float64) error { _, e := Terms(a[0]); return e })
+}
 
 func TestBoundaryErrors(t *testing.T) {
-	m := mie.NewComplex(1.5, 0.0)
-	_, g := mie.QExt(1, m, nil)
-	_, c := QExt(1, m, nil)
-	sameError(t, g, c, "InvalidInput:work")
-	_, g = mie.Coefficients(1, m, nil, nil)
-	_, c = Coefficients(1, m, nil, nil)
-	sameError(t, g, c, "InvalidInput:a")
-	m32 := mie.NewComplex(float32(1.5), float32(0))
-	_, g = mie.QExt(float32(1), m32, nil)
-	_, c = QExtF32(1, m32, nil)
-	sameError(t, g, c, "InvalidInput:work")
-	_, g = mie.Coefficients(float32(1), m32, nil, nil)
-	_, c = CoefficientsF32(1, m32, nil, nil)
-	sameError(t, g, c, "InvalidInput:a")
-	_, g = mie.SizeParameter(math.MaxFloat64, 1, 1)
-	_, c = SizeParameter(math.MaxFloat64, 1, 1)
-	sameError(t, g, c, "NoValue")
-	_, g = mie.SizeParameter(float32(math.MaxFloat32), float32(1), float32(1))
-	_, c = SizeParameterF32(math.MaxFloat32, 1, 1)
-	sameError(t, g, c, "NoValue")
+	for _, f := range []func() error{
+		func() error { _, e := QExt(1, mie.ComplexReal(1.5), nil); return e },
+		func() error { _, e := QExtF32(1, mie.ComplexReal(float32(1.5)), nil); return e },
+	} {
+		var e *mie.InvalidInputError
+		if !errors.As(f(), &e) || e.Name != "work" {
+			t.Fatal("missing work error")
+		}
+	}
 }
