@@ -1,7 +1,7 @@
 package mie
 
 // Asymmetry returns the dimensionless mean cosine g = 2 G/s_sca, with s_sca = sum (2n+1)(|a_n|^2+|b_n|^2).
-// G sums n(n+2)/(n+1) Re(a_n conj(a_(n+1))+b_n conj(b_(n+1))) and (2n+1)/(n(n+1)) Re(a_n conj(b_n)). Errors: InvalidInputError (x, m, short work); NoValueError (zero scattering or nonfinite).
+// G sums n(n+2)/(n+1) Re(a_n conj(a_(n+1))+b_n conj(b_(n+1))) and (2n+1)/(n(n+1)) Re(a_n conj(b_n)). Errors: InvalidInputError (x, m, work shorter than WorkLen(x)); NoValueError (zero scattering or nonfinite).
 func Asymmetry[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	_, sca, g, err := asymmetrySums(x, m, work)
 	if err != nil {
@@ -10,7 +10,7 @@ func Asymmetry[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	return scalarValue(2 * g / sca)
 }
 
-// QPr returns dimensionless radiation pressure efficiency 2 (s_ext-2 G)/x^2 = q_ext-g q_sca, with G as in Asymmetry and s_ext = sum (2n+1) Re(a_n+b_n). Errors: InvalidInputError (x, m, short work); NoValueError (nonfinite).
+// QPr returns dimensionless radiation pressure efficiency 2 (s_ext-2 G)/x^2 = q_ext-g q_sca, with G as in Asymmetry and s_ext = sum (2n+1) Re(a_n+b_n). Errors: InvalidInputError (x, m, work shorter than WorkLen(x)); NoValueError (nonfinite).
 func QPr[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	ext, _, g, err := asymmetrySums(x, m, work)
 	if err != nil {
