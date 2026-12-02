@@ -1,8 +1,6 @@
 package mie
 
-import (
-	"testing"
-)
+import "testing"
 
 func TestCoefficientsReplay(t *testing.T) {
 	replayCoefficients[float64](t, 1542)
@@ -11,13 +9,10 @@ func TestCoefficientsReplay(t *testing.T) {
 
 func replayCoefficients[T Float](t *testing.T, count int) {
 	t.Helper()
-	for _, tc := range []struct {
-		name string
-		call func(T) (int, error)
-	}{{"terms", Terms[T]}, {"work_len", WorkLen[T]}} {
-		r := replay(t, tc.name, func(a []T, _ int, _ string) (Complex[T], error) { n, e := tc.call(a[0]); return ComplexReal(T(n)), e })
+	for name, call := range map[string]func(T) (int, error){"terms": Terms[T], "work_len": WorkLen[T]} {
+		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) { n, e := call(a[0]); return ComplexReal(T(n)), e })
 		if r.Rows != 20 || r.ErrorRows != 6 {
-			t.Fatalf("%s: %+v", tc.name, r)
+			t.Fatalf("%s: %+v", name, r)
 		}
 	}
 	r := replay(t, "coefficients", coefficient[T])
@@ -27,9 +22,9 @@ func replayCoefficients[T Float](t *testing.T, count int) {
 }
 
 func coefficient[T Float](a []T, n int, part string) (Complex[T], error) {
-	size, _ := Terms(a[0])
-	p, q := make([]Complex[T], size), make([]Complex[T], size)
-	_, err := Coefficients(a[0], m(a), p, q)
+	w := work(a[0])
+	size, err := fillWork(a[0], m(a), w)
+	p, q := w[:size], w[size:]
 	if err != nil {
 		return Complex[T]{}, err
 	}

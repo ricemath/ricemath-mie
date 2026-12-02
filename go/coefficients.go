@@ -7,9 +7,8 @@ func nMax[T Float](x T) int {
 	return int(math.Floor(v + float64(8*math.Cbrt(v)) + 3))
 }
 
-// Terms returns floor(x + 8 cbrt(x) + 3), evaluated in float64, for the
-// dimensionless size parameter x. InvalidInputError names x unless finite
-// and in [2^-20, 1e4]. The result is a dimensionless series term count.
+// Terms returns floor(x + 8 cbrt(x) + 3) in float64 for dimensionless x.
+// InvalidInputError names x unless finite and in [2^-20, 1e4].
 func Terms[T Float](x T) (int, error) {
 	if err := checkX(x); err != nil {
 		return 0, err
@@ -24,8 +23,8 @@ func WorkLen[T Float](x T) (int, error) {
 	return 2 * n, e
 }
 
-// Coefficients writes dimensionless a_n and b_n for a sphere with dimensionless
-// size x and relative index m. For D=psi′(mx)/psi(mx), xi=psi-i chi, and u=n/x,
+// Coefficients writes dimensionless a_n, b_n for dimensionless x, m.
+// For D=psi′(mx)/psi(mx), xi=psi-i chi, and u=n/x,
 // a=((D/m+u)psi-psi_prev)/((D/m+u)xi-xi_prev); b replaces D/m with m D.
 // InvalidInputError checks x, m, a, b in that order; each slice needs Terms(x)
 // elements. Returns the count and leaves elements after it unchanged.
@@ -34,8 +33,7 @@ func Coefficients[T Float](x T, m Complex[T], a, b []Complex[T]) (int, error) {
 	if e != nil {
 		return 0, e
 	}
-	_ = fill(x, m, a[:n], b[:n], false)
-	return n, nil
+	return n, fill(x, m, a[:n], b[:n], false)
 }
 
 func coefficientInputs[T Float](x T, m Complex[T], first, second string, a, b int) (int, error) {
@@ -56,33 +54,29 @@ func coefficientInputs[T Float](x T, m Complex[T], first, second string, a, b in
 }
 
 func fillWork[T Float](x T, m Complex[T], work []Complex[T]) (int, error) {
-	if e := checkX(x); e != nil {
+	n, e := coefficientInputs(x, m, "work", "work", len(work)/2, len(work)/2)
+	if e != nil {
 		return 0, e
 	}
-	if e := checkM(m); e != nil {
-		return 0, e
-	}
-	n := nMax(x)
-	if e := checkLen("work", len(work), 2*n); e != nil {
-		return 0, e
-	}
-	_ = fill(x, m, work[:n], work[n:2*n], false)
-	return n, nil
+	return n, fill(x, m, work[:n], work[n:2*n], false)
 }
 
-// InternalCoefficients writes dimensionless internal field coefficients for
-// dimensionless x and m: c=i m/[psi(mx)(xi′-m D xi)] and
-// d=i m/[psi(mx)(m xi′-D xi)], with D=psi′(mx)/psi(mx), xi=psi-i chi.
+// InternalCoefficients writes dimensionless c=i m/[psi(mx)(xi′-m D xi)],
+// d=i m/[psi(mx)(m xi′-D xi)] for dimensionless x, m; D=psi′(mx)/psi(mx), xi=psi-i chi.
 // InvalidInputError checks x, m, c, d in order; slices need Terms(x) elements.
-// NoValueError means an intermediate or result is nonfinite (including sin(mx)
-// overflow). Scratch values may remain on that error; extra elements never change.
+// NoValueError means a nonfinite intermediate or result; scratch may remain.
+// Extra elements never change.
 func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, error) {
 	n, e := coefficientInputs(x, m, "c", "d", len(c), len(d))
 	if e == nil {
 		e = fill(x, m, c[:n], d[:n], true)
 	}
-	return n, e
+	if e != nil {
+		return 0, e
+	}
+	return n, nil
 }
+
 func finiteComplex[T Float](v Complex[T]) error {
 	if !v.IsFinite() {
 		return &NoValueError{Reason: "the result is not a finite value of the type"}
@@ -132,6 +126,7 @@ func fill[T Float](x T, m Complex[T], a, b []Complex[T], internal bool) error {
 	}
 	return nil
 }
+
 func internalStep[T Float](m, dn, pm, xi, dx Complex[T], c, d *Complex[T]) error {
 	dc, dd := pm.Mul(dx.Sub(m.Mul(dn).Mul(xi))), pm.Mul(m.Mul(dx).Sub(dn.Mul(xi)))
 	for _, v := range []Complex[T]{pm, xi, dc, dd} {
