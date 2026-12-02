@@ -12,3 +12,4 @@ Full gate passed Rust workspace tests, no_std tests, validation-report compariso
 WebAssembly replay passed 16075 fixture rows with equal bits, types and examples passed, Python lint passed. Gate is finishing Python tests before Go lint/race/cross-build checks.
 Gate reached Go lint after all earlier checks passed, including 86 Python tests. Staticcheck failed writing its default read-only cache; rerunning the unchanged gate with writable temporary cache environment variables.
 Gate rerun with temporary staticcheck and lint caches passed earlier checks again; no implementation changes since the rounding review. Waiting for the remaining gate stages.
+Temporary cache paths resolved the gate environment failure. Go staticcheck/lint passed with zero issues; full Go race suite passed in 7.752 seconds. Cross-builds are the final remaining gate stage.
