@@ -50,9 +50,7 @@ fn replay<T: Float>(data: &str) {
 #[test]
 fn generated_f64() {
     replay::<f64>(include_str!("data/size_distribution.tsv"));
-}
-#[test]
-fn generated_f32() {
+
     replay::<f32>(include_str!("data/size_distribution_f32.tsv"));
 }
 fn bits<T: Float>(y: Result<T, Error>) -> u64 {
