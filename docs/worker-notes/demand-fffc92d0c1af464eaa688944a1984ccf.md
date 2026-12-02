@@ -11,3 +11,4 @@ Git diff confirms the generated data remains unchanged so far; direct git blob r
 - 2026-12-02T02:18:27Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-fffc92d0c1af464eaa688944a1984ccf.md, spec/size_distribution.yaml, src/efficiency.rs, tests/data/size_distribution.tsv, tests/data/size_distribution_f32.tsv, tests/size_distribution.rs, tools/oracle/gen_size_distribution.py.
 Independent 60-digit oracle regeneration is still running; full gate and Python lint checks are green. No further code change is needed.
 The independent generator completed successfully at 60 digits for both precisions. Running the final gate against regenerated files, then recording completion.
+Completed: removed four helper functions, reused existing oracle helpers, and resolved all reported Python findings. Regeneration succeeded; focused tests and the final full gate passed with GATE GREEN; Pyright, Ruff, Vulture, and Refurb are clean.
