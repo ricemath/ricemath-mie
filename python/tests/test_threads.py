@@ -1,10 +1,11 @@
 """Exercise caller-owned storage while ctypes releases the Python lock."""
 
-from concurrent.futures import Future, ThreadPoolExecutor
 import struct
+from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Barrier
 from time import perf_counter
 
+import pytest
 import ricemath_mie as mie
 from ricemath_mie._errors import check
 from ricemath_mie._native import ERROR_DETAIL, LIB
@@ -73,26 +74,20 @@ def test_code_decoded_after_another_threads_error() -> None:
         return code
 
     def decode_after_different_error(first: Future[int]) -> None:
-        try:
+        with pytest.raises(mie.InvalidInputError) as different:
             mie.size_parameter(1.0, -1.0, 1.0)
-        except mie.InvalidInputError as error:
-            assert error.position == 1
-            assert error.field == "wavelength"
-        else:
-            raise AssertionError("expected invalid wavelength")
+        assert different.value.position == 1
+        assert different.value.field == "wavelength"
         barrier.wait(timeout=5)
         code = first.result(timeout=5)
-        try:
+        with pytest.raises(mie.MieError) as saved:
             check(code, ERROR_DETAIL())
-        except mie.MieError as error:
-            assert type(error) is mie.MieError
-            assert error.code == code
-            assert error.status == 3
-            assert error.position == 2
-            assert error.kind_name == "null_pointer"
-            assert error.field == ""
-        else:
-            raise AssertionError("expected saved null-pointer error")
+        assert type(saved.value) is mie.MieError
+        assert saved.value.code == code
+        assert saved.value.status == 3
+        assert saved.value.position == 2
+        assert saved.value.kind_name == "null_pointer"
+        assert saved.value.field == ""
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(fail_without_detail)
