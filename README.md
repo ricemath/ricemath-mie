@@ -136,6 +136,12 @@ It also builds without `std` and is not published; see [docs/c-api.md](docs/c-ap
 The WebAssembly module `wasm/` provides f64 and f32 functions through the JavaScript wrapper `wasm/js/`.
 The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for builds and a Node example.
 
+## Python
+
+The package `ricemath_mie` in `python/` binds the C library with ctypes (standard library only).
+Every C numerical function has f64 and f32 bindings, replayed bit for bit against the fixtures.
+The package is not published; see [docs/python.md](docs/python.md).
+
 ## Licence
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
