@@ -50,7 +50,7 @@ func replayMore[T Float](t *testing.T, file string, count int, functions map[str
 	r := report{}
 	for _, row := range rows {
 		r.Rows++
-		a := []T{T(num(row[1])), T(num(row[2])), T(num(row[3]))}
+		a := []T{T(num(row[1])), T(num(row[2])), T(opt(row[3]))}
 		f, ok := functions[row[0]]
 		if !ok {
 			t.Fatalf("unknown fixture function %s", row[0])
@@ -155,7 +155,7 @@ func physicalErrors[T Float](t *testing.T) {
 		_, err := RelativeIndex(re(T(1)), bad)
 		checkObservable(t, errorMatches(err, "InvalidInput:n_medium"), bad, err)
 	}
-	big, tiny := T(fromF64[T](math.MaxFloat64)), T(fromF64[T](1e-320))
+	big, tiny := fromF64[T](math.MaxFloat64), fromF64[T](1e-320)
 	if is32[T]() {
 		big = fromF64[T](math.MaxFloat32)
 		tiny = fromF64[T](1e-40)
