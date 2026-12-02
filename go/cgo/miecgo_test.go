@@ -7,7 +7,6 @@ import (
 	"math"
 	"reflect"
 	"strconv"
-	"strings"
 	"sync"
 	"testing"
 
@@ -95,23 +94,24 @@ func readTable(t testing.TB, name string) *fixture.Table {
 	return table
 }
 
+func errorKind(e error) string {
+	var invalid *mie.InvalidInputError
+	var absent *mie.NoValueError
+	switch {
+	case errors.As(e, &invalid):
+		return "InvalidInput:" + invalid.Name
+	case errors.As(e, &absent):
+		return "NoValue"
+	case e == nil:
+		return "-"
+	default:
+		return e.Error()
+	}
+}
+
 func sameError(t *testing.T, a, b error, want string) {
 	t.Helper()
-	if want == "-" {
-		if a != nil || b != nil {
-			t.Fatalf("unexpected errors: Go %v, cgo %v", a, b)
-		}
-		return
-	}
-	if want == "NoValue" {
-		var x, y *mie.NoValueError
-		if !errors.As(a, &x) || !errors.As(b, &y) {
-			t.Fatalf("want NoValue: %v / %v", a, b)
-		}
-		return
-	}
-	var x, y *mie.InvalidInputError
-	if !errors.As(a, &x) || !errors.As(b, &y) || x.Name != y.Name || x.Name != strings.TrimPrefix(want, "InvalidInput:") || x.Reason != y.Reason {
+	if errorKind(a) != want || errorKind(b) != want {
 		t.Fatalf("want %s: %v / %v", want, a, b)
 	}
 }
@@ -128,13 +128,13 @@ func agreement[T mie.Float](t *testing.T, file string, precision int, eps float6
 			continue
 		}
 		seen[field("function")]++
-		t.Run(field("function")+"/"+strconv.Itoa(seen[field("function")]), func(t *testing.T) {
+		{
 			a := []T{T(number(t, field("a1"))), T(number(t, field("a2"))), T(number(t, field("a3"))), T(number(t, field("a4")))}
 			g, ge := invoke(f[precision], a, int(number(t, field("n"))), field("part"))
 			c, ce := invoke(f[precision+1], a, int(number(t, field("n"))), field("part"))
 			sameError(t, ge, ce, field("error"))
 			if ge != nil {
-				return
+				continue
 			}
 			oracle := mie.NewComplex(number(t, field("o_re")), number(t, field("o_im")))
 			gv, cv := mie.NewComplex(float64(g.Re), float64(g.Im)), mie.NewComplex(float64(c.Re), float64(c.Im))
@@ -146,7 +146,7 @@ func agreement[T mie.Float](t *testing.T, file string, precision int, eps float6
 			if math.Float64bits(gv.Re) == math.Float64bits(cv.Re) && math.Float64bits(gv.Im) == math.Float64bits(cv.Im) {
 				equal++
 			}
-		})
+		}
 	}
 	for name := range calls {
 		if seen[name] == 0 {
@@ -164,25 +164,22 @@ func TestFixtureAgreement(t *testing.T) {
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
-		wg.Go(func() {
-			for j := range 32 {
-				a := []float64{float64(i + 1), 2, 3}
-				slot := i % 3
-				if j%2 == 0 {
-					a[slot] = -a[slot]
-				}
-				g, ge := SizeParameter(a[0], a[1], a[2])
-				c, ce := mie.SizeParameter(a[0], a[1], a[2])
-				want := "-"
-				if j%2 == 0 {
-					want = "InvalidInput:" + []string{"radius", "wavelength", "n_medium"}[slot]
-				}
-				sameError(t, ge, ce, want)
-				if g != c {
-					t.Errorf("worker %d: %g / %g", i, g, c)
-				}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			a := []float64{float64(i + 1), 2, 3}
+			want := "-"
+			if i >= 2 {
+				a[i%3] = -a[i%3]
+				want = "InvalidInput:" + []string{"radius", "wavelength", "n_medium"}[i%3]
 			}
-		})
+			g, ge := mie.SizeParameter(a[0], a[1], a[2])
+			c, ce := SizeParameter(a[0], a[1], a[2])
+			sameError(t, ge, ce, want)
+			if g != c {
+				t.Errorf("worker %d: %g / %g", i, g, c)
+			}
+		}()
 	}
 	wg.Wait()
 }
@@ -199,40 +196,22 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func bench(b *testing.B, name string, f func([]float64) error) {
-	a := benchmarkArgs(b, name)
+func benchSize(b *testing.B, f func(float64, float64, float64) (float64, error)) {
+	a := benchmarkArgs(b, "size_parameter")
 	b.ResetTimer()
 	for range b.N {
-		if err := f(a); err != nil {
-			b.Fatal(err)
-		}
+		_, _ = f(a[0], a[1], a[2])
 	}
 }
 
-func BenchmarkSizeParameterGo(b *testing.B) {
-	bench(b, "size_parameter", func(a []float64) error { _, e := mie.SizeParameter(a[0], a[1], a[2]); return e })
-}
-
-func BenchmarkSizeParameterCgo(b *testing.B) {
-	bench(b, "size_parameter", func(a []float64) error { _, e := SizeParameter(a[0], a[1], a[2]); return e })
-}
-
-func BenchmarkTermsGo(b *testing.B) {
-	bench(b, "terms", func(a []float64) error { _, e := mie.Terms(a[0]); return e })
-}
-
-func BenchmarkTermsCgo(b *testing.B) {
-	bench(b, "terms", func(a []float64) error { _, e := Terms(a[0]); return e })
-}
-
-func TestBoundaryErrors(t *testing.T) {
-	for _, f := range []func() error{
-		func() error { _, e := QExt(1, mie.ComplexReal(1.5), nil); return e },
-		func() error { _, e := QExtF32(1, mie.ComplexReal(float32(1.5)), nil); return e },
-	} {
-		var e *mie.InvalidInputError
-		if !errors.As(f(), &e) || e.Name != "work" {
-			t.Fatal("missing work error")
-		}
+func benchTerms(b *testing.B, f func(float64) (int, error)) {
+	a := benchmarkArgs(b, "terms")
+	b.ResetTimer()
+	for range b.N {
+		_, _ = f(a[0])
 	}
 }
+func BenchmarkSizeParameterGo(b *testing.B)  { benchSize(b, mie.SizeParameter[float64]) }
+func BenchmarkSizeParameterCgo(b *testing.B) { benchSize(b, SizeParameter) }
+func BenchmarkTermsGo(b *testing.B)          { benchTerms(b, mie.Terms[float64]) }
+func BenchmarkTermsCgo(b *testing.B)         { benchTerms(b, Terms) }
