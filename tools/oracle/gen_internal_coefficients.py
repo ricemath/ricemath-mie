@@ -87,10 +87,10 @@ def cross(x: float, m: complex, n: int) -> tuple[complex, complex]:
 def generate(dtype: type, date: str) -> None:
     """Write value rows and ordered input errors for one float type."""
     eps = np.finfo(dtype).eps
-    lines = [f"# generator: gen_internal_coefficients.py 1.0; python {sys.version.split()[0]}; "
+    lines = [(f"# generator: gen_internal_coefficients.py 1.0; python {sys.version.split()[0]}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
              f"date {date}; precision 60 digits; bound |y-o| <= k eps scale; "
-             "scale=max(|o|,1); k=max(64,next_power_of_two(4*mirror_error/(eps*scale)))",
+             "scale=max(|o|,1); k=max(64,next_power_of_two(4*mirror_error/(eps*scale)))"),
              "# function x mr mi n error c_re c_im d_re d_im xc_re xc_im xd_re xd_im k scale"]
     for seed in [1e-3, 0.01, 0.1, 0.5, 1.0, 3.0, 10.0, 100.0]:
         x = float(dtype(seed))
@@ -110,8 +110,9 @@ def generate(dtype: type, date: str) -> None:
                 assert max(abs(a - b) for a, b in zip(o, v, strict=True)) <= 1e-6 * scale
                 ratio = max(abs(a - b) for a, b in zip(o, values[n - 1], strict=True))
                 k = max(64, 2 ** math.ceil(math.log2(max(1, 4 * ratio / (eps * scale)))))
-                fields = [part for y in (*o, *v) for part in (y.real, y.imag)]
-                lines.append("\t".join([*args, str(n), "-", *map(repr, fields), str(k), repr(scale)]))
+                fields = [part for y in (*o, *v) for part in (float(y.real), float(y.imag))]
+                row = [*args, str(n), "-", *map(repr, fields), str(k), repr(scale)]
+                lines.append("\t".join(row))
     for x, re, im, error in [("nan", "-1", "0", "x"), ("0", "1", "0", "x"),
                              ("1", "-1", "0", "m"), ("1", "0", "0", "m"),
                              ("1", "1", "0", "c"), ("1", "1", "0", "d"),
