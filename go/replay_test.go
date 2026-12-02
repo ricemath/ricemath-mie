@@ -37,11 +37,13 @@ func opt(field string) float64 {
 	}
 	return v
 }
+
 func (r *report) check(ok bool, format string, a ...any) {
 	if !ok {
 		r.failures = append(r.failures, fmt.Sprintf(format, a...))
 	}
 }
+
 func errorMatches(err error, want string) bool {
 	var input *InvalidInputError
 	return (errors.As(err, &input) && input.Name == strings.TrimPrefix(want, "InvalidInput:")) || (want == "NoValue" && errors.Is(err, ErrNoValue))
@@ -164,7 +166,6 @@ func TestReplayRejectsMutationsAndMissingRows(t *testing.T) {
 			t.Fatal(capture.messages)
 		}
 	}
-
 }
 
 func replayValue[T Float](field func(string) string, y Complex[T], at string, r *report) {
@@ -196,6 +197,7 @@ func internalValues[T Float](row []string, c, d []Complex[T], r *report) {
 		r.XRows++
 	}
 }
+
 func (r *report) value(got, oracle Complex[float64], unit, bound float64, at string) {
 	diff := got.Sub(oracle).Abs()
 	if unit > 0 {
