@@ -252,8 +252,12 @@ fn boundary_check<O: Bits>(
         .map_or_else(|| detail(false), |e| fault_of(e, names).detail());
     if let Some(k) = case.null {
         expected = detail(false);
-        expected.code = 3 + 256 * i32::try_from(k + 1).unwrap();
-        for (slot, byte) in expected.field.iter_mut().zip(names[k].bytes()) {
+        expected.code = i32::try_from(k + 1).map_or(-1, |v| 3 + 256 * v);
+        for (slot, byte) in expected
+            .field
+            .iter_mut()
+            .zip(names.get(k).copied().unwrap_or_default().bytes())
+        {
             *slot = core::ffi::c_char::from_ne_bytes([byte]);
         }
         for (slot, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
@@ -266,7 +270,7 @@ fn boundary_check<O: Bits>(
         let code = call(&mut out, if with_detail { &raw mut d } else { null_mut() });
         assert_eq!(code, expected.code, "{names:?} {:?}", case.args);
         if code == 0 {
-            assert_eq!(out.bits(), result.as_ref().unwrap().bits());
+            assert_eq!(Some(out.bits()), result.as_ref().ok().map(Bits::bits));
         } else {
             assert_eq!(out.bits(), marker.bits());
         }

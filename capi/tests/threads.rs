@@ -1,5 +1,4 @@
 //! Concurrent fixture replay with caller-owned buffers and error details.
-use core::ptr::null_mut;
 use ricemath_mie::Complex;
 use ricemath_mie_capi::{self as c, RmMieErrorDetail};
 
@@ -18,8 +17,8 @@ fn dirty_detail() -> RmMieErrorDetail {
 }
 macro_rules! threaded {
     ($test:ident, $t:ty, $file:literal, $q:ident, $g:ident, $s:ident, $p:ident, $coeff:ident) => {
-        #[test]
-        fn $test() {
+        mod $test {
+            use super::*;
             type T = $t;
             type Row = (String, [T; 4], bool);
             fn compute((name, a, short): &Row) -> (i32, Vec<u64>, RmMieErrorDetail) {
@@ -38,7 +37,6 @@ macro_rules! threaded {
                 // SAFETY: every call owns disjoint aligned buffers, outputs and detail of the declared sizes.
                 let code = unsafe {
                     match name.as_str() {
-                        "q_ext" => c::$q(a[0], m, wp, len, &raw mut scalar, dp),
                         "asymmetry" => c::$g(a[0], m, wp, len, &raw mut scalar, dp),
                         "amplitude_s1" => c::$s(a[0], m, a[3], wp, len, &raw mut complex, dp),
                         "phase_function" => c::$p(a[0], m, a[3], wp, len, &raw mut scalar, dp),
@@ -52,7 +50,7 @@ macro_rules! threaded {
                             &raw mut count,
                             dp,
                         ),
-                        _ => c::$q(a[0], m, wp, len, &raw mut scalar, null_mut()),
+                        _ => c::$q(a[0], m, wp, len, &raw mut scalar, dp),
                     }
                 };
                 let mut bits = vec![
@@ -69,77 +67,82 @@ macro_rules! threaded {
                 bits.extend([d.expected_value.to_bits(), d.found_value.to_bits()]);
                 (code, bits, d)
             }
-            let started = std::time::Instant::now();
-            let mut lines = include_str!(concat!("../../tests/fixtures/", $file))
-                .lines()
-                .filter(|l| !l.starts_with('#'));
-            let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-            let col = |name| columns.iter().position(|c| *c == name).unwrap();
-            let mut rows = Vec::new();
-            for line in lines {
-                let row: Vec<_> = line.split('\t').collect();
-                let name = row[col("function")];
-                if !matches!(
-                    name,
-                    "q_ext" | "asymmetry" | "amplitude_s1" | "phase_function" | "coefficients"
-                ) {
-                    continue;
-                }
-                let args = ["a1", "a2", "a3", "a4"].map(|key| {
-                    let text = row[col(key)];
-                    if text == "-" {
-                        0.0
-                    } else {
-                        text.parse::<T>().unwrap()
+            fn rows() -> Vec<Row> {
+                let mut lines = include_str!(concat!("../../tests/fixtures/", $file))
+                    .lines()
+                    .filter(|l| !l.starts_with('#'));
+                let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+                let col = |name| columns.iter().position(|c| *c == name).unwrap();
+                let mut rows = Vec::new();
+                for line in lines {
+                    let row: Vec<_> = line.split('\t').collect();
+                    let name = row[col("function")];
+                    if !matches!(
+                        name,
+                        "q_ext" | "asymmetry" | "amplitude_s1" | "phase_function" | "coefficients"
+                    ) {
+                        continue;
                     }
-                });
-                if args[0] <= 100.0 {
-                    rows.push((name.to_owned(), args, false));
-                }
-            }
-            for name in [
-                "q_ext",
-                "asymmetry",
-                "amplitude_s1",
-                "phase_function",
-                "coefficients",
-            ] {
-                rows.push((name.to_owned(), [0.0, 1.5, 0.01, 0.25], false));
-                rows.push((name.to_owned(), [2.0, -1.0, 0.0, 0.25], false));
-                if name != "coefficients" {
-                    rows.push((name.to_owned(), [2.0, 1.5, 0.01, 0.25], true));
-                }
-            }
-            let baseline: Vec<_> = rows.iter().map(compute).collect();
-            assert!(baseline.iter().any(|r| r.0 == 0));
-            for code in [257, 513, 769, 1025] {
-                assert!(baseline.iter().any(|r| r.0 == code));
-            }
-            std::thread::scope(|scope| {
-                for start in 0..4 {
-                    let rows = &rows;
-                    let baseline = &baseline;
-                    scope.spawn(move || {
-                        for round in 0..3 {
-                            for offset in 0..rows.len() {
-                                let k = (start + offset) % rows.len();
-                                assert_eq!(
-                                    compute(&rows[k]),
-                                    baseline[k],
-                                    "thread {start} round {round} row {k}"
-                                );
-                            }
+                    let args = ["a1", "a2", "a3", "a4"].map(|key| {
+                        let text = row[col(key)];
+                        if text == "-" {
+                            0.0
+                        } else {
+                            text.parse::<T>().unwrap()
                         }
                     });
+                    if args[0] <= 100.0 {
+                        rows.push((name.to_owned(), args, false));
+                    }
                 }
-            });
-            println!(
-                "{}: {} rows, {} concurrent calls, {:?}",
-                stringify!($test),
-                rows.len(),
-                rows.len() * 12,
-                started.elapsed()
-            );
+                for name in [
+                    "q_ext",
+                    "asymmetry",
+                    "amplitude_s1",
+                    "phase_function",
+                    "coefficients",
+                ] {
+                    rows.push((name.to_owned(), [0.0, 1.5, 0.01, 0.25], false));
+                    rows.push((name.to_owned(), [2.0, -1.0, 0.0, 0.25], false));
+                    if name != "coefficients" {
+                        rows.push((name.to_owned(), [2.0, 1.5, 0.01, 0.25], true));
+                    }
+                }
+                rows
+            }
+            #[test]
+            fn independent_buffers() {
+                let rows = rows();
+                let baseline: Vec<_> = rows.iter().map(compute).collect();
+                assert!(baseline.iter().any(|r| r.0 == 0));
+                for code in [257, 513, 769, 1025] {
+                    assert!(baseline.iter().any(|r| r.0 == code));
+                }
+                std::thread::scope(|scope| {
+                    for start in 0..4 {
+                        let rows = &rows;
+                        let baseline = &baseline;
+                        scope.spawn(move || {
+                            for round in 0..3 {
+                                for offset in 0..rows.len() {
+                                    let k = (start + offset) % rows.len();
+                                    assert_eq!(
+                                        compute(&rows[k]),
+                                        baseline[k],
+                                        "thread {start} round {round} row {k}"
+                                    );
+                                }
+                            }
+                        });
+                    }
+                });
+                println!(
+                    "{}: {} rows, {} concurrent calls",
+                    stringify!($test),
+                    rows.len(),
+                    rows.len() * 12
+                );
+            }
         }
     };
 }
