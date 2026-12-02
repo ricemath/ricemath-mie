@@ -3,8 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-static unsigned checks;
-static int failed;
+static unsigned checks; static int failed;
 static void check(int pass, const char *name) {
     ++checks;
     if (!pass) { printf("FAIL: %s\n", name); failed = 1; }
@@ -22,18 +21,16 @@ static void suite##S(void) { \
     CHECK(rm_mie_work_len##S((T)2, &n, NULL) == 0 && n == 30); \
     CHECK(rm_mie_terms##S((T)2, &terms, NULL) == 0 && terms == 15); \
     CHECK(rm_mie_rayleigh_q_sca##S((T)0.01, one, &out, NULL) == 0 && out == (T)0); \
-    CHECK(rm_mie_size_parameter##S((T)1, (T)(2 * acos(-1.0)), (T)1, &out, NULL) == 0); \
-    CHECK(fabs((double)out - 1) <= EPS); \
-    CHECK(rm_mie_cross_section##S((T)2, (T)1, &out, NULL) == 0); \
-    CHECK(fabs((double)out / (2 * acos(-1.0)) - 1) <= EPS); \
+    CHECK(rm_mie_size_parameter##S((T)1, (T)(2 * acos(-1.0)), (T)1, &out, NULL) == 0 && fabs((double)out - 1) <= EPS); \
+    CHECK(rm_mie_cross_section##S((T)2, (T)1, &out, NULL) == 0 && \
+          fabs((double)out / (2 * acos(-1.0)) - 1) <= EPS); \
     CHECK(rm_mie_q_abs##S((T)2, real, work, n, &out, NULL) == 0); \
     CHECK(fabs((double)out) <= 10 * EPS); \
     CHECK(rm_mie_q_ext##S((T)2, real, work, n, &ext, NULL) == 0); \
     CHECK(rm_mie_q_sca##S((T)2, real, work, n, &sca, NULL) == 0); \
     CHECK(fabs((double)ext / (double)sca - 1) <= 10 * EPS); \
     CHECK(rm_mie_terms##S((T)0.5, &terms, NULL) == 0); \
-    CHECK(rm_mie_coefficients##S((T)0.5, coeff, a, 4096, b, 4096, &count, NULL) == 0); \
-    CHECK(count == terms); \
+    CHECK(rm_mie_coefficients##S((T)0.5, coeff, a, 4096, b, 4096, &count, NULL) == 0 && count == terms); \
     CHECK(fabs((double)a[0].re - ((double)a[0].re * (double)a[0].re + \
           (double)a[0].im * (double)a[0].im)) <= EPS * 0.01); \
     CHECK(rm_mie_relative_index##S(m, (T)1, &z, NULL) == 0 && isfinite(z.re) && isfinite(z.im)); \
