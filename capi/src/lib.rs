@@ -276,6 +276,41 @@ macro_rules! shape_m_float {
         export!($doc, $n, Complex<$t>, 2, (m: Complex<$t>, $f: $t), &["m", stringify!($f), "out"], $core(m, $f));
     };
 }
+macro_rules! shape_work {
+    ($doc:literal, $n:ident, $n32:ident, $core:path, $o:ident $(, $mu:ident)?; $k:expr) => {
+        both!(shape_work, $doc, $n, $n32, $core, $o $(, $mu)?; $k);
+    };
+    (@type scalar, $t:ty) => { $t };
+    (@type complex, $t:ty) => { Complex<$t> };
+    (@one $doc:literal, $n:ident, $t:ty, $core:path, $o:ident $(, $mu:ident)?; $k:expr) => {
+        #[doc = $doc]
+        /// `work` needs at least `rm_mie_work_len(x)` complex elements.
+        ///
+        /// # Safety
+        /// `work` must be null or aligned and valid for `work_len` writable elements.
+        /// `out` must be null or aligned and valid for one write, disjoint from `work`.
+        /// `detail` is null or aligned and valid for one struct write, disjoint from
+        /// all other arguments. Each concurrent call uses its own buffers and detail.
+        /// Outputs are written only on code 0; overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $n(
+            x: $t, m: Complex<$t>, $($mu: $t,)? work: *mut Complex<$t>, work_len: usize,
+            out: *mut shape_work!(@type $o, $t), detail: *mut RmMieErrorDetail,
+        ) -> i32 {
+            let result = run(|| {
+                null_check!(work => $k, out => $k + 2);
+                // SAFETY: work is non-null; the caller guarantees work_len writable elements.
+                let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+                let names = ["x", "m", $(stringify!($mu),)? "work", "work_len", "out"];
+                let value = $core(x, m, $($mu,)? work).map_err(|e| fault_of(&e, &names))?;
+                // SAFETY: out is non-null; the caller guarantees one disjoint writable element.
+                unsafe { out.write(value) };
+                Ok(())
+            });
+            finish(result, detail)
+        }
+    };
+}
 macro_rules! shape_coefficients {
     ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_coefficients, $doc, $n, $n32, $core); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
@@ -336,6 +371,35 @@ shape_x_m!("Rayleigh absorption efficiency.", rm_mie_rayleigh_q_abs, rm_mie_rayl
 #[rustfmt::skip]
 shape_x_m!("Rayleigh extinction efficiency.", rm_mie_rayleigh_q_ext, rm_mie_rayleigh_q_ext_f32, ricemath_mie::rayleigh::rayleigh_q_ext);
 
+#[rustfmt::skip]
+shape_work!("Extinction efficiency.", rm_mie_q_ext, rm_mie_q_ext_f32, ricemath_mie::efficiency::q_ext, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Scattering efficiency.", rm_mie_q_sca, rm_mie_q_sca_f32, ricemath_mie::efficiency::q_sca, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Absorption efficiency.", rm_mie_q_abs, rm_mie_q_abs_f32, ricemath_mie::efficiency::q_abs, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Mean scattering cosine.", rm_mie_asymmetry, rm_mie_asymmetry_f32, ricemath_mie::asymmetry::asymmetry, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Radiation pressure efficiency.", rm_mie_q_pr, rm_mie_q_pr_f32, ricemath_mie::asymmetry::q_pr, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Backscattering efficiency.", rm_mie_q_back, rm_mie_q_back_f32, ricemath_mie::backscatter::q_back, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Perpendicular complex scattering amplitude at cosine `mu`.", rm_mie_amplitude_s1, rm_mie_amplitude_s1_f32, ricemath_mie::amplitude::amplitude_s1, complex, mu; 3);
+#[rustfmt::skip]
+shape_work!("Parallel complex scattering amplitude at cosine `mu`.", rm_mie_amplitude_s2, rm_mie_amplitude_s2_f32, ricemath_mie::amplitude::amplitude_s2, complex, mu; 3);
+#[rustfmt::skip]
+shape_work!("Mueller intensity element `S11` at cosine `mu`.", rm_mie_mueller_s11, rm_mie_mueller_s11_f32, ricemath_mie::mueller::mueller_s11, scalar, mu; 3);
+#[rustfmt::skip]
+shape_work!("Mueller element `S12` at cosine `mu`.", rm_mie_mueller_s12, rm_mie_mueller_s12_f32, ricemath_mie::mueller::mueller_s12, scalar, mu; 3);
+#[rustfmt::skip]
+shape_work!("Mueller element `S33` at cosine `mu`.", rm_mie_mueller_s33, rm_mie_mueller_s33_f32, ricemath_mie::mueller::mueller_s33, scalar, mu; 3);
+#[rustfmt::skip]
+shape_work!("Mueller element `S34` at cosine `mu`.", rm_mie_mueller_s34, rm_mie_mueller_s34_f32, ricemath_mie::mueller::mueller_s34, scalar, mu; 3);
+#[rustfmt::skip]
+shape_work!("Phase function at cosine `mu`, with integral 1 over the sphere.", rm_mie_phase_function, rm_mie_phase_function_f32, ricemath_mie::phase::phase_function, scalar, mu; 3);
+#[rustfmt::skip]
+shape_work!("Degree of linear polarization, positive perpendicular to the scattering plane.", rm_mie_linear_polarization, rm_mie_linear_polarization_f32, ricemath_mie::phase::linear_polarization, scalar, mu; 3);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -348,7 +412,7 @@ mod tests {
             mod $mod {
                 use super::*;
                 type T = $t;
-                
+
                 #[test]
                 fn scalar_series_match_core_and_errors() {
                     $(series_suite!(@check $f, core_mie::$module::$core::<T>, 9.0, |v: T| v.to_bits(), 2);)+
