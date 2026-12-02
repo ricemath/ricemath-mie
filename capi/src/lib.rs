@@ -550,18 +550,13 @@ mod tests {
             // SAFETY: the pointers are static C strings.
             assert_eq!(unsafe { CStr::from_ptr(name(code)) }.to_str().unwrap(), *n);
         }
-        // SAFETY: the pointers are static C strings.
-        unsafe {
-            assert_eq!(
-                CStr::from_ptr(name(1281)).to_str().unwrap(),
-                "invalid_input"
-            );
-            assert_eq!(CStr::from_ptr(name(99)).to_str().unwrap(), "unknown");
-            assert_eq!(
-                CStr::from_ptr(rm_mie_version()).to_str().unwrap(),
-                ricemath_mie::VERSION
-            );
-        }
+        let text = |p: *const c_char| {
+            // SAFETY: the pointers are static C strings.
+            unsafe { CStr::from_ptr(p) }.to_str().unwrap()
+        };
+        assert_eq!(text(name(1281)), "invalid_input");
+        assert_eq!(text(name(99)), "unknown");
+        assert_eq!(text(rm_mie_version()), ricemath_mie::VERSION);
         assert_eq!(rm_mie_error_kind(1281), 1);
     }
 
