@@ -14,3 +14,10 @@ version = "0.1.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-mie-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-mie",
+]
