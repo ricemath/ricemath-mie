@@ -8,7 +8,7 @@ The module allocates its argument, result and work lists; each thread has one in
 |---|---|---|
 | 1 | Crate wasm/: call exports for all 23 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -129,3 +129,19 @@ const mie = await load(bytes);
 const q = mie.f64.qExt(2, { re: 1.5, im: 0 });
 console.log(mie.version, q);
 ```
+
+## Tests and proof of equal bits
+
+After the C library checks, `tools/gate.sh` builds the release wasm module and runs
+`wasm/tests/check-types.mjs`, `wasm/examples/fixture_results.rs`, and `wasm/tests/replay.mjs`.
+The step skips with an explicit message when Node or `wasm32-unknown-unknown` is absent.
+The native example checks every dispatcher result against a direct core call, including full error
+details and the fixture error field. Oracle columns remain the responsibility of the core tests.
+Each tab-separated line contains `R`, precision, function, file:line, comma-separated argument bits,
+coefficient selection (`n:a` or `n:b`, otherwise `-`), code, result bits, and detail field (`-` if empty).
+All bits use 16 hex digits of f64 slots; coefficient results contain the term count and selected re/im.
+Errors have `-` results. The final line is `END 16075` (8230 f64 and 7845 f32 rows).
+The replay checks empty module imports, every result bit or error code/field, all 23 function names,
+and 20 wrapper checks. The type check compares source exports, declarations, and runtime members.
+Success prints `types check: 3 exports, 8 declarations, 53 members match` and
+`wasm replay: 16075 fixture rows with equal bits (f64 8230, f32 7845), 20 wrapper checks`.
