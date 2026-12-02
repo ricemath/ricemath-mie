@@ -1,11 +1,23 @@
 """Mie scattering helpers over the standard-library ctypes C interface."""
 
-from . import _basic
+from . import _basic, _series
 from ._errors import InvalidInputError, MieError, NoValueError
 from ._native import LIB, LibraryNotFoundError
 
-__all__ = [name + suffix for name in _basic.FUNCTIONS for suffix in ("", "_f32")]
-globals().update({name: getattr(_basic, name) for name in __all__})
+__all__ = [
+    name + suffix
+    for module in (_basic, _series)
+    for name in module.FUNCTIONS
+    for suffix in ("", "_f32")
+]
+globals().update(
+    {
+        name + suffix: getattr(module, name + suffix)
+        for module in (_basic, _series)
+        for name in module.FUNCTIONS
+        for suffix in ("", "_f32")
+    }
+)
 __all__ += [
     "InvalidInputError",
     "LibraryNotFoundError",
