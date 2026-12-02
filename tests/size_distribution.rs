@@ -1,5 +1,9 @@
 //! Independent size-distribution oracle rows and conservation properties.
-use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency::*};
+use ricemath_mie::{
+    Complex, Error, Float,
+    coefficients::work_len,
+    efficiency::{mean_q_abs, mean_q_ext, mean_q_sca, q_ext, single_scattering_albedo},
+};
 fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     let parse = |s: &str| T::from_f64(s.parse().unwrap());
     let list = |s: &str| s.split_terminator(',').map(parse).collect::<Vec<T>>();
