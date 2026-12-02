@@ -191,12 +191,8 @@ error = invalid input x: must be finite and between 2^-20 and 1e4
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`. First build with
-`cargo build --release -p ricemath-mie-capi`. The package provides Rust results through the C library:
-23 numerical functions, in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
-Choose pure Go for simple builds and short calls; choose cgo for Rust results with a native toolchain.
-One run with the first good fixture arguments,
-`go test -run '^$' -bench . -benchtime 100ms ./cgo/` from `go/`, Intel(R) Xeon(R) CPU @ 2.80GHz:
+Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`; first run `cargo build --release -p ricemath-mie-capi`. It gives Rust results through the C library for 23 numerical functions in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
+Choose pure Go for simple builds and short calls; choose cgo for Rust results with a native toolchain. One run from `go/`, first good fixture arguments, `go test -run '^$' -bench . -benchtime 100ms ./cgo/`, Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | Go ns/op | cgo ns/op |
 |---|---:|---:|
