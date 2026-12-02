@@ -48,7 +48,7 @@ func RayleighQExt[T Float](x T, m Complex[T]) (T, error) {
 	}
 	sca := fromF64[T](8.0/3.0) * (x * x) * (x * x) * k.NormSqr()
 	absorption := T(4) * x * k.Im
-	return scalarValue(sca + absorption)
+	return scalarValue(T(sca) + T(absorption))
 }
 
 // RayleighQBack returns 4*x^4*|K|^2, K = (m^2-1)/(m^2+2), dimensionless.
@@ -79,5 +79,5 @@ func RayleighQExtSecondOrder[T Float](x T, m Complex[T]) (T, error) {
 	correction := ComplexReal(T(1)).Add(numerator.Div(denominator).Scale((x * x) / T(15)))
 	leading := k.Mul(correction).Im * (T(4) * x)
 	scattering := k.Mul(k).Re * (fromF64[T](8.0/3.0) * (x * x) * (x * x))
-	return scalarValue(leading + scattering)
+	return scalarValue(T(leading) + T(scattering))
 }

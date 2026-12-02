@@ -1,6 +1,7 @@
 package mie
 
 import (
+	"io"
 	"math"
 	"os"
 	"regexp"
@@ -165,7 +166,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	rust := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, file := range []string{"amplitude", "asymmetry", "backscatter", "coefficients", "efficiency", "mueller", "phase", "physical", "rayleigh"} {
-		content := string(must(root.ReadFile(file + ".rs")))
+		source := must(root.Open(file + ".rs"))
+		content := string(must(io.ReadAll(source)))
+		if err := source.Close(); err != nil {
+			t.Fatal(err)
+		}
 		content = strings.Split(content, "#[cfg(test)]")[0]
 		for _, match := range declaration.FindAllStringSubmatch(content, -1) {
 			name := match[1]
