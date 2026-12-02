@@ -1,4 +1,165 @@
+//! Plain C ABI for WebAssembly: one instance per thread, with module-allocated lists.
+//! A panic is a trap. Argument and result slots always contain f64 values, including f32 calls.
+use core::ffi::{CStr, c_char};
+use std::cell::RefCell;
+use ricemath_mie::{self as mie, Complex, Float};
+use ricemath_mie_capi::{RmMieErrorDetail, fault_of};
+
+/// Numbered functions, in fixture PLAN order.
+pub const FUNCTION_NAMES: [&CStr; 23] = [
+    c"amplitude_s1", c"amplitude_s2", c"asymmetry", c"coefficients", c"cross_section",
+    c"linear_polarization", c"mueller_s11", c"mueller_s12", c"mueller_s33", c"mueller_s34",
+    c"phase_function", c"q_abs", c"q_back", c"q_ext", c"q_pr", c"q_sca", c"rayleigh_q_abs",
+    c"rayleigh_q_ext", c"rayleigh_q_sca", c"relative_index", c"size_parameter", c"terms", c"work_len",
+];
+/// Unknown function number or wrong argument count.
+pub const RM_MIE_WASM_BAD_CALL: i32 = 100;
+/// Call validation or a core function's C-compatible detail.
+#[derive(Debug)]
+pub enum Fault {
+    /// Invalid call shape.
+    BadCall(&'static str),
+    /// Error from a core function.
+    Core(RmMieErrorDetail),
+}
+const EMPTY_DETAIL: RmMieErrorDetail = RmMieErrorDetail {
+    code: 0, set: 0, expected: 0, found: 0, index: 0,
+    expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+};
+fn count(value: usize) -> Result<f64, Fault> {
+    u32::try_from(value).map(f64::from).map_err(|_| Fault::BadCall("count exceeds u32"))
+}
+fn pair<T: Float>(v: Complex<T>) -> [f64; 2] { [v.re.to_f64(), v.im.to_f64()] }
+
+/// Calls a numbered core function; replaces `out` with its flattened result.
+/// # Errors
+/// Returns `BadCall` for unknown numbers or wrong counts, or the core's C error detail.
+#[rustfmt::skip]
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    macro_rules! scalar { ($e:expr, $names:expr) => { out.push($e.map_err(|e| Fault::Core(fault_of(&e, $names).detail()))?.to_f64()) }; }
+    macro_rules! complex { ($e:expr, $names:expr) => { out.extend(pair($e.map_err(|e| Fault::Core(fault_of(&e, $names).detail()))?)) }; }
+    macro_rules! series {
+        ($f:path, $x:expr, $r:expr, $i:expr, $emit:ident $(, $mu:expr)?) => {{
+            let x = T::from_f64(*$x);
+            let m = Complex::new(T::from_f64(*$r), T::from_f64(*$i));
+            let mut work = vec![Complex::default(); mie::coefficients::work_len(x).unwrap_or(0)];
+            $emit!($f(x, m, $(T::from_f64(*$mu),)? &mut work), &["x", "m", $( { let _ = $mu; "mu" },)? "work", "work_len", "out"]);
+        }};
+    }
+    match (function, args) {
+        (0, [x,r,i,mu]) => series!(mie::amplitude::amplitude_s1, x,r,i,complex,mu),
+        (1, [x,r,i,mu]) => series!(mie::amplitude::amplitude_s2, x,r,i,complex,mu),
+        (2, [x,r,i]) => series!(mie::asymmetry::asymmetry, x,r,i,scalar),
+        (3, [x,r,i]) => {
+            let x = T::from_f64(*x);
+            let n = mie::coefficients::terms(x).unwrap_or(0);
+            let (mut a, mut b) = (vec![Complex::default(); n], vec![Complex::default(); n]);
+            let n = mie::coefficients::coefficients(x, Complex::new(T::from_f64(*r), T::from_f64(*i)), &mut a, &mut b)
+                .map_err(|e| Fault::Core(fault_of(&e, &["x", "m", "a", "a_len", "b", "b_len", "out"]).detail()))?;
+            out.push(count(n)?);
+            out.extend(a.into_iter().chain(b).flat_map(pair));
+        }
+        (4, [q,r]) => scalar!(mie::physical::cross_section(T::from_f64(*q), T::from_f64(*r)), &["q", "radius", "out"]),
+        (5, [x,r,i,mu]) => series!(mie::phase::linear_polarization, x,r,i,scalar,mu),
+        (6, [x,r,i,mu]) => series!(mie::mueller::mueller_s11, x,r,i,scalar,mu),
+        (7, [x,r,i,mu]) => series!(mie::mueller::mueller_s12, x,r,i,scalar,mu),
+        (8, [x,r,i,mu]) => series!(mie::mueller::mueller_s33, x,r,i,scalar,mu),
+        (9, [x,r,i,mu]) => series!(mie::mueller::mueller_s34, x,r,i,scalar,mu),
+        (10, [x,r,i,mu]) => series!(mie::phase::phase_function, x,r,i,scalar,mu),
+        (11, [x,r,i]) => series!(mie::efficiency::q_abs, x,r,i,scalar),
+        (12, [x,r,i]) => series!(mie::backscatter::q_back, x,r,i,scalar),
+        (13, [x,r,i]) => series!(mie::efficiency::q_ext, x,r,i,scalar),
+        (14, [x,r,i]) => series!(mie::asymmetry::q_pr, x,r,i,scalar),
+        (15, [x,r,i]) => series!(mie::efficiency::q_sca, x,r,i,scalar),
+        (16..=18, [x,r,i]) => {
+            let f = match function { 16 => mie::rayleigh::rayleigh_q_abs, 17 => mie::rayleigh::rayleigh_q_ext, _ => mie::rayleigh::rayleigh_q_sca };
+            scalar!(f(T::from_f64(*x), Complex::new(T::from_f64(*r), T::from_f64(*i))), &["x", "m", "out"]);
+        }
+        (19, [r,i,n]) => complex!(mie::physical::relative_index(Complex::new(T::from_f64(*r), T::from_f64(*i)), T::from_f64(*n)), &["m", "n_medium", "out"]),
+        (20, [r,w,n]) => scalar!(mie::physical::size_parameter(T::from_f64(*r), T::from_f64(*w), T::from_f64(*n)), &["radius", "wavelength", "n_medium", "out"]),
+        (21|22, [x]) => {
+            let f = if function == 21 { mie::coefficients::terms } else { mie::coefficients::work_len };
+            out.push(count(f(T::from_f64(*x)).map_err(|e| Fault::Core(fault_of(&e, &["x", "out"]).detail()))?)?);
+        }
+        (0..=22, _) => return Err(Fault::BadCall("wrong argument count")),
+        _ => return Err(Fault::BadCall("unknown function number")),
+    }
+    Ok(())
+}
+#[derive(Debug)]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: RmMieErrorDetail }
+std::thread_local! {
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: EMPTY_DETAIL }) };
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.args.clear();
+        s.args.resize(count as usize, 0.0);
+        s.args.as_mut_ptr()
+    })
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        let State { args, out, detail } = &mut *s;
+        *detail = match call::<T>(function, args, out) {
+            Ok(()) => EMPTY_DETAIL,
+            Err(Fault::Core(d)) => d,
+            Err(Fault::BadCall(text)) => {
+                let mut d = EMPTY_DETAIL;
+                d.code = RM_MIE_WASM_BAD_CALL;
+                for (slot, byte) in d.reason.iter_mut().take(127).zip(text.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
+                d
+            }
+        };
+        if detail.code != 0 { out.clear(); }
+        detail.code
+    })
+}
+fn address<T>(ptr: *const T) -> u32 {
+    // Wasm32 addresses fit exactly; native tests never dereference these ABI addresses.
+    u32::try_from(ptr as usize).unwrap_or(0)
+}
+fn kind_name(code: i32) -> *const c_char {
+    if code == RM_MIE_WASM_BAD_CALL { c"bad_call".as_ptr() } else { ricemath_mie_capi::rm_mie_error_kind_name(code) }
+}
+/// Allocates and zeroes `count` f64 argument slots; returns their address.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_args(count: u32) -> u32 { address(args_ptr(count)) }
+/// Calls a numbered function using f64 arithmetic.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+/// Calls a numbered function using f32 arithmetic and f64 input/output slots.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+/// Address of the result slots, valid until the next call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) }
+/// Number of f64 result slots.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) }
+/// Address of the last call's 208-byte error detail.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_detail_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().detail)) }
+/// Number of numbered functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_function_count() -> u32 { 23 }
+/// Address of a terminated function name, or zero for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_function_name(function: u32) -> u32 {
+    FUNCTION_NAMES.get(function as usize).map_or(0, |name| address(name.as_ptr()))
+}
+/// Address of a terminated error-kind name.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_kind_name(code: i32) -> u32 { address(kind_name(code)) }
+/// Address of the terminated core version string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_version() -> u32 { address(ricemath_mie_capi::rm_mie_version()) }
+
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     fn check<T: Float>() {
