@@ -1,3 +1,4 @@
 Repair attempt: reduce Go Mueller and phase additions to the enforced 400-line budget.
 Preserve public behavior and fixture replay coverage; consolidate repeated tests where useful.
 Run focused Go tests and the declared project gate; leave changes for launcher commit.
+Found 423 Go lines; reuse existing checkObservable assertions to remove duplication without losing coverage.
