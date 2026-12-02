@@ -36,7 +36,7 @@ func replayPhysical[T Float](t *testing.T) {
 	if is32[T]() {
 		file = "physical_more_f32.tsv"
 	}
-	replayMore(t, file, 79, functions, true)
+	replayMore(t, file, 80, functions, true)
 }
 
 // replayMore uses the shared fixture reader; headerless physical tables include Columns as data.
