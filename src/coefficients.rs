@@ -224,7 +224,11 @@ pub fn internal_coefficients<T: Float>(
         let nt = T::from_f64(n as f64);
         if n >= 2 {
             let k = T::from_f64((2 * n - 1) as f64) / x;
-            let p2 = if n <= n_up { k * p1 - p0 } else { p1 / (d[n - 1].re + nt / x) };
+            let p2 = if n <= n_up {
+                k * p1 - p0
+            } else {
+                p1 / (d[n - 1].re + nt / x)
+            };
             (p0, p1) = (p1, p2);
             (h0, h1) = (h1, k * h1 - h0);
         } else if n_up < 1 {
