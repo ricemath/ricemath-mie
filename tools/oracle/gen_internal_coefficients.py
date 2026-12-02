@@ -1,24 +1,26 @@
 """Generate internal-field references from Bessel definitions and a numpy mirror."""
 
 import argparse
+import importlib
 import math
 import runpy
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import mpmath as mp
-import numpy as np
-import scipy
-from scipy.special import spherical_jn, spherical_yn
+# Oracle dependencies are required at generation time, not by the offline gate.
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
+special = importlib.import_module("scipy.special")
 
 M = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("mirror.py"))))
 
 
-def mirror(dtype: type, x: float, m: complex) -> list[tuple[complex, complex]]:
+def mirror(dtype: type, x: float, index: complex) -> list[tuple[complex, complex]]:
     """Evaluate the recurrence in numpy scalars, independently of Rust."""
     T = dtype
-    x, m = T(x), (T(m.real), T(m.imag))
+    x, m = T(x), (T(index.real), T(index.imag))
     z = M.cscale(m, x)
     nm, up = M.n_max(float(x)), math.floor(x)
     dz, dr = {}, {}
@@ -51,8 +53,8 @@ def mirror(dtype: type, x: float, m: complex) -> list[tuple[complex, complex]]:
         dx = M.csub((p0, -h0), M.cscale(xi, nt / x))
         dc = M.cmul(pm, M.csub(dx, M.cmul(M.cmul(m, dn), xi)))
         dd = M.cmul(pm, M.csub(M.cmul(m, dx), M.cmul(dn, xi)))
-        pair = [M.cdiv((-m[1], m[0]), den) for den in (dc, dd)]
-        result.append(tuple(complex(*y) for y in pair))
+        result.append((complex(*M.cdiv((-m[1], m[0]), dc)),
+                       complex(*M.cdiv((-m[1], m[0]), dd))))
     return result
 
 
@@ -68,20 +70,19 @@ def oracle(x: float, m: complex, n: int) -> tuple[complex, complex]:
             + 1j * mp.bessely(order + mp.mpf("0.5"), x))
     xi = outgoing(n)
     dx = outgoing(n - 1) - n * xi / x
-    return tuple(complex(1j * m / den) for den in (p * dx - m * dp * xi,
-                                                               m * p * dx - dp * xi))
+    return complex(1j * m / (p * dx - m * dp * xi)), complex(1j * m / (m * p * dx - dp * xi))
 
 
 def cross(x: float, m: complex, n: int) -> tuple[complex, complex]:
     """Use scipy spherical Bessel values and derivatives (route X)."""
     z = m * x
-    p = z * spherical_jn(n, z)
-    dp = spherical_jn(n, z) + z * spherical_jn(n, z, derivative=True)
-    xi = x * (spherical_jn(n, x) + 1j * spherical_yn(n, x))
-    dx = (spherical_jn(n, x) + 1j * spherical_yn(n, x)
-          + x * (spherical_jn(n, x, derivative=True)
-                 + 1j * spherical_yn(n, x, derivative=True)))
-    return tuple(1j * m / den for den in (p * dx - m * dp * xi, m * p * dx - dp * xi))
+    jn, yn = special.spherical_jn, special.spherical_yn
+    p = z * jn(n, z)
+    dp = jn(n, z) + z * jn(n, z, derivative=True)
+    xi = x * (jn(n, x) + 1j * yn(n, x))
+    dx = (jn(n, x) + 1j * yn(n, x)
+          + x * (jn(n, x, derivative=True) + 1j * yn(n, x, derivative=True)))
+    return complex(1j * m / (p * dx - m * dp * xi)), complex(1j * m / (m * p * dx - dp * xi))
 
 
 def generate(dtype: type, date: str) -> None:
@@ -92,10 +93,10 @@ def generate(dtype: type, date: str) -> None:
              f"date {date}; precision 60 digits; bound |y-o| <= k eps scale; "
              "scale=max(|c|,|d|,1e-300); k=max(64,next_power_of_two(4*mirror_error/(eps*scale)))"),
              "# function x mr mi n error c_re c_im d_re d_im xc_re xc_im xd_re xd_im k scale"]
-    for seed in [1e-3, 0.01, 0.1, 0.5, 1.0, 3.0, 10.0, 100.0]:
+    for seed in (1e-3, 0.01, 0.1, 0.5, 1.0, 3.0, 10.0, 100.0):
         x = float(dtype(seed))
-        for index in [1.01, 1.33, 1.5 + 0.01j, 2 + 1j, 4, 0.75, 0.2 + 3j]:
-            m = complex(float(dtype(complex(index).real)), float(dtype(complex(index).imag)))
+        for index in (1.01, 1.33, 1.5 + 0.01j, 2 + 1j, 4, 0.75, 0.2 + 3j):
+            m = complex(float(dtype(index.real)), float(dtype(index.imag)))
             args = ["internal_coefficients", repr(x), repr(m.real), repr(m.imag)]
             with np.errstate(all="ignore"):
                 values = mirror(dtype, x, m)
@@ -113,10 +114,10 @@ def generate(dtype: type, date: str) -> None:
                 fields = [part for y in (*o, *v) for part in (float(y.real), float(y.imag))]
                 row = [*args, str(n), "-", *map(repr, fields), str(k), repr(scale)]
                 lines.append("\t".join(row))
-    for x, re, im, error in [("nan", "-1", "0", "x"), ("0", "1", "0", "x"),
+    for x, re, im, error in (("nan", "-1", "0", "x"), ("0", "1", "0", "x"),
                              ("1", "-1", "0", "m"), ("1", "0", "0", "m"),
                              ("1", "1", "0", "c"), ("1", "1", "0", "d"),
-                             ("100", "1", "100", "NoValue")]:
+                             ("100", "1", "100", "NoValue")):
         lines.append("\t".join(["internal_coefficients", x, re, im, "1", error, *(["0"] * 10)]))
     suffix = "_f32" if dtype is np.float32 else ""
     Path(f"tests/data/internal_coefficients{suffix}.tsv").write_text(
@@ -128,9 +129,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
-    for dtype in (np.float64, np.float32):
-        generate(dtype, date)
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            generate(dtype, date)
 
 
 if __name__ == "__main__":
