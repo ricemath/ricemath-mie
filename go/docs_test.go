@@ -2,9 +2,6 @@ package mie
 
 import (
 	"fmt"
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"io"
 	"os"
 	"path/filepath"
@@ -32,21 +29,6 @@ func docsRead(t *testing.T, path string) string {
 	return string(data)
 }
 
-func docsFunctions(t *testing.T, source string) []*ast.FuncDecl {
-	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var functions []*ast.FuncDecl
-	for _, declaration := range file.Decls {
-		if f, ok := declaration.(*ast.FuncDecl); ok {
-			functions = append(functions, f)
-		}
-	}
-	return functions
-}
-
 func docsUnindent(text string) string {
 	lines := strings.Split(strings.Trim(text, "\n"), "\n")
 	for i, line := range lines {
@@ -60,15 +42,16 @@ func docsExampleOutput(t *testing.T, source, document string) {
 	var output []string
 	marked := 0
 	blocks := regexp.MustCompile("(?s)```go\n(.*?)\n```").FindAllStringSubmatch(document, -1)
-	for _, f := range docsFunctions(t, source) {
-		body := source[f.Pos()-1 : f.End()-1]
+	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	for _, example := range examples {
+		name, body := example[1], example[2]
 		start, end := strings.Index(body, "// docs:start\n"), strings.Index(body, "// docs:end")
 		if start < 0 {
 			continue
 		}
 		marked++
 		if end <= start {
-			t.Fatalf("%s: missing docs:end", f.Name.Name)
+			t.Fatalf("%s: missing docs:end", name)
 		}
 		code := docsUnindent(strings.TrimRight(body[start+len("// docs:start\n"):end], "\t"))
 		found := false
@@ -76,11 +59,11 @@ func docsExampleOutput(t *testing.T, source, document string) {
 			found = found || block[1] == code
 		}
 		if !found {
-			t.Errorf("docs/go.md: missing Go block for %s:\n%s", f.Name.Name, code)
+			t.Errorf("docs/go.md: missing Go block for %s:\n%s", name, code)
 		}
 		_, after, ok := strings.Cut(body[end:], "// Output:\n")
 		if !ok {
-			t.Fatalf("%s: missing Output block", f.Name.Name)
+			t.Fatalf("%s: missing Output block", name)
 		}
 		for _, line := range strings.Split(after, "\n") {
 			line = strings.TrimSpace(line)
@@ -140,45 +123,27 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	document := docsRead(t, "../docs/go.md")
 	source := docsRead(t, "rayleigh_test.go")
-	file, err := parser.ParseFile(token.NewFileSet(), "rayleigh_test.go", source, 0)
-	if err != nil {
-		t.Fatal(err)
+	_, body, ok := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
+	if !ok {
+		t.Fatal("missing TestEveryRustFunctionHasAGoFunction")
 	}
-	count := 0
-	ast.Inspect(file, func(node ast.Node) bool {
-		f, ok := node.(*ast.FuncDecl)
-		if !ok || f.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
-			return true
+	_, body, ok = strings.Cut(body, "ports := map[string]any{")
+	if !ok {
+		t.Fatal("missing ports map")
+	}
+	body, _, ok = strings.Cut(body, "\n\t}")
+	if !ok {
+		t.Fatal("unclosed ports map")
+	}
+	ports := regexp.MustCompile(`"([a-z0-9_]+)":\s*(\w+)\[float64\]`).FindAllStringSubmatch(body, -1)
+	if len(ports) != 44 {
+		t.Fatalf("checked %d functions, want 44", len(ports))
+	}
+	for _, port := range ports {
+		for _, name := range port[1:] {
+			if !strings.Contains(document, "`"+name+"`") {
+				t.Errorf("docs/go.md: missing API name %s", name)
+			}
 		}
-		ast.Inspect(f.Body, func(node ast.Node) bool {
-			assignment, ok := node.(*ast.AssignStmt)
-			if !ok || len(assignment.Lhs) != 1 {
-				return true
-			}
-			name, ok := assignment.Lhs[0].(*ast.Ident)
-			if !ok || name.Name != "ports" {
-				return true
-			}
-			ports, ok := assignment.Rhs[0].(*ast.CompositeLit)
-			if !ok {
-				t.Fatal("ports must remain a map literal")
-			}
-			for _, element := range ports.Elts {
-				pair := element.(*ast.KeyValueExpr)
-				rust := pair.Key.(*ast.BasicLit).Value
-				goName := pair.Value.(*ast.IndexExpr).X.(*ast.Ident).Name
-				count++
-				for _, name := range []string{strings.Trim(rust, "\""), goName} {
-					if !strings.Contains(document, "`"+name+"`") {
-						t.Errorf("docs/go.md: missing API name %s", name)
-					}
-				}
-			}
-			return false
-		})
-		return false
-	})
-	if count != 44 {
-		t.Errorf("checked %d functions, want 44", count)
 	}
 }
