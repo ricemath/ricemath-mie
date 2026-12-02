@@ -47,7 +47,7 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
 Later, not in 0.1: the coated sphere; size distributions (integrals over the radius); the internal field
 coefficients `c_n`, `d_n`; the inverse of the cumulative phase function (sampling of the scattering angle for
 Monte Carlo codes); the Debye series; non-spherical particles (T-matrix); unit types; the Python package (its
-own repository); calculator pages; a C ABI and other languages; a comparison with miepython values (when a
+own repository); calculator pages; other languages; a comparison with miepython values (when a
 session with that package makes them); the platform matrix of the owner decision of 2026-11-28 (a row of its
 own after 0.1).
 
@@ -113,6 +113,7 @@ the method used. The owner then decides on a new generator run.
 | PHASE-FUNCTION-AND-POLARIZATION | `phase`: `phase_function`, `linear_polarization` | amplitude row, efficiency row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 23 functions in f64 and f32, `#[repr(C)]` `Complex`, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six rows
 without a dependency run in parallel without conflicts.

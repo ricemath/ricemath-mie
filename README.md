@@ -125,4 +125,12 @@ The mathematical citations below have `read: none` and `locator: missing`; no so
 Reference-value sources are mpmath 1.3.0 (routes O and S), numpy 2.3.5, and scipy 1.16.3 (route X), all BSD-3-Clause.
 Specs mark these value-source citations `read: none`; source code was not read. `libm` is the only library dependency (MIT OR Apache-2.0).
 
+## C library
+
+The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result, caller work buffers and no allocation.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
+
+## Licence
+
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
