@@ -28,16 +28,16 @@ require github.com/ricemath/ricemath-mie-rust/go v0.0.0
 replace github.com/ricemath/ricemath-mie-rust/go => ../ricemath-mie-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-mie-rust/go"`. Adjust the replacement path to your clone.
+Import `"github.com/ricemath/ricemath-mie-rust/go"`; adjust the replacement path to your clone.
 Call `WorkLen(x)`, check the error, then allocate `make([]mie.Complex[float64], n)` for series calls.
-Reuse scratch between calls; concurrent calls need separate slices. `Coefficients` takes `a`, `b` and
-`InternalCoefficients` takes `c`, `d`, each at least `Terms(x)` elements. Counts are `int`.
+Reuse scratch between calls; concurrent calls need separate slices. Counts are `int`.
+`Coefficients` takes `a`, `b`; `InternalCoefficients` takes `c`, `d`, each at least `Terms(x)` elements.
 Check the returned `error` before using a result. No error record is stored between calls.
 
 ## API
 
 `Float` is the type set `~float32 | ~float64`, including named types with those underlying types.
-For example, `Terms(float32(1))` selects single precision. A call's numeric inputs share its type parameter.
+A call's numeric inputs share its type parameter.
 
 | Rust type, variant or member | Go name |
 |---|---|
@@ -50,8 +50,6 @@ For example, `Terms(float32(1))` selects single precision. A call's numeric inpu
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError { Name, Reason }`; sentinel `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`; sentinel `ErrNoValue` |
 | Crate version | `Version` |
-
-All 44 numerical functions map as follows:
 
 | Rust function | Go function |
 |---|---|
@@ -106,11 +104,7 @@ Phase functions are per steradian, normalized to one over the sphere; positive p
 Radius and vacuum wavelength share a length unit. Radius/wavelength conversions return that unit.
 Cross sections use length squared; efficiencies are dimensionless. Mass extinction uses area per mass,
 with density in mass per cubed length. Mean efficiencies take nonnegative weights and size parameters.
-Mie series require finite `x` in `[2^-20, 1e4]`; Rayleigh requires positive `x`, with `x` and `|m|*x` small.
-Both index parts must be finite and nonnegative, with `0 < |m| <= 1000`. The time factor is `exp(-i omega t)`.
-Angles require `mu` in `[-1, 1]`; Henyey–Greenstein requires `|g| < 1`; sampling takes `u` in `[0, 1]`.
-Lengths and medium index must be finite and positive, efficiencies and areas finite and nonnegative.
-Physical helpers do not impose the Mie range on results. See function comments for argument order and approximation domains.
+See the Go function comments for input domains, argument order and approximation limits.
 
 ## Errors
 
@@ -169,7 +163,7 @@ Import `fmt`, `errors` and `"github.com/ricemath/ricemath-mie-rust/go"` as neede
 `ExampleTerms` uses the first good `terms` row of `values.tsv`; `Example_errors` uses its first error row
 (`terms`, `InvalidInput:x`). `ExampleQExt` and `ExampleMuellerS11` use their first good rows.
 There is no `forward_amplitude` row: `ExampleForwardAmplitude` uses the first `amplitude_s1` row at `mu = 1`.
-All five examples have checked `// Output:` blocks; numerical values print ten significant digits.
+All five examples have checked `// Output:` blocks; values print ten significant digits.
 
 ```go
 n, err := mie.Terms(9.999999974752427e-07)
