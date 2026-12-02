@@ -13,3 +13,5 @@ Focused race tests pass, including all 44 API mappings. Added explicit rounding 
 Lint caught that os.Root.ReadFile requires Go 1.25 while the module targets 1.24. Replaced it with Root.Open and io.ReadAll; no lint suppression or module change.
 The full gate has passed Rust, no_std, C, and WebAssembly checks, including exact-bit fixture replay. Waiting for Python and Go stages; source and fixtures remain unchanged.
 Go lint reports zero issues. The gate stopped because staticcheck tried to write its cache outside the writable sandbox; rerunning with caches under /tmp. The dependency comparison includes an inherited AGENTS.md change; this row did not edit it.
+Final arithmetic review matches the Rust formulas and input order. The replay total is 500 rows per precision (300 main, 80 physical, 120 Rayleigh); all requested Rust property tests are represented.
+The second gate passed Python tests (86), Go build and vet, and Go formatting. It is running static analysis with writable caches; git diff --check is clean.
