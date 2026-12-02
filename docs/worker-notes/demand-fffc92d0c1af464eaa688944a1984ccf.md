@@ -15,3 +15,4 @@ Library clippy passes after factoring the efficiency callback type. Full oracle 
 f64 oracle data generated successfully. Fixed numpy f32 conversion in workspace sizing; regenerating both files before Rust replay.
 Independent f64 data is on disk; generation of f32 uses rounded nodes, weights and index before 60-digit oracle combination.
 f64 replay and properties for both types pass in 0.07 s. Confirmed final tests fail without the four new APIs. No-index-material albedo returns NoValue.
+Baseline failure verified with source restored afterward. f32 reference generation remains running; no tolerance changed from crate results.
