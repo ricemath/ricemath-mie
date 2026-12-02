@@ -1,0 +1,27 @@
+name: anomalous_diffraction
+module: efficiency
+status: implemented
+row: MIE-ANOMALOUS-DIFFRACTION-EFFICIENCIES
+functions: [anomalous_diffraction_q_ext, anomalous_diffraction_q_abs]
+signatures: |
+  pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+  pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+summary: "Anomalous diffraction (van de Hulst) extinction and absorption efficiencies of a large soft sphere"
+fixture: ../data/anomalous_diffraction.tsv anomalous_diffraction_q_ext
+formula: "K(w) = 1/2 + e^-w/w + (e^-w - 1)/w^2; q_ext = 4 Re K(2x(m_im - i(m_re - 1))); q_abs = 2 K(4 x m_im); series for |w| < 0.5"
+range_note: "x finite and greater than 0 (else InvalidInput x); m parts finite and at least 0, 0 < |m| <= 1000 (else InvalidInput m); NoValue when the result is not finite. Valid for x >> 1 and |m - 1| << 1; not checked."
+citations:
+  - source: "van de Hulst, H. C. (1957), Light Scattering by Small Particles"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath K at 50 digits, rounded inputs for f32; generated_rows in both data files"
+    test: tests/anomalous_diffraction.rs
+  - route: X
+    what: "Full Mie q_ext and q_abs from formulas.coefficients_o and sums for x in [20, 100], |m - 1| <= 0.1, m_im <= 0.05; within 15 %"
+    test: tests/anomalous_diffraction.rs
+  - route: P
+    what: "Real m gives q_abs 0 and the non-absorbing form for r >= 1; small-w limit; q_ext to 2; 0 <= q_abs <= 1"
+    test: tests/anomalous_diffraction.rs
+types: [f32, f64]
