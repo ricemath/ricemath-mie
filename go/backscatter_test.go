@@ -33,15 +33,11 @@ func TestQBackFixtureAmplitudeQExtOpticalTheoremExtinctionFixtures(t *testing.T)
 			want, got = 4*s.NormSqr()/(x*x), []float64{must(QBack(x, index, work(x)))}
 		}
 		for _, q := range got {
-			if math.Abs(q-want) > 1e-10*math.Abs(want) {
-				t.Fatal(a, q, want)
-			}
+			checkObservable(t, math.Abs(q-want) <= 1e-10*math.Abs(want), a, q, want)
 		}
 		counts[name]++
 	}
 	for name, n := range counts {
-		if n == 0 {
-			t.Fatal("no fixtures", name)
-		}
+		checkObservable(t, n > 0, "no fixtures", name)
 	}
 }

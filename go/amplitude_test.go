@@ -47,9 +47,7 @@ func replayObservables[T Float](t *testing.T, s1, s2 int) {
 		if strings.HasPrefix(name, "amplitude") {
 			errors = 15
 		}
-		if r.Rows != count || r.ErrorRows != errors {
-			t.Fatalf("%s: %+v", name, r)
-		}
+		checkObservable(t, r.Rows == count && r.ErrorRows == errors, name, r)
 	}
 }
 
@@ -77,18 +75,11 @@ func replaySupplement[T Float](t *testing.T, name string, lidar bool) {
 			continue
 		}
 		r.check(err == nil, "%v: error %v", row[:5], err)
-		oracle, scale, k := NewComplex(num(row[5]), opt(row[6])), num(row[7]), num(row[8])
+		fields := map[string]string{"o_re": row[5], "o_im": row[6], "scale": row[7], "k": row[8], "x_re": "-", "x_im": "-"}
 		if lidar {
-			oracle, scale, k = re(num(row[5])), num(row[6]), num(row[7])
+			fields = map[string]string{"o_re": row[5], "o_im": "-", "scale": row[6], "k": row[7], "x_re": row[8], "x_im": "-"}
 		}
-		unit := eps[T]() * scale
-		got := NewComplex(float64(y.Re), float64(y.Im))
-		r.value(got, oracle, unit, k*unit, name)
-		if lidar {
-			r.XRows++
-			cross := num(row[8])
-			r.check(math.Abs(float64(y.Re)-cross) <= k*unit+math.Abs(cross-oracle.Re), "%v: route X failed", row[:5])
-		}
+		replayValue(func(col string) string { return fields[col] }, y, name, &r)
 	}
 	count, errors := 369, 24
 	if lidar {
@@ -106,25 +97,17 @@ func TestForwardAmplitudeBackAmplitudeIdentities(t *testing.T) {
 			for _, mu := range []float64{-1, 1} {
 				a := must(AmplitudeS1(x, index, mu, w))
 				b := must(AmplitudeS2(x, index, mu, w))
-				if a.Sub(b.Scale(mu)).Abs() > 4*eps[float64]()*a.Abs() {
-					t.Fatal(x, index, mu, a, b)
-				}
+				checkObservable(t, a.Sub(b.Scale(mu)).Abs() <= 4*eps[float64]()*a.Abs(), x, index, mu, a, b)
 			}
 			f := must(ForwardAmplitude(x, index, w))
 			for _, s := range []Complex[float64]{must(AmplitudeS1(x, index, 1, w)), must(AmplitudeS2(x, index, 1, w))} {
-				if f.Sub(s).Abs() > 64*eps[float64]()*f.Abs() {
-					t.Fatal(x, index, f, s)
-				}
+				checkObservable(t, f.Sub(s).Abs() <= 64*eps[float64]()*f.Abs(), x, index, f, s)
 			}
 			b := must(BackAmplitude(x, index, w))
 			s := must(AmplitudeS1(x, index, -1, w))
-			if b.Sub(s).Abs() > 64*eps[float64]()*math.Max(b.Abs(), 1e-300) {
-				t.Fatal(x, index, b, s)
-			}
+			checkObservable(t, b.Sub(s).Abs() <= 64*eps[float64]()*math.Max(b.Abs(), 1e-300), x, index, b, s)
 			q := must(QBack(x, index, w))
-			if math.Abs(4*b.NormSqr()/(x*x)-q) > 64*eps[float64]()*math.Max(q, 1e-300) {
-				t.Fatal(x, index, q)
-			}
+			checkObservable(t, math.Abs(4*b.NormSqr()/(x*x)-q) <= 64*eps[float64]()*math.Max(q, 1e-300), x, index, q)
 		}
 	}
 }
@@ -143,9 +126,7 @@ func supplementalRows(t *testing.T, name string) [][]string {
 			continue
 		}
 		row := strings.Split(line, "\t")
-		if len(row) < 9 {
-			t.Fatalf("%s: short row %q", name, line)
-		}
+		checkObservable(t, len(row) >= 9, name, row)
 		rows = append(rows, row)
 	}
 	return rows

@@ -76,9 +76,7 @@ func observableErrorOrder[T Float](t *testing.T) {
 			}
 			for _, w := range [][]Complex[T]{nil, work(T(1))[:must(WorkLen(T(1)))-1]} {
 				_, err := callObservable(name, c.x, re(c.mr), c.mu, w)
-				if !errorMatches(err, "InvalidInput:"+c.input) {
-					t.Fatal(name, c, err)
-				}
+				checkObservable(t, errorMatches(err, "InvalidInput:"+c.input), name, c, err)
 			}
 		}
 	}
