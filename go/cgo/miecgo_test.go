@@ -72,7 +72,6 @@ var calls = map[string][4]any{
 }
 
 func number(t testing.TB, s string) float64 {
-	t.Helper()
 	v, _, err := fixture.Float(s)
 	if err != nil {
 		t.Fatal(err)
@@ -81,7 +80,6 @@ func number(t testing.TB, s string) float64 {
 }
 
 func readTable(t testing.TB, name string) *fixture.Table {
-	t.Helper()
 	table, err := fixture.Read("../../tests/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
@@ -105,14 +103,12 @@ func errorKind(e error) string {
 }
 
 func sameError(t *testing.T, a, b error, want string) {
-	t.Helper()
 	if errorKind(a) != want || errorKind(b) != want {
 		t.Fatalf("want %s: %v / %v", want, a, b)
 	}
 }
 
 func agreement[T mie.Float](t *testing.T, file string, precision int, eps float64) {
-	t.Helper()
 	table := readTable(t, file)
 	seen := make(map[string]int)
 	equal, values := 0, 0
@@ -141,10 +137,8 @@ func agreement[T mie.Float](t *testing.T, file string, precision int, eps float6
 			equal++
 		}
 	}
-	for name := range calls {
-		if seen[name] == 0 {
-			t.Errorf("no rows for %s", name)
-		}
+	if len(seen) != len(calls) {
+		t.Fatalf("covered %d functions, want %d", len(seen), len(calls))
 	}
 	t.Logf("%s: equal bits %d / %d value rows", file, equal, values)
 }
@@ -171,7 +165,6 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmarkArgs(b *testing.B, name string) []float64 {
-	b.Helper()
 	table := readTable(b, "values.tsv")
 	for _, row := range table.Rows {
 		if row[table.Col("function")] == name && row[table.Col("error")] == "-" {
@@ -182,22 +175,24 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func benchSize(b *testing.B, f func(float64, float64, float64) (float64, error)) {
-	a := benchmarkArgs(b, "size_parameter")
+func benchmark(b *testing.B, name string, f any) {
+	a := benchmarkArgs(b, name)
 	b.ResetTimer()
-	for range b.N {
-		_, _ = f(a[0], a[1], a[2])
+	switch f := f.(type) {
+	case func(float64) (int, error):
+		for range b.N {
+			_, _ = f(a[0])
+		}
+	case func(float64, float64, float64) (float64, error):
+		for range b.N {
+			_, _ = f(a[0], a[1], a[2])
+		}
 	}
 }
 
-func benchTerms(b *testing.B, f func(float64) (int, error)) {
-	a := benchmarkArgs(b, "terms")
-	b.ResetTimer()
-	for range b.N {
-		_, _ = f(a[0])
-	}
+func BenchmarkSizeParameterGo(b *testing.B) {
+	benchmark(b, "size_parameter", mie.SizeParameter[float64])
 }
-func BenchmarkSizeParameterGo(b *testing.B)  { benchSize(b, mie.SizeParameter[float64]) }
-func BenchmarkSizeParameterCgo(b *testing.B) { benchSize(b, SizeParameter) }
-func BenchmarkTermsGo(b *testing.B)          { benchTerms(b, mie.Terms[float64]) }
-func BenchmarkTermsCgo(b *testing.B)         { benchTerms(b, Terms) }
+func BenchmarkSizeParameterCgo(b *testing.B) { benchmark(b, "size_parameter", SizeParameter) }
+func BenchmarkTermsGo(b *testing.B)          { benchmark(b, "terms", mie.Terms[float64]) }
+func BenchmarkTermsCgo(b *testing.B)         { benchmark(b, "terms", Terms) }
