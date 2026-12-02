@@ -4,12 +4,18 @@ from . import _basic, _series
 from ._errors import InvalidInputError, MieError, NoValueError
 from ._native import LIB, LibraryNotFoundError
 
-__all__ = []
-for _module in (_basic, _series):
-    for _name in _module.FUNCTIONS:
-        for _suffix in ("", "_f32"):
-            __all__ += [_name + _suffix]
-            globals()[_name + _suffix] = getattr(_module, _name + _suffix)
+__all__ = [
+    name + suffix
+    for module in (_basic, _series)
+    for name in module.FUNCTIONS
+    for suffix in ("", "_f32")
+]
+globals().update({
+    name + suffix: getattr(module, name + suffix)
+    for module in (_basic, _series)
+    for name in module.FUNCTIONS
+    for suffix in ("", "_f32")
+})
 __all__ += [
     "InvalidInputError",
     "LibraryNotFoundError",
