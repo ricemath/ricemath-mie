@@ -31,11 +31,11 @@ typedef struct rm_mie_error_detail {
     int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index;
     double expected_value; double found_value; char field[32]; char reason[128];
 } rm_mie_error_detail;
-/*The kind of a code (`code & 255`). */
+/* The kind of a code (`code & 255`). */
 int32_t rm_mie_error_kind(int32_t code);
-/*The name of the kind of a code, as a static C string. */
+/* The name of the kind of a code, as a static C string. */
 const char *rm_mie_error_kind_name(int32_t code);
-/*The library version as a static, 0-terminated C string. */
+/* The library version as a static, 0-terminated C string. */
 const char *rm_mie_version(void);
 /* Number of terms of the series for size parameter `x`. */
 int32_t rm_mie_terms(double x, size_t *out, rm_mie_error_detail *detail);

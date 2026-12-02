@@ -37,20 +37,29 @@ def fail(line: int) -> NoReturn:
     sys.exit(f"capi/src/lib.rs:{line}: unsupported interface or missing last detail argument")
 
 
-def declaration(arg: str) -> str:
+def declaration(arg: str, line: int) -> str:
     """Translate a supported Rust argument or fixed character array."""
+    if not re.fullmatch(r"\w+: .+", arg):
+        fail(line)
     name, rust = arg.split(": ", 1)
     array = re.fullmatch(r"\[c_char; (32|128)\]", rust)
     if array:
         return f"char {name}[{array[1]}]"
     pointer = "*" if rust.startswith("*mut ") else ""
     base = TYPES.get(rust.removeprefix("*mut "), "")
+    if not base:
+        fail(line)
     return f"{base} {pointer}{name}"
 
 
 def arguments(shape: str, tail: str, t: str) -> str:
     """Build the argument template for one supported macro shape."""
     c = f"Complex<{t}>"
+    grammar = {"shape_x": r", x", "shape_x_m": "", "shape_m_float": r", n_medium",
+               "shape_coefficients": "", "shape_floats": r", \w+(?:, \w+)*; \d+",
+               "shape_work": r", (?:scalar|complex)(?:, mu)?; \d+"}
+    if shape not in grammar or not re.fullmatch(grammar[shape], tail):
+        return ""
     fields = {"shape_x": f"x: {t}, out: *mut usize",
               "shape_x_m": f"x: {t}, m: {c}, out: *mut {t}",
               "shape_m_float": f"m: {c}, n_medium: {t}, out: *mut {c}",
@@ -80,7 +89,8 @@ def fixed_exports(source: str) -> list[str]:
         name, args, ret = (s.strip() for s in export.groups())
         number = source[:export.start()].count("\n") + 1
         if name.startswith("$"):
-            if not args.rstrip(", \n").endswith("detail: *mut RmMieErrorDetail"):
+            if ret != "i32" or not args.rstrip(", \n").endswith(
+                    "detail: *mut RmMieErrorDetail"):
                 fail(number)
             continue
         if name not in {"rm_mie_error_kind", "rm_mie_error_kind_name", "rm_mie_version"}:
@@ -88,8 +98,9 @@ def fixed_exports(source: str) -> list[str]:
         doc = lines[number - 3].removeprefix("/// ")
         if ret not in TYPES or (args and not re.fullmatch(r"code: i32", args)):
             fail(number)
-        params = declaration(args) if args else "void"
-        result.append(f"/* {doc} */\n{TYPES[ret]} {name}({params});".replace("* ", "*"))
+        params = declaration(args, number) if args else "void"
+        separator = "" if TYPES[ret].endswith("*") else " "
+        result.append(f"/* {doc} */\n{TYPES[ret]}{separator}{name}({params});")
     return result
 
 
@@ -97,13 +108,18 @@ def detail_struct(source: str) -> list[str]:
     """Read the detail fields from the Rust repr(C) struct."""
     lines = source.splitlines()
     result: list[str] = []
-    body = source.split("pub struct RmMieErrorDetail {", 1)[1].split("}", 1)[0]
-    for field in body.splitlines():
-        if field.strip().startswith("pub "):
-            arg = field.strip()[4:].rstrip(",")
-            if not re.fullmatch(r"\w+: (i32|u32|u64|f64|\[c_char; (32|128)\])", arg):
-                fail(lines.index(field) + 1)
-            result.append(f"{declaration(arg)};")
+    start = next((i for i, s in enumerate(lines) if s == "pub struct RmMieErrorDetail {"), -1)
+    if start < 0:
+        fail(1)
+    for number, field in enumerate(lines[start + 1:], start + 2):
+        if field == "}":
+            break
+        if not field.strip() or field.strip().startswith("///"):
+            continue
+        match = re.fullmatch(r"    pub (\w+: (?:i32|u32|u64|f64|\[c_char; (32|128)\])),", field)
+        if not match:
+            fail(number)
+        result.append(f"{declaration(match[1], number)};")
     return ["typedef struct rm_mie_error_detail {", "    " + " ".join(result[:5]),
             "    " + " ".join(result[5:]), "} rm_mie_error_detail;"]
 
@@ -120,7 +136,10 @@ def generate(source: str) -> str:
             result.append(f"#define {match[1]} {match[3]} /* {lines[number - 2][4:]} */")
     result.extend(detail_struct(source))
     result.extend(fixed_exports(source))
-    for call in re.finditer(r"^shape_\w+!\(.*?\);", source, re.MULTILINE | re.DOTALL):
+    calls = list(re.finditer(r"^shape_\w+!\(.*?\);", source, re.MULTILINE | re.DOTALL))
+    if len(calls) != len(re.findall(r"^shape_\w+!", source, re.MULTILINE)):
+        fail(len(lines))
+    for call in calls:
         match = re.fullmatch(r'(shape_\w+)!\(\s*"([^"]+)",\s*(\w+),\s*(\w+),\s*'
                              r"[\w:]+(.*?)\);", call[0], re.DOTALL)
         number = source[:call.start()].count("\n") + 1
@@ -128,11 +147,11 @@ def generate(source: str) -> str:
             fail(number)
         shape, doc, n64, n32, tail = match.groups()
         for name, t in ((n64, "f64"), (n32, "f32")):
-            args = arguments(shape, " ".join(tail.split()), t)
+            args = arguments(shape, " ".join(tail.split()).rstrip(","), t)
             if not args:
                 fail(number)
             args += ", detail: *mut RmMieErrorDetail"
-            params = ", ".join(declaration(arg) for arg in args.split(", "))
+            params = ", ".join(declaration(arg, number) for arg in args.split(", "))
             result.append(f"/* {doc} */\nint32_t {name}({params});")
     return "\n".join(result) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
