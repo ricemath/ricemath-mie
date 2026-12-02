@@ -4,8 +4,7 @@ import "math"
 
 func nMax[T Float](x T) int { v := float64(x); return int(math.Floor(v + float64(8*math.Cbrt(v)) + 3)) }
 
-// Terms returns floor(x + 8 cbrt(x) + 3) in float64 for dimensionless x.
-// InvalidInputError names x unless finite and in [2^-20, 1e4].
+// Terms returns floor(x + 8 cbrt(x) + 3) in float64 for dimensionless x; InvalidInputError names x outside finite [2^-20, 1e4].
 func Terms[T Float](x T) (int, error) {
 	if err := checkX(x); err != nil {
 		return 0, err
