@@ -6,420 +6,281 @@ package miecgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_mie_capi.a -ldl -lpthread -lm
 #include "ricemath_mie.h"
+// The dispatcher keeps each result and error record local to one synchronous call.
+typedef struct { double re, im; size_t count; int32_t code; rm_mie_error_detail detail; } result;
+#define DISPATCH(T, Z, SUFFIX) \
+static result dispatch##SUFFIX(int op, T x, Z m, T mu, Z *a, size_t na, Z *b, size_t nb) { \
+    result r = {0}; Z z = {0}; T v = 0; \
+    switch (op) { \
+    case 0: r.code = rm_mie_terms##SUFFIX(x, &r.count, &r.detail); break; \
+    case 1: r.code = rm_mie_work_len##SUFFIX(x, &r.count, &r.detail); break; \
+    case 2: r.code = rm_mie_coefficients##SUFFIX(x, m, a, na, b, nb, &r.count, &r.detail); break; \
+    case 3: r.code = rm_mie_size_parameter##SUFFIX(x, m.re, mu, &v, &r.detail); break; \
+    case 4: r.code = rm_mie_relative_index##SUFFIX(m, x, &z, &r.detail); break; \
+    case 5: r.code = rm_mie_cross_section##SUFFIX(x, mu, &v, &r.detail); break; \
+    case 6: r.code = rm_mie_rayleigh_q_sca##SUFFIX(x, m, &v, &r.detail); break; \
+    case 7: r.code = rm_mie_rayleigh_q_abs##SUFFIX(x, m, &v, &r.detail); break; \
+    case 8: r.code = rm_mie_rayleigh_q_ext##SUFFIX(x, m, &v, &r.detail); break; \
+    case 9: r.code = rm_mie_q_ext##SUFFIX(x, m, a, na, &v, &r.detail); break; \
+    case 10: r.code = rm_mie_q_sca##SUFFIX(x, m, a, na, &v, &r.detail); break; \
+    case 11: r.code = rm_mie_q_abs##SUFFIX(x, m, a, na, &v, &r.detail); break; \
+    case 12: r.code = rm_mie_asymmetry##SUFFIX(x, m, a, na, &v, &r.detail); break; \
+    case 13: r.code = rm_mie_q_pr##SUFFIX(x, m, a, na, &v, &r.detail); break; \
+    case 14: r.code = rm_mie_q_back##SUFFIX(x, m, a, na, &v, &r.detail); break; \
+    case 15: r.code = rm_mie_amplitude_s1##SUFFIX(x, m, mu, a, na, &z, &r.detail); break; \
+    case 16: r.code = rm_mie_amplitude_s2##SUFFIX(x, m, mu, a, na, &z, &r.detail); break; \
+    case 17: r.code = rm_mie_mueller_s11##SUFFIX(x, m, mu, a, na, &v, &r.detail); break; \
+    case 18: r.code = rm_mie_mueller_s12##SUFFIX(x, m, mu, a, na, &v, &r.detail); break; \
+    case 19: r.code = rm_mie_mueller_s33##SUFFIX(x, m, mu, a, na, &v, &r.detail); break; \
+    case 20: r.code = rm_mie_mueller_s34##SUFFIX(x, m, mu, a, na, &v, &r.detail); break; \
+    case 21: r.code = rm_mie_phase_function##SUFFIX(x, m, mu, a, na, &v, &r.detail); break; \
+    case 22: r.code = rm_mie_linear_polarization##SUFFIX(x, m, mu, a, na, &v, &r.detail); break; \
+    default: r.code = RM_MIE_UNKNOWN_ERROR; \
+    } \
+    r.re = (op == 4 || op == 15 || op == 16) ? z.re : v; r.im = z.im; return r; \
+}
+DISPATCH(double, rm_mie_complex, )
+DISPATCH(float, rm_mie_complex_f32, _f32)
 */
 import "C"
 
 import (
 	"fmt"
-	"strings"
 	"unsafe"
 
 	mie "github.com/ricemath/ricemath-mie-rust/go"
 )
 
-// status translates a call-local record; positions includes the C slice lengths.
-func status(code C.int32_t, detail *C.rm_mie_error_detail, positions string) error {
-	if code == C.RM_MIE_OK {
-		return nil
+// call borrows pointer-free complex slices; C never retains their pointers.
+func call[T mie.Float](op int, x T, m mie.Complex[T], mu T, a, b []mie.Complex[T]) (mie.Complex[T], int, error) {
+	// Non-null aligned storage is required by the ABI even for empty slices.
+	empty := mie.Complex[T]{}
+	pa, pb := &empty, &empty
+	if len(a) > 0 {
+		pa = &a[0]
 	}
-	reason := C.GoString(&detail.reason[0])
-	switch code & 255 {
+	if len(b) > 0 {
+		pb = &b[0]
+	}
+	var r C.result
+	if unsafe.Sizeof(x) == 4 {
+		r = C.dispatch_f32(C.int(op), C.float(x),
+			C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu),
+			(*C.rm_mie_complex_f32)(unsafe.Pointer(pa)), C.size_t(len(a)),
+			(*C.rm_mie_complex_f32)(unsafe.Pointer(pb)), C.size_t(len(b)))
+	} else {
+		r = C.dispatch(C.int(op), C.double(x),
+			C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu),
+			(*C.rm_mie_complex)(unsafe.Pointer(pa)), C.size_t(len(a)),
+			(*C.rm_mie_complex)(unsafe.Pointer(pb)), C.size_t(len(b)))
+	}
+	var err error
+	reason := C.GoString(&r.detail.reason[0])
+	switch r.code & 255 {
+	case C.RM_MIE_OK:
 	case C.RM_MIE_INVALID_INPUT:
-		name := C.GoString(&detail.field[0])
-		names := strings.Fields(positions)
-		at := int(code>>8) - 1
-		if at >= 0 && at < len(names) {
-			name = names[at]
-		}
-		return &mie.InvalidInputError{Name: name, Reason: reason}
+		err = &mie.InvalidInputError{Name: C.GoString(&r.detail.field[0]), Reason: reason}
 	case C.RM_MIE_NO_VALUE:
-		return &mie.NoValueError{Reason: reason}
+		err = &mie.NoValueError{Reason: reason}
 	default:
-		return fmt.Errorf("mie cgo: %s (status %d): %s", C.GoString(C.rm_mie_error_kind_name(code)), int32(code), reason)
+		err = fmt.Errorf("mie cgo: %s (status %d): %s", C.GoString(C.rm_mie_error_kind_name(r.code)), int32(r.code), reason)
 	}
+	return mie.NewComplex(T(r.re), T(r.im)), int(r.count), err
 }
 
-// ptr64 borrows pointer-free complex storage for a synchronous C call.
-// Even empty slices need a non-null, aligned pointer under the C ABI.
-func ptr64(v []mie.Complex[float64]) *C.rm_mie_complex {
-	if len(v) == 0 {
-		return &C.rm_mie_complex{}
-	}
-	return (*C.rm_mie_complex)(unsafe.Pointer(&v[0]))
+func realCall[T mie.Float](op int, x T, m mie.Complex[T], mu T, work []mie.Complex[T]) (T, error) {
+	z, _, err := call(op, x, m, mu, work, nil)
+	return z.Re, err
+}
+func countResult[T mie.Float](op int, x T, m mie.Complex[T], a, b []mie.Complex[T]) (int, error) {
+	_, n, err := call(op, x, m, T(0), a, b)
+	return n, err
+}
+func complexCall[T mie.Float](op int, x T, m mie.Complex[T], mu T, work []mie.Complex[T]) (mie.Complex[T], error) {
+	z, _, err := call(op, x, m, mu, work, nil)
+	return z, err
 }
 
-// ptr32 uses the matching two-float C layout without retaining the Go pointer.
-func ptr32(v []mie.Complex[float32]) *C.rm_mie_complex_f32 {
-	if len(v) == 0 {
-		return &C.rm_mie_complex_f32{}
-	}
-	return (*C.rm_mie_complex_f32)(unsafe.Pointer(&v[0]))
-}
-
-// Terms calls Rust terms with float64 values.
+// Terms calls Rust terms; TermsF32 uses float32.
 func Terms(x float64) (int, error) {
-	var out C.size_t
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_terms(C.double(x), &out, &detail)
-	return int(out), status(code, &detail, "x")
+	return countResult(0, x, mie.Complex[float64]{}, nil, nil)
 }
-
-// TermsF32 calls Rust terms with float32 values.
 func TermsF32(x float32) (int, error) {
-	var out C.size_t
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_terms_f32(C.float(x), &out, &detail)
-	return int(out), status(code, &detail, "x")
+	return countResult(0, x, mie.Complex[float32]{}, nil, nil)
 }
 
-// WorkLen calls Rust work_len with float64 values.
+// WorkLen calls Rust work_len; WorkLenF32 uses float32.
 func WorkLen(x float64) (int, error) {
-	var out C.size_t
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_work_len(C.double(x), &out, &detail)
-	return int(out), status(code, &detail, "x")
+	return countResult(1, x, mie.Complex[float64]{}, nil, nil)
 }
-
-// WorkLenF32 calls Rust work_len with float32 values.
 func WorkLenF32(x float32) (int, error) {
-	var out C.size_t
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_work_len_f32(C.float(x), &out, &detail)
-	return int(out), status(code, &detail, "x")
+	return countResult(1, x, mie.Complex[float32]{}, nil, nil)
 }
 
-// Coefficients calls Rust coefficients with float64 values.
+// Coefficients calls Rust coefficients; CoefficientsF32 uses float32.
 func Coefficients(x float64, m mie.Complex[float64], a []mie.Complex[float64], b []mie.Complex[float64]) (int, error) {
-	var out C.size_t
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_coefficients(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(a), C.size_t(len(a)), ptr64(b), C.size_t(len(b)), &out, &detail)
-	return int(out), status(code, &detail, "x m a a b b")
+	return countResult(2, x, m, a, b)
 }
-
-// CoefficientsF32 calls Rust coefficients with float32 values.
 func CoefficientsF32(x float32, m mie.Complex[float32], a []mie.Complex[float32], b []mie.Complex[float32]) (int, error) {
-	var out C.size_t
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_coefficients_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(a), C.size_t(len(a)), ptr32(b), C.size_t(len(b)), &out, &detail)
-	return int(out), status(code, &detail, "x m a a b b")
+	return countResult(2, x, m, a, b)
 }
 
-// SizeParameter calls Rust size_parameter with float64 values.
+// SizeParameter calls Rust size_parameter; SizeParameterF32 uses float32.
 func SizeParameter(radius float64, wavelength float64, nMedium float64) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_size_parameter(C.double(radius), C.double(wavelength), C.double(nMedium), &out, &detail)
-	return float64(out), status(code, &detail, "radius wavelength n_medium")
+	return realCall(3, radius, mie.ComplexReal(wavelength), nMedium, nil)
 }
-
-// SizeParameterF32 calls Rust size_parameter with float32 values.
 func SizeParameterF32(radius float32, wavelength float32, nMedium float32) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_size_parameter_f32(C.float(radius), C.float(wavelength), C.float(nMedium), &out, &detail)
-	return float32(out), status(code, &detail, "radius wavelength n_medium")
+	return realCall(3, radius, mie.ComplexReal(wavelength), nMedium, nil)
 }
 
-// RelativeIndex calls Rust relative_index with float64 values.
+// RelativeIndex calls Rust relative_index; RelativeIndexF32 uses float32.
 func RelativeIndex(m mie.Complex[float64], nMedium float64) (mie.Complex[float64], error) {
-	var out C.rm_mie_complex
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_relative_index(C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(nMedium), &out, &detail)
-	return mie.NewComplex(float64(out.re), float64(out.im)), status(code, &detail, "m n_medium")
+	return complexCall(4, nMedium, m, float64(0), nil)
 }
-
-// RelativeIndexF32 calls Rust relative_index with float32 values.
 func RelativeIndexF32(m mie.Complex[float32], nMedium float32) (mie.Complex[float32], error) {
-	var out C.rm_mie_complex_f32
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_relative_index_f32(C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(nMedium), &out, &detail)
-	return mie.NewComplex(float32(out.re), float32(out.im)), status(code, &detail, "m n_medium")
+	return complexCall(4, nMedium, m, float32(0), nil)
 }
 
-// CrossSection calls Rust cross_section with float64 values.
+// CrossSection calls Rust cross_section; CrossSectionF32 uses float32.
 func CrossSection(q float64, radius float64) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_cross_section(C.double(q), C.double(radius), &out, &detail)
-	return float64(out), status(code, &detail, "q radius")
+	return realCall(5, q, mie.Complex[float64]{}, radius, nil)
 }
-
-// CrossSectionF32 calls Rust cross_section with float32 values.
 func CrossSectionF32(q float32, radius float32) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_cross_section_f32(C.float(q), C.float(radius), &out, &detail)
-	return float32(out), status(code, &detail, "q radius")
+	return realCall(5, q, mie.Complex[float32]{}, radius, nil)
 }
 
-// RayleighQSca calls Rust rayleigh_q_sca with float64 values.
+// RayleighQSca calls Rust rayleigh_q_sca; RayleighQScaF32 uses float32.
 func RayleighQSca(x float64, m mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_rayleigh_q_sca(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, &out, &detail)
-	return float64(out), status(code, &detail, "x m")
+	return realCall(6, x, m, float64(0), nil)
 }
-
-// RayleighQScaF32 calls Rust rayleigh_q_sca with float32 values.
 func RayleighQScaF32(x float32, m mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_rayleigh_q_sca_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, &out, &detail)
-	return float32(out), status(code, &detail, "x m")
+	return realCall(6, x, m, float32(0), nil)
 }
 
-// RayleighQAbs calls Rust rayleigh_q_abs with float64 values.
+// RayleighQAbs calls Rust rayleigh_q_abs; RayleighQAbsF32 uses float32.
 func RayleighQAbs(x float64, m mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_rayleigh_q_abs(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, &out, &detail)
-	return float64(out), status(code, &detail, "x m")
+	return realCall(7, x, m, float64(0), nil)
 }
-
-// RayleighQAbsF32 calls Rust rayleigh_q_abs with float32 values.
 func RayleighQAbsF32(x float32, m mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_rayleigh_q_abs_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, &out, &detail)
-	return float32(out), status(code, &detail, "x m")
+	return realCall(7, x, m, float32(0), nil)
 }
 
-// RayleighQExt calls Rust rayleigh_q_ext with float64 values.
+// RayleighQExt calls Rust rayleigh_q_ext; RayleighQExtF32 uses float32.
 func RayleighQExt(x float64, m mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_rayleigh_q_ext(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, &out, &detail)
-	return float64(out), status(code, &detail, "x m")
+	return realCall(8, x, m, float64(0), nil)
 }
-
-// RayleighQExtF32 calls Rust rayleigh_q_ext with float32 values.
 func RayleighQExtF32(x float32, m mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_rayleigh_q_ext_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, &out, &detail)
-	return float32(out), status(code, &detail, "x m")
+	return realCall(8, x, m, float32(0), nil)
 }
 
-// QExt calls Rust q_ext with float64 values.
+// QExt calls Rust q_ext; QExtF32 uses float32.
 func QExt(x float64, m mie.Complex[float64], work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_ext(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m work work")
+	return realCall(9, x, m, float64(0), work)
 }
-
-// QExtF32 calls Rust q_ext with float32 values.
 func QExtF32(x float32, m mie.Complex[float32], work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_ext_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m work work")
+	return realCall(9, x, m, float32(0), work)
 }
 
-// QSca calls Rust q_sca with float64 values.
+// QSca calls Rust q_sca; QScaF32 uses float32.
 func QSca(x float64, m mie.Complex[float64], work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_sca(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m work work")
+	return realCall(10, x, m, float64(0), work)
 }
-
-// QScaF32 calls Rust q_sca with float32 values.
 func QScaF32(x float32, m mie.Complex[float32], work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_sca_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m work work")
+	return realCall(10, x, m, float32(0), work)
 }
 
-// QAbs calls Rust q_abs with float64 values.
+// QAbs calls Rust q_abs; QAbsF32 uses float32.
 func QAbs(x float64, m mie.Complex[float64], work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_abs(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m work work")
+	return realCall(11, x, m, float64(0), work)
 }
-
-// QAbsF32 calls Rust q_abs with float32 values.
 func QAbsF32(x float32, m mie.Complex[float32], work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_abs_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m work work")
+	return realCall(11, x, m, float32(0), work)
 }
 
-// Asymmetry calls Rust asymmetry with float64 values.
+// Asymmetry calls Rust asymmetry; AsymmetryF32 uses float32.
 func Asymmetry(x float64, m mie.Complex[float64], work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_asymmetry(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m work work")
+	return realCall(12, x, m, float64(0), work)
 }
-
-// AsymmetryF32 calls Rust asymmetry with float32 values.
 func AsymmetryF32(x float32, m mie.Complex[float32], work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_asymmetry_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m work work")
+	return realCall(12, x, m, float32(0), work)
 }
 
-// QPr calls Rust q_pr with float64 values.
+// QPr calls Rust q_pr; QPrF32 uses float32.
 func QPr(x float64, m mie.Complex[float64], work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_pr(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m work work")
+	return realCall(13, x, m, float64(0), work)
 }
-
-// QPrF32 calls Rust q_pr with float32 values.
 func QPrF32(x float32, m mie.Complex[float32], work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_pr_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m work work")
+	return realCall(13, x, m, float32(0), work)
 }
 
-// QBack calls Rust q_back with float64 values.
+// QBack calls Rust q_back; QBackF32 uses float32.
 func QBack(x float64, m mie.Complex[float64], work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_back(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m work work")
+	return realCall(14, x, m, float64(0), work)
 }
-
-// QBackF32 calls Rust q_back with float32 values.
 func QBackF32(x float32, m mie.Complex[float32], work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_q_back_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m work work")
+	return realCall(14, x, m, float32(0), work)
 }
 
-// AmplitudeS1 calls Rust amplitude_s1 with float64 values.
+// AmplitudeS1 calls Rust amplitude_s1; AmplitudeS1F32 uses float32.
 func AmplitudeS1(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (mie.Complex[float64], error) {
-	var out C.rm_mie_complex
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_amplitude_s1(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return mie.NewComplex(float64(out.re), float64(out.im)), status(code, &detail, "x m mu work work")
+	return complexCall(15, x, m, mu, work)
 }
-
-// AmplitudeS1F32 calls Rust amplitude_s1 with float32 values.
 func AmplitudeS1F32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (mie.Complex[float32], error) {
-	var out C.rm_mie_complex_f32
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_amplitude_s1_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return mie.NewComplex(float32(out.re), float32(out.im)), status(code, &detail, "x m mu work work")
+	return complexCall(15, x, m, mu, work)
 }
 
-// AmplitudeS2 calls Rust amplitude_s2 with float64 values.
+// AmplitudeS2 calls Rust amplitude_s2; AmplitudeS2F32 uses float32.
 func AmplitudeS2(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (mie.Complex[float64], error) {
-	var out C.rm_mie_complex
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_amplitude_s2(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return mie.NewComplex(float64(out.re), float64(out.im)), status(code, &detail, "x m mu work work")
+	return complexCall(16, x, m, mu, work)
 }
-
-// AmplitudeS2F32 calls Rust amplitude_s2 with float32 values.
 func AmplitudeS2F32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (mie.Complex[float32], error) {
-	var out C.rm_mie_complex_f32
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_amplitude_s2_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return mie.NewComplex(float32(out.re), float32(out.im)), status(code, &detail, "x m mu work work")
+	return complexCall(16, x, m, mu, work)
 }
 
-// MuellerS11 calls Rust mueller_s11 with float64 values.
+// MuellerS11 calls Rust mueller_s11; MuellerS11F32 uses float32.
 func MuellerS11(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s11(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m mu work work")
+	return realCall(17, x, m, mu, work)
 }
-
-// MuellerS11F32 calls Rust mueller_s11 with float32 values.
 func MuellerS11F32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s11_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m mu work work")
+	return realCall(17, x, m, mu, work)
 }
 
-// MuellerS12 calls Rust mueller_s12 with float64 values.
+// MuellerS12 calls Rust mueller_s12; MuellerS12F32 uses float32.
 func MuellerS12(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s12(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m mu work work")
+	return realCall(18, x, m, mu, work)
 }
-
-// MuellerS12F32 calls Rust mueller_s12 with float32 values.
 func MuellerS12F32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s12_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m mu work work")
+	return realCall(18, x, m, mu, work)
 }
 
-// MuellerS33 calls Rust mueller_s33 with float64 values.
+// MuellerS33 calls Rust mueller_s33; MuellerS33F32 uses float32.
 func MuellerS33(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s33(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m mu work work")
+	return realCall(19, x, m, mu, work)
 }
-
-// MuellerS33F32 calls Rust mueller_s33 with float32 values.
 func MuellerS33F32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s33_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m mu work work")
+	return realCall(19, x, m, mu, work)
 }
 
-// MuellerS34 calls Rust mueller_s34 with float64 values.
+// MuellerS34 calls Rust mueller_s34; MuellerS34F32 uses float32.
 func MuellerS34(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s34(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m mu work work")
+	return realCall(20, x, m, mu, work)
 }
-
-// MuellerS34F32 calls Rust mueller_s34 with float32 values.
 func MuellerS34F32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_mueller_s34_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m mu work work")
+	return realCall(20, x, m, mu, work)
 }
 
-// PhaseFunction calls Rust phase_function with float64 values.
+// PhaseFunction calls Rust phase_function; PhaseFunctionF32 uses float32.
 func PhaseFunction(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_phase_function(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m mu work work")
+	return realCall(21, x, m, mu, work)
 }
-
-// PhaseFunctionF32 calls Rust phase_function with float32 values.
 func PhaseFunctionF32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_phase_function_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m mu work work")
+	return realCall(21, x, m, mu, work)
 }
 
-// LinearPolarization calls Rust linear_polarization with float64 values.
+// LinearPolarization calls Rust linear_polarization; LinearPolarizationF32 uses float32.
 func LinearPolarization(x float64, m mie.Complex[float64], mu float64, work []mie.Complex[float64]) (float64, error) {
-	var out C.double
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_linear_polarization(C.double(x), C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu), ptr64(work), C.size_t(len(work)), &out, &detail)
-	return float64(out), status(code, &detail, "x m mu work work")
+	return realCall(22, x, m, mu, work)
 }
-
-// LinearPolarizationF32 calls Rust linear_polarization with float32 values.
 func LinearPolarizationF32(x float32, m mie.Complex[float32], mu float32, work []mie.Complex[float32]) (float32, error) {
-	var out C.float
-	var detail C.rm_mie_error_detail
-	code := C.rm_mie_linear_polarization_f32(C.float(x), C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu), ptr32(work), C.size_t(len(work)), &out, &detail)
-	return float32(out), status(code, &detail, "x m mu work work")
+	return realCall(22, x, m, mu, work)
 }
