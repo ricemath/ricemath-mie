@@ -60,6 +60,11 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	return a
 }
 
+func replayClose[T Float](a, b T, k float64) bool {
+	diff := math.Abs(float64(a) - float64(b))
+	return within(diff, k*eps[T]()*math.Abs(float64(b)))
+}
+
 func finish(t replayLog, file string, failures []string) {
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
@@ -138,7 +143,7 @@ func TestReplayRejectsMutations(t *testing.T) {
 		n, e := Terms(a[0])
 		return re(float64(n) * (1 + 1e-6)), e
 	})
-	if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
+	if !replayClose(1.0, 1.0, 0) || len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
 		t.Fatal(capture.messages)
 	}
 }
