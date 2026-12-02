@@ -30,7 +30,10 @@ typedef struct rm_mie_complex_f32 { float re; float im; } rm_mie_complex_f32;
 #define RM_MIE_DETAIL_INDEX 4 /* The index is valid. */
 #define RM_MIE_DETAIL_EXPECTED_VALUE 8 /* The expected value is valid. */
 #define RM_MIE_DETAIL_FOUND_VALUE 16 /* The actual value is valid. */
-typedef struct rm_mie_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_mie_error_detail;
+typedef struct rm_mie_error_detail {
+    int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index;
+    double expected_value; double found_value; char field[32]; char reason[128];
+} rm_mie_error_detail;
 /*The kind of a code (`code & 255`). */
 int32_t rm_mie_error_kind(int32_t code);
 /*The name of the kind of a code, as a static C string. */
