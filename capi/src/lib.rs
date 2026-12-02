@@ -133,10 +133,64 @@ macro_rules! null_check {
     };
 }
 
+/// One export; `$o` is the output type, `$k` the position of `out`, `$call` the core call.
+macro_rules! export {
+    ($doc:literal, $n:ident, $o:ty, $k:expr, ($($a:ident: $at:ty),*), $names:expr, $call:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Pointers must be null or valid; `out` is written only on code 0.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $n($($a: $at,)* out: *mut $o) -> i32 {
+            null_check!(out => $k);
+            // SAFETY: `out` is non-null; the caller guarantees it is writable.
+            unsafe { finish(|| $call, out, $names) }
+        }
+    };
+}
+
 /// Shape `x`: one float in, one `usize` out.
 macro_rules! shape_x {
-    ($doc:literal, $n:ident, $n32:ident, $($r:tt)*) => {
-        both!(shape_coefficients, $doc, $n, $n32, $($r)*);
+    ($doc:literal, $n:ident, $n32:ident, $($r:tt)*) => { both!(shape_x, $doc, $n, $n32, $($r)*); };
+    (@one $doc:literal, $n:ident, $t:ty, $core:path, $x:ident) => {
+        export!($doc, $n, usize, 1, ($x: $t), &[stringify!($x), "out"], $core($x));
+    };
+}
+
+/// Shape `floats`: float arguments in, one float out.
+macro_rules! shape_floats {
+    ($doc:literal, $n:ident, $n32:ident, $core:path, $($a:ident),+; $k:expr) => {
+        both!(shape_floats, $doc, $n, $n32, $core, $($a),+; $k);
+    };
+    (@one $doc:literal, $n:ident, $t:ty, $core:path, $($a:ident),+; $k:expr) => {
+        export!($doc, $n, $t, $k, ($($a: $t),+), &[$(stringify!($a),)+ "out"], $core($($a),+));
+    };
+}
+
+/// Shape `x, m`: a float and a complex index in, one float out.
+macro_rules! shape_x_m {
+    ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_x_m, $doc, $n, $n32, $core); };
+    (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
+        export!($doc, $n, $t, 2, (x: $t, m: Complex<$t>), &["x", "m", "out"], $core(x, m));
+    };
+}
+
+/// Shape `m, float`: a complex index and a float in, a complex value out.
+macro_rules! shape_m_float {
+    ($doc:literal, $n:ident, $n32:ident, $core:path, $f:ident) => {
+        both!(shape_m_float, $doc, $n, $n32, $core, $f);
+    };
+    (@one $doc:literal, $n:ident, $t:ty, $core:path, $f:ident) => {
+        export!($doc, $n, Complex<$t>, 2, (m: Complex<$t>, $f: $t), &["m", stringify!($f), "out"],
+            $core(m, $f));
+    };
+}
+
+/// Shape `coefficients`: `x`, `m` and two output buffers `a`, `b`; `out` gets `n_max`.
+macro_rules! shape_coefficients {
+    ($doc:literal, $n:ident, $n32:ident, $core:path) => {
+        shape_coefficients!(@one $doc, $n, f64, $core);
+        shape_coefficients!(@one $doc, $n32, f32, $core);
     };
     (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
         #[doc = $doc]
@@ -270,7 +324,7 @@ mod tests {
 
                 #[test]
                 fn physical_and_rayleigh_match_core() {
-                    let (mut o, mut oc) = (0.0 as T, c(0.0, 0.0));
+                    let (mut o, mut oc) = (T::from(0_u8), c(0.0, 0.0));
                     let bits = |v: T| v.to_bits();
                     for (r, w, nm) in [(1.0, 2.0, 1.0), (0.3, 0.55, 1.33), (5.0, 0.4, 1.5)] {
                         // SAFETY: `o` is a live local.
