@@ -401,7 +401,7 @@ mod tests {
                         // SAFETY: out and detail are separate live locals.
                         assert_eq!(unsafe { $terms(2.0, &raw mut out, &raw mut detail) }, 0);
                         assert_eq!(out, 15);
-                        assert_eq!(detail, zero());
+                        assert_eq!(detail, EMPTY_DETAIL);
                     }
                 }
                 #[cfg(feature = "std")]
@@ -594,19 +594,6 @@ mod tests {
         );
     }
 
-    fn zero() -> RmMieErrorDetail {
-        RmMieErrorDetail {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
-    }
     fn dirty() -> RmMieErrorDetail {
         RmMieErrorDetail {
             code: -1,
