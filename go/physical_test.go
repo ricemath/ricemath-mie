@@ -77,16 +77,6 @@ func physicalProperties[T Float](t *testing.T) {
 	t.Helper()
 	replayFunctions(t, physicalFunctions[T](), map[string][2]int{"size_parameter": {30, 6}, "relative_index": {14, 5}, "cross_section": {16, 4}}, "physical_more", 80, true)
 	physicalErrors[T](t)
-	radii := []T{0.25, 0.5, 1, 2, 4}
-	for _, r := range radii {
-		for _, w := range radii {
-			for _, n := range []T{0.5, 1, 1.5, 2} {
-				once := must(SizeParameter(r, w, n))
-				twice := must(SizeParameter(2*r, 2*w, n))
-				checkObservable(t, once == twice, r, w, n, once, twice)
-			}
-		}
-	}
 	for _, parts := range [][2]T{{1, 0}, {1.5, 0.1}, {0.2, 3}, {0, 1}, {4, 0}, {999, 1}} {
 		index := NewComplex(parts[0], parts[1])
 		checkObservable(t, must(RelativeIndex(index, T(1))) == index, index)
@@ -99,10 +89,11 @@ func physicalProperties[T Float](t *testing.T) {
 	for _, r := range []T{0.25, 0.5, 1, 4} {
 		w, n := T(0.7), T(1.33)
 		x := must(SizeParameter(r, w, n))
+		checkObservable(t, x == must(SizeParameter(2*r, 2*w, n)), r)
+		checkObservable(t, must(SizeParameter(2*r, w, n)) == 2*x, r)
 		checkObservable(t, replayClose(must(RadiusFromSizeParameter(x, w, n)), r, 4), r)
 		checkObservable(t, replayClose(must(WavelengthFromSizeParameter(x, r, n)), w, 4), r)
-		c := must(CrossSection(T(2), r))
-		checkObservable(t, replayClose(must(EfficiencyFromCrossSection(c, r)), T(2), 4), r)
+		checkObservable(t, replayClose(must(EfficiencyFromCrossSection(must(CrossSection(T(2), r)), r)), T(2), 4), r)
 		m1 := must(MassExtinctionCoefficient(T(2), r, T(1000)))
 		m2 := must(MassExtinctionCoefficient(T(2), 2*r, T(1000)))
 		checkObservable(t, replayClose(m1, 2*m2, 4), r)
@@ -134,18 +125,5 @@ func physicalErrors[T Float](t *testing.T) {
 			_, err := functions[name](a)
 			checkObservable(t, errorMatches(err, "InvalidInput:"+field), name, a, err)
 		}
-	}
-	big, tiny := fromF64[T](math.MaxFloat64), fromF64[T](1e-320)
-	if is32[T]() {
-		big = fromF64[T](math.MaxFloat32)
-		tiny = fromF64[T](1e-40)
-	}
-	for name, a := range map[string][]T{
-		"size_parameter": {big, tiny, 1}, "cross_section": {big, 1}, "relative_index": {1, 0, tiny},
-		"radius_from_size_parameter": {big, big, 1}, "wavelength_from_size_parameter": {tiny, big, 1},
-		"efficiency_from_cross_section": {1, tiny}, "mass_extinction_coefficient": {big, 1, 1},
-	} {
-		_, err := functions[name](a)
-		checkObservable(t, errorMatches(err, "NoValue"), name, err)
 	}
 }

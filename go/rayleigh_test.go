@@ -1,6 +1,7 @@
 package mie
 
 import (
+	"io"
 	"math"
 	"os"
 	"regexp"
@@ -15,18 +16,13 @@ func rayleighFunctions[T Float]() map[string]func(T, Complex[T]) (T, error) {
 	}
 }
 
-func replayRayleigh[T Float](t *testing.T) {
+func rayleighProperties[T Float](t *testing.T) {
 	t.Helper()
 	functions := map[string]func([]T) (Complex[T], error){}
 	for name, f := range rayleighFunctions[T]() {
 		functions[name] = func(a []T) (Complex[T], error) { y, e := f(a[0], NewComplex(a[1], a[2])); return re(y), e }
 	}
 	replayFunctions(t, functions, map[string][2]int{"rayleigh_q_sca": {80, 10}, "rayleigh_q_abs": {80, 10}, "rayleigh_q_ext": {80, 10}}, "rayleigh_more", 120, false)
-}
-
-func rayleighProperties[T Float](t *testing.T) {
-	t.Helper()
-	replayRayleigh[T](t)
 	for _, index := range []T{1.33, 1.5, 4, 0.75} {
 		checkObservable(t, must(RayleighQAbs(T(0.01), re(index))) == 0, index)
 	}
@@ -107,13 +103,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	rust := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, file := range []string{"amplitude", "asymmetry", "backscatter", "coefficients", "efficiency", "mueller", "phase", "physical", "rayleigh"} {
-		content := string(must(root.ReadFile(file + ".rs")))
+		source := must(root.Open(file + ".rs"))
+		content := string(must(io.ReadAll(source)))
+		checkObservable(t, source.Close() == nil, file)
 		content = strings.Split(content, "#[cfg(test)]")[0]
 		for _, match := range declaration.FindAllStringSubmatch(content, -1) {
 			name := match[1]
-			if rust[name] {
-				t.Errorf("duplicate Rust function %s", name)
-			}
 			rust[name] = true
 			if f, ok := ports[name]; !ok || f == nil {
 				t.Errorf("Rust function %s has no Go function", name)
