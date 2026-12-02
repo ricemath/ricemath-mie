@@ -15,8 +15,7 @@ func Terms[T Float](x T) (int, error) {
 // WorkLen returns 2*Terms(x) complex elements for dimensionless x; InvalidInputError is as Terms.
 func WorkLen[T Float](x T) (int, error) { n, e := Terms(x); return 2 * n, e }
 
-// Coefficients writes dimensionless a_n, b_n for dimensionless x, m.
-// For D=psi′(mx)/psi(mx), xi=psi-i chi, and u=n/x,
+// Coefficients writes dimensionless a_n, b_n for dimensionless x, m; D=psi′(mx)/psi(mx), xi=psi-i chi, u=n/x.
 // a=((D/m+u)psi-psi_prev)/((D/m+u)xi-xi_prev); b replaces D/m with m D.
 // InvalidInputError checks x, m, a, b in order; slices need Terms(x) elements; extra elements never change.
 func Coefficients[T Float](x T, m Complex[T], a, b []Complex[T]) (int, error) {
@@ -51,10 +50,8 @@ func fillWork[T Float](x T, m Complex[T], work []Complex[T]) (int, error) {
 	return n, fill(x, m, work[:n], work[n:2*n], false)
 }
 
-// InternalCoefficients writes dimensionless c=i m/[psi(mx)(xi′-m D xi)],
-// d=i m/[psi(mx)(m xi′-D xi)] for dimensionless x, m; D=psi′(mx)/psi(mx), xi=psi-i chi.
-// InvalidInputError checks x, m, c, d in order; slices need Terms(x) elements.
-// NoValueError means a nonfinite intermediate or result; scratch may remain; extra elements never change.
+// InternalCoefficients writes dimensionless c=i m/[psi(mx)(xi′-m D xi)], d=i m/[psi(mx)(m xi′-D xi)] for dimensionless x, m; D=psi′(mx)/psi(mx), xi=psi-i chi.
+// InvalidInputError checks x, m, c, d in order; slices need Terms(x) elements. NoValueError means a nonfinite intermediate or result; scratch may remain; extra elements never change.
 func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, error) {
 	n, e := coefficientInputs(x, m, "c", "d", len(c), len(d))
 	if e == nil {
