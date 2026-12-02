@@ -194,37 +194,69 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// ```
 /// # See also
 /// [`q_ext`], [`q_sca`].
-pub fn single_scattering_albedo<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+pub fn single_scattering_albedo<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
     value(sca / ext).map(|a| a.max(T::ZERO).min(T::ONE))
 }
 
-fn mean<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>], part: u8) -> Result<T, Error> {
+fn mean<T: Float>(
+    xs: &[T],
+    weights: &[T],
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+    part: u8,
+) -> Result<T, Error> {
     use crate::error::{check_len, check_m, check_non_negative, check_x};
     if xs.is_empty() {
-        return Err(Error::InvalidInput { name: "xs", reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name: "xs",
+            reason: "must not be empty",
+        });
     }
     if xs.len() != weights.len() {
-        return Err(Error::InvalidInput { name: "weights", reason: "must have the same length as xs" });
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "must have the same length as xs",
+        });
     }
     let mut max_x = T::ZERO;
-    for &x in xs { check_x(x)?; max_x = max_x.max(x); }
+    for &x in xs {
+        check_x(x)?;
+        max_x = max_x.max(x);
+    }
     let mut max_w = T::ZERO;
-    for &w in weights { check_non_negative("weights", w)?; max_w = max_w.max(w); }
+    for &w in weights {
+        check_non_negative("weights", w)?;
+        max_w = max_w.max(w);
+    }
     check_m(m)?;
     check_len("work", work.len(), crate::coefficients::work_len(max_x)?)?;
     if max_w == T::ZERO {
-        return Err(Error::NoValue { reason: "all weights are zero" });
+        return Err(Error::NoValue {
+            reason: "all weights are zero",
+        });
     }
     let (mut numerator, mut denominator) = (T::ZERO, T::ZERO);
     for (&x, &w) in xs.iter().zip(weights) {
-        if w == T::ZERO { continue; }
+        if w == T::ZERO {
+            continue;
+        }
         let n = crate::coefficients::fill_work(x, m, work)?;
         let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
-        let sum = match part { 0 => ext, 1 => sca, _ => ext - sca };
+        let sum = match part {
+            0 => ext,
+            1 => sca,
+            _ => ext - sca,
+        };
         let q = T::TWO * sum / (x * x);
-        if xs.len() == 1 { return value(q); }
+        if xs.len() == 1 {
+            return value(q);
+        }
         // Normalization prevents overflow from a common weight scale.
         let area = (w / max_w) * x * x;
         numerator = numerator + area * q;
@@ -247,7 +279,12 @@ fn mean<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>
 /// ```
 /// # See also
 /// [`mean_q_sca`], [`mean_q_abs`].
-pub fn mean_q_ext<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+pub fn mean_q_ext<T: Float>(
+    xs: &[T],
+    weights: &[T],
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
     mean(xs, weights, m, work, 0)
 }
 
@@ -263,7 +300,12 @@ pub fn mean_q_ext<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [
 /// ```
 /// # See also
 /// [`mean_q_ext`], [`mean_q_abs`].
-pub fn mean_q_sca<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+pub fn mean_q_sca<T: Float>(
+    xs: &[T],
+    weights: &[T],
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
     mean(xs, weights, m, work, 1)
 }
 
@@ -279,6 +321,11 @@ pub fn mean_q_sca<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [
 /// ```
 /// # See also
 /// [`mean_q_ext`], [`mean_q_sca`].
-pub fn mean_q_abs<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+pub fn mean_q_abs<T: Float>(
+    xs: &[T],
+    weights: &[T],
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
     mean(xs, weights, m, work, 2)
 }
