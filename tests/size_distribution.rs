@@ -3,16 +3,13 @@ use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency::*}
 
 fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     let parse = |s: &str| T::from_f64(s.parse().unwrap());
-    let xs: Vec<T> = c[1]
-        .split(',')
-        .filter(|s| !s.is_empty())
-        .map(parse)
-        .collect();
-    let ws: Vec<T> = c[2]
-        .split(',')
-        .filter(|s| !s.is_empty())
-        .map(parse)
-        .collect();
+    let list = |s: &str| {
+        s.split(',')
+            .filter(|s| !s.is_empty())
+            .map(parse)
+            .collect::<Vec<T>>()
+    };
+    let (xs, ws) = (list(c[1]), list(c[2]));
     let m = Complex::new(parse(c[3]), parse(c[4]));
     let mut work = vec![Complex::default(); c[5].parse().unwrap()];
     match c[0] {
@@ -31,12 +28,10 @@ fn replay<T: Float>(data: &str) {
         let c: Vec<_> = line.split('\t').collect();
         let y = evaluate::<T>(&c);
         if c[10] != "-" {
+            let error = y.unwrap_err();
             assert!(
-                match y.unwrap_err() {
-                    Error::InvalidInput { name, .. } => name == c[10],
-                    Error::NoValue { .. } => c[10] == "NoValue",
-                    _ => false,
-                },
+                matches!(error, Error::InvalidInput { name, .. } if name == c[10])
+                    || matches!(error, Error::NoValue { .. } if c[10] == "NoValue"),
                 "{line}"
             );
         } else {
@@ -60,6 +55,9 @@ fn generated_f64() {
 fn generated_f32() {
     replay::<f32>(include_str!("data/size_distribution_f32.tsv"));
 }
+fn bits<T: Float>(y: Result<T, Error>) -> u64 {
+    y.unwrap().to_f64().to_bits()
+}
 fn properties<T: Float>() {
     let xs = [0.5, 5.0, 50.0].map(T::from_f64);
     let ws = [1.0, 2.0, 0.5].map(T::from_f64);
@@ -68,11 +66,8 @@ fn properties<T: Float>() {
         let m = Complex::new(T::from_f64(re), T::from_f64(im));
         for x in xs {
             assert_eq!(
-                mean_q_ext(&[x], &[T::ONE], m, &mut work)
-                    .unwrap()
-                    .to_f64()
-                    .to_bits(),
-                q_ext(x, m, &mut work).unwrap().to_f64().to_bits()
+                bits(mean_q_ext(&[x], &[T::ONE], m, &mut work)),
+                bits(q_ext(x, m, &mut work))
             );
             let a = single_scattering_albedo(x, m, &mut work).unwrap().to_f64();
             assert!((0.0..=1.0).contains(&a));
@@ -88,10 +83,7 @@ fn properties<T: Float>() {
             let scaled = ws.map(|w| w * T::from_f64(2.0_f64.powi(k)));
             assert_eq!(
                 e.to_f64().to_bits(),
-                mean_q_ext(&xs, &scaled, m, &mut work)
-                    .unwrap()
-                    .to_f64()
-                    .to_bits()
+                bits(mean_q_ext(&xs, &scaled, m, &mut work))
             );
         }
     }
