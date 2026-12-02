@@ -77,9 +77,12 @@ func TestCoefficientsInputRulesAndWorkLayout(t *testing.T) {
 		a, b []Complex[float64]
 		name string
 	}{
-		{math.NaN(), ComplexReal(-1.0), nil, nil, "x"}, {2e4, ComplexReal(1.5), p, q, "x"},
-		{1, ComplexReal(-1.0), nil, nil, "m"}, {1, NewComplex(1.5, -1e-9), p, q, "m"},
-		{1, ComplexReal(1.5), p[:11], nil, "a"}, {1, ComplexReal(1.5), p, q[:11], "b"},
+		{math.NaN(), ComplexReal(-1.0), nil, nil, "x"},
+		{2e4, ComplexReal(1.5), p, q, "x"},
+		{1, ComplexReal(-1.0), nil, nil, "m"},
+		{1, NewComplex(1.5, -1e-9), p, q, "m"},
+		{1, ComplexReal(1.5), p[:11], nil, "a"},
+		{1, ComplexReal(1.5), p, q[:11], "b"},
 	} {
 		_, e := Coefficients(tc.x, tc.m, tc.a, tc.b)
 		wantInput(t, e, tc.name)
@@ -88,7 +91,7 @@ func TestCoefficientsInputRulesAndWorkLayout(t *testing.T) {
 	if n != 12 || e != nil || p[12] != NewComplex(7.0, 7.0) || q[12] != p[12] {
 		t.Fatal("tail or count", n, e)
 	}
-	w := make([]Complex[float64], 25)
+	w := append(work(1.0), Complex[float64]{})
 	w[24] = p[12]
 	_, e = fillWork(1.0, ComplexReal(1.5), w[:23])
 	wantInput(t, e, "work")
@@ -185,6 +188,7 @@ func TestInternalCoefficientsMatchedMedium(t *testing.T) {
 	matchedMedium[float64](t)
 	matchedMedium[float32](t)
 }
+
 func matchedMedium[T Float](t *testing.T) {
 	t.Helper()
 	c, d := make([]Complex[T], 150), make([]Complex[T], 150)
@@ -197,6 +201,59 @@ func matchedMedium[T Float](t *testing.T) {
 			for _, y := range slice {
 				if float64(y.Sub(ComplexReal(T(1))).Abs()) > 64*float64(epsilon[T]()) {
 					t.Fatal(x, y)
+				}
+			}
+		}
+	}
+}
+
+func TestInternalCoefficientsRayleighAndSurfaceContinuity(t *testing.T) {
+	for _, index := range []Complex[float64]{ComplexReal(1.33), NewComplex(1.5, 0.01), NewComplex(0.2, 3.0)} {
+		c, d, a, b := make([]Complex[float64], 40), make([]Complex[float64], 40), make([]Complex[float64], 40), make([]Complex[float64], 40)
+		if _, e := InternalCoefficients(0.001, index, c, d); e != nil {
+			t.Fatal(e)
+		}
+		if d[0].Sub(ComplexReal(3.0).Div(index.Mul(index).Add(ComplexReal(2.0)))).Abs() >= 1e-4 {
+			t.Fatal("Rayleigh limit", index, d[0])
+		}
+		for _, x := range []float64{1, 3, 10} {
+			clear(c)
+			clear(d)
+			nm, e := InternalCoefficients(x, index, c, d)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if _, e = Coefficients(x, index, a, b); e != nil {
+				t.Fatal(e)
+			}
+			z := index.Scale(x)
+			pm0 := NewComplex(math.Sin(z.Re)*math.Cosh(z.Im), math.Cos(z.Re)*math.Sinh(z.Im))
+			pm := pm0.Div(z).Sub(NewComplex(math.Cos(z.Re)*math.Cosh(z.Im), -math.Sin(z.Re)*math.Sinh(z.Im)))
+			p0, p, h0, h := math.Sin(x), math.Sin(x)/x-math.Cos(x), math.Cos(x), math.Cos(x)/x+math.Sin(x)
+			for n := 1; n <= 3; n++ {
+				nt, i := float64(n), n-1
+				xi := NewComplex(p, -h)
+				dx := NewComplex(p0, -h0).Sub(xi.Scale(nt / x))
+				dp, dpm := p0-float64(nt/x*p), pm0.Sub(pm.Div(z).Scale(nt))
+				for _, pair := range [][2]Complex[float64]{
+					{c[i].Mul(pm), ComplexReal(p).Sub(b[i].Mul(xi)).Mul(index)},
+					{d[i].Mul(pm), ComplexReal(p).Sub(a[i].Mul(xi))},
+					{c[i].Mul(dpm), ComplexReal(dp).Sub(b[i].Mul(dx))},
+					{d[i].Mul(dpm), ComplexReal(dp).Sub(a[i].Mul(dx)).Mul(index)},
+				} {
+					if pair[0].Sub(pair[1]).Abs() > 1e3*epsilon[float64]()*max(pair[0].Abs(), pair[1].Abs(), 1) {
+						t.Fatal(x, index, n, pair)
+					}
+				}
+				pm0, pm = pm, pm.Div(z).Scale(2*nt+1).Sub(pm0)
+				p0, p = p, float64((2*nt+1)/x*p)-p0
+				h0, h = h, float64((2*nt+1)/x*h)-h0
+			}
+			for _, slice := range [][]Complex[float64]{c[nm:], d[nm:]} {
+				for _, y := range slice {
+					if y != ComplexReal(0.0) {
+						t.Fatal("tail", y)
+					}
 				}
 			}
 		}

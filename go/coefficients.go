@@ -168,7 +168,7 @@ func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, e
 
 func finiteComplex[T Float](v Complex[T]) error {
 	if !v.IsFinite() {
-		return &NoValueError{Reason: "the complex result is not finite"}
+		return &NoValueError{Reason: "the result is not a finite value of the type"}
 	}
 	return nil
 }

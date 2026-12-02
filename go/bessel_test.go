@@ -16,6 +16,7 @@ func TestBesselStartIndexRule(t *testing.T) {
 		}
 	}
 }
+
 func TestBesselFirstOrderAgainstClosedForm(t *testing.T) {
 	for _, x := range []float64{0.5, 2, 7.5} {
 		out, real := make([]Complex[float64], 3), make([]Complex[float64], 3)
@@ -32,6 +33,7 @@ func TestBesselFirstOrderAgainstClosedForm(t *testing.T) {
 		t.Fatal("preserve lower orders and imaginary parts", out)
 	}
 }
+
 func TestBesselLargeImaginaryArgument(t *testing.T) {
 	out := make([]Complex[float32], 2)
 	logDerivative(NewComplex(float32(1), float32(200)), out)
