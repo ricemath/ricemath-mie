@@ -1,0 +1,67 @@
+//! Lidar ratio fixture replay and physical properties.
+
+use ricemath_mie::backscatter::lidar_ratio;
+use ricemath_mie::coefficients::{work_len, terms};
+use ricemath_mie::{Complex, Error, Float};
+
+fn replay<T: Float>(fixture: &str) {
+    for line in fixture.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
+        let c: Vec<_> = line.split('\t').collect();
+        let parse = |s: &str| s.parse::<f64>().unwrap();
+        let (x, re, im) = (T::from_f64(parse(c[1])), T::from_f64(parse(c[2])), T::from_f64(parse(c[3])));
+        let result = lidar_ratio(x, Complex::new(re, im), &mut vec![Complex::default(); work_len(x).unwrap()]);
+        if c[4] != "-" {
+            assert!(matches!(result, Err(Error::InvalidInput { .. }) | Err(Error::NoValue { .. })), "{line}");
+            continue;
+        }
+        let value = result.unwrap().to_f64();
+        let oracle = parse(c[5]);
+        let bound = parse(c[7]) * T::EPSILON.to_f64() * parse(c[6]);
+        assert!((value - oracle).abs() <= bound, "{line}: got {value}, bound {bound}");
+        if c[8] != "-" {
+            let cross = parse(c[8]);
+            assert!((value - cross).abs() <= 1e-6 * parse(c[6]), "{line}");
+        }
+    }
+}
+
+#[test]
+fn generated_routes_f64() { replay::<f64>(include_str!("data/lidar_ratio.tsv")); }
+
+#[test]
+fn generated_routes_f32() { replay::<f32>(include_str!("data/lidar_ratio_f32.tsv")); }
+
+#[test]
+fn small_sphere_and_efficiency_identity() {
+    for x in [1e-3_f64, 0.1, 1.0, 5.0, 20.0] {
+        let m = Complex::real(1.33);
+        let mut work = vec![Complex::default(); work_len(x).unwrap()];
+        let ratio = lidar_ratio(x, m, &mut work).unwrap();
+        assert!(ratio > 0.0);
+        let n = terms(x).unwrap();
+        let mut ext = 0.0;
+        let mut back = Complex::real(0.0);
+        for k in 1..=n {
+            let c = (2 * k + 1) as f64;
+            let a = work[k - 1];
+            let b = work[n + k - 1];
+            ext += c * (a.re + b.re);
+            let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
+            back = back + (a - b).scale(c * sign);
+        }
+        let q_ext = 2.0 * ext / (x * x);
+        let q_back = back.norm_sqr() / (x * x);
+        assert!((ratio - 4.0 * core::f64::consts::PI * q_ext / q_back).abs() <= 64.0 * f64::EPSILON * ratio);
+        if x == 1e-3 { assert!((ratio - 8.0 * core::f64::consts::PI / 3.0).abs() < 1e-5 * ratio); }
+    }
+}
+
+#[test]
+fn input_errors_and_zero_backscatter() {
+    assert!(matches!(lidar_ratio(f64::NAN, Complex::real(1.5), &mut []), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(lidar_ratio(1.0, Complex::new(1.5, -0.1), &mut []), Err(Error::InvalidInput { name: "m", .. })));
+    let mut short = vec![Complex::default(); work_len(1.0).unwrap() - 1];
+    assert!(matches!(lidar_ratio(1.0, Complex::real(1.5), &mut short), Err(Error::InvalidInput { name: "work", .. })));
+    let mut work = vec![Complex::default(); work_len(1.0).unwrap()];
+    assert!(matches!(lidar_ratio(1.0, Complex::real(1.0), &mut work), Err(Error::NoValue { .. })));
+}

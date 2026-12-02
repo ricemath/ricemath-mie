@@ -1,0 +1,26 @@
+name: lidar_ratio
+module: backscatter
+status: implemented
+row: MIE-LIDAR-RATIO
+functions: [lidar_ratio]
+signatures: |
+  pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "the lidar ratio: extinction cross section divided by differential backscatter cross section at 180 degrees"
+fixture: ../data/lidar_ratio.tsv lidar_ratio
+formula: "S = 8 pi s_ext / |sum (2n+1)(-1)^n(a_n-b_n)|^2 = 4 pi q_ext / q_back, in steradians"
+range_note: "x, m and work follow the q_back input rules; zero backscatter gives NoValue"
+citations:
+  - source: "The lidar ratio definition from the extinction and backscatter cross sections; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits; values generated from coefficients_o and sums"
+    test: tests/lidar_ratio.rs
+  - route: X
+    what: "scipy and numpy float64 coefficients and sums"
+    test: tests/lidar_ratio.rs
+  - route: P
+    what: "the small non-absorbing sphere limit is 8 pi / 3; equals 4 pi q_ext / q_back"
+    test: tests/lidar_ratio.rs
+types: [f32, f64]
