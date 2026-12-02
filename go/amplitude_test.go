@@ -1,7 +1,7 @@
 package mie
 
 import (
-	"io"
+	"bufio"
 	"math"
 	"os"
 	"strings"
@@ -35,7 +35,7 @@ func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackReplay(t *testing.T) {
 
 func replayObservables[T Float](t *testing.T, s1, s2 int) {
 	t.Helper()
-	for name, count := range map[string]int{"amplitude_s1": s1, "amplitude_s2": s2, "asymmetry": 126, "q_pr": 126, "q_back": 126} {
+	for name, count := range map[string][2]int{"amplitude_s1": {s1, 15}, "amplitude_s2": {s2, 15}, "asymmetry": {126, 12}, "q_pr": {126, 12}, "q_back": {126, 12}} {
 		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) {
 			mu := T(0)
 			if len(a) > 3 {
@@ -43,11 +43,7 @@ func replayObservables[T Float](t *testing.T, s1, s2 int) {
 			}
 			return callObservable(name, a[0], m(a), mu, work(a[0]))
 		})
-		errors := 12
-		if strings.HasPrefix(name, "amplitude") {
-			errors = 15
-		}
-		checkObservable(t, r.Rows == count && r.ErrorRows == errors, name, r)
+		checkObservable(t, r.Rows == count[0] && r.ErrorRows == count[1], name, r)
 	}
 }
 
@@ -60,8 +56,18 @@ func TestForwardAmplitudeBackAmplitudeQExtOpticalTheoremLidarRatioReplay(t *test
 
 func replaySupplement[T Float](t *testing.T, name string, lidar bool) {
 	t.Helper()
-	r := report{}
-	for _, row := range supplementalRows(t, name) {
+	root := must(os.OpenRoot("../tests/data"))
+	defer func() { _ = root.Close() }()
+	file := must(root.Open(name))
+	defer func() { _ = file.Close() }()
+	scanner, r := bufio.NewScanner(file), report{}
+	for scanner.Scan() {
+		line := scanner.Text()
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		row := strings.Split(line, "\t")
+		checkObservable(t, len(row) >= 9, name, row)
 		r.Rows++
 		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
 		w := work(x)
@@ -81,6 +87,7 @@ func replaySupplement[T Float](t *testing.T, name string, lidar bool) {
 		}
 		replayValue(func(col string) string { return fields[col] }, y, name, &r)
 	}
+	checkObservable(t, scanner.Err() == nil, name, scanner.Err())
 	count, errors := 369, 24
 	if lidar {
 		count, errors = 27, 3
@@ -95,39 +102,20 @@ func TestForwardAmplitudeBackAmplitudeIdentities(t *testing.T) {
 		for _, index := range []Complex[float64]{NewComplex(1.33, 0.0), NewComplex(0.2, 3.0)} {
 			w := work(x)
 			for _, mu := range []float64{-1, 1} {
-				a := must(AmplitudeS1(x, index, mu, w))
-				b := must(AmplitudeS2(x, index, mu, w))
+				a, b := must(AmplitudeS1(x, index, mu, w)), must(AmplitudeS2(x, index, mu, w))
 				checkObservable(t, a.Sub(b.Scale(mu)).Abs() <= 4*eps[float64]()*a.Abs(), x, index, mu, a, b)
+				edge := must(ForwardAmplitude(x, index, w))
+				if mu == -1 {
+					edge = must(BackAmplitude(x, index, w))
+				}
+				for _, s := range []Complex[float64]{a, b.Scale(mu)} {
+					checkObservable(t, edge.Sub(s).Abs() <= 64*eps[float64]()*math.Max(edge.Abs(), 1e-300), x, index, mu, edge, s)
+				}
+				if mu == -1 {
+					q := must(QBack(x, index, w))
+					checkObservable(t, math.Abs(4*edge.NormSqr()/(x*x)-q) <= 64*eps[float64]()*math.Max(q, 1e-300), x, index, q)
+				}
 			}
-			f := must(ForwardAmplitude(x, index, w))
-			for _, s := range []Complex[float64]{must(AmplitudeS1(x, index, 1, w)), must(AmplitudeS2(x, index, 1, w))} {
-				checkObservable(t, f.Sub(s).Abs() <= 64*eps[float64]()*f.Abs(), x, index, f, s)
-			}
-			b := must(BackAmplitude(x, index, w))
-			s := must(AmplitudeS1(x, index, -1, w))
-			checkObservable(t, b.Sub(s).Abs() <= 64*eps[float64]()*math.Max(b.Abs(), 1e-300), x, index, b, s)
-			q := must(QBack(x, index, w))
-			checkObservable(t, math.Abs(4*b.NormSqr()/(x*x)-q) <= 64*eps[float64]()*math.Max(q, 1e-300), x, index, q)
 		}
 	}
-}
-
-// supplementalRows accepts trailing error-detail columns, as the Rust replays do.
-func supplementalRows(t *testing.T, name string) [][]string {
-	t.Helper()
-	root := must(os.OpenRoot("../tests/data"))
-	defer func() { _ = root.Close() }()
-	file := must(root.Open(name))
-	defer func() { _ = file.Close() }()
-	data := must(io.ReadAll(file))
-	rows := make([][]string, 0, 369)
-	for _, line := range strings.Split(string(data), "\n") {
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		row := strings.Split(line, "\t")
-		checkObservable(t, len(row) >= 9, name, row)
-		rows = append(rows, row)
-	}
-	return rows
 }
