@@ -6,72 +6,95 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
 )
 
-func TestAmplitudeS1AmplitudeS2Replay(t *testing.T) {
-	replayAngles[float64](t, 699, 699)
-	replayAngles[float32](t, 693, 687)
+// callObservable gives both replay formats and error-order checks one dispatch path.
+func callObservable[T Float](name string, x T, index Complex[T], mu T, w []Complex[T]) (Complex[T], error) {
+	switch name {
+	case "amplitude_s1":
+		return AmplitudeS1(x, index, mu, w)
+	case "amplitude_s2":
+		return AmplitudeS2(x, index, mu, w)
+	case "forward_amplitude":
+		return ForwardAmplitude(x, index, w)
+	case "back_amplitude":
+		return BackAmplitude(x, index, w)
+	default:
+		q, err := map[string]func(T, Complex[T], []Complex[T]) (T, error){
+			"asymmetry": Asymmetry[T], "q_pr": QPr[T], "q_back": QBack[T],
+			"q_ext_optical_theorem": QExtOpticalTheorem[T], "lidar_ratio": LidarRatio[T],
+		}[name](x, index, w)
+		return re(q), err
+	}
 }
 
-func replayAngles[T Float](t *testing.T, s1, s2 int) {
+func TestAmplitudeS1AmplitudeS2AsymmetryQPrQBackReplay(t *testing.T) {
+	replayObservables[float64](t, 699, 699)
+	replayObservables[float32](t, 693, 687)
+}
+
+func replayObservables[T Float](t *testing.T, s1, s2 int) {
 	t.Helper()
-	for _, c := range []struct {
-		name  string
-		call  func(T, Complex[T], T, []Complex[T]) (Complex[T], error)
-		count int
-	}{
-		{"amplitude_s1", AmplitudeS1[T], s1}, {"amplitude_s2", AmplitudeS2[T], s2},
-	} {
-		r := replay(t, c.name, func(a []T, _ int, _ string) (Complex[T], error) { return c.call(a[0], m(a), a[3], work(a[0])) })
-		if r.Rows != c.count || r.ErrorRows != 15 {
-			t.Fatalf("%s: %+v", c.name, r)
+	for name, count := range map[string]int{"amplitude_s1": s1, "amplitude_s2": s2, "asymmetry": 126, "q_pr": 126, "q_back": 126} {
+		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) {
+			mu := T(0)
+			if len(a) > 3 {
+				mu = a[3]
+			}
+			return callObservable(name, a[0], m(a), mu, work(a[0]))
+		})
+		errors := 12
+		if strings.HasPrefix(name, "amplitude") {
+			errors = 15
+		}
+		if r.Rows != count || r.ErrorRows != errors {
+			t.Fatalf("%s: %+v", name, r)
 		}
 	}
 }
 
-func TestForwardAmplitudeBackAmplitudeQExtOpticalTheoremReplay(t *testing.T) {
-	replayEdges[float64](t, "edge_amplitudes.tsv")
-	replayEdges[float32](t, "edge_amplitudes_f32.tsv")
+func TestForwardAmplitudeBackAmplitudeQExtOpticalTheoremLidarRatioReplay(t *testing.T) {
+	for _, name := range []string{"edge_amplitudes", "lidar_ratio"} {
+		replaySupplement[float64](t, name+".tsv", name == "lidar_ratio")
+		replaySupplement[float32](t, name+"_f32.tsv", name == "lidar_ratio")
+	}
 }
 
-func replayEdges[T Float](t *testing.T, name string) {
+func replaySupplement[T Float](t *testing.T, name string, lidar bool) {
 	t.Helper()
 	r := report{}
 	for _, row := range supplementalRows(t, name) {
 		r.Rows++
 		x, index := T(num(row[1])), NewComplex(T(num(row[2])), T(num(row[3])))
 		w := work(x)
-		if row[4] == "work" {
+		if strings.TrimPrefix(row[4], "InvalidInput:") == "work" {
 			w = nil
 		}
-		var y Complex[T]
-		var err error
-		switch row[0] {
-		case "forward_amplitude":
-			y, err = ForwardAmplitude(x, index, w)
-		case "back_amplitude":
-			y, err = BackAmplitude(x, index, w)
-		case "q_ext_optical_theorem":
-			var q T
-			q, err = QExtOpticalTheorem(x, index, w)
-			y = re(q)
-		default:
-			t.Fatalf("unknown function %s", row[0])
-		}
+		y, err := callObservable(row[0], x, index, 0, w)
 		if row[4] != "-" {
 			r.ErrorRows++
-			r.check(errorMatches(err, "InvalidInput:"+row[4]), "%v: error %v", row[:5], err)
-		} else {
-			r.check(err == nil, "%v: error %v", row[:5], err)
-			unit := eps[T]() * num(row[7])
-			r.value(NewComplex(float64(y.Re), float64(y.Im)), NewComplex(num(row[5]), opt(row[6])), unit, num(row[8])*unit, row[0])
+			r.check(errorMatches(err, row[4]), "%v: error %v", row[:5], err)
+			continue
+		}
+		r.check(err == nil, "%v: error %v", row[:5], err)
+		oracle, scale, k := NewComplex(num(row[5]), opt(row[6])), num(row[7]), num(row[8])
+		if lidar {
+			oracle, scale, k = re(num(row[5])), num(row[6]), num(row[7])
+		}
+		unit := eps[T]() * scale
+		got := NewComplex(float64(y.Re), float64(y.Im))
+		r.value(got, oracle, unit, k*unit, name)
+		if lidar {
+			r.XRows++
+			cross := num(row[8])
+			r.check(math.Abs(float64(y.Re)-cross) <= k*unit+math.Abs(cross-oracle.Re), "%v: route X failed", row[:5])
 		}
 	}
-	if r.Rows != 369 {
-		t.Fatalf("%s: %d rows", name, r.Rows)
+	count, errors := 369, 24
+	if lidar {
+		count, errors = 27, 3
 	}
+	r.check(r.Rows == count && r.ErrorRows == errors, "unexpected report: %+v", r)
 	finish(t, name, r.failures)
 	t.Logf("%s: %+v", name, r)
 }
@@ -106,33 +129,6 @@ func TestForwardAmplitudeBackAmplitudeIdentities(t *testing.T) {
 	}
 }
 
-func TestQExtOpticalTheoremExtinctionFixtures(t *testing.T) {
-	table := must(fixture.Read("../tests/fixtures/values.tsv"))
-	checked := 0
-	for _, row := range table.Rows {
-		if row[table.Col("function")] != "q_ext" || row[table.Col("error")] != "-" {
-			continue
-		}
-		a := args[float64](table, row)
-		x := a[0]
-		if x < 0.5 || x > 100 {
-			continue
-		}
-		want := num(row[table.Col("o_re")])
-		s := must(AmplitudeS1(x, m(a), 1, work(x)))
-		q := must(QExtOpticalTheorem(x, m(a), work(x)))
-		for _, got := range []float64{4 * s.Re / (x * x), q} {
-			if math.Abs(got-want) > 1e-10*math.Abs(want) {
-				t.Fatal(a, got, want)
-			}
-		}
-		checked++
-	}
-	if checked == 0 {
-		t.Fatal("no extinction fixtures")
-	}
-}
-
 func TestAmplitudeS1AmplitudeS2DipoleLimit(t *testing.T) {
 	x, index := 1e-3, re(1.5)
 	n := must(Terms(x))
@@ -148,20 +144,6 @@ func TestAmplitudeS1AmplitudeS2DipoleLimit(t *testing.T) {
 		}
 		if s1.Sub(dipole).Abs() > 1e-5*dipole.Abs() || s2.Sub(dipole.Scale(mu)).Abs() > 1e-5*scale {
 			t.Fatal(mu, s1, s2)
-		}
-	}
-}
-
-func TestAmplitudeS1AmplitudeS2ErrorOrder(t *testing.T) {
-	for _, call := range []func(float64, Complex[float64], float64, []Complex[float64]) (Complex[float64], error){AmplitudeS1[float64], AmplitudeS2[float64]} {
-		for _, c := range []struct {
-			x, mr, mu float64
-			name      string
-		}{{0, -1, 1.5, "x"}, {1, -1, 1.5, "m"}, {1, 1.5, 1.5, "mu"}, {1, 1.5, 0, "work"}} {
-			_, err := call(c.x, re(c.mr), c.mu, nil)
-			if !errorMatches(err, "InvalidInput:"+c.name) {
-				t.Fatal(c, err)
-			}
 		}
 	}
 }
