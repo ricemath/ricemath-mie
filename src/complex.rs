@@ -12,6 +12,9 @@ use crate::float::Float;
 ///
 /// The refractive index of an absorbing sphere has `im > 0` (the time factor is
 /// `exp(-i omega t)`, design point C2 of `PLAN.md`).
+///
+/// The layout is `#[repr(C)]` (`re`, then `im`), the C struct `rm_mie_complex`.
+#[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Complex<T> {
     /// The real part.
