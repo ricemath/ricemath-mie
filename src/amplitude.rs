@@ -48,6 +48,11 @@ use crate::error::{Error, check_m, check_mu, check_x, complex_value};
 use crate::float::Float;
 
 /// The forward amplitude `S(0) = 1/2 sum (2n+1)(a_n + b_n)`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
+/// [`Error::NoValue`] when the result is not finite.
 pub fn forward_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -63,6 +68,11 @@ pub fn forward_amplitude<T: Float>(
 }
 
 /// The backward amplitude `S1(pi) = 1/2 sum (2n+1)(-1)^n(a_n - b_n)`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
+/// [`Error::NoValue`] when the result is not finite.
 pub fn back_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -79,6 +89,11 @@ pub fn back_amplitude<T: Float>(
 }
 
 /// Extinction efficiency from the optical theorem: `4 Re(S(0)) / x^2`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
+/// [`Error::NoValue`] when the result is not finite.
 pub fn q_ext_optical_theorem<T: Float>(
     x: T,
     m: Complex<T>,

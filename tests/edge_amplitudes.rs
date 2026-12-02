@@ -93,12 +93,15 @@ fn route_p_edge_identities() {
             assert!((f - s).abs() <= eps && (f - s2).abs() <= eps);
             let b = back_amplitude(x, m, &mut w).unwrap();
             let sb = amplitude_s1(x, m, -1.0, &mut w).unwrap();
-            assert!((b - sb).abs() <= 64.0 * f64::EPSILON * b.abs());
+            assert!((b - sb).abs() <= 64.0 * f64::EPSILON * b.abs().max(1e-300));
             let qe = q_ext_optical_theorem(x, m, &mut w).unwrap();
             let q = ricemath_mie::q_ext(x, m, &mut w).unwrap();
             assert!((qe - q).abs() <= 64.0 * f64::EPSILON * q.abs());
             let qb = ricemath_mie::q_back(x, m, &mut w).unwrap();
-            assert!((4.0 * b.norm_sqr() / (x * x) - qb).abs() <= 64.0 * f64::EPSILON * qb.abs());
+            assert!(
+                (4.0 * b.norm_sqr() / (x * x) - qb).abs()
+                    <= 64.0 * f64::EPSILON * qb.abs().max(1e-300)
+            );
         }
     }
 }
