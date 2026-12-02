@@ -9,7 +9,24 @@ The module allocates its argument, result and work lists; each thread has one in
 | 1 | Crate wasm/: call exports for all 23 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+The owner installs the Rust target once; the gate does not install it:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+From the repository root, build the module:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-mie-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_mie_wasm.wasm`.
+The build needs no wasm-bindgen, wasm-pack or npm.
 
 ## Module ABI
 All addresses are u32 byte offsets into exported `memory`. Arguments and results use f64 slots,
@@ -130,6 +147,47 @@ const q = mie.f64.qExt(2, { re: 1.5, im: 0 });
 console.log(mie.version, q);
 ```
 
+## Use from Node
+
+From an ES module at the repository root, read the module bytes and pass them to `load`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/mie.js';
+
+const m = await load(readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_mie_wasm.wasm',
+));
+console.log(m.f64.qExt(2, { re: 1.5, im: 0 }));
+```
+
+## Rules
+
+Use one instance for one thread. The module has no imports. It allocates the work buffer
+and coefficient arrays for each call that needs them; the JavaScript wrapper copies results
+before the next call. The `f32` object rounds each float input to f32 and returns f32 values
+widened exactly to JavaScript numbers.
+
+The [C library input rules](c-api.md#input-rules) apply: Mie series functions, `terms` and
+`workLen` require finite `x` in `[2^-20, 1e4]`. Both parts of `m` must be finite and at least
+0, with `0 < |m| <= 1000`. The scattering cosine `mu` must be finite and in `[-1, 1]`.
+Rayleigh functions require finite `x > 0` and apply only in the small-sphere regime.
+Radius, vacuum wavelength and medium index must be finite and positive; an efficiency
+passed to `crossSection` must be finite and nonnegative. Physical helpers check finite
+results without imposing the Mie range on the resulting size parameter or relative index.
+
+The crate has no unit: use one length unit of the caller for radius and wavelength;
+a cross section then has that unit squared. The example below uses micrometres.
+Core error codes follow `kind + 256 * (k + 1)`, where `k` is the zero-based argument
+position in the corresponding C function, with a complex index occupying one position.
+An error without a matching argument uses `kind` alone. See Module ABI for kind values
+and `bad_call`, and the JavaScript wrapper section for `MieError` fields.
+A Rust panic is a `WebAssembly.RuntimeError`.
+
+Release 0.2 functions that the C library does not have are not in this module.
+The `@ricemath/mie` package in `wasm/js/package.json` is private and not published.
+A browser example page is not made yet.
+
 ## Tests and proof of equal bits
 
 After the C library checks, `tools/gate.sh` builds the release wasm module and runs
@@ -145,3 +203,34 @@ The replay checks empty module imports, every result bit or error code/field, al
 and 20 wrapper checks. The type check compares source exports, declarations, and runtime members.
 Success prints `types check: 3 exports, 8 declarations, 53 members match` and
 `wasm replay: 16075 fixture rows with equal bits (f64 8230, f32 7845), 20 wrapper checks`.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) models the C example's water droplet:
+radius 0.5 and vacuum wavelength 0.55 micrometres, medium index 1, particle index
+`{ re: 1.33, im: 0 }`. It prints f64 results, a coefficient, an f32 efficiency, and the
+`MieError` code, status, kind name and field for an invalid size parameter.
+The gate copies the release module to `target/wasm/` and compares the example's output
+with the block below. To run it after the gate:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_mie_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+size_parameter = 5.71198664289053
+relative_index = 1.33000000000000 0.00000000000000
+work_len = 46
+q_ext = 3.92639210421455
+q_sca = 3.92639210421455
+asymmetry = 0.855569147269044
+cross_section = 3.08378114742835
+phase_function(-1) = 0.0102390345096381
+phase_function(0) = 0.00750128811449071
+phase_function(1) = 2.67545744925453
+amplitude_s1(1) = 32.0263940431061 -7.14582038829476
+coefficients = 23 0.946779620132700 0.224472650971294
+q_ext_f32 = 3.92639
+q_ext(2e4) = 257 1 invalid_input x
+```
