@@ -8,10 +8,12 @@ const (
 	maxIndexModulus  = 1000.0
 )
 
-// Abs, comparisons, conversions and flags are exact for either precision; sqrt
-// is correctly rounded, including float32 after conversion. Cbrt, sin, cos and
-// hypot use Go algorithms rather than Rust libm; float32 computes in float64
-// before rounding. Agreement with Rust is within fixture tolerances, not bitwise.
+// Abs, comparisons and flags match Rust exactly for either precision. Float64
+// widening is exact; narrowing rounds to the target type. Sqrt is correctly
+// rounded, including float32 after conversion, and matches the Rust libm result.
+// Cbrt, sin, cos and hypot use Go algorithms rather than Rust libm; float32
+// computes in float64 before rounding. Agreement for these operations is within
+// fixture tolerances, not bitwise.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
