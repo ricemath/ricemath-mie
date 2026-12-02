@@ -18,14 +18,7 @@ fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         let y = evaluate::<T>(&c);
-        if c[10] != "-" {
-            let error = y.unwrap_err();
-            assert!(
-                matches!(error, Error::InvalidInput { name, .. } if name == c[10])
-                    || matches!(error, Error::NoValue { .. } if c[10] == "NoValue"),
-                "{line}"
-            );
-        } else {
+        if c[10] == "-" {
             let o: f64 = c[6].parse().unwrap();
             let x: f64 = c[7].parse().unwrap();
             let scale: f64 = c[8].parse().unwrap();
@@ -35,6 +28,13 @@ fn replay<T: Float>(data: &str) {
                 "{line}"
             );
             assert!((x - o).abs() <= 1e-6 * scale, "route X: {line}");
+        } else {
+            let error = y.unwrap_err();
+            assert!(
+                matches!(error, Error::InvalidInput { name, .. } if name == c[10])
+                    || matches!(error, Error::NoValue { .. } if c[10] == "NoValue"),
+                "{line}"
+            );
         }
     }
 }
