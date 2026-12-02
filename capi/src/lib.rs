@@ -124,13 +124,11 @@ macro_rules! both {
         $mac!(@one $doc, $n32, f32, $($r)*);
     };
 }
-
 macro_rules! null_check {
     ($($p:expr => $k:expr),+) => {
         $(if $p.is_null() { return null_code($k); })+
     };
 }
-
 macro_rules! export {
     ($doc:literal, $n:ident, $o:ty, $k:expr, ($($a:ident: $at:ty),*), $names:expr, $call:expr) => {
         #[doc = $doc]
@@ -145,35 +143,30 @@ macro_rules! export {
         }
     };
 }
-
 macro_rules! shape_x {
     ($doc:literal, $n:ident, $n32:ident, $($r:tt)*) => { both!(shape_x, $doc, $n, $n32, $($r)*); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path, $x:ident) => {
         export!($doc, $n, usize, 1, ($x: $t), &[stringify!($x), "out"], $core($x));
     };
 }
-
 macro_rules! shape_floats {
     ($doc:literal, $n:ident, $n32:ident, $core:path, $($a:ident),+; $k:expr) => { both!(shape_floats, $doc, $n, $n32, $core, $($a),+; $k); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path, $($a:ident),+; $k:expr) => {
         export!($doc, $n, $t, $k, ($($a: $t),+), &[$(stringify!($a),)+ "out"], $core($($a),+));
     };
 }
-
 macro_rules! shape_x_m {
     ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_x_m, $doc, $n, $n32, $core); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
         export!($doc, $n, $t, 2, (x: $t, m: Complex<$t>), &["x", "m", "out"], $core(x, m));
     };
 }
-
 macro_rules! shape_m_float {
     ($doc:literal, $n:ident, $n32:ident, $core:path, $f:ident) => { both!(shape_m_float, $doc, $n, $n32, $core, $f); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path, $f:ident) => {
         export!($doc, $n, Complex<$t>, 2, (m: Complex<$t>, $f: $t), &["m", stringify!($f), "out"], $core(m, $f));
     };
 }
-
 macro_rules! shape_coefficients {
     ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_coefficients, $doc, $n, $n32, $core); };
     (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
@@ -203,7 +196,6 @@ macro_rules! shape_coefficients {
         }
     };
 }
-
 shape_x!(
     "Number of terms of the series for size parameter `x`.",
     rm_mie_terms,
@@ -231,7 +223,6 @@ mod tests {
     use super::*;
     use core::ptr::null_mut;
     use ricemath_mie as core_mie;
-
     macro_rules! suite {
         ($m:ident, $t:ty, $tau:expr, $terms:ident, $wl:ident, $co:ident, $sp:ident, $ri:ident,
          $cs:ident, $qs:ident, $qa:ident, $qe:ident) => {
@@ -245,7 +236,6 @@ mod tests {
                     a.re.to_bits() == b.re.to_bits() && a.im.to_bits() == b.im.to_bits()
                 }
                 type P = *mut Complex<T>;
-
                 #[test]
                 fn terms_and_work_len() {
                     for x in [1e-6, 2.0, 1e4] {
@@ -255,10 +245,9 @@ mod tests {
                         assert_eq!(r, (0, 0));
                         assert_eq!(t, core_mie::terms(x).unwrap());
                         assert_eq!(w, core_mie::work_len(x).unwrap());
-                        assert!(x != 2.0 || w == 30);
+                        assert!(x.to_bits() != T::from(2_u8).to_bits() || w == 30);
                     }
                 }
-
                 #[test]
                 fn coefficients_match_core() {
                     for x in [0.5, 2.0, 100.0] {
@@ -279,7 +268,6 @@ mod tests {
                         }
                     }
                 }
-
                 #[test]
                 fn physical_and_rayleigh_match_core() {
                     let (mut o, mut oc) = (T::from(0_u8), c(0.0, 0.0));
@@ -326,7 +314,6 @@ mod tests {
                     assert_eq!(unsafe { $sp(1.0, $tau, 1.0, &raw mut o) }, 0);
                     assert!((o - 1.0).abs() <= 4.0 * T::EPSILON);
                 }
-
                 #[test]
                 fn codes() {
                     let mark: T = 9.0;
@@ -364,7 +351,6 @@ mod tests {
     suite!(f64s, f64, core::f64::consts::TAU, rm_mie_terms, rm_mie_work_len, rm_mie_coefficients, rm_mie_size_parameter, rm_mie_relative_index, rm_mie_cross_section, rm_mie_rayleigh_q_sca, rm_mie_rayleigh_q_abs, rm_mie_rayleigh_q_ext);
     #[rustfmt::skip]
     suite!(f32s, f32, core::f32::consts::TAU, rm_mie_terms_f32, rm_mie_work_len_f32, rm_mie_coefficients_f32, rm_mie_size_parameter_f32, rm_mie_relative_index_f32, rm_mie_cross_section_f32, rm_mie_rayleigh_q_sca_f32, rm_mie_rayleigh_q_abs_f32, rm_mie_rayleigh_q_ext_f32);
-
     #[test]
     fn error_code_rules() {
         let bad = |name| Error::InvalidInput { name, reason: "r" };
@@ -372,7 +358,6 @@ mod tests {
         assert_eq!(error_code(&bad("x"), &["x"]), 257);
         assert_eq!(error_code(&bad("q"), &["x"]), 1);
     }
-
     #[test]
     fn names_and_version() {
         let text = |p: *const c_char| {
@@ -395,7 +380,6 @@ mod tests {
         assert_eq!(text(rm_mie_version()), ricemath_mie::VERSION);
         assert_eq!(rm_mie_error_kind(1281), 1);
     }
-
     #[test]
     fn layouts() {
         use core::mem::{offset_of, size_of};
