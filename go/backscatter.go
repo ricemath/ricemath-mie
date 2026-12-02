@@ -2,7 +2,7 @@ package mie
 
 import "math"
 
-// QBack returns dimensionless radar backscatter efficiency |sum (2n+1)(-1)^n(a_n-b_n)|^2/x^2. Errors: InvalidInputError (x, m, short work); NoValueError (nonfinite).
+// QBack returns dimensionless radar backscatter efficiency |sum (2n+1)(-1)^n(a_n-b_n)|^2/x^2. Errors: InvalidInputError (x, m, work shorter than WorkLen(x)); NoValueError (nonfinite).
 func QBack[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	back, _, err := backscatterSums(x, m, work)
 	if err != nil {
@@ -11,7 +11,7 @@ func QBack[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	return scalarValue(back.NormSqr() / (x * x))
 }
 
-// LidarRatio returns extinction divided by differential backscatter, in steradians: 8 pi sum (2n+1) Re(a_n+b_n)/|sum (2n+1)(-1)^n(a_n-b_n)|^2. Errors: InvalidInputError (x, m, short work); NoValueError (zero backscatter or nonfinite).
+// LidarRatio returns extinction divided by differential backscatter, in steradians: 8 pi sum (2n+1) Re(a_n+b_n)/|sum (2n+1)(-1)^n(a_n-b_n)|^2. Errors: InvalidInputError (x, m, work shorter than WorkLen(x)); NoValueError (zero backscatter or nonfinite).
 func LidarRatio[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	back, ext, err := backscatterSums(x, m, work)
 	if err != nil {
