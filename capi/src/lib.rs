@@ -236,12 +236,57 @@ mod tests {
                     a.re.to_bits() == b.re.to_bits() && a.im.to_bits() == b.im.to_bits()
                 }
                 type P = *mut Complex<T>;
+                fn failed(which: usize, detail: *mut RmMieErrorDetail) -> i32 {
+                    let (mut out, mut value) = (99_usize, T::from(9_u8));
+                    let mark = c(7.0, 7.0);
+                    let (mut a, mut b) = ([mark; 15], [mark; 15]);
+                    // SAFETY: buffers and outputs are live and disjoint; detail is supplied by the test.
+                    let code = unsafe {
+                        match which {
+                            0 => $terms(0.0, &raw mut out, detail),
+                            1 => $co(2.0, c(1.5, 0.0), a.as_mut_ptr(), 14, b.as_mut_ptr(), 15, &raw mut out, detail),
+                            2 => $qs(1.0, c(-1.0, 0.0), &raw mut value, detail),
+                            _ => $co(2.0, c(1.5, 0.0), a.as_mut_ptr(), 15, b.as_mut_ptr(), 15, null_mut(), detail),
+                        }
+                    };
+                    assert_eq!(out, 99);
+                    assert_eq!(value.to_bits(), T::from(9_u8).to_bits());
+                    assert!(a.iter().chain(b.iter()).all(|v| same(*v, mark)));
+                    code
+                }
+                #[test]
+                fn error_details_and_reset() {
+                    for (which, (code, field, reason)) in cases().into_iter().enumerate() {
+                        let mut detail = dirty();
+                        assert_eq!(failed(which, &raw mut detail), code);
+                        check_detail(detail, code, field, reason);
+                        assert_eq!(failed(which, null_mut()), code);
+                        let mut out = 0;
+                        // SAFETY: out and detail are separate live locals.
+                        assert_eq!(unsafe { $terms(2.0, &raw mut out, &raw mut detail) }, 0);
+                        assert_eq!(out, 15);
+                        assert_eq!(detail, zero());
+                    }
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    let threads: std::vec::Vec<_> = cases().into_iter().enumerate().map(|(which, (code, field, reason))| {
+                        std::thread::spawn(move || {
+                            let mut detail = dirty();
+                            assert_eq!(failed(which, &raw mut detail), code);
+                            check_detail(detail, code, field, reason);
+                        })
+                    }).collect();
+                    for thread in threads { thread.join().unwrap(); }
+                }
+
                 #[test]
                 fn terms_and_work_len() {
                     for x in [1e-6, 2.0, 1e4] {
                         let (mut t, mut w) = (0_usize, 0_usize);
                         // SAFETY: both pointers come from live locals.
-                        let r = unsafe { ($terms(x, &raw mut t), $wl(x, &raw mut w)) };
+                        let r = unsafe { ($terms(x, &raw mut t, null_mut()), $wl(x, &raw mut w, null_mut())) };
                         assert_eq!(r, (0, 0));
                         assert_eq!(t, core_mie::terms(x).unwrap());
                         assert_eq!(w, core_mie::work_len(x).unwrap());
@@ -258,7 +303,7 @@ mod tests {
                             let mut out = 0_usize;
                             // SAFETY: buffers hold at least `n` elements; `out` is live.
                             let code = unsafe {
-                                $co(x, m, a.as_mut_ptr(), n, b.as_mut_ptr(), n, &raw mut out)
+                                $co(x, m, a.as_mut_ptr(), n, b.as_mut_ptr(), n, &raw mut out, null_mut())
                             };
                             assert_eq!((code, out), (0, n));
                             let (mut ea, mut eb) = (vec![mark; n], vec![mark; n]);
@@ -274,18 +319,18 @@ mod tests {
                     let bits = |v: T| v.to_bits();
                     for (r, w, nm) in [(1.0, 2.0, 1.0), (0.3, 0.55, 1.33), (5.0, 0.4, 1.5)] {
                         // SAFETY: `o` is a live local.
-                        assert_eq!(unsafe { $sp(r, w, nm, &raw mut o) }, 0);
+                        assert_eq!(unsafe { $sp(r, w, nm, &raw mut o, null_mut()) }, 0);
                         let e = core_mie::physical::size_parameter(r, w, nm).unwrap();
                         assert_eq!(bits(o), bits(e));
                     }
                     for (m, nm) in [(c(1.5, 0.1), 1.0), (c(1.2, 0.0), 1.33)] {
                         // SAFETY: `oc` is a live local.
-                        assert_eq!(unsafe { $ri(m, nm, &raw mut oc) }, 0);
+                        assert_eq!(unsafe { $ri(m, nm, &raw mut oc, null_mut()) }, 0);
                         assert!(same(oc, core_mie::physical::relative_index(m, nm).unwrap()));
                     }
                     for (q, r) in [(2.0, 1.0), (0.5, 3.0), (1.0, 0.1)] {
                         // SAFETY: `o` is a live local.
-                        assert_eq!(unsafe { $cs(q, r, &raw mut o) }, 0);
+                        assert_eq!(unsafe { $cs(q, r, &raw mut o, null_mut()) }, 0);
                         assert_eq!(
                             bits(o),
                             bits(core_mie::physical::cross_section(q, r).unwrap())
@@ -303,15 +348,15 @@ mod tests {
                         ];
                         for (f, e) in [$qs, $qa, $qe].into_iter().zip(e) {
                             // SAFETY: `o` is a live local.
-                            assert_eq!(unsafe { f(x, m, &raw mut o) }, 0);
+                            assert_eq!(unsafe { f(x, m, &raw mut o, null_mut()) }, 0);
                             assert_eq!(bits(o), bits(e));
                         }
                     }
                     // SAFETY: `o` is a live local.
-                    assert_eq!(unsafe { $qs(0.01, c(1.0, 0.0), &raw mut o) }, 0);
+                    assert_eq!(unsafe { $qs(0.01, c(1.0, 0.0), &raw mut o, null_mut()) }, 0);
                     assert_eq!(o.to_bits(), 0);
                     // SAFETY: `o` is a live local.
-                    assert_eq!(unsafe { $sp(1.0, $tau, 1.0, &raw mut o) }, 0);
+                    assert_eq!(unsafe { $sp(1.0, $tau, 1.0, &raw mut o, null_mut()) }, 0);
                     assert!((o - 1.0).abs() <= 4.0 * T::EPSILON);
                 }
                 #[test]
@@ -320,10 +365,10 @@ mod tests {
                     let (mut o, mut t, mut oc) = (mark, 5_usize, c(0.0, 0.0));
                     // SAFETY: pointers are live locals.
                     unsafe {
-                        assert_eq!($terms(0.0, &raw mut t), 257);
-                        assert_eq!($qs(1.0, c(-1.0, 0.0), &raw mut o), 513);
-                        assert_eq!($ri(c(1.5, 0.0), 0.0, &raw mut oc), 513);
-                        assert_eq!($cs(1.0, -1.0, &raw mut o), 513);
+                        assert_eq!($terms(0.0, &raw mut t, null_mut()), 257);
+                        assert_eq!($qs(1.0, c(-1.0, 0.0), &raw mut o, null_mut()), 513);
+                        assert_eq!($ri(c(1.5, 0.0), 0.0, &raw mut oc, null_mut()), 513);
+                        assert_eq!($cs(1.0, -1.0, &raw mut o, null_mut()), 513);
                     }
                     assert_eq!((t, o), (5, mark));
                     let n = core_mie::terms(2.0).unwrap();
@@ -335,10 +380,10 @@ mod tests {
                     let po: *mut usize = &raw mut out;
                     // SAFETY: lengths are within the buffers; `out` is live.
                     unsafe {
-                        assert_eq!($co(2.0, m, pa, n - 1, pb, n, po), 769);
-                        assert_eq!($co(2.0, m, pa, n, pb, n - 1, po), 1281);
-                        assert_eq!($co(2.0, m, null_mut(), 0, pb, n, po), 771);
-                        assert_eq!($co(2.0, m, pa, n, pb, n, null_mut()), 1795);
+                        assert_eq!($co(2.0, m, pa, n - 1, pb, n, po, null_mut()), 769);
+                        assert_eq!($co(2.0, m, pa, n, pb, n - 1, po, null_mut()), 1281);
+                        assert_eq!($co(2.0, m, null_mut(), 0, pb, n, po, null_mut()), 771);
+                        assert_eq!($co(2.0, m, pa, n, pb, n, null_mut(), null_mut()), 1795);
                     }
                     assert_eq!(out, 5);
                     assert!(a.iter().chain(b.iter()).all(|v| same(*v, mk)));
@@ -391,5 +436,74 @@ mod tests {
             (size_of::<Complex<f32>>(), offset_of!(Complex<f32>, im)),
             (8, 4)
         );
+    }
+
+    fn zero() -> RmMieErrorDetail {
+        RmMieErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    }
+    fn dirty() -> RmMieErrorDetail {
+        RmMieErrorDetail { code: -1, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn cases() -> [(i32, &'static str, &'static str); 4] {
+        [(257, "x", "must be finite and between 2^-20 and 1e4"),
+         (769, "a", "is shorter than the stated rule (see work_len)"),
+         (513, "m", "both parts must be finite and at least 0, the modulus greater than 0 and at most 1000"),
+         (1795, "out", "the pointer is null")]
+    }
+    fn check_text(bytes: &[c_char], text: &str) {
+        let bytes: std::vec::Vec<_> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
+        assert_eq!(bytes.get(..text.len()), Some(text.as_bytes()));
+        assert!(bytes.iter().skip(text.len()).all(|b| *b == 0));
+        assert!(bytes.len() > text.len());
+        assert!(core::str::from_utf8(&bytes).is_ok());
+    }
+    fn check_detail(d: RmMieErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmMieErrorDetail>(), 208);
+        assert_eq!([
+            offset_of!(RmMieErrorDetail, code), offset_of!(RmMieErrorDetail, set),
+            offset_of!(RmMieErrorDetail, expected), offset_of!(RmMieErrorDetail, found),
+            offset_of!(RmMieErrorDetail, index), offset_of!(RmMieErrorDetail, expected_value),
+            offset_of!(RmMieErrorDetail, found_value), offset_of!(RmMieErrorDetail, field),
+            offset_of!(RmMieErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_MIE_DETAIL_EXPECTED, RM_MIE_DETAIL_FOUND, RM_MIE_DETAIL_INDEX,
+            RM_MIE_DETAIL_EXPECTED_VALUE, RM_MIE_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn fault_texts() {
+        let e = Error::InvalidInput { name: "n_medium", reason: "r" };
+        check_detail(fault_of(&e, &["m", "n_medium", "out"]).detail(), 513, "n_medium", "r");
+        check_detail(fault_of(&e, &["x"]).detail(), 1, "n_medium", "r");
+        let reason = "the result is not a finite value of the type";
+        check_detail(fault_of(&Error::NoValue { reason }, &[]).detail(), 2, "", reason);
+        for (text, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890")
+        ] {
+            check_text(&Fault { code: 1, field: text, reason: text }.detail().field, expected);
+        }
+        let long = "é".repeat(70);
+        let mut bytes = [1; 128];
+        copy_text(&long, &mut bytes);
+        check_text(&bytes, &"é".repeat(63));
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut detail = dirty();
+        let result = run(|| { std::panic::resume_unwind(std::boxed::Box::new("test panic")) });
+        assert_eq!(finish(result, &raw mut detail), 4);
+        check_detail(detail, 4, "", "the library had an internal error");
     }
 }
