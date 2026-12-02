@@ -14,9 +14,7 @@ func rayleighFactor[T Float](x T, m Complex[T]) (Complex[T], Complex[T], error) 
 }
 
 // RayleighQSca returns (8/3)*x^4*|K|^2, K = (m^2-1)/(m^2+2), dimensionless.
-// Use when x and |m|*x are small. Errors: InvalidInputError names x (finite and
-// positive), then m (finite nonnegative parts, 0 < modulus <= 1000);
-// NoValueError means a pole or nonfinite result.
+// Small-sphere approximation. Checks/errors follow RayleighQExt.
 func RayleighQSca[T Float](x T, m Complex[T]) (T, error) {
 	k, _, err := rayleighFactor(x, m)
 	if err != nil {
@@ -26,9 +24,7 @@ func RayleighQSca[T Float](x T, m Complex[T]) (T, error) {
 }
 
 // RayleighQAbs returns 4*x*Im(K), K = (m^2-1)/(m^2+2), dimensionless.
-// Use when x and |m|*x are small. Errors: InvalidInputError names x (finite and
-// positive), then m (finite nonnegative parts, 0 < modulus <= 1000);
-// NoValueError means a pole or nonfinite result.
+// Small-sphere approximation. Checks/errors follow RayleighQExt.
 func RayleighQAbs[T Float](x T, m Complex[T]) (T, error) {
 	k, _, err := rayleighFactor(x, m)
 	if err != nil {
@@ -52,9 +48,7 @@ func RayleighQExt[T Float](x T, m Complex[T]) (T, error) {
 }
 
 // RayleighQBack returns 4*x^4*|K|^2, K = (m^2-1)/(m^2+2), dimensionless.
-// Use when x and |m|*x are small. Errors: InvalidInputError names x (finite and
-// positive), then m (finite nonnegative parts, 0 < modulus <= 1000);
-// NoValueError means a pole or nonfinite result.
+// Small-sphere approximation. Checks/errors follow RayleighQExt.
 func RayleighQBack[T Float](x T, m Complex[T]) (T, error) {
 	k, _, err := rayleighFactor(x, m)
 	if err != nil {
@@ -66,8 +60,7 @@ func RayleighQBack[T Float](x T, m Complex[T]) (T, error) {
 
 // RayleighQExtSecondOrder returns 4*x*Im(K*(1+K*(m^4+27*m^2+38)*x^2/
 // (15*(2*m^2+3)))) + (8/3)*x^4*Re(K^2), K = (m^2-1)/(m^2+2), dimensionless.
-// Use for small x. Errors: InvalidInputError names x (finite and positive), then m
-// (finite nonnegative parts, 0 < modulus <= 1000); NoValueError means a pole or nonfinite result.
+// Small-sphere approximation. Checks/errors follow RayleighQExt.
 func RayleighQExtSecondOrder[T Float](x T, m Complex[T]) (T, error) {
 	k, m2, err := rayleighFactor(x, m)
 	if err != nil {

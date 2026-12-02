@@ -21,25 +21,12 @@ func replayRayleigh[T Float](t *testing.T) {
 	for name, f := range rayleighFunctions[T]() {
 		functions[name] = func(a []T) (Complex[T], error) { y, e := f(a[0], NewComplex(a[1], a[2])); return re(y), e }
 	}
-	for _, name := range []string{"rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext"} {
-		f := functions[name]
-		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) { return f(a) })
-		checkObservable(t, r.Rows == 80 && r.ErrorRows == 10, name, r)
-	}
-	file := "rayleigh_more.tsv"
-	if is32[T]() {
-		file = "rayleigh_more_f32.tsv"
-	}
-	replayMore(t, file, 120, functions, false)
-}
-
-func TestRayleighQScaRayleighQAbsRayleighQExtRayleighQBackRayleighQExtSecondOrderReplay(t *testing.T) {
-	replayRayleigh[float64](t)
-	replayRayleigh[float32](t)
+	replayFunctions(t, functions, map[string][2]int{"rayleigh_q_sca": {80, 10}, "rayleigh_q_abs": {80, 10}, "rayleigh_q_ext": {80, 10}}, "rayleigh_more", 120, false)
 }
 
 func rayleighProperties[T Float](t *testing.T) {
 	t.Helper()
+	replayRayleigh[T](t)
 	for _, index := range []T{1.33, 1.5, 4, 0.75} {
 		checkObservable(t, must(RayleighQAbs(T(0.01), re(index))) == 0, index)
 	}

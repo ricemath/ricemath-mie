@@ -4,3 +4,4 @@ Inspect shared helpers before consolidating duplicate validation and test setup.
 Run focused Go tests and the declared project gate; leave git writes to the launcher.
 Inspected the four existing Go files; consolidating repeated validation and replay/property setup without changing fixtures or API.
 Shared positive-input validation and replay orchestration; reused existing QExt/QSca and confined source reads for parity checks.
+Reduced duplicate tests and retained argument-order checks; focused race tests started before the gate.
