@@ -3,8 +3,8 @@ use ricemath_mie::{Complex, Error, Float, coefficients::work_len, efficiency::*}
 
 fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     let parse = |s: &str| T::from_f64(s.parse().unwrap());
-    let xs: Vec<T> = c[1].split(,).filter(|s| !s.is_empty()).map(parse).collect();
-    let ws: Vec<T> = c[2].split(,).filter(|s| !s.is_empty()).map(parse).collect();
+    let xs: Vec<T> = c[1].split(',').filter(|s| !s.is_empty()).map(parse).collect();
+    let ws: Vec<T> = c[2].split(',').filter(|s| !s.is_empty()).map(parse).collect();
     let m = Complex::new(parse(c[3]), parse(c[4]));
     let mut work = vec![Complex::default(); c[5].parse().unwrap()];
     match c[0] {
@@ -16,8 +16,8 @@ fn evaluate<T: Float>(c: &[&str]) -> Result<T, Error> {
     }
 }
 fn replay<T: Float>(data: &str) {
-    for line in data.lines().filter(|s| !s.starts_with(#) && !s.is_empty()) {
-        let c: Vec<_> = line.split(t).collect();
+    for line in data.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
+        let c: Vec<_> = line.split('\t').collect();
         let y = evaluate::<T>(&c);
         if c[10] != "-" {
             assert!(match y.unwrap_err() {
