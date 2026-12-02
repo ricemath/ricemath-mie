@@ -26,9 +26,7 @@ func replayEfficiencies[T Float](t *testing.T) {
 			y, err := tc.f(a[0], m(a), work(a[0]))
 			return re(y), err
 		})
-		if r.Rows != tc.rows || r.ErrorRows != 12 {
-			t.Fatalf("%s: %+v", tc.name, r)
-		}
+		checkObservable(t, r.Rows == tc.rows && r.ErrorRows == 12, tc.name, r)
 	}
 }
 
@@ -132,42 +130,34 @@ func TestMeanQExtQScaQAbsSingleScatteringAlbedoGeneratedRows(t *testing.T) {
 }
 
 func TestQAbsRealIndexDoesNotAbsorbAndAbsorbingIndexConservesEnergy(t *testing.T) {
-	r := report{}
 	for _, x := range []float64{1, 10, 100} {
 		for _, index := range []Complex[float64]{re(1.33), re(1.5), re(4.0), re(0.75), NewComplex(1.5, 0.01), NewComplex(0.2, 3.0)} {
 			buf := work(x)
 			ext, sca, a := must(QExt(x, index, buf)), must(QSca(x, index, buf)), must(QAbs(x, index, buf))
 			if index.Im == 0 {
-				r.check(math.Abs(a) <= 1e-12*ext, "x %g m %v abs %g", x, index, a)
+				checkObservable(t, math.Abs(a) <= 1e-12*ext, "x %g m %v abs %g", x, index, a)
 			} else {
-				r.check(math.Abs(ext-sca-a) <= 1e-13*ext && a > 0, "x %g m %v: %g %g %g", x, index, ext, sca, a)
+				checkObservable(t, math.Abs(ext-sca-a) <= 1e-13*ext && a > 0, "x %g m %v: %g %g %g", x, index, ext, sca, a)
 			}
 		}
 	}
-	finish(t, t.Name(), r.failures)
 }
 
 func TestQExtExtinctionParadox(t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	ext := must(QExt(1e4, re(1.33), work(1e4)))
-	r.check(!(math.Abs(ext-2) > 0.01), "%v", ext)
+	checkObservable(t, math.Abs(ext-2) <= 0.01, "%v", ext)
 }
 
 func TestQScaSmallSphereScatteringLimit(t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	x, index := 1e-3, re(1.5)
 	m2 := index.Mul(index)
 	k := m2.Sub(re(1.0)).Div(m2.Add(re(2.0)))
 	want := (8.0 / 3.0) * math.Pow(x, 4) * k.NormSqr()
 	got := must(QSca(x, index, work(x)))
-	r.check(!(math.Abs(got-want) > 1e-5*want), "%g want %g", got, want)
+	checkObservable(t, math.Abs(got-want) <= 1e-5*want, "%g want %g", got, want)
 }
 
 func invalidEfficiencies[T Float](t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	t.Helper()
 	for _, f := range []func(T, Complex[T], []Complex[T]) (T, error){QExt[T], QSca[T], QAbs[T], SingleScatteringAlbedo[T]} {
 		for _, tc := range []struct {
@@ -185,7 +175,7 @@ func invalidEfficiencies[T Float](t *testing.T) {
 			}
 			_, err := f(tc.x, tc.m, buf)
 			var input *InvalidInputError
-			r.check(!(!errors.As(err, &input) || input.Name != tc.name), "want %s got %v", tc.name, err)
+			checkObservable(t, errors.As(err, &input) && input.Name == tc.name, "want %s got %v", tc.name, err)
 		}
 	}
 }
@@ -197,8 +187,6 @@ func TestQExtQScaQAbsInvalidInputsF64AndF32(t *testing.T) {
 }
 
 func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	table := must(fixture.Read("../tests/fixtures/values.tsv"))
 	checked := 0
 	for _, row := range table.Rows {
@@ -211,68 +199,56 @@ func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
 		ext := must(QExt(x, m(a), work(x)))
 		want := 4 * num(field("o_re")) / (x * x)
 		bound := 4 * num(field("k")) * eps[float64]() * num(field("scale")) / (x * x)
-		r.check(!(math.Abs(ext-want) > bound), "%v: %g want %g", a, ext, want)
+		checkObservable(t, math.Abs(ext-want) <= bound, "%v: %g want %g", a, ext, want)
 		checked++
 	}
-	r.check(!(checked == 0), "%v", "no forward amplitude fixtures")
+	checkObservable(t, checked > 0, "%v", "no forward amplitude fixtures")
 }
 
 func TestAnomalousDiffractionQExtQAbsRealIndexMatchesNonAbsorbingForm(t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	for _, index := range []float64{1.001, 1.05, 1.33, 1.5, 0.8} {
 		for _, x := range []float64{1, 10, 77.7, 1e3, 1e4} {
 			rho := 2 * x * (index - 1)
 			if math.Abs(rho) < 1 {
 				continue
 			}
-			if got := must(AnomalousDiffractionQAbs(x, re(index))); got != 0 {
-				t.Fatal(got)
-			}
+			checkObservable(t, must(AnomalousDiffractionQAbs(x, re(index))) == 0, x, index)
 			want := 2 - 4*math.Sin(rho)/rho + 4*(1-math.Cos(rho))/(rho*rho)
 			got := must(AnomalousDiffractionQExt(x, re(index)))
-			r.check(!(math.Abs(got-want) > 1e-12*math.Abs(want)), "m %g x %g: %g want %g", index, x, got, want)
+			checkObservable(t, math.Abs(got-want) <= 1e-12*math.Abs(want), "m %g x %g: %g want %g", index, x, got, want)
 		}
 	}
 }
 
 func TestAnomalousDiffractionQExtQAbsLimitsAndBounds(t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	x, im := 1e-3, 0.01
 	ratio := must(AnomalousDiffractionQAbs(x, NewComplex(1.5, im))) / (8 * x * im / 3)
-	r.check(!(math.Abs(ratio-1) >= 1e-4), "%v", ratio)
+	checkObservable(t, math.Abs(ratio-1) < 1e-4, "%v", ratio)
 	ext := must(AnomalousDiffractionQExt(1e4, NewComplex(1.2, 0.1)))
-	r.check(!(math.Abs(ext-2) >= 1e-3), "%v", ext)
+	checkObservable(t, math.Abs(ext-2) < 1e-3, "%v", ext)
 	for _, x := range []float64{0.01, 1, 30, 1e4} {
 		q := must(AnomalousDiffractionQAbs(x, NewComplex(1.1, 0.05)))
-		r.check(!(q < 0 || q > 1), "%v", q)
+		checkObservable(t, q >= 0 && q <= 1, "%v", q)
 	}
 }
 
 func distributionProperties[T Float](t *testing.T) {
-	r := report{}
-	defer func() { finish(t, t.Name(), r.failures) }()
 	t.Helper()
 	xs, ws := []T{0.5, 5, 50}, []T{1, 2, 0.5}
 	buf := work(T(50))
 	for _, index := range []Complex[T]{NewComplex(T(1.33), T(0)), NewComplex(T(1.5), T(0.01)), NewComplex(T(0.2), T(3))} {
 		for _, x := range xs {
 			got, want := must(MeanQExt([]T{x}, []T{1}, index, buf)), must(QExt(x, index, buf))
-			r.check(!(got != want), "single node %g want %g", got, want)
+			checkObservable(t, got == want, "single node %g want %g", got, want)
 			a := must(SingleScatteringAlbedo(x, index, buf))
-			r.check(!(a < 0 || a > 1 || (index.Im == 0 && abs(a-1) > 16*epsilon[T]())), "%v", a)
+			checkObservable(t, a >= 0 && a <= 1 && (index.Im != 0 || abs(a-1) <= 16*epsilon[T]()), "%v", a)
 		}
 		e, s, a := must(MeanQExt(xs, ws, index, buf)), must(MeanQSca(xs, ws, index, buf)), must(MeanQAbs(xs, ws, index, buf))
-		r.check(!(abs(e-s-a) > 16*epsilon[T]()*fmax(abs(e), 1)), "conservation: %g %g %g", e, s, a)
+		checkObservable(t, abs(e-s-a) <= 16*epsilon[T]()*fmax(abs(e), 1), "conservation: %g %g %g", e, s, a)
 		for _, k := range []int{-16, 1, 16} {
-			scaled := make([]T, len(ws))
-			for i, w := range ws {
-				scaled[i] = w * T(math.Ldexp(1, k))
-			}
-			if got := must(MeanQExt(xs, scaled, index, buf)); got != e {
-				t.Fatalf("scaled %g want %g", got, e)
-			}
+			factor := T(math.Ldexp(1, k))
+			scaled := []T{ws[0] * factor, ws[1] * factor, ws[2] * factor}
+			checkObservable(t, must(MeanQExt(xs, scaled, index, buf)) == e, xs, scaled, index, e)
 		}
 	}
 }
