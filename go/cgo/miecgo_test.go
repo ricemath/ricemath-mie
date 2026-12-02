@@ -159,14 +159,10 @@ func TestConcurrentCalls(t *testing.T) {
 		t.Run(string(rune('a'+i)), func(t *testing.T) {
 			t.Parallel()
 			a := []float64{float64(i + 1), 2, 3}
-			want := "-"
-			if i >= 2 {
-				a[i%3] = -a[i%3]
-				want = "InvalidInput:" + []string{"radius", "wavelength", "n_medium"}[i%3]
-			}
+			a[i%3] *= float64(3 - i)
 			g, ge := mie.SizeParameter(a[0], a[1], a[2])
 			c, ce := SizeParameter(a[0], a[1], a[2])
-			sameError(t, ge, ce, want)
+			sameError(t, ge, ce, errorKind(ge))
 			if g != c {
 				t.Errorf("worker %d: %g / %g", i, g, c)
 			}

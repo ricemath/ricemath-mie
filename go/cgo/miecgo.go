@@ -41,6 +41,11 @@ static result dispatch##SUFFIX(int op, T x, Z m, T mu, Z *a, size_t na, Z *b, si
 }
 DISPATCH(double, rm_mie_complex, )
 DISPATCH(float, rm_mie_complex_f32, _f32)
+static result run(int width, int op, double x, double re, double im, double mu,
+                  void *a, size_t na, void *b, size_t nb) {
+    if (width == 4) return dispatch_f32(op, (float)x, (rm_mie_complex_f32){(float)re, (float)im}, (float)mu, a, na, b, nb);
+    return dispatch(op, x, (rm_mie_complex){re, im}, mu, a, na, b, nb);
+}
 */
 import "C"
 
@@ -62,18 +67,8 @@ func call[T mie.Float](op int, x T, m mie.Complex[T], mu T, a, b []mie.Complex[T
 	if len(b) > 0 {
 		pb = &b[0]
 	}
-	var r C.result
-	if unsafe.Sizeof(x) == 4 {
-		r = C.dispatch_f32(C.int(op), C.float(x),
-			C.rm_mie_complex_f32{re: C.float(m.Re), im: C.float(m.Im)}, C.float(mu),
-			(*C.rm_mie_complex_f32)(unsafe.Pointer(pa)), C.size_t(len(a)),
-			(*C.rm_mie_complex_f32)(unsafe.Pointer(pb)), C.size_t(len(b)))
-	} else {
-		r = C.dispatch(C.int(op), C.double(x),
-			C.rm_mie_complex{re: C.double(m.Re), im: C.double(m.Im)}, C.double(mu),
-			(*C.rm_mie_complex)(unsafe.Pointer(pa)), C.size_t(len(a)),
-			(*C.rm_mie_complex)(unsafe.Pointer(pb)), C.size_t(len(b)))
-	}
+	r := C.run(C.int(unsafe.Sizeof(x)), C.int(op), C.double(x), C.double(m.Re), C.double(m.Im), C.double(mu),
+		unsafe.Pointer(pa), C.size_t(len(a)), unsafe.Pointer(pb), C.size_t(len(b)))
 	var err error
 	reason := C.GoString(&r.detail.reason[0])
 	switch r.code & 255 {
@@ -92,8 +87,7 @@ func call[T mie.Float](op int, x T, m mie.Complex[T], mu T, a, b []mie.Complex[T
 type operation[T mie.Float] int
 
 func (op operation[T]) count(x T) (int, error) {
-	_, n, e := call(int(op), x, mie.Complex[T]{}, T(0), nil, nil)
-	return n, e
+	return op.coefficients(x, mie.Complex[T]{}, nil, nil)
 }
 
 func (op operation[T]) coefficients(x T, m mie.Complex[T], a, b []mie.Complex[T]) (int, error) {
@@ -102,18 +96,15 @@ func (op operation[T]) coefficients(x T, m mie.Complex[T], a, b []mie.Complex[T]
 }
 
 func (op operation[T]) size(radius, wavelength, nMedium T) (T, error) {
-	z, _, e := call(int(op), radius, mie.ComplexReal(wavelength), nMedium, nil, nil)
-	return z.Re, e
+	return op.angular(radius, mie.ComplexReal(wavelength), nMedium, nil)
 }
 
 func (op operation[T]) relative(m mie.Complex[T], nMedium T) (mie.Complex[T], error) {
-	z, _, e := call(int(op), nMedium, m, T(0), nil, nil)
-	return z, e
+	return op.amplitude(nMedium, m, T(0), nil)
 }
 
 func (op operation[T]) cross(q, radius T) (T, error) {
-	z, _, e := call(int(op), q, mie.Complex[T]{}, radius, nil, nil)
-	return z.Re, e
+	return op.angular(q, mie.Complex[T]{}, radius, nil)
 }
 
 func (op operation[T]) rayleigh(x T, m mie.Complex[T]) (T, error) {
