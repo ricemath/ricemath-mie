@@ -1,0 +1,29 @@
+name: size_distribution
+module: efficiency
+status: implemented
+row: SIZE-DISTRIBUTION-MEAN-EFFICIENCIES
+functions: [single_scattering_albedo, mean_q_ext, mean_q_sca, mean_q_abs]
+signatures: |
+  pub fn single_scattering_albedo<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mean_q_ext<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mean_q_sca<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+  pub fn mean_q_abs<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "Single-scattering albedo and area-weighted efficiencies at caller-supplied quadrature nodes"
+fixture: ../data/size_distribution.tsv mean_q_ext
+formula: "albedo = Q_sca/Q_ext clamped to [0,1] for rounding; mean_Q = sum(w_i x_i^2 Q_i)/sum(w_i x_i^2), with weights normalized by their maximum"
+range_note: "Nonempty xs; equal weights length; check every x; finite nonnegative weights; check m; work_len(max(xs)) workspace. All-zero weights or undefined albedo give NoValue. One coefficient pass per positive-weight node; a singleton returns Q directly."
+citations:
+  - source: "Mie series and caller-given quadrature weights; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath efficiencies combined at 60 digits, rounded inputs for each precision; generated_rows in both data files"
+    test: tests/size_distribution.rs
+  - route: X
+    what: "Independent scipy spherical Bessel efficiencies combined in float64; agreement within 1e-6 scale"
+    test: tests/size_distribution.rs
+  - route: P
+    what: "One-node bit equality, power-of-two weight invariance, conservation within 16 eps, albedo bounds and real-index unity"
+    test: tests/size_distribution.rs
+types: [f32, f64]
