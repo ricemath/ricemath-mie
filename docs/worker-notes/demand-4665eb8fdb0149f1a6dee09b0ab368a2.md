@@ -6,3 +6,4 @@ Run focused Go tests, race tests, and the declared project gate; leave commits t
 Named Rust sources reviewed; CodeGraph contains no indexed code. Added table-driven replay, error-order, matrix, normalization, and sampling tests first.
 Tests failed on the base with missing function errors, as required. Implemented all ten functions, preserving explicit product rounding and validation order; focused replay run started.
 All 4194 f64 and 4117 f32 Mie replay rows pass. Both sampling files actually contain 224 rows (including four errors), not the packet stated 223; all values pass and the row-count assertion now covers all 224 without fixture edits.
+Focused replay values all pass; Go lint reports zero issues. Race tests and full gate are running. Reviewed explicit product rounding in the analytic phase formulas.
