@@ -198,9 +198,7 @@ Choose pure Go for simple builds and short calls; choose cgo for Rust results wi
 One run with the first good fixture arguments,
 `go test -run '^$' -bench . -benchtime 100ms ./cgo/` from `go/`, Intel(R) Xeon(R) CPU @ 2.80GHz:
 
-| Benchmark | ns/op |
-|---|---:|
-| SizeParameterGo | 25.21 |
-| SizeParameterCgo | 250.9 |
-| TermsGo | 35.41 |
-| TermsCgo | 268.1 |
+| Benchmark | Go ns/op | cgo ns/op |
+|---|---:|---:|
+| SizeParameter | 25.21 | 250.9 |
+| Terms | 35.41 | 268.1 |
