@@ -180,3 +180,105 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
     let (s_ext, s_sca) = sums(&work[..n], &work[n..2 * n]);
     value(T::TWO * (s_ext - s_sca) / (x * x))
 }
+
+/// The single-scattering albedo, `Q_sca / Q_ext`, bounded to `[0, 1]` for rounding.
+/// # Usage
+/// Inputs and workspace follow [`q_ext`]. Use either supported float type.
+/// # Errors
+/// Input errors follow [`q_ext`]; zero extinction gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_mie::{Complex, efficiency::single_scattering_albedo};
+/// let a = single_scattering_albedo(1.0, Complex::new(1.5, 0.0), &mut [Complex::default(); 64]).unwrap();
+/// assert!((a - 1.0_f64).abs() < 1e-14);
+/// ```
+/// # See also
+/// [`q_ext`], [`q_sca`].
+pub fn single_scattering_albedo<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    let n = crate::coefficients::fill_work(x, m, work)?;
+    let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
+    value(sca / ext).map(|a| a.max(T::ZERO).min(T::ONE))
+}
+
+fn mean<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>], part: u8) -> Result<T, Error> {
+    use crate::error::{check_len, check_m, check_non_negative, check_x};
+    if xs.is_empty() {
+        return Err(Error::InvalidInput { name: "xs", reason: "must not be empty" });
+    }
+    if xs.len() != weights.len() {
+        return Err(Error::InvalidInput { name: "weights", reason: "must have the same length as xs" });
+    }
+    let mut max_x = T::ZERO;
+    for &x in xs { check_x(x)?; max_x = max_x.max(x); }
+    let mut max_w = T::ZERO;
+    for &w in weights { check_non_negative("weights", w)?; max_w = max_w.max(w); }
+    check_m(m)?;
+    check_len("work", work.len(), crate::coefficients::work_len(max_x)?)?;
+    if max_w == T::ZERO {
+        return Err(Error::NoValue { reason: "all weights are zero" });
+    }
+    let (mut numerator, mut denominator) = (T::ZERO, T::ZERO);
+    for (&x, &w) in xs.iter().zip(weights) {
+        if w == T::ZERO { continue; }
+        let n = crate::coefficients::fill_work(x, m, work)?;
+        let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
+        let sum = match part { 0 => ext, 1 => sca, _ => ext - sca };
+        let q = T::TWO * sum / (x * x);
+        if xs.len() == 1 { return value(q); }
+        // Normalization prevents overflow from a common weight scale.
+        let area = (w / max_w) * x * x;
+        numerator = numerator + area * q;
+        denominator = denominator + area;
+    }
+    value(numerator / denominator)
+}
+
+/// The area-weighted extinction efficiency, `sum(w x² Q_ext) / sum(w x²)`.
+/// # Usage
+/// Give nonempty equal-length nodes and finite nonnegative number weights; nodes and
+/// index follow [`q_ext`]. Work needs `work_len(max(xs))` elements. No allocation occurs.
+/// # Errors
+/// Invalid slices name `xs` or `weights`; node, index and work errors follow [`q_ext`].
+/// All-zero weights or a nonfinite result give [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_mie::{Complex, efficiency::mean_q_ext};
+/// assert!(mean_q_ext(&[1.0], &[1.0], Complex::new(1.5, 0.0), &mut [Complex::default(); 64]).is_ok());
+/// ```
+/// # See also
+/// [`mean_q_sca`], [`mean_q_abs`].
+pub fn mean_q_ext<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    mean(xs, weights, m, work, 0)
+}
+
+/// The area-weighted scattering efficiency; inputs and weighting follow [`mean_q_ext`].
+/// # Usage
+/// Supply number weights and size nodes, using either supported float type.
+/// # Errors
+/// The input and result errors are those of [`mean_q_ext`].
+/// # Examples
+/// ```
+/// use ricemath_mie::{Complex, efficiency::mean_q_sca};
+/// assert!(mean_q_sca(&[1.0], &[1.0], Complex::new(1.5, 0.0), &mut [Complex::default(); 64]).is_ok());
+/// ```
+/// # See also
+/// [`mean_q_ext`], [`mean_q_abs`].
+pub fn mean_q_sca<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    mean(xs, weights, m, work, 1)
+}
+
+/// The area-weighted absorption efficiency; inputs and weighting follow [`mean_q_ext`].
+/// # Usage
+/// Supply number weights and size nodes. Real indices can give small negative roundoff.
+/// # Errors
+/// The input and result errors are those of [`mean_q_ext`].
+/// # Examples
+/// ```
+/// use ricemath_mie::{Complex, efficiency::mean_q_abs};
+/// assert!(mean_q_abs(&[1.0], &[1.0], Complex::new(1.5, 0.01), &mut [Complex::default(); 64]).is_ok());
+/// ```
+/// # See also
+/// [`mean_q_ext`], [`mean_q_sca`].
+pub fn mean_q_abs<T: Float>(xs: &[T], weights: &[T], m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
+    mean(xs, weights, m, work, 2)
+}

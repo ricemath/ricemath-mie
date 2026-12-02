@@ -25,7 +25,7 @@ def node(x: float, re: float, im: float, single: bool) -> tuple:
     oracle = formulas.sums(mp.mpf(x), a, b, r)[0]
     cross = formulas.x_values(x, complex(re, im), [])[2]
     typ = mirror.Typ(np.float32 if single else np.float64)
-    a, b = mirror.coefficients(typ, x, (re, im))
+    a, b = mirror.coefficients(typ, x, complex(re, im))
     measured = mirror.sums(typ, x, a, b)[0]
     return tuple([values[k] for k in ("q_ext", "q_sca", "q_abs")]
                  for values in (oracle, cross, measured))
