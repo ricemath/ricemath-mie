@@ -28,7 +28,10 @@ fn replay<T: Float>(fixture: &str) {
         };
         if c[4] != "-" {
             assert!(
-                matches!(result, Err(Error::InvalidInput { .. } | Error::NoValue { .. })),
+                matches!(
+                    result,
+                    Err(Error::InvalidInput { .. } | Error::NoValue { .. })
+                ),
                 "{line}"
             );
             continue;
@@ -81,7 +84,7 @@ fn small_sphere_and_efficiency_identity() {
         let mut ext = 0.0;
         let mut back = Complex::real(0.0);
         for k in 1..=n {
-            let c = (2 * k + 1) as f64;
+            let c = f64::from(u32::try_from(2 * k + 1).unwrap());
             let a = work[k - 1];
             let b = work[n + k - 1];
             ext += c * (a.re + b.re);
