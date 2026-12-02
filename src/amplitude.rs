@@ -87,7 +87,7 @@ pub fn forward_amplitude<T: Float>(
     complex_value(sum)
 }
 
-/// The backward amplitude `S1(pi) = 1/2 sum (2n+1)(-1)^n(a_n - b_n)`.
+/// The backward amplitude `S1(pi) = 1/2 sum (2n+1)(-1)^(n+1)(a_n - b_n)`.
 ///
 /// # Errors
 ///
