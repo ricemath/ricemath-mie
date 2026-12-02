@@ -360,7 +360,7 @@ mod tests {
                         $(series_suite!(@check $c, core_mie::amplitude::$cc::<T>,
                             Complex::new(9.0, 8.0), |v: Complex<T>| (v.re.to_bits(), v.im.to_bits()), 3, mu);)+
                     }
-                    let mut work = vec![Complex::default(); core_mie::work_len(2.0 as T).unwrap()];
+                    let mut work = vec![Complex::default(); core_mie::work_len::<T>(2.0).unwrap()];
                     let n = work.len();
                     let m = Complex::new(1.5, 0.01);
                     $(series_suite!(@mu $a, 9.0, |v: T| v.to_bits(), work, n, m);)+
@@ -369,7 +369,7 @@ mod tests {
                 }
                 #[test]
                 fn extinction_paradox_and_energy_difference() {
-                    let mut work = vec![Complex::default(); core_mie::work_len(1e4 as T).unwrap()];
+                    let mut work = vec![Complex::default(); core_mie::work_len::<T>(1e4).unwrap()];
                     let m = Complex::new(1.33, 0.0);
                     let mut out = 0.0;
                     // SAFETY: work and out are valid disjoint buffers; detail is null.
@@ -393,7 +393,7 @@ mod tests {
         (@check $f:ident, $core:path, $mark:expr, $bits:expr, $k:expr $(, $mu:expr)?) => {{
             let bits = $bits;
             for x in [1e-3, 2.0, 100.0] {
-                let mut work = vec![Complex::default(); core_mie::work_len(x as T).unwrap()];
+                let mut work = vec![Complex::default(); core_mie::work_len::<T>(x).unwrap()];
                 for m in [Complex::new(1.33, 0.0), Complex::new(1.5, 0.01)] {
                     let mut out = $mark;
                     let mut detail = dirty();
@@ -403,7 +403,7 @@ mod tests {
                     assert_eq!(detail, EMPTY_DETAIL);
                 }
             }
-            let mut work = vec![Complex::default(); core_mie::work_len(2.0 as T).unwrap()];
+            let mut work = vec![Complex::default(); core_mie::work_len::<T>(2.0).unwrap()];
             let (n, p) = (work.len(), work.as_mut_ptr());
             let m = Complex::new(1.5, 0.01);
             let mut out = $mark;
