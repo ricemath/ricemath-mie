@@ -189,4 +189,18 @@ with the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+size_parameter = 5.71198664289053
+relative_index = 1.33 0
+work_len = 46
+q_ext = 3.92639210421455
+q_sca = 3.92639210421455
+q_abs = 0
+asymmetry = 0.855569147269044
+cross_section = 3.08378114742835
+phase_function(-1) = 0.0102390345096381
+phase_function(0) = 0.00750128811449071
+phase_function(1) = 2.67545744925453
+amplitude_s1(1) = 32.0263940431061 -7.14582038829476
+q_ext_f32 = 3.92639
+q_ext(2e4) = 257 1 invalid_input x
 ```

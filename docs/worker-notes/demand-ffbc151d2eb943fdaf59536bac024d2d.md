@@ -3,3 +3,6 @@ Read repository rules and existing C signatures before writing the example.
 Capture example output from a run, add static/shared comparisons to the gate, and verify a deliberate mismatch fails.
 Run the project gate and record validation results and added gate time here for the launcher commit.
 The new gate step failed as expected before the example existed; signatures and detail rules checked against the header and Rust layer. Writing the C99 example and reference document next.
+Example release build passed; captured output inserted directly into docs/c-api.md. Documentation and narrow README/CHANGELOG/PLAN edits are written; checking both link modes and deliberate mismatch next.
+Focused gate step passed static/shared output comparisons in 0.399 s added gate time; changing the expected size_parameter to 0 failed with diff (exit 1), correct text restored. Simulated missing cc printed the required skip and GATE GREEN. Launcher commit should include these results.
+Full gate is running after focused success (0.399 seconds added). Deliberately changed expected output failed with diff and was restored; simulated absent cc passed its skip branch. README needed a Licence heading above its unchanged licence paragraph.
