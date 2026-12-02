@@ -151,60 +151,128 @@ struct Boundary {
     zero: bool,
 }
 fn boundary_cases(shape: &str) -> Vec<Boundary> {
-    use ricemath_mie::error::{MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
-    let base = Boundary { args: [2.0, 1.5, 0.01, 0.25], short: None, extra: 0, null: None, zero: false };
+    use ricemath_mie::{MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
+    let base = Boundary {
+        args: [2.0, 1.5, 0.01, 0.25],
+        short: None,
+        extra: 0,
+        null: None,
+        zero: false,
+    };
     let mut cases = vec![base];
     if !matches!(shape, "physical2" | "physical3" | "index") {
-        for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, MIN_SIZE_PARAMETER / 2.0,
-            MIN_SIZE_PARAMETER, MAX_SIZE_PARAMETER, MAX_SIZE_PARAMETER * 2.0] {
-            cases.push(Boundary { args: [x, 1.5, 0.01, 0.25], ..base });
+        for x in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            0.0,
+            MIN_SIZE_PARAMETER / 2.0,
+            MIN_SIZE_PARAMETER,
+            MAX_SIZE_PARAMETER,
+            MAX_SIZE_PARAMETER * 2.0,
+        ] {
+            cases.push(Boundary {
+                args: [x, 1.5, 0.01, 0.25],
+                ..base
+            });
         }
     }
     if !matches!(shape, "physical2" | "physical3" | "count") {
-        for (re, im) in [(f64::NAN, 0.0), (1.5, -0.01), (-1.0, 0.0), (0.0, 0.0),
-            (MAX_INDEX_MODULUS, 0.0), (1001.0, 0.0)] {
-            cases.push(Boundary { args: [2.0, re, im, 0.25], ..base });
+        for (re, im) in [
+            (f64::NAN, 0.0),
+            (1.5, -0.01),
+            (-1.0, 0.0),
+            (0.0, 0.0),
+            (MAX_INDEX_MODULUS, 0.0),
+            (1001.0, 0.0),
+        ] {
+            cases.push(Boundary {
+                args: [2.0, re, im, 0.25],
+                ..base
+            });
         }
     }
     if matches!(shape, "angular" | "amplitude") {
         for mu in [-1.0, 1.0, -1.000_000_1, 1.000_000_1, f64::NAN] {
-            cases.push(Boundary { args: [2.0, 1.5, 0.01, mu], ..base });
+            cases.push(Boundary {
+                args: [2.0, 1.5, 0.01, mu],
+                ..base
+            });
         }
     }
     let pointers: &[usize] = match shape {
-        "count" => &[1], "physical3" => &[3], "physical2" | "index" | "rayleigh" => &[2],
-        "series" => &[2, 4], "coefficients" => &[2, 4, 6], _ => &[3, 5],
+        "count" => &[1],
+        "physical3" => &[3],
+        "physical2" | "index" | "rayleigh" => &[2],
+        "series" => &[2, 4],
+        "coefficients" => &[2, 4, 6],
+        _ => &[3, 5],
     };
     if matches!(shape, "series" | "angular" | "amplitude" | "coefficients") {
-        cases.push(Boundary { short: Some(0), ..base });
+        cases.push(Boundary {
+            short: Some(0),
+            ..base
+        });
         cases.push(Boundary { extra: 5, ..base });
-        if shape == "coefficients" { cases.push(Boundary { short: Some(1), ..base }); }
+        if shape == "coefficients" {
+            cases.push(Boundary {
+                short: Some(1),
+                ..base
+            });
+        }
     }
     for &k in pointers {
-        for zero in [false, true] { cases.push(Boundary { null: Some(k), zero, ..base }); }
+        for zero in [false, true] {
+            cases.push(Boundary {
+                null: Some(k),
+                zero,
+                ..base
+            });
+        }
     }
     cases
 }
 fn boundary_ptr<T>(value: *mut T, k: usize, case: Boundary) -> *mut T {
-    if case.null == Some(k) { null_mut() } else { value }
+    if case.null == Some(k) {
+        null_mut()
+    } else {
+        value
+    }
 }
-fn boundary_check<O: Bits>(result: &Result<O, Error>, marker: &O, names: &[&str], case: Boundary,
-    mut call: impl FnMut(&mut O, *mut RmMieErrorDetail) -> i32) {
-    let mut expected = result.as_ref().err().map_or_else(|| detail(false), |e| fault_of(e, names).detail());
+fn boundary_check<O: Bits>(
+    result: &Result<O, Error>,
+    marker: &O,
+    names: &[&str],
+    case: Boundary,
+    mut call: impl FnMut(&mut O, *mut RmMieErrorDetail) -> i32,
+) {
+    let mut expected = result
+        .as_ref()
+        .err()
+        .map_or_else(|| detail(false), |e| fault_of(e, names).detail());
     if let Some(k) = case.null {
         expected = detail(false);
         expected.code = 3 + 256 * i32::try_from(k + 1).unwrap();
-        for (slot, byte) in expected.field.iter_mut().zip(names[k].bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); }
-        for (slot, byte) in expected.reason.iter_mut().zip(b"the pointer is null") { *slot = core::ffi::c_char::from_ne_bytes([*byte]); }
+        for (slot, byte) in expected.field.iter_mut().zip(names[k].bytes()) {
+            *slot = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        for (slot, byte) in expected.reason.iter_mut().zip(b"the pointer is null") {
+            *slot = core::ffi::c_char::from_ne_bytes([*byte]);
+        }
     }
     for with_detail in [true, false] {
         let mut out = marker.clone();
         let mut d = detail(true);
         let code = call(&mut out, if with_detail { &raw mut d } else { null_mut() });
         assert_eq!(code, expected.code, "{names:?} {:?}", case.args);
-        if code == 0 { assert_eq!(out.bits(), result.as_ref().unwrap().bits()); }
-        else { assert_eq!(out.bits(), marker.bits()); }
-        if with_detail { assert!(same_detail(d, expected), "{names:?}: {d:?} != {expected:?}"); }
+        if code == 0 {
+            assert_eq!(out.bits(), result.as_ref().unwrap().bits());
+        } else {
+            assert_eq!(out.bits(), marker.bits());
+        }
+        if with_detail {
+            assert!(same_detail(d, expected), "{names:?}: {d:?} != {expected:?}");
+        }
     }
 }
 macro_rules! boundary {
@@ -214,10 +282,10 @@ macro_rules! boundary {
             let a = case.args.map(<T as ricemath_mie::Float>::from_f64);
             let n = ricemath_mie::terms(a[0]).unwrap_or(1);
             let len = ricemath_mie::work_len(a[0]).unwrap_or(1);
-            let lengths = [0, 1].map(|k| if case.zero { 0 } else {
+            let _lengths = [0, 1].map(|k| if case.zero { 0 } else {
                 (if stringify!($shape) == "coefficients" { n } else { len }) + case.extra - usize::from(case.short == Some(k))
             });
-            boundary!(@shape $core, $c, $shape, a, lengths, case);
+            boundary!(@shape $core, $c, $shape, a, _lengths, case);
         }
         cases.len()
     }};
