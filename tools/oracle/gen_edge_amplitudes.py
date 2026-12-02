@@ -6,11 +6,14 @@ import importlib
 import math
 import pathlib
 import platform
+import sys
 
 import mpmath as mp
 import numpy as np
 import scipy
 
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 F = importlib.import_module("formulas")
 M = importlib.import_module("mirror")
 
@@ -28,6 +31,7 @@ def generate(kind: str) -> list[str]:
     rows = []
     cases = [(x, m) for x in GRID_X for m in GRID_M]
     cases += [(x, m) for x, ms in BIG.items() for m in ms]
+    cases.append((0.01, GRID_M[0]))
     for x_input, pair_input in cases:
         x = float(np.float32(x_input))
         pair = tuple(float(np.float32(v)) for v in pair_input)
