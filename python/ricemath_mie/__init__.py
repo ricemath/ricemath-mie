@@ -10,12 +10,14 @@ __all__ = [
     for name in module.FUNCTIONS
     for suffix in ("", "_f32")
 ]
-globals().update({
-    name + suffix: getattr(module, name + suffix)
-    for module in (_basic, _series)
-    for name in module.FUNCTIONS
-    for suffix in ("", "_f32")
-})
+globals().update(
+    {
+        name + suffix: getattr(module, name + suffix)
+        for module in (_basic, _series)
+        for name in module.FUNCTIONS
+        for suffix in ("", "_f32")
+    }
+)
 __all__ += [
     "InvalidInputError",
     "LibraryNotFoundError",
