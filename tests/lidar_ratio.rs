@@ -43,7 +43,7 @@ fn replay<T: Float>(fixture: &str) {
             (value - oracle).abs() <= bound,
             "{line}: got {value}, bound {bound}"
         );
-        if c[8] != "-" && T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 && im == T::ZERO {
+        if c[8] != "-" && T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 {
             let mut work = vec![Complex::default(); work_len(x).unwrap()];
             let ext_value = q_ext(x, Complex::new(re, im), &mut work).unwrap();
             let back_value = q_back(x, Complex::new(re, im), &mut work).unwrap();
