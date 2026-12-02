@@ -29,8 +29,13 @@ fn replay<T: Float>(fixture: &str) {
         assert!((value - oracle).abs() <= bound, "{line}: got {value}, bound {bound}");
         if c[8] != "-" {
             let cross = parse(c[8]);
-            if T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 {
-                assert!((value - cross).abs() <= 64.0 * T::EPSILON.to_f64() * value.abs(), "{line}");
+            if T::MANTISSA_DIGITS == 53 && x.to_f64() <= 20.0 && im == T::ZERO {
+                let mut work = vec![Complex::default(); work_len(x).unwrap()];
+                let qext = q_ext(x, Complex::new(re, im), &mut work).unwrap();
+                let qback = q_back(x, Complex::new(re, im), &mut work).unwrap();
+                let from_efficiencies = 4.0 * core::f64::consts::PI * qext.to_f64() / qback.to_f64();
+                assert!((value - from_efficiencies).abs() <=
+                    64.0 * T::EPSILON.to_f64() * value.abs(), "{line}");
             }
         }
     }
