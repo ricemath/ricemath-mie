@@ -341,6 +341,113 @@ mod tests {
     use super::*;
     use core::ptr::null_mut;
     use ricemath_mie as core_mie;
+
+    macro_rules! series_suite {
+        ($mod:ident, $t:ty, [$($f:ident => $module:ident::$core:ident),+],
+         [$($a:ident => $am:ident::$ac:ident),+], [$($c:ident => $cc:ident),+]) => {
+            mod $mod {
+                use super::*;
+                type T = $t;
+                
+                #[test]
+                fn scalar_series_match_core_and_errors() {
+                    $(series_suite!(@check $f, core_mie::$module::$core::<T>, 9.0, |v: T| v.to_bits(), 2);)+
+                }
+                #[test]
+                fn angular_series_match_core_and_errors() {
+                    for mu in [-1.0, 0.0, 1.0] {
+                        $(series_suite!(@check $a, core_mie::$am::$ac::<T>, 9.0, |v: T| v.to_bits(), 3, mu);)+
+                        $(series_suite!(@check $c, core_mie::amplitude::$cc::<T>,
+                            Complex::new(9.0, 8.0), |v: Complex<T>| (v.re.to_bits(), v.im.to_bits()), 3, mu);)+
+                    }
+                    let mut work = vec![Complex::default(); core_mie::work_len(2.0 as T).unwrap()];
+                    let n = work.len();
+                    let m = Complex::new(1.5, 0.01);
+                    $(series_suite!(@mu $a, 9.0, |v: T| v.to_bits(), work, n, m);)+
+                    $(series_suite!(@mu $c, Complex::new(9.0, 8.0),
+                        |v: Complex<T>| (v.re.to_bits(), v.im.to_bits()), work, n, m);)+
+                }
+                #[test]
+                fn extinction_paradox_and_energy_difference() {
+                    let mut work = vec![Complex::default(); core_mie::work_len(1e4 as T).unwrap()];
+                    let m = Complex::new(1.33, 0.0);
+                    let mut out = 0.0;
+                    // SAFETY: work and out are valid disjoint buffers; detail is null.
+                    assert_eq!(unsafe { series_suite!(@ext [$($f),+])(1e4, m, work.as_mut_ptr(), work.len(), &raw mut out, null_mut()) }, 0);
+                    assert!(core_mie::Float::abs(out - 2.0) < 0.01);
+                    let mut values = Vec::new();
+                    $(
+                        // SAFETY: work and out are valid disjoint buffers; detail is null.
+                        assert_eq!(unsafe { $f(2.0, m, work.as_mut_ptr(), work.len(), &raw mut out, null_mut()) }, 0);
+                        values.push(out);
+                    )+
+                    let [ext, sca, abs, ..] = values.as_slice() else { panic!("three efficiencies required") };
+                    let expected = core_mie::efficiency::q_ext(2.0, m, &mut work).unwrap()
+                        - core_mie::efficiency::q_sca(2.0, m, &mut work).unwrap()
+                        - core_mie::efficiency::q_abs(2.0, m, &mut work).unwrap();
+                    assert_eq!((ext - sca - abs).to_bits(), expected.to_bits());
+                }
+            }
+        };
+        (@ext [$first:ident, $($rest:ident),+]) => { $first };
+        (@check $f:ident, $core:path, $mark:expr, $bits:expr, $k:expr $(, $mu:expr)?) => {{
+            let bits = $bits;
+            for x in [1e-3, 2.0, 100.0] {
+                let mut work = vec![Complex::default(); core_mie::work_len(x as T).unwrap()];
+                for m in [Complex::new(1.33, 0.0), Complex::new(1.5, 0.01)] {
+                    let mut out = $mark;
+                    let mut detail = dirty();
+                    // SAFETY: work, out and detail are valid and disjoint.
+                    assert_eq!(unsafe { $f(x, m, $($mu,)? work.as_mut_ptr(), work.len(), &raw mut out, &raw mut detail) }, 0);
+                    assert_eq!(bits(out), bits($core(x, m, $($mu,)? &mut work).unwrap()));
+                    assert_eq!(detail, EMPTY_DETAIL);
+                }
+            }
+            let mut work = vec![Complex::default(); core_mie::work_len(2.0 as T).unwrap()];
+            let (n, p) = (work.len(), work.as_mut_ptr());
+            let m = Complex::new(1.5, 0.01);
+            let mut out = $mark;
+            let out_ptr = &raw mut out;
+            for (x, index, ptr, len, dst, code, field, reason) in [
+                (0.0, m, p, n, out_ptr, 257, "x", "must be finite and between 2^-20 and 1e4"),
+                (2.0, Complex::new(0.0, 0.0), p, n, out_ptr, 513, "m", "both parts must be finite and at least 0, the modulus greater than 0 and at most 1000"),
+                (2.0, m, p, n-1, out_ptr, 1+256*($k+1), "work", "is shorter than the stated rule (see work_len)"),
+                (2.0, m, null_mut(), n, out_ptr, 3+256*($k+1), "work", "the pointer is null"),
+                (2.0, m, null_mut(), 0, out_ptr, 3+256*($k+1), "work", "the pointer is null"),
+                (2.0, m, p, n, null_mut(), 3+256*($k+3), "out", "the pointer is null"),
+            ] {
+                let mut detail = dirty();
+                for d in [&raw mut detail, null_mut()] {
+                    // SAFETY: non-null pointers are valid and disjoint, and len never exceeds work.
+                    assert_eq!(unsafe { $f(x, index, $($mu,)? ptr, len, dst, d) }, code);
+                    assert_eq!(bits(out), bits($mark));
+                }
+                check_detail(detail, code, field, reason);
+            }
+        }};
+        (@mu $f:ident, $mark:expr, $bits:expr, $work:ident, $n:ident, $m:ident) => {{
+            let bits = $bits;
+            let mut out = $mark;
+            let mut detail = dirty();
+            for d in [&raw mut detail, null_mut()] {
+                // SAFETY: work and out are valid disjoint buffers; detail is null or a live local.
+                assert_eq!(unsafe { $f(2.0, $m, 1.5, $work.as_mut_ptr(), $n, &raw mut out, d) }, 769);
+                assert_eq!(bits(out), bits($mark));
+            }
+            check_detail(detail, 769, "mu", "must be finite and between -1 and 1");
+        }};
+    }
+    #[rustfmt::skip]
+    series_suite!(series_f64, f64,
+        [rm_mie_q_ext => efficiency::q_ext, rm_mie_q_sca => efficiency::q_sca, rm_mie_q_abs => efficiency::q_abs, rm_mie_asymmetry => asymmetry::asymmetry, rm_mie_q_pr => asymmetry::q_pr, rm_mie_q_back => backscatter::q_back],
+        [rm_mie_mueller_s11 => mueller::mueller_s11, rm_mie_mueller_s12 => mueller::mueller_s12, rm_mie_mueller_s33 => mueller::mueller_s33, rm_mie_mueller_s34 => mueller::mueller_s34, rm_mie_phase_function => phase::phase_function, rm_mie_linear_polarization => phase::linear_polarization],
+        [rm_mie_amplitude_s1 => amplitude_s1, rm_mie_amplitude_s2 => amplitude_s2]);
+    #[rustfmt::skip]
+    series_suite!(series_f32, f32,
+        [rm_mie_q_ext_f32 => efficiency::q_ext, rm_mie_q_sca_f32 => efficiency::q_sca, rm_mie_q_abs_f32 => efficiency::q_abs, rm_mie_asymmetry_f32 => asymmetry::asymmetry, rm_mie_q_pr_f32 => asymmetry::q_pr, rm_mie_q_back_f32 => backscatter::q_back],
+        [rm_mie_mueller_s11_f32 => mueller::mueller_s11, rm_mie_mueller_s12_f32 => mueller::mueller_s12, rm_mie_mueller_s33_f32 => mueller::mueller_s33, rm_mie_mueller_s34_f32 => mueller::mueller_s34, rm_mie_phase_function_f32 => phase::phase_function, rm_mie_linear_polarization_f32 => phase::linear_polarization],
+        [rm_mie_amplitude_s1_f32 => amplitude_s1, rm_mie_amplitude_s2_f32 => amplitude_s2]);
+
     macro_rules! suite {
         ($m:ident, $t:ty, $tau:expr, $terms:ident, $wl:ident, $co:ident, $sp:ident, $ri:ident,
          $cs:ident, $qs:ident, $qa:ident, $qe:ident) => {
