@@ -1,6 +1,7 @@
 package mie
 
 import (
+	"io"
 	"math"
 	"os"
 	"strings"
@@ -170,7 +171,9 @@ func supplementalRows(t *testing.T, name string) [][]string {
 	t.Helper()
 	root := must(os.OpenRoot("../tests/data"))
 	defer func() { _ = root.Close() }()
-	data := must(root.ReadFile(name))
+	file := must(root.Open(name))
+	defer func() { _ = file.Close() }()
+	data := must(io.ReadAll(file))
 	rows := make([][]string, 0, 368)
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
