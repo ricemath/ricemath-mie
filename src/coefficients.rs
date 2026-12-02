@@ -161,6 +161,91 @@ pub fn coefficients<T: Float>(
     Ok(n)
 }
 
+/// Internal field coefficients `c_n`, `d_n`, in order `n = 1..=terms(x)`.
+///
+/// With `xi = psi - i chi` and `D = psi'(mx)/psi(mx)`, the Wronskian is
+/// `psi xi' - psi' xi = i` (also at order zero). Thus
+/// `c = i m / (psi(mx) (xi' - m D xi))` and
+/// `d = i m / (psi(mx) (m xi' - D xi))`.
+///
+/// # Usage
+///
+/// Give two slices of at least [`terms`]`(x)` elements. The function writes the
+/// coefficients and returns their count; extra elements remain unchanged.
+/// `x` and `m` have the same domain as [`coefficients`]. Use `f64` by default.
+/// The slices also hold the downward logarithmic derivatives during computation.
+///
+/// # Errors
+///
+/// Invalid inputs are checked in order: `"x"`, `"m"`, `"c"`, `"d"`.
+/// Returns [`Error::NoValue`] if an intermediate or result is not finite,
+/// including overflow of `sin(mx)` for large `Im(mx)`. On this error the
+/// first `terms(x)` elements may contain partial results or scratch values.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::internal_coefficients};
+/// let mut c = [Complex::real(0.0_f64); 12];
+/// let mut d = c;
+/// assert_eq!(internal_coefficients(1.0, Complex::real(1.0), &mut c, &mut d), Ok(12));
+/// assert!((d[0].re - 1.0).abs() < 1e-14);
+/// ```
+///
+/// # See also
+///
+/// - [`coefficients`]: external scattering coefficients `a_n`, `b_n`.
+/// - [`terms`]: required slice length.
+pub fn internal_coefficients<T: Float>(
+    x: T,
+    m: Complex<T>,
+    c: &mut [Complex<T>],
+    d: &mut [Complex<T>],
+) -> Result<usize, Error> {
+    use crate::error::complex_value;
+    check_x(x)?;
+    check_m(m)?;
+    let nm = n_max(x);
+    check_len("c", c.len(), nm)?;
+    check_len("d", d.len(), nm)?;
+    let z = m.scale(x);
+    log_derivative(z, &mut c[..nm]);
+    let n_up = libm::floor(x.to_f64()) as usize;
+    log_derivative_real(x, n_up, &mut d[..nm]);
+    let mut pm = complex_value(Complex::new(
+        z.re.sin() * T::from_f64(libm::cosh(z.im.to_f64())),
+        z.re.cos() * T::from_f64(libm::sinh(z.im.to_f64())),
+    ))?;
+    let (s, co) = (x.sin(), x.cos());
+    let (mut p0, mut h0) = (s, co);
+    let (mut p1, mut h1) = (s / x - co, co / x + s);
+    let im = Complex::new(-m.im, m.re);
+    for n in 1..=nm {
+        let nt = T::from_f64(n as f64);
+        if n >= 2 {
+            let k = T::from_f64((2 * n - 1) as f64) / x;
+            let p2 = if n <= n_up {
+                k * p1 - p0
+            } else {
+                p1 / (d[n - 1].re + nt / x)
+            };
+            (p0, p1) = (p1, p2);
+            (h0, h1) = (h1, k * h1 - h0);
+        } else if n_up < 1 {
+            p1 = p0 / (d[0].re + T::ONE / x);
+        }
+        let dn = c[n - 1];
+        pm = complex_value(pm / (dn + Complex::real(nt) / z))?;
+        let xi = complex_value(Complex::new(p1, -h1))?;
+        let dx = Complex::new(p0, -h0) - xi.scale(nt / x);
+        let dc = complex_value(pm * (dx - m * dn * xi))?;
+        let dd = complex_value(pm * (m * dx - dn * xi))?;
+        c[n - 1] = complex_value(im / dc)?;
+        d[n - 1] = complex_value(im / dd)?;
+    }
+    Ok(nm)
+}
+
 /// Checks `x`, `m` and the work slice (name `"work"`, at least `work_len(x)` elements, in
 /// this order), and writes `a_n` to `work[n - 1]` and `b_n` to `work[n_max + n - 1]`.
 /// Returns `n_max`. The function rows of `PLAN.md` call it.

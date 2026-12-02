@@ -1,0 +1,26 @@
+name: internal_coefficients
+module: coefficients
+status: implemented
+row: INTERNAL-FIELD-COEFFICIENTS-CN-DN
+functions: [internal_coefficients]
+signatures: |
+  pub fn internal_coefficients<T: Float>(x: T, m: Complex<T>, c: &mut [Complex<T>], d: &mut [Complex<T>]) -> Result<usize, Error>
+summary: "Internal field coefficients of a homogeneous sphere, orders 1 through terms(x)"
+fixture: ../data/internal_coefficients.tsv internal_coefficients
+formula: "c_n = i m / (psi_n(mx) (xi_n'(x) - m D_n(mx) xi_n(x))); d_n = i m / (psi_n(mx) (m xi_n'(x) - D_n(mx) xi_n(x))); xi = psi - i chi"
+range_note: "Same x and m domain as coefficients; c and d need terms(x) entries; nonfinite intermediates or results return NoValue, including large Im(mx). Extra entries are unchanged."
+citations:
+  - source: "Bohren and Huffman (1983), textbook internal field formulas; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath half-integer besselj/bessely at 60 digits; replay_f64 and replay_f32 test both generated files, including errors"
+    test: tests/internal_coefficients.rs
+  - route: X
+    what: "scipy spherical_jn/yn at complex mx; fixture cross values checked within 1e-6 scale"
+    test: tests/internal_coefficients.rs
+  - route: P
+    what: "matched_medium gives c=d=1; rayleigh_and_surface_continuity checks the dipole limit and four surface identities"
+    test: tests/internal_coefficients.rs
+types: [f32, f64]
