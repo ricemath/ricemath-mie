@@ -1,9 +1,9 @@
 """Keep the Python example, its document and the C example in agreement."""
 
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import ricemath_mie as mie
 
@@ -34,7 +34,8 @@ def test_example_matches_python_and_c_documents() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     actual = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         env=os.environ.copy(),
         check=True,
         capture_output=True,
