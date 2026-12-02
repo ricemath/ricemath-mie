@@ -19,7 +19,7 @@ NAMES = ("mean_q_ext", "mean_q_sca", "mean_q_abs")
 
 
 @functools.cache
-def node(x: float, re: float, im: float, single: bool) -> tuple:
+def node(x: float, re: float, im: float, *, single: bool) -> tuple:
     """Return O, X and the numpy mirror efficiencies at rounded inputs."""
     a, b, r = formulas.coefficients_o(mp.mpf(x), mp.mpc(re, im))
     oracle = formulas.sums(mp.mpf(x), a, b, r)[0]
@@ -31,12 +31,12 @@ def node(x: float, re: float, im: float, single: bool) -> tuple:
                  for values in (oracle, cross, measured))
 
 
-def case(xs: list, ws: list, m: complex, single: bool, albedo: bool = False) -> list:
+def case(xs: list, ws: list, m: complex, *, single: bool, albedo: bool = False) -> list:
     """Combine independent efficiencies and measure a rounding bound."""
     typ = np.float32 if single else np.float64
     xs, ws = list(map(typ, xs)), list(map(typ, ws))
     re, im = float(typ(m.real)), float(typ(m.imag))
-    values = [node(float(x), re, im, single) for x in xs]
+    values = [node(float(x), re, im, single=single) for x in xs]
     outputs = []
     for route in range(3):
         cast = (mp.mpf, float, typ)[route]
@@ -54,7 +54,7 @@ def case(xs: list, ws: list, m: complex, single: bool, albedo: bool = False) -> 
         scale = max(abs(o), mp.mpf(1))
         units = abs(mp.mpf(float(measured)) - o) / (mp.mpf(float(np.finfo(typ).eps)) * scale)
         k = 2 ** math.ceil(math.log2(max(16, float(units) * 4)))
-        assert abs(cross - float(o)) <= 1e-6 * float(scale)
+        assert abs(cross - float(o)) <= 1e-6 * float(scale), (xs, m, name, o, cross)
         args = [name, ",".join(map(str, map(float, xs))), ",".join(map(str, map(float, ws))),
                 str(re), str(im), str(2 * formulas.n_max(max(xs)) + 1)]
         rows.append("\t".join([*args, str(o), str(cross), str(scale), str(k), "-"]))
@@ -73,14 +73,14 @@ def main() -> None:
         rows = []
         for i in range(20):
             rows += case([(.001, .1, 1, 10, 100)[i // 4]], [1],
-                         [*indices, complex(4)][i % 4], single, albedo=True)
+                         [*indices, complex(4)][i % 4], single=single, albedo=True)
         for median in (.5, 5, 50):
             for sigma in (1.2, 1.5, 2):
                 xs = median * np.exp(np.sqrt(2) * np.log(sigma) * nodes)
                 for m in indices:
-                    rows += case(list(xs), list(weights), m, single)
+                    rows += case(list(xs), list(weights), m, single=single)
         for xs, ws in [([2], [3]), ([.5, 5], [1, 2]), ([.5, 5], [0, 1])]:
-            rows += case(xs, ws, indices[1], single)
+            rows += case(xs, ws, indices[1], single=single)
         errors = [("", "", "1.5", "0", "100", "xs"),
                   ("1,2", "1", "1.5", "0", "100", "weights"),
                   ("nan", "1", "1.5", "0", "100", "x"),
@@ -93,10 +93,13 @@ def main() -> None:
         for name in NAMES:
             rows += ["\t".join([name, *e[:5], "0", "0", "1", "0", e[5]]) for e in errors]
         rows += ["single_scattering_albedo\t1\t1\t1\t0\t100\t0\t0\t1\t0\tNoValue"]
-        header = (f"# gen_size_distribution.py v1; date {args.date}; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; dps 60\n"
+        header = (f"# gen_size_distribution.py v1; date {args.date}; "
+                  f"Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; dps 60\n"
                   "# function xs weights m_re m_im work O X scale k error (tab separated)\n"
-                  "# Bound: |y-O| <= k eps scale; k = power-of-two ceiling of max(16,4*mirror error/eps/scale).\n")
+                  "# Bound: |y-O| <= k eps scale; "
+                  "k = power-of-two ceiling of max(16,4*mirror error/eps/scale).\n")
         suffix = "_f32" if single else ""
         path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
         (path / f"size_distribution{suffix}.tsv").write_text(header + "\n".join(rows) + "\n")
