@@ -1,16 +1,35 @@
 //! Plain C ABI for WebAssembly: one instance per thread, with module-allocated lists.
 //! A panic is a trap. Argument and result slots always contain f64 values, including f32 calls.
 use core::ffi::{CStr, c_char};
-use std::cell::RefCell;
 use ricemath_mie::{self as mie, Complex, Float};
 use ricemath_mie_capi::{RmMieErrorDetail, fault_of};
+use std::cell::RefCell;
 
 /// Numbered functions, in fixture PLAN order.
 pub const FUNCTION_NAMES: [&CStr; 23] = [
-    c"amplitude_s1", c"amplitude_s2", c"asymmetry", c"coefficients", c"cross_section",
-    c"linear_polarization", c"mueller_s11", c"mueller_s12", c"mueller_s33", c"mueller_s34",
-    c"phase_function", c"q_abs", c"q_back", c"q_ext", c"q_pr", c"q_sca", c"rayleigh_q_abs",
-    c"rayleigh_q_ext", c"rayleigh_q_sca", c"relative_index", c"size_parameter", c"terms", c"work_len",
+    c"amplitude_s1",
+    c"amplitude_s2",
+    c"asymmetry",
+    c"coefficients",
+    c"cross_section",
+    c"linear_polarization",
+    c"mueller_s11",
+    c"mueller_s12",
+    c"mueller_s33",
+    c"mueller_s34",
+    c"phase_function",
+    c"q_abs",
+    c"q_back",
+    c"q_ext",
+    c"q_pr",
+    c"q_sca",
+    c"rayleigh_q_abs",
+    c"rayleigh_q_ext",
+    c"rayleigh_q_sca",
+    c"relative_index",
+    c"size_parameter",
+    c"terms",
+    c"work_len",
 ];
 /// Unknown function number or wrong argument count.
 pub const RM_MIE_WASM_BAD_CALL: i32 = 100;
@@ -23,13 +42,24 @@ pub enum Fault {
     Core(RmMieErrorDetail),
 }
 const EMPTY_DETAIL: RmMieErrorDetail = RmMieErrorDetail {
-    code: 0, set: 0, expected: 0, found: 0, index: 0,
-    expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
 };
 fn count(value: usize) -> Result<f64, Fault> {
-    u32::try_from(value).map(f64::from).map_err(|_| Fault::BadCall("count exceeds u32"))
+    u32::try_from(value)
+        .map(f64::from)
+        .map_err(|_| Fault::BadCall("count exceeds u32"))
 }
-fn pair<T: Float>(v: Complex<T>) -> [f64; 2] { [v.re.to_f64(), v.im.to_f64()] }
+fn pair<T: Float>(v: Complex<T>) -> [f64; 2] {
+    [v.re.to_f64(), v.im.to_f64()]
+}
 
 /// Calls a numbered core function; replaces `out` with its flattened result.
 /// # Errors
@@ -88,7 +118,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     Ok(())
 }
 #[derive(Debug)]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: RmMieErrorDetail }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: RmMieErrorDetail,
+}
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: EMPTY_DETAIL }) };
 }
@@ -110,11 +144,15 @@ fn run<T: Float>(function: u32) -> i32 {
             Err(Fault::BadCall(text)) => {
                 let mut d = EMPTY_DETAIL;
                 d.code = RM_MIE_WASM_BAD_CALL;
-                for (slot, byte) in d.reason.iter_mut().take(127).zip(text.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
+                for (slot, byte) in d.reason.iter_mut().take(127).zip(text.bytes()) {
+                    *slot = c_char::from_ne_bytes([byte]);
+                }
                 d
             }
         };
-        if detail.code != 0 { out.clear(); }
+        if detail.code != 0 {
+            out.clear();
+        }
         detail.code
     })
 }
@@ -123,40 +161,64 @@ fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr as usize).unwrap_or(0)
 }
 fn kind_name(code: i32) -> *const c_char {
-    if code == RM_MIE_WASM_BAD_CALL { c"bad_call".as_ptr() } else { ricemath_mie_capi::rm_mie_error_kind_name(code) }
+    if code == RM_MIE_WASM_BAD_CALL {
+        c"bad_call".as_ptr()
+    } else {
+        ricemath_mie_capi::rm_mie_error_kind_name(code)
+    }
 }
 /// Allocates and zeroes `count` f64 argument slots; returns their address.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_args(count: u32) -> u32 { address(args_ptr(count)) }
+pub extern "C" fn rm_mie_wasm_args(count: u32) -> u32 {
+    address(args_ptr(count))
+}
 /// Calls a numbered function using f64 arithmetic.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+pub extern "C" fn rm_mie_wasm_call(function: u32) -> i32 {
+    run::<f64>(function)
+}
 /// Calls a numbered function using f32 arithmetic and f64 input/output slots.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+pub extern "C" fn rm_mie_wasm_call_f32(function: u32) -> i32 {
+    run::<f32>(function)
+}
 /// Address of the result slots, valid until the next call.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) }
+pub extern "C" fn rm_mie_wasm_result_ptr() -> u32 {
+    STATE.with(|s| address(s.borrow().out.as_ptr()))
+}
 /// Number of f64 result slots.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) }
+pub extern "C" fn rm_mie_wasm_result_len() -> u32 {
+    STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0))
+}
 /// Address of the last call's 208-byte error detail.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_detail_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().detail)) }
+pub extern "C" fn rm_mie_wasm_detail_ptr() -> u32 {
+    STATE.with(|s| address(&raw const s.borrow().detail))
+}
 /// Number of numbered functions.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_function_count() -> u32 { 23 }
+pub extern "C" fn rm_mie_wasm_function_count() -> u32 {
+    23
+}
 /// Address of a terminated function name, or zero for an unknown number.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_function_name(function: u32) -> u32 {
-    FUNCTION_NAMES.get(function as usize).map_or(0, |name| address(name.as_ptr()))
+    FUNCTION_NAMES
+        .get(function as usize)
+        .map_or(0, |name| address(name.as_ptr()))
 }
 /// Address of a terminated error-kind name.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_kind_name(code: i32) -> u32 { address(kind_name(code)) }
+pub extern "C" fn rm_mie_wasm_kind_name(code: i32) -> u32 {
+    address(kind_name(code))
+}
 /// Address of the terminated core version string.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_mie_wasm_version() -> u32 { address(ricemath_mie_capi::rm_mie_version()) }
+pub extern "C" fn rm_mie_wasm_version() -> u32 {
+    address(ricemath_mie_capi::rm_mie_version())
+}
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -231,6 +293,6 @@ mod tests {
         assert_eq!(rm_mie_wasm_function_count(), 23);
         assert_eq!(rm_mie_wasm_function_name(23), 0);
         // SAFETY: both C API pointers refer to static, terminated strings.
-        unsafe { assert_eq!(core::ffi::CStr::from_ptr(kind_name(100)), c"bad_call"); assert_eq!(core::ffi::CStr::from_ptr(ricemath_mie_capi::rm_mie_version()).to_str().unwrap(), mie::VERSION); }
+        unsafe { assert_eq!(CStr::from_ptr(kind_name(100)), c"bad_call"); assert_eq!(CStr::from_ptr(ricemath_mie_capi::rm_mie_version()).to_str().unwrap(), mie::VERSION); }
     }
 }
