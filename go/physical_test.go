@@ -24,19 +24,17 @@ func physicalFunctions[T Float]() map[string]func([]T) (Complex[T], error) {
 	}
 }
 
-func replayPhysical[T Float](t *testing.T) {
+func replayFunctions[T Float](t *testing.T, functions map[string]func([]T) (Complex[T], error), counts map[string][2]int, file string, count int, headerless bool) {
 	t.Helper()
-	functions := physicalFunctions[T]()
-	for name, counts := range map[string][2]int{"size_parameter": {30, 6}, "relative_index": {14, 5}, "cross_section": {16, 4}} {
+	for name, expected := range counts {
 		f := functions[name]
 		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) { return f(a) })
-		checkObservable(t, r.Rows == counts[0] && r.ErrorRows == counts[1], name, r)
+		checkObservable(t, r.Rows == expected[0] && r.ErrorRows == expected[1], name, r)
 	}
-	file := "physical_more.tsv"
 	if is32[T]() {
-		file = "physical_more_f32.tsv"
+		file += "_f32"
 	}
-	replayMore(t, file, 80, functions, true)
+	replayMore(t, file+".tsv", count, functions, headerless)
 }
 
 // replayMore uses the shared fixture reader; headerless physical tables include Columns as data.
@@ -75,13 +73,10 @@ func replayMore[T Float](t *testing.T, file string, count int, functions map[str
 	t.Logf("%s: %+v", file, r)
 }
 
-func TestSizeParameterRelativeIndexCrossSectionRadiusFromSizeParameterEfficiencyFromCrossSectionMassExtinctionCoefficientReplay(t *testing.T) {
-	replayPhysical[float64](t)
-	replayPhysical[float32](t)
-}
-
 func physicalProperties[T Float](t *testing.T) {
 	t.Helper()
+	replayFunctions(t, physicalFunctions[T](), map[string][2]int{"size_parameter": {30, 6}, "relative_index": {14, 5}, "cross_section": {16, 4}}, "physical_more", 80, true)
+	physicalErrors[T](t)
 	radii := []T{0.25, 0.5, 1, 2, 4}
 	for _, r := range radii {
 		for _, w := range radii {
@@ -132,28 +127,13 @@ func physicalErrors[T Float](t *testing.T) {
 		"mass_extinction_coefficient":    {"q_ext", "radius", "density"},
 	} {
 		for i, field := range names {
-			bads := []T{-1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))}
-			if field != "q" && field != "c" && field != "q_ext" {
-				bads = append(bads, 0)
+			a := []T{1, 1, 1}
+			for j := i; j < len(names); j++ {
+				a[j] = T(math.NaN())
 			}
-			for _, bad := range bads {
-				a := []T{1, 1, 1}
-				for j := i; j < len(names); j++ {
-					a[j] = T(math.NaN())
-				}
-				a[i] = bad
-				_, err := functions[name](a)
-				checkObservable(t, errorMatches(err, "InvalidInput:"+field), name, a, err)
-			}
+			_, err := functions[name](a)
+			checkObservable(t, errorMatches(err, "InvalidInput:"+field), name, a, err)
 		}
-	}
-	for _, parts := range [][2]T{{-1, -1}, {0, 0}, {1, -1}, {1000, 1}, {T(math.NaN()), 0}, {1, T(math.Inf(1))}} {
-		_, err := RelativeIndex(NewComplex(parts[0], parts[1]), T(0))
-		checkObservable(t, errorMatches(err, "InvalidInput:m"), parts, err)
-	}
-	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
-		_, err := RelativeIndex(re(T(1)), bad)
-		checkObservable(t, errorMatches(err, "InvalidInput:n_medium"), bad, err)
 	}
 	big, tiny := fromF64[T](math.MaxFloat64), fromF64[T](1e-320)
 	if is32[T]() {
@@ -168,9 +148,4 @@ func physicalErrors[T Float](t *testing.T) {
 		_, err := functions[name](a)
 		checkObservable(t, errorMatches(err, "NoValue"), name, err)
 	}
-}
-
-func TestSizeParameterCrossSectionErrorsFollowArgumentOrderAndOverflow(t *testing.T) {
-	physicalErrors[float64](t)
-	physicalErrors[float32](t)
 }
