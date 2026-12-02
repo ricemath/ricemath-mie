@@ -115,11 +115,9 @@ fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
-
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/capi
-
 step "C library: C99 smoke test"
 if command -v cc >/dev/null 2>&1; then
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c \
@@ -128,7 +126,6 @@ if command -v cc >/dev/null 2>&1; then
 else
   echo "SKIPPED: cc is not installed; C library smoke test"
 fi
-
 step "C library: no_std static library for thumbv7em-none-eabihf"
 if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
   cargo rustc --offline --locked $J --release -p ricemath-mie-capi --lib --crate-type staticlib \
@@ -137,5 +134,4 @@ if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; 
 else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C static library"
 fi
-
 printf '\nGATE GREEN\n'
