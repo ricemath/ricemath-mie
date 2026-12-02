@@ -6,6 +6,12 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 type Check = Result<(), Box<dyn core::error::Error>>;
+fn equal<T: core::fmt::Debug + PartialEq>(got: T, want: T, label: &str) -> Check {
+    if got != want {
+        return Err(format!("{label}: got {got:?}, expected {want:?}").into());
+    }
+    Ok(())
+}
 fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(0))
 }
@@ -67,13 +73,29 @@ fn names(id: u32) -> &'static [&'static str] {
     }
 }
 fn field(d: &RmMieErrorDetail) -> String {
-    d.field.iter().take_while(|c| **c != 0).map(|c| char::from(c.to_ne_bytes()[0])).collect()
+    d.field
+        .iter()
+        .take_while(|c| **c != 0)
+        .map(|c| char::from(c.to_ne_bytes()[0]))
+        .collect()
 }
 fn hex(values: &[f64]) -> String {
-    values.iter().map(|v| format!("{:016x}", v.to_bits())).collect::<Vec<_>>().join(",")
+    values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
-fn table<T: Float>(file: &str, text: &str, expected: usize, out: &mut impl Write) -> Result<usize, Box<dyn core::error::Error>> {
-    let mut lines = text.lines().enumerate().filter(|(_, l)| !l.starts_with('#'));
+fn table<T: Float>(
+    file: &str,
+    text: &str,
+    expected: usize,
+    out: &mut impl Write,
+) -> Result<usize, Box<dyn core::error::Error>> {
+    let mut lines = text
+        .lines()
+        .enumerate()
+        .filter(|(_, l)| !l.starts_with('#'));
     let (_, header) = lines.next().ok_or("missing header")?;
     let columns: Vec<_> = header.split('\t').collect();
     let mut failures = 0;
@@ -83,62 +105,121 @@ fn table<T: Float>(file: &str, text: &str, expected: usize, out: &mut impl Write
         let fields: Vec<_> = row.split('\t').collect();
         let at = format!("{file}:{}", line + 1);
         let check = (|| -> Check {
-            assert_eq!(fields.len(), columns.len(), "column count");
+            equal(fields.len(), columns.len(), "column count")?;
             let get = |name| -> Result<&str, Box<dyn core::error::Error>> {
-                let index = columns.iter().position(|c| *c == name).ok_or("missing column")?;
+                let index = columns
+                    .iter()
+                    .position(|c| *c == name)
+                    .ok_or("missing column")?;
                 Ok(*fields.get(index).ok_or("missing field")?)
             };
             let name = get("function")?;
-            let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes()).ok_or("unknown function")?)?;
-            let args = ["a1", "a2", "a3", "a4"].into_iter().map(get).collect::<Result<Vec<_>, _>>()?
-                .into_iter().filter(|s| *s != "-").map(str::parse::<f64>).collect::<Result<Vec<_>, _>>()?;
+            let id = u32::try_from(
+                FUNCTION_NAMES
+                    .iter()
+                    .position(|n| n.to_bytes() == name.as_bytes())
+                    .ok_or("unknown function")?,
+            )?;
+            let args = ["a1", "a2", "a3", "a4"]
+                .into_iter()
+                .map(get)
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .filter(|s| *s != "-")
+                .map(str::parse::<f64>)
+                .collect::<Result<Vec<_>, _>>()?;
             let mut got = Vec::new();
             let dispatched = call::<T>(id, &args, &mut got);
             let core = direct::<T>(id, &args);
             let (code, detail) = match (dispatched, core) {
                 (Ok(()), Ok(want)) => {
-                    assert_eq!(hex(&got), hex(&want), "dispatcher/core bits");
-                    assert_eq!(get("error")?, "-", "expected fixture error");
+                    equal(hex(&got), hex(&want), "dispatcher/core bits")?;
+                    equal(get("error")?, "-", "expected fixture error")?;
                     (0, "-".to_owned())
                 }
                 (Err(Fault::Core(d)), Err(e)) => {
-                    assert_eq!(*d, fault_of(&e, names(id)).detail(), "dispatcher/core detail");
-                    assert_eq!(get("error")?, format!("InvalidInput:{}", field(&d)), "fixture error field");
+                    equal(
+                        *d,
+                        fault_of(&e, names(id)).detail(),
+                        "dispatcher/core detail",
+                    )?;
+                    equal(
+                        get("error")?,
+                        format!("InvalidInput:{}", field(&d)).as_str(),
+                        "fixture error field",
+                    )?;
                     (d.code, field(&d))
                 }
                 (a, b) => return Err(format!("dispatcher/core mismatch: {a:?}, {b:?}").into()),
             };
-            let selection = if id == 3 { format!("{}:{}", get("n")?, get("part")?) } else { "-".to_owned() };
-            let results = if code != 0 { "-".to_owned() } else if id == 3 {
+            let selection = if id == 3 {
+                format!("{}:{}", get("n")?, get("part")?)
+            } else {
+                "-".to_owned()
+            };
+            let results = if code != 0 {
+                "-".to_owned()
+            } else if id == 3 {
                 let n: usize = get("n")?.parse()?;
                 let terms = got.len().saturating_sub(1) / 4;
-                let offset = 1 + 2 * (n.checked_sub(1).ok_or("zero coefficient order")? + if get("part")? == "b" { terms } else { 0 });
-                hex(&[*got.first().ok_or("missing count")?, *got.get(offset).ok_or("coefficient re")?, *got.get(offset + 1).ok_or("coefficient im")?])
-            } else { hex(&got) };
-            let precision = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
-            writeln!(out, "R\t{precision}\t{name}\t{at}\t{}\t{selection}\t{code}\t{results}\t{detail}", hex(&args))?;
+                let offset = 1 + 2
+                    * (n.checked_sub(1).ok_or("zero coefficient order")?
+                        + if get("part")? == "b" { terms } else { 0 });
+                hex(&[
+                    *got.first().ok_or("missing count")?,
+                    *got.get(offset).ok_or("coefficient re")?,
+                    *got.get(offset + 1).ok_or("coefficient im")?,
+                ])
+            } else {
+                hex(&got)
+            };
+            let precision = if T::MANTISSA_DIGITS == 53 {
+                "f64"
+            } else {
+                "f32"
+            };
+            writeln!(
+                out,
+                "R\t{precision}\t{name}\t{at}\t{}\t{selection}\t{code}\t{results}\t{detail}",
+                hex(&args)
+            )?;
             Ok(())
         })();
-        // Continue after a failed assertion so every failing fixture is identified.
+        // Collect failures so every failing fixture is identified.
         if let Err(e) = check {
             writeln!(io::stderr().lock(), "{at}: {e}")?;
             failures += 1;
         }
     }
-    assert_eq!(count, expected, "{file}: fixture count");
-    if failures > 0 { return Err(format!("{file}: {failures} failed rows").into()); }
+    equal(count, expected, &format!("{file}: fixture count"))?;
+    if failures > 0 {
+        return Err(format!("{file}: {failures} failed rows").into());
+    }
     Ok(count)
 }
 fn run() -> Check {
     let mut out = io::stdout().lock();
-    let a = table::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), 8230, &mut out);
-    let b = table::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 7845, &mut out);
+    let a = table::<f64>(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        8230,
+        &mut out,
+    );
+    let b = table::<f32>(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        7845,
+        &mut out,
+    );
     writeln!(out, "END {}", a? + b?)?;
     Ok(())
 }
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
-        Err(e) => { let _ = writeln!(io::stderr().lock(), "fixture results failed: {e}"); ExitCode::FAILURE }
+        Err(e) => {
+            let _ = writeln!(io::stderr().lock(), "fixture results failed: {e}");
+            ExitCode::FAILURE
+        }
     }
 }
