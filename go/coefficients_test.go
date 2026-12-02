@@ -180,8 +180,8 @@ func TestCoefficientsF32AgreesWithF64(t *testing.T) {
 }
 
 func TestInternalCoefficientsReplay(t *testing.T) {
-	replayInternal[float64](t, "internal_coefficients.tsv", 216)
-	replayInternal[float32](t, "internal_coefficients_f32.tsv", 210)
+	replayInternal[float64](t, "internal_coefficients.tsv", 217)
+	replayInternal[float32](t, "internal_coefficients_f32.tsv", 211)
 }
 
 func TestInternalCoefficientsMatchedMedium(t *testing.T) {

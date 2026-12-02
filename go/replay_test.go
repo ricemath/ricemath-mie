@@ -50,7 +50,7 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	return a
 }
 
-func close[T Float](a, b T, k float64) bool {
+func replayClose[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
@@ -100,27 +100,7 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
 			continue
 		}
-		got := NewComplex(float64(y.Re), float64(y.Im))
-		if field("o_im") == "-" {
-			got.Im = 0
-		}
-		oracle := NewComplex(num(field("o_re")), opt(field("o_im")))
-		unit := eps[T]() * num(field("scale"))
-		bound := num(field("k")) * unit
-		diff := got.Sub(oracle).Abs()
-		if unit > 0 {
-			r.Worst = math.Max(r.Worst, diff/unit)
-		}
-		if !within(diff, bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O got %v oracle %v error %g bound %g", at, got, oracle, diff, bound))
-		}
-		if field("x_re") != "-" {
-			r.XRows++
-			cross := NewComplex(num(field("x_re")), opt(field("x_im")))
-			if !within(got.Sub(cross).Abs(), bound+cross.Sub(oracle).Abs()) {
-				failures = append(failures, at+": route X failed")
-			}
-		}
+		failures = append(failures, replayValue(field, y, at, &r)...)
 	}
 	if r.Rows == 0 {
 		failures = append(failures, "no rows of "+function)
@@ -130,8 +110,8 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 	return r
 }
 
-// Internal tables have a comment-only header. Prepending it in memory lets the
-// same fixture reader preserve the first data row without changing fixtures.
+// Internal tables have no column line: the reader returns their first data row
+// as Columns. Restore that row so every fixture is checked.
 func replayInternal[T Float](t *testing.T, name string, count int) {
 	t.Helper()
 	table, e := fixture.Read("../tests/data/" + name)
@@ -170,22 +150,7 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 			failures = append(failures, fmt.Sprintf("%v: count %d error %v", row[:6], n, err))
 			continue
 		}
-		order := int(num(row[4])) - 1
-		for j, y := range []Complex[T]{c[order], d[order]} {
-			i := 6 + 2*j
-			oracle := NewComplex(num(row[i]), num(row[i+1]))
-			cross := NewComplex(num(row[i+4]), num(row[i+5]))
-			got := NewComplex(float64(y.Re), float64(y.Im))
-			unit := eps[T]() * num(row[15])
-			diff := got.Sub(oracle).Abs()
-			if unit > 0 {
-				r.Worst = math.Max(r.Worst, diff/unit)
-			}
-			if !within(diff, num(row[14])*unit) || !within(cross.Sub(oracle).Abs(), 1e-6*num(row[15])) {
-				failures = append(failures, fmt.Sprintf("%v: got %v oracle %v", row[:6], got, oracle))
-			}
-			r.XRows++
-		}
+		failures = append(failures, internalValues(row, c, d, &r)...)
 	}
 	if r.Rows != count {
 		failures = append(failures, fmt.Sprintf("row count %d want %d", r.Rows, count))
@@ -213,7 +178,54 @@ func TestReplayRejectsMutationsAndMissingRows(t *testing.T) {
 			t.Fatal(capture.messages)
 		}
 	}
-	if within(math.NaN(), 1) || close(1.0, 2.0, 1) || !close(float32(1), float32(1), 0) {
+	if within(math.NaN(), 1) || replayClose(1.0, 2.0, 1) || !replayClose(float32(1), float32(1), 0) {
 		t.Fatal("bound semantics")
 	}
+}
+
+func replayValue[T Float](field func(string) string, y Complex[T], at string, r *report) []string {
+	var failures []string
+	got := NewComplex(float64(y.Re), float64(y.Im))
+	if field("o_im") == "-" {
+		got.Im = 0
+	}
+	oracle := NewComplex(num(field("o_re")), opt(field("o_im")))
+	unit := eps[T]() * num(field("scale"))
+	bound := num(field("k")) * unit
+	diff := got.Sub(oracle).Abs()
+	if unit > 0 {
+		r.Worst = math.Max(r.Worst, diff/unit)
+	}
+	if !within(diff, bound) {
+		failures = append(failures, fmt.Sprintf("%s: route O got %v oracle %v error %g bound %g", at, got, oracle, diff, bound))
+	}
+	if field("x_re") != "-" {
+		r.XRows++
+		cross := NewComplex(num(field("x_re")), opt(field("x_im")))
+		if !within(got.Sub(cross).Abs(), bound+cross.Sub(oracle).Abs()) {
+			failures = append(failures, at+": route X failed")
+		}
+	}
+	return failures
+}
+
+func internalValues[T Float](row []string, c, d []Complex[T], r *report) []string {
+	var failures []string
+	order := int(num(row[4])) - 1
+	for j, y := range []Complex[T]{c[order], d[order]} {
+		i := 6 + 2*j
+		oracle := NewComplex(num(row[i]), num(row[i+1]))
+		cross := NewComplex(num(row[i+4]), num(row[i+5]))
+		got := NewComplex(float64(y.Re), float64(y.Im))
+		unit := eps[T]() * num(row[15])
+		diff := got.Sub(oracle).Abs()
+		if unit > 0 {
+			r.Worst = math.Max(r.Worst, diff/unit)
+		}
+		if !within(diff, num(row[14])*unit) || !within(cross.Sub(oracle).Abs(), 1e-6*num(row[15])) {
+			failures = append(failures, fmt.Sprintf("%v: got %v oracle %v", row[:6], got, oracle))
+		}
+		r.XRows++
+	}
+	return failures
 }

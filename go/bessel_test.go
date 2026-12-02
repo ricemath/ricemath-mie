@@ -19,12 +19,12 @@ func TestBesselStartIndexRule(t *testing.T) {
 
 func TestBesselFirstOrderAgainstClosedForm(t *testing.T) {
 	for _, x := range []float64{0.5, 2, 7.5} {
-		out, real := make([]Complex[float64], 3), make([]Complex[float64], 3)
+		out, realOut := make([]Complex[float64], 3), make([]Complex[float64], 3)
 		logDerivative(ComplexReal(x), out)
-		logDerivativeReal(x, 0, real)
+		logDerivativeReal(x, 0, realOut)
 		want := 1/(1/x-math.Cos(x)/math.Sin(x)) - 1/x
-		if math.Abs(out[0].Re-want) >= 1e-14 || out[0].Im != 0 || math.Abs(real[0].Re-want) >= 1e-14 {
-			t.Fatal(x, out, real, want)
+		if math.Abs(out[0].Re-want) >= 1e-14 || out[0].Im != 0 || math.Abs(realOut[0].Re-want) >= 1e-14 {
+			t.Fatal(x, out, realOut, want)
 		}
 	}
 	out := []Complex[float64]{NewComplex(7.0, 8.0), NewComplex(9.0, 10.0)}

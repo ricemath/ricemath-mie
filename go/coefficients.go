@@ -113,11 +113,9 @@ func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, e
 		return 0, e
 	}
 	z := m.Scale(x)
-	logDerivative(z, c[:nm])
 	up := int(math.Floor(float64(x)))
-	logDerivativeReal(x, up, d[:nm])
-	pm := NewComplex(sin(z.Re)*T(math.Cosh(float64(z.Im))), cos(z.Re)*T(math.Sinh(float64(z.Im))))
-	if e = finiteComplex(pm); e != nil {
+	pm, e := internalStart(x, z, c[:nm], d[:nm], up)
+	if e != nil {
 		return 0, e
 	}
 	s, co := sin(x), cos(x)
@@ -171,4 +169,11 @@ func finiteComplex[T Float](v Complex[T]) error {
 		return &NoValueError{Reason: "the result is not a finite value of the type"}
 	}
 	return nil
+}
+
+func internalStart[T Float](x T, z Complex[T], c, d []Complex[T], up int) (Complex[T], error) {
+	logDerivative(z, c)
+	logDerivativeReal(x, up, d)
+	pm := NewComplex(sin(z.Re)*T(math.Cosh(float64(z.Im))), cos(z.Re)*T(math.Sinh(float64(z.Im))))
+	return pm, finiteComplex(pm)
 }
