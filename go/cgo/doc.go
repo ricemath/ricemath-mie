@@ -9,25 +9,12 @@
 //
 // All 23 numerical functions declared in ricemath_mie.h have both precisions.
 // Functions without a C ABI remain available only in the pure Go package:
-// abs, adaK, amplitudes.
-// AnomalousDiffractionQAbs, AnomalousDiffractionQExt, asymmetrySums.
-// BackAmplitude, backscatterSums, cbrt.
-// checkG, checkM, checkMu.
-// checkNonNegative, checkPositive, checkU.
-// checkX, coefficientInputs, cos.
-// edgeAmplitude, efficiency, EfficiencyFromCrossSection.
-// epsilon, fill, fillWork.
-// finiteComplex, fmax, fmin.
-// ForwardAmplitude, fromF64, HenyeyGreensteinPhase.
-// HenyeyGreensteinSample, hypot, InternalCoefficients.
-// internalStep, is32, isFinite.
-// isNaN, LidarRatio, logDerivative.
-// logDerivativeReal, MassExtinctionCoefficient, meanEfficiency.
-// MeanQAbs, MeanQExt, MeanQSca.
-// nMax, positiveInputs, QExtOpticalTheorem.
-// RadiusFromSizeParameter, rayleighFactor, RayleighPhase.
-// RayleighPhaseSample, RayleighQBack, RayleighQExtSecondOrder.
-// scalarValue, sin, SingleScatteringAlbedo.
-// sqrt, WavelengthFromSizeParameter.
+// AnomalousDiffractionQAbs, AnomalousDiffractionQExt, BackAmplitude,
+// EfficiencyFromCrossSection, ForwardAmplitude, HenyeyGreensteinPhase,
+// HenyeyGreensteinSample, InternalCoefficients, LidarRatio,
+// MassExtinctionCoefficient, MeanQAbs, MeanQExt, MeanQSca,
+// QExtOpticalTheorem, RadiusFromSizeParameter, RayleighPhase,
+// RayleighPhaseSample, RayleighQBack, RayleighQExtSecondOrder,
+// SingleScatteringAlbedo, WavelengthFromSizeParameter.
 // With cgo disabled, only this package documentation is built.
 package miecgo

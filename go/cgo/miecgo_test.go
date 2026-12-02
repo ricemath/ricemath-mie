@@ -14,46 +14,58 @@ import (
 	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
 )
 
-type replayCall[T mie.Float] func([]T, int, string) (mie.Complex[T], error)
-type pair[T mie.Float] struct{ goCall, cCall replayCall[T] }
+type (
+	replayCall[T mie.Float] func([]T, int, string) (mie.Complex[T], error)
+	pair[T mie.Float]       struct{ goCall, cCall replayCall[T] }
+)
 
 func realValue[T mie.Float](v T, err error) (mie.Complex[T], error) { return mie.ComplexReal(v), err }
+
 func countCall[T mie.Float](f func(T) (int, error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) { n, e := f(a[0]); return realValue(T(n), e) }
 }
+
 func twoCall[T mie.Float](f func(T, T) (T, error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) { return realValue(f(a[0], a[1])) }
 }
+
 func threeCall[T mie.Float](f func(T, T, T) (T, error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) { return realValue(f(a[0], a[1], a[2])) }
 }
+
 func relativeCall[T mie.Float](f func(mie.Complex[T], T) (mie.Complex[T], error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) { return f(mie.NewComplex(a[0], a[1]), a[2]) }
 }
+
 func rayleighCall[T mie.Float](f func(T, mie.Complex[T]) (T, error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
 		return realValue(f(a[0], mie.NewComplex(a[1], a[2])))
 	}
 }
+
 func scratch[T mie.Float](x T) []mie.Complex[T] {
 	n, _ := mie.WorkLen(x)
 	return make([]mie.Complex[T], n)
 }
+
 func seriesCall[T mie.Float](f func(T, mie.Complex[T], []mie.Complex[T]) (T, error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
 		return realValue(f(a[0], mie.NewComplex(a[1], a[2]), scratch(a[0])))
 	}
 }
+
 func angularCall[T mie.Float](f func(T, mie.Complex[T], T, []mie.Complex[T]) (T, error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
 		return realValue(f(a[0], mie.NewComplex(a[1], a[2]), a[3], scratch(a[0])))
 	}
 }
+
 func amplitudeCall[T mie.Float](f func(T, mie.Complex[T], T, []mie.Complex[T]) (mie.Complex[T], error)) replayCall[T] {
 	return func(a []T, _ int, _ string) (mie.Complex[T], error) {
 		return f(a[0], mie.NewComplex(a[1], a[2]), a[3], scratch(a[0]))
 	}
 }
+
 func coefficientCall[T mie.Float](f func(T, mie.Complex[T], []mie.Complex[T], []mie.Complex[T]) (int, error)) replayCall[T] {
 	return func(a []T, n int, part string) (mie.Complex[T], error) {
 		count, _ := mie.Terms(a[0])
@@ -136,6 +148,7 @@ func number(t testing.TB, s string) float64 {
 	}
 	return v
 }
+
 func readTable(t testing.TB, name string) *fixture.Table {
 	t.Helper()
 	table, err := fixture.Read("../../tests/fixtures/" + name)
@@ -144,6 +157,7 @@ func readTable(t testing.TB, name string) *fixture.Table {
 	}
 	return table
 }
+
 func sameError(t *testing.T, a, b error, want string) {
 	t.Helper()
 	if want == "-" {
@@ -164,6 +178,7 @@ func sameError(t *testing.T, a, b error, want string) {
 		t.Fatalf("want %s: %v / %v", want, a, b)
 	}
 }
+
 func agreement[T mie.Float](t *testing.T, file string, calls map[string]pair[T], eps float64) {
 	t.Helper()
 	table := readTable(t, file)
@@ -203,10 +218,12 @@ func agreement[T mie.Float](t *testing.T, file string, calls map[string]pair[T],
 	}
 	t.Logf("%s: equal bits %d / %d value rows", file, equal, values)
 }
+
 func TestFixtureAgreement(t *testing.T) {
 	t.Run("f64", func(t *testing.T) { agreement(t, "values.tsv", pairs(), 0x1p-52) })
 	t.Run("f32", func(t *testing.T) { agreement(t, "values_f32.tsv", pairsF32(), 0x1p-23) })
 }
+
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
@@ -243,6 +260,7 @@ func TestConcurrentCalls(t *testing.T) {
 	}
 	wg.Wait()
 }
+
 func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Helper()
 	table := readTable(b, "values.tsv")
@@ -254,6 +272,7 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Fatal("no good fixture row")
 	return nil
 }
+
 func benchSize(b *testing.B, f func(float64, float64, float64) (float64, error)) {
 	a := benchmarkArgs(b, "size_parameter")
 	b.ResetTimer()
@@ -263,6 +282,7 @@ func benchSize(b *testing.B, f func(float64, float64, float64) (float64, error))
 		}
 	}
 }
+
 func benchTerms(b *testing.B, f func(float64) (int, error)) {
 	a := benchmarkArgs(b, "terms")
 	b.ResetTimer()
