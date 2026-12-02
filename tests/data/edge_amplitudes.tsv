@@ -1,0 +1,2 @@
+# generator: tools/oracle/gen_edge_amplitudes.py 1.0; pending required oracle runtime; precision 60; bound k eps scale
+# columns: function x m_re m_im error o_re o_im scale k
