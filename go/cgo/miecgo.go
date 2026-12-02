@@ -135,96 +135,50 @@ func (op operation[T]) amplitude(x T, m mie.Complex[T], mu T, work []mie.Complex
 }
 
 var (
-	// Terms calls the corresponding Rust function with float64 values.
-	Terms = operation[float64](0).count
-	// TermsF32 calls the corresponding Rust function with float32 values.
-	TermsF32 = operation[float32](0).count
-	// WorkLen calls the corresponding Rust function with float64 values.
-	WorkLen = operation[float64](1).count
-	// WorkLenF32 calls the corresponding Rust function with float32 values.
-	WorkLenF32 = operation[float32](1).count
-	// Coefficients calls the corresponding Rust function with float64 values.
-	Coefficients = operation[float64](2).coefficients
-	// CoefficientsF32 calls the corresponding Rust function with float32 values.
-	CoefficientsF32 = operation[float32](2).coefficients
-	// SizeParameter calls the corresponding Rust function with float64 values.
-	SizeParameter = operation[float64](3).size
-	// SizeParameterF32 calls the corresponding Rust function with float32 values.
-	SizeParameterF32 = operation[float32](3).size
-	// RelativeIndex calls the corresponding Rust function with float64 values.
-	RelativeIndex = operation[float64](4).relative
-	// RelativeIndexF32 calls the corresponding Rust function with float32 values.
-	RelativeIndexF32 = operation[float32](4).relative
-	// CrossSection calls the corresponding Rust function with float64 values.
-	CrossSection = operation[float64](5).cross
-	// CrossSectionF32 calls the corresponding Rust function with float32 values.
-	CrossSectionF32 = operation[float32](5).cross
-	// RayleighQSca calls the corresponding Rust function with float64 values.
-	RayleighQSca = operation[float64](6).rayleigh
-	// RayleighQScaF32 calls the corresponding Rust function with float32 values.
-	RayleighQScaF32 = operation[float32](6).rayleigh
-	// RayleighQAbs calls the corresponding Rust function with float64 values.
-	RayleighQAbs = operation[float64](7).rayleigh
-	// RayleighQAbsF32 calls the corresponding Rust function with float32 values.
-	RayleighQAbsF32 = operation[float32](7).rayleigh
-	// RayleighQExt calls the corresponding Rust function with float64 values.
-	RayleighQExt = operation[float64](8).rayleigh
-	// RayleighQExtF32 calls the corresponding Rust function with float32 values.
-	RayleighQExtF32 = operation[float32](8).rayleigh
-	// QExt calls the corresponding Rust function with float64 values.
-	QExt = operation[float64](9).series
-	// QExtF32 calls the corresponding Rust function with float32 values.
-	QExtF32 = operation[float32](9).series
-	// QSca calls the corresponding Rust function with float64 values.
-	QSca = operation[float64](10).series
-	// QScaF32 calls the corresponding Rust function with float32 values.
-	QScaF32 = operation[float32](10).series
-	// QAbs calls the corresponding Rust function with float64 values.
-	QAbs = operation[float64](11).series
-	// QAbsF32 calls the corresponding Rust function with float32 values.
-	QAbsF32 = operation[float32](11).series
-	// Asymmetry calls the corresponding Rust function with float64 values.
-	Asymmetry = operation[float64](12).series
-	// AsymmetryF32 calls the corresponding Rust function with float32 values.
-	AsymmetryF32 = operation[float32](12).series
-	// QPr calls the corresponding Rust function with float64 values.
-	QPr = operation[float64](13).series
-	// QPrF32 calls the corresponding Rust function with float32 values.
-	QPrF32 = operation[float32](13).series
-	// QBack calls the corresponding Rust function with float64 values.
-	QBack = operation[float64](14).series
-	// QBackF32 calls the corresponding Rust function with float32 values.
-	QBackF32 = operation[float32](14).series
-	// AmplitudeS1 calls the corresponding Rust function with float64 values.
-	AmplitudeS1 = operation[float64](15).amplitude
-	// AmplitudeS1F32 calls the corresponding Rust function with float32 values.
-	AmplitudeS1F32 = operation[float32](15).amplitude
-	// AmplitudeS2 calls the corresponding Rust function with float64 values.
-	AmplitudeS2 = operation[float64](16).amplitude
-	// AmplitudeS2F32 calls the corresponding Rust function with float32 values.
-	AmplitudeS2F32 = operation[float32](16).amplitude
-	// MuellerS11 calls the corresponding Rust function with float64 values.
-	MuellerS11 = operation[float64](17).angular
-	// MuellerS11F32 calls the corresponding Rust function with float32 values.
-	MuellerS11F32 = operation[float32](17).angular
-	// MuellerS12 calls the corresponding Rust function with float64 values.
-	MuellerS12 = operation[float64](18).angular
-	// MuellerS12F32 calls the corresponding Rust function with float32 values.
-	MuellerS12F32 = operation[float32](18).angular
-	// MuellerS33 calls the corresponding Rust function with float64 values.
-	MuellerS33 = operation[float64](19).angular
-	// MuellerS33F32 calls the corresponding Rust function with float32 values.
-	MuellerS33F32 = operation[float32](19).angular
-	// MuellerS34 calls the corresponding Rust function with float64 values.
-	MuellerS34 = operation[float64](20).angular
-	// MuellerS34F32 calls the corresponding Rust function with float32 values.
-	MuellerS34F32 = operation[float32](20).angular
-	// PhaseFunction calls the corresponding Rust function with float64 values.
-	PhaseFunction = operation[float64](21).angular
-	// PhaseFunctionF32 calls the corresponding Rust function with float32 values.
-	PhaseFunctionF32 = operation[float32](21).angular
-	// LinearPolarization calls the corresponding Rust function with float64 values.
-	LinearPolarization = operation[float64](22).angular
-	// LinearPolarizationF32 calls the corresponding Rust function with float32 values.
-	LinearPolarizationF32 = operation[float32](22).angular
+	// Terms and TermsF32 call Rust with float64 and float32 values.
+	Terms, TermsF32 = operation[float64](0).count, operation[float32](0).count
+	// WorkLen and WorkLenF32 call Rust with float64 and float32 values.
+	WorkLen, WorkLenF32 = operation[float64](1).count, operation[float32](1).count
+	// Coefficients and CoefficientsF32 call Rust with float64 and float32 values.
+	Coefficients, CoefficientsF32 = operation[float64](2).coefficients, operation[float32](2).coefficients
+	// SizeParameter and SizeParameterF32 call Rust with float64 and float32 values.
+	SizeParameter, SizeParameterF32 = operation[float64](3).size, operation[float32](3).size
+	// RelativeIndex and RelativeIndexF32 call Rust with float64 and float32 values.
+	RelativeIndex, RelativeIndexF32 = operation[float64](4).relative, operation[float32](4).relative
+	// CrossSection and CrossSectionF32 call Rust with float64 and float32 values.
+	CrossSection, CrossSectionF32 = operation[float64](5).cross, operation[float32](5).cross
+	// RayleighQSca and RayleighQScaF32 call Rust with float64 and float32 values.
+	RayleighQSca, RayleighQScaF32 = operation[float64](6).rayleigh, operation[float32](6).rayleigh
+	// RayleighQAbs and RayleighQAbsF32 call Rust with float64 and float32 values.
+	RayleighQAbs, RayleighQAbsF32 = operation[float64](7).rayleigh, operation[float32](7).rayleigh
+	// RayleighQExt and RayleighQExtF32 call Rust with float64 and float32 values.
+	RayleighQExt, RayleighQExtF32 = operation[float64](8).rayleigh, operation[float32](8).rayleigh
+	// QExt and QExtF32 call Rust with float64 and float32 values.
+	QExt, QExtF32 = operation[float64](9).series, operation[float32](9).series
+	// QSca and QScaF32 call Rust with float64 and float32 values.
+	QSca, QScaF32 = operation[float64](10).series, operation[float32](10).series
+	// QAbs and QAbsF32 call Rust with float64 and float32 values.
+	QAbs, QAbsF32 = operation[float64](11).series, operation[float32](11).series
+	// Asymmetry and AsymmetryF32 call Rust with float64 and float32 values.
+	Asymmetry, AsymmetryF32 = operation[float64](12).series, operation[float32](12).series
+	// QPr and QPrF32 call Rust with float64 and float32 values.
+	QPr, QPrF32 = operation[float64](13).series, operation[float32](13).series
+	// QBack and QBackF32 call Rust with float64 and float32 values.
+	QBack, QBackF32 = operation[float64](14).series, operation[float32](14).series
+	// AmplitudeS1 and AmplitudeS1F32 call Rust with float64 and float32 values.
+	AmplitudeS1, AmplitudeS1F32 = operation[float64](15).amplitude, operation[float32](15).amplitude
+	// AmplitudeS2 and AmplitudeS2F32 call Rust with float64 and float32 values.
+	AmplitudeS2, AmplitudeS2F32 = operation[float64](16).amplitude, operation[float32](16).amplitude
+	// MuellerS11 and MuellerS11F32 call Rust with float64 and float32 values.
+	MuellerS11, MuellerS11F32 = operation[float64](17).angular, operation[float32](17).angular
+	// MuellerS12 and MuellerS12F32 call Rust with float64 and float32 values.
+	MuellerS12, MuellerS12F32 = operation[float64](18).angular, operation[float32](18).angular
+	// MuellerS33 and MuellerS33F32 call Rust with float64 and float32 values.
+	MuellerS33, MuellerS33F32 = operation[float64](19).angular, operation[float32](19).angular
+	// MuellerS34 and MuellerS34F32 call Rust with float64 and float32 values.
+	MuellerS34, MuellerS34F32 = operation[float64](20).angular, operation[float32](20).angular
+	// PhaseFunction and PhaseFunctionF32 call Rust with float64 and float32 values.
+	PhaseFunction, PhaseFunctionF32 = operation[float64](21).angular, operation[float32](21).angular
+	// LinearPolarization and LinearPolarizationF32 call Rust with float64 and float32 values.
+	LinearPolarization, LinearPolarizationF32 = operation[float64](22).angular, operation[float32](22).angular
 )
