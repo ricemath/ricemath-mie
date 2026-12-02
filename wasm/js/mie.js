@@ -27,8 +27,36 @@ export class MieError extends Error {
   }
 }
 
-/** @typedef {import('./mie.d.ts').ComplexInput} ComplexInput */
-/** @typedef {import('./mie.d.ts').Functions} Functions */
+/** @typedef {{readonly re: number, readonly im: number}} Complex */
+/** @typedef {number | Complex} ComplexInput */
+/** @typedef {{terms: number, a: Complex[], b: Complex[]}} Coefficients */
+/**
+ * @typedef {object} Functions
+ * @property {(name: string, args: number[]) => Float64Array} call
+ * @property {(x: number) => number} terms
+ * @property {(x: number) => number} workLen
+ * @property {(radius: number, wavelength: number, nMedium: number) => number} sizeParameter
+ * @property {(q: number, radius: number) => number} crossSection
+ * @property {(m: ComplexInput, nMedium: number) => Complex} relativeIndex
+ * @property {(x: number, m: ComplexInput) => number} rayleighQSca
+ * @property {(x: number, m: ComplexInput) => number} rayleighQAbs
+ * @property {(x: number, m: ComplexInput) => number} rayleighQExt
+ * @property {(x: number, m: ComplexInput) => number} qExt
+ * @property {(x: number, m: ComplexInput) => number} qSca
+ * @property {(x: number, m: ComplexInput) => number} qAbs
+ * @property {(x: number, m: ComplexInput) => number} asymmetry
+ * @property {(x: number, m: ComplexInput) => number} qPr
+ * @property {(x: number, m: ComplexInput) => number} qBack
+ * @property {(x: number, m: ComplexInput, mu: number) => Complex} amplitudeS1
+ * @property {(x: number, m: ComplexInput, mu: number) => Complex} amplitudeS2
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS11
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS12
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS33
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS34
+ * @property {(x: number, m: ComplexInput, mu: number) => number} phaseFunction
+ * @property {(x: number, m: ComplexInput, mu: number) => number} linearPolarization
+ * @property {(x: number, m: ComplexInput) => Coefficients} coefficients
+ */
 /** @typedef {WebAssembly.Exports & {
  * memory: WebAssembly.Memory,
  * rm_mie_wasm_args: (count: number) => number,
@@ -74,7 +102,8 @@ const members = [
 /**
  * Instantiate caller-supplied bytes or a compiled module without imports.
  * @param {BufferSource | WebAssembly.Module} source Module or bytes; no URL fetching.
- * @returns {Promise<import('./mie.d.ts').Mie>} Both precisions and the raw exports.
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports,
+ * functionNames: readonly string[], f64: Functions, f32: Functions}>} Both precisions and raw exports.
  */
 export async function load(source) {
   const instantiated = await WebAssembly.instantiate(source, {});
