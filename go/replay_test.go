@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -16,26 +17,23 @@ type report struct {
 	failures               []string
 }
 type replayLog interface {
-	Helper()
 	Errorf(string, ...any)
 	Logf(string, ...any)
 }
 
 // num and opt accept round-trip numbers, NaN and infinities; dash is absent.
-func num(field string) float64 {
-	v, ok, e := fixture.Float(field)
-	if e != nil || !ok {
-		panic(fmt.Sprintf("bad number %q: %v", field, e))
+func must[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
 	}
 	return v
 }
-
+func num(field string) float64 { return must(strconv.ParseFloat(field, 64)) }
 func opt(field string) float64 {
-	v, _, e := fixture.Float(field)
-	if e != nil {
-		panic(e)
+	if field == "-" {
+		return 0
 	}
-	return v
+	return num(field)
 }
 
 func (r *report) check(ok bool, format string, a ...any) {
@@ -63,28 +61,17 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	return a
 }
 
-func replayClose[T Float](a, b T, k float64) bool {
-	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
-}
-
 func finish(t replayLog, file string, failures []string) {
-	t.Helper()
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
 }
 
-// replay supports every fixture argument shape through (args, order, part).
-// Route O: |y-o| <= k eps scale; route X: |y-x| <= k eps scale + |x-o|.
-// Real rows ignore imaginary results. All failures are reported together;
-// InvalidInput rows must match both kind and argument name. No rows is an error.
+// replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
+// Real rows ignore imaginary results; errors match kind and name; no rows fails.
 func replay[T Float](t replayLog, function string, f func([]T, int, string) (Complex[T], error)) report {
-	t.Helper()
 	name := map[bool]string{false: "values.tsv", true: "values_f32.tsv"}[is32[T]()]
-	table, e := fixture.Read("../tests/fixtures/" + name)
-	if e != nil {
-		panic(e)
-	}
+	table := must(fixture.Read("../tests/fixtures/" + name))
 	r := report{}
 	for _, row := range table.Rows {
 		field := func(col string) string { return row[table.Col(col)] }
@@ -110,14 +97,9 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 	return r
 }
 
-// Internal tables have no column line: the reader returns their first data row
-// as Columns. Restore that row so every fixture is checked.
+// Internal tables have no column line; Columns holds the first data row.
 func replayInternal[T Float](t *testing.T, name string, count int) {
-	t.Helper()
-	table, e := fixture.Read("../tests/data/" + name)
-	if e != nil {
-		t.Fatal(e)
-	}
+	table := must(fixture.Read("../tests/data/" + name))
 	rows := append([][]string{table.Columns}, table.Rows...)
 	r := report{}
 	for _, row := range rows {
@@ -149,7 +131,6 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 
 type replayCapture struct{ messages []string }
 
-func (*replayCapture) Helper()             {}
 func (*replayCapture) Logf(string, ...any) {}
 func (c *replayCapture) Errorf(s string, a ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(s, a...))

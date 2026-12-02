@@ -72,9 +72,9 @@ func InternalCoefficients[T Float](x T, m Complex[T], c, d []Complex[T]) (int, e
 		e = fill(x, m, c[:n], d[:n], true)
 	}
 	if e != nil {
-		return 0, e
+		n = 0
 	}
-	return n, nil
+	return n, e
 }
 
 func finiteComplex[T Float](v Complex[T]) error {
