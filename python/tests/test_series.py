@@ -16,8 +16,11 @@ def test_example() -> None:
     ):
         assert f"{getattr(mie, name)(x, m):.15g}" == expected
     assert f"{mie.cross_section(mie.q_sca(x, m), 0.5):.15g}" == "3.08378114742835"
-    for mu, expected in ((-1, "0.0102390345096381"), (0, "0.00750128811449071"),
-                         (1, "2.67545744925453")):
+    for mu, expected in (
+        (-1, "0.0102390345096381"),
+        (0, "0.00750128811449071"),
+        (1, "2.67545744925453"),
+    ):
         assert f"{mie.phase_function(x, m, mu):.15g}" == expected
     value = mie.amplitude_s1(x, m, 1)
     assert f"{value.real:.15g} {value.imag:.15g}" == "32.0263940431061 -7.14582038829476"
@@ -27,9 +30,11 @@ def test_example() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(
     ("name", "args", "code", "field"),
-    [("q_ext", (2e4, 1.33), 257, "x"),
-     ("amplitude_s1", (2.0, 1.5, 1.5), 769, "mu"),
-     ("coefficients", (2e4, 1.33), 257, "x")],
+    [
+        ("q_ext", (2e4, 1.33), 257, "x"),
+        ("amplitude_s1", (2.0, 1.5, 1.5), 769, "mu"),
+        ("coefficients", (2e4, 1.33), 257, "x"),
+    ],
 )
 def test_invalid(name: str, args: tuple[float, ...], code: int, field: str, suffix: str) -> None:
     """Given invalid inputs, retain the native error even after a failed count query."""
@@ -42,7 +47,8 @@ def test_invalid(name: str, args: tuple[float, ...], code: int, field: str, suff
 def test_coefficients() -> None:
     """Given a real index, return complete coefficient lists with energy conservation."""
     a, b = mie.coefficients(2.0, 1.5)
-    assert isinstance(a, list) and isinstance(b, list)
+    assert isinstance(a, list)
+    assert isinstance(b, list)
     assert len(a) == len(b) == mie.terms(2.0)
     assert abs(a[0].real - abs(a[0]) ** 2) < 1e-15
     assert mie.q_abs(2.0, 1.5) == 0.0
