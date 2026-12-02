@@ -9,3 +9,5 @@ All 4194 f64 and 4117 f32 Mie replay rows pass. Both sampling files actually con
 Focused replay values all pass; Go lint reports zero issues. Race tests and full gate are running. Reviewed explicit product rounding in the analytic phase formulas.
 Focused race tests pass in 5.032 seconds. Diff against the dependency head contains exactly four Go files plus the required worker notes; all Rust test ports retained. Full gate has passed fixture, spec, doc, Rust lint, C lint, JavaScript lint, Python lint, and shell checks.
 Full gate passed Rust workspace tests, no_std tests, validation-report comparison, rustdoc, microcontroller builds, and C smoke/examples. WebAssembly checks now running; no source changes needed.
+WebAssembly replay passed 16075 fixture rows with equal bits, types and examples passed, Python lint passed. Gate is finishing Python tests before Go lint/race/cross-build checks.
+Gate reached Go lint after all earlier checks passed, including 86 Python tests. Staticcheck failed writing its default read-only cache; rerunning the unchanged gate with writable temporary cache environment variables.
