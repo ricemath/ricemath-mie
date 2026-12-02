@@ -21,14 +21,14 @@ extern "C" {
 #endif
 /* Codes: 0 success; otherwise kind + 256 * (k + 1), k the 0-based argument
  * position (kind alone if unnamed). Kinds: 1 invalid_input, 2 no_value,
- * 3 null_pointer, 4 panic, 5 unknown_error. Inputs: x in [2^-20, 1e4],
- * m finite parts >= 0 and 0 < |m| <= 1000, mu in [-1, 1].
+ * 3 null_pointer, 4 panic, 5 unknown_error. Inputs: x in [2^-20, 1e4];
+ * m finite parts >= 0, 0 < |m| <= 1000; mu in [-1, 1].
  * Work: at least rm_mie_work_len(x) elements, scratch contents unspecified.
  * Code 0 writes outputs; other codes write none. Every pointer is required,
  * even at length 0, except detail may be null. Success zeros detail; use one
  * struct per call in progress, with no overlap with another argument.
  * No shared state: separate work buffers permit simultaneous calls.
- * Supports a no_std static library. Returned strings are static: do not free.
+ * no_std static library supported; returned strings are static: do not free.
  */
 typedef struct rm_mie_complex { double re; double im; } rm_mie_complex;
 typedef struct rm_mie_complex_f32 { float re; float im; } rm_mie_complex_f32;
@@ -144,19 +144,12 @@ def generate(source: str) -> str:
     return "\n".join(result) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
-def main() -> int:
-    """Write the header, or compare it without changing any file."""
+if __name__ == "__main__":
+    if sys.argv[1:] not in ([], ["--check"]):
+        sys.exit("usage: python3 -I tools/gen_capi.py [--check]")
     generated = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
-    if sys.argv[1:] == ["--check"]:
+    if sys.argv[1:]:
         if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != generated:
-            print("capi/include/ricemath_mie.h differs; run python3 -I tools/gen_capi.py")
-            return 1
-    elif sys.argv[1:]:
-        return 1
+            sys.exit("capi/include/ricemath_mie.h differs; run python3 -I tools/gen_capi.py")
     else:
         HEADER.write_text(generated, encoding="utf-8")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
