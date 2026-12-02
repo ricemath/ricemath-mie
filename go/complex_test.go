@@ -75,7 +75,7 @@ func TestComplexFloatHelpers(t *testing.T) {
 }
 
 func TestComplexChecks(t *testing.T) {
-	for _, err := range []error{checkX(MinSizeParameter), checkX(float32(MaxSizeParameter)), checkM(NewComplex(0.0, 3.0)), checkM(ComplexReal(1000.0)), checkMu(-1.0), checkMu(float32(1)), checkPositive("radius", 1e-9), checkNonNegative("q", math.Copysign(0, -1)), checkLen("work", 4, 4)} {
+	for _, err := range []error{checkX(minSizeParameter), checkX(float32(maxSizeParameter)), checkM(NewComplex(0.0, 3.0)), checkM(ComplexReal(1000.0)), checkMu(-1.0), checkMu(float32(1)), checkPositive("radius", 1e-9), checkNonNegative("q", math.Copysign(0, -1)), checkLen("work", 4, 4)} {
 		if err != nil {
 			t.Fatal(err)
 		}

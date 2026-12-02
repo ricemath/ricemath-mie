@@ -2,6 +2,12 @@ package mie
 
 import "math"
 
+const (
+	minSizeParameter = 1.0 / 1048576.0
+	maxSizeParameter = 1e4
+	maxIndexModulus  = 1000.0
+)
+
 // Abs, comparisons, conversions and flags are exact for either precision; sqrt
 // is correctly rounded, including float32 after conversion. Cbrt, sin, cos and
 // hypot use Go algorithms rather than Rust libm; float32 computes in float64
@@ -39,7 +45,7 @@ func fmax[T Float](x, y T) T {
 
 func checkX[T Float](x T) error {
 	v := float64(x)
-	if isFinite(v) && v >= MinSizeParameter && v <= MaxSizeParameter {
+	if isFinite(v) && v >= minSizeParameter && v <= maxSizeParameter {
 		return nil
 	}
 	return &InvalidInputError{Name: "x", Reason: "must be finite and between 2^-20 and 1e4"}
@@ -48,7 +54,7 @@ func checkX[T Float](x T) error {
 func checkM[T Float](m Complex[T]) error {
 	re, im := float64(m.Re), float64(m.Im)
 	modulus := math.Hypot(re, im)
-	if isFinite(re) && isFinite(im) && re >= 0 && im >= 0 && modulus > 0 && modulus <= MaxIndexModulus {
+	if isFinite(re) && isFinite(im) && re >= 0 && im >= 0 && modulus > 0 && modulus <= maxIndexModulus {
 		return nil
 	}
 	return &InvalidInputError{Name: "m", Reason: "both parts must be finite and at least 0, the modulus greater than 0 and at most 1000"}
