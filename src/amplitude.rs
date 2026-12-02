@@ -47,6 +47,47 @@ use crate::complex::Complex;
 use crate::error::{Error, check_m, check_mu, check_x, complex_value};
 use crate::float::Float;
 
+/// The forward amplitude `S(0) = 1/2 sum (2n+1)(a_n + b_n)`.
+pub fn forward_amplitude<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    let n_max = fill_work(x, m, work)?;
+    let mut sum = Complex::real(T::ZERO);
+    for n in (1..=n_max).rev() {
+        let c = T::from_f64((2 * n + 1) as f64) * T::HALF;
+        sum = sum + (work[n - 1] + work[n_max + n - 1]).scale(c);
+    }
+    complex_value(sum)
+}
+
+/// The backward amplitude `S1(pi) = 1/2 sum (2n+1)(-1)^n(a_n - b_n)`.
+pub fn back_amplitude<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    let n_max = fill_work(x, m, work)?;
+    let mut sum = Complex::real(T::ZERO);
+    for n in (1..=n_max).rev() {
+        let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+        let c = T::from_f64((2 * n + 1) as f64) * T::HALF * sign;
+        sum = sum + (work[n - 1] - work[n_max + n - 1]).scale(c);
+    }
+    complex_value(sum)
+}
+
+/// Extinction efficiency from the optical theorem: `4 Re(S(0)) / x^2`.
+pub fn q_ext_optical_theorem<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let s = forward_amplitude(x, m, work)?;
+    crate::error::value(T::from_f64(4.0) * s.re / (x * x))
+}
+
 /// The perpendicular amplitude `S1 = sum (2n+1)/(n(n+1)) (a_n pi_n + b_n tau_n)`.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine of

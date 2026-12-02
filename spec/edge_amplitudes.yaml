@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: edge_amplitudes
+module: amplitude
+status: implemented
+functions: [forward_amplitude, back_amplitude, q_ext_optical_theorem]
+signatures: |
+  pub fn forward_amplitude<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<Complex<T>, Error>
+  pub fn back_amplitude<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<Complex<T>, Error>
+  pub fn q_ext_optical_theorem<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+summary: "forward and backward Mie amplitudes and extinction from the optical theorem"
+fixture: ../data/edge_amplitudes.tsv forward_amplitude
+formula: "S(0)=S1(0)=S2(0)=1/2 sum (2n+1)(a_n+b_n); S1(pi)=-S2(pi)=1/2 sum (2n+1)(-1)^n(a_n-b_n); Q_ext=4 Re(S(0))/x^2; sum from highest order down"
+range_note: "x and m checked by fill_work in that order; work needs work_len(x) elements; computed results must be finite"
+citations:
+  - source: "Mie series and Riccati-Bessel functions; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath coefficients at 60 digits; edge_amplitudes.tsv and edge_amplitudes_f32.tsv"
+    test: tests/edge_amplitudes.rs
+  - route: X
+    what: "scipy and numpy float64 coefficient series"
+    test: tests/edge_amplitudes.rs
+  - route: P
+    what: "forward amplitude matches amplitude_s1 and amplitude_s2 at mu=1; back amplitude matches amplitude_s1 at mu=-1; q_ext matches q_ext and 4|S(pi)|^2/x^2 matches q_back"
+    test: tests/edge_amplitudes.rs
+types: [f32, f64]
