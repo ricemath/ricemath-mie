@@ -85,7 +85,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         (12, [x,r,i]) => series!(mie::backscatter::q_back, x,r,i,scalar),
         (13, [x,r,i]) => series!(mie::efficiency::q_ext, x,r,i,scalar),
         (14, [x,r,i]) => series!(mie::asymmetry::q_pr, x,r,i,scalar),
-        (15, [x,r,i]) => { if cfg!(target_arch = "wasm32") { series!(mie::efficiency::q_ext, x,r,i,scalar); } else { series!(mie::efficiency::q_sca, x,r,i,scalar); } },
+        (15, [x,r,i]) => series!(mie::efficiency::q_sca, x,r,i,scalar),
         (16..=18, [x,r,i]) => {
             let f = match function { 16 => mie::rayleigh::rayleigh_q_abs, 17 => mie::rayleigh::rayleigh_q_ext, _ => mie::rayleigh::rayleigh_q_sca };
             scalar!(f(T::from_f64(*x), Complex::new(T::from_f64(*r), T::from_f64(*i))), &["x", "m", "out"]);
