@@ -122,6 +122,9 @@ func TestFixtureNumbers(t *testing.T) {
 	if _, _, err := fixture.Float("bad"); err == nil {
 		t.Fatal("accepted invalid scalar")
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1;2", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1, 2}) {
 		t.Fatalf("list: %v, %v", values, err)
