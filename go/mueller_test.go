@@ -11,8 +11,6 @@ type angularFunction[T Float] func(T, Complex[T], T, []Complex[T]) (T, error)
 func TestMuellerS11MuellerS12MuellerS33MuellerS34(t *testing.T) {
 	replayAngular[float64](t, false)
 	replayAngular[float32](t, false)
-	angularErrors[float64](t, false)
-	angularErrors[float32](t, false)
 }
 
 func angularFunctions[T Float](phase bool) map[string]angularFunction[T] {
@@ -24,6 +22,7 @@ func angularFunctions[T Float](phase bool) map[string]angularFunction[T] {
 
 func replayAngular[T Float](t *testing.T, phase bool) {
 	t.Helper()
+	angularErrors[T](t, phase)
 	for name, f := range angularFunctions[T](phase) {
 		r := replay(t, name, func(a []T, _ int, _ string) (Complex[T], error) {
 			y, err := f(a[0], m(a), a[3], work(a[0]))
@@ -33,9 +32,7 @@ func replayAngular[T Float](t *testing.T, phase bool) {
 		if is32[T]() {
 			count = map[string]int{"mueller_s11": 693, "mueller_s12": 685, "mueller_s33": 685, "mueller_s34": 656, "phase_function": 699, "linear_polarization": 699}[name]
 		}
-		if r.Rows != count || r.ErrorRows != 15 {
-			t.Errorf("%s: rows %d errors %d", name, r.Rows, r.ErrorRows)
-		}
+		checkObservable(t, r.Rows == count && r.ErrorRows == 15, name, r)
 	}
 }
 
@@ -58,15 +55,11 @@ func angularErrors[T Float](t *testing.T, phase bool) {
 		} {
 			_, err := f(c.x, c.index, c.mu, nil)
 			var input *InvalidInputError
-			if !errors.As(err, &input) || input.Name != c.want {
-				t.Errorf("%s: want %s got %v", name, c.want, err)
-			}
+			checkObservable(t, errors.As(err, &input) && input.Name == c.want, name, c.want, err)
 		}
 		w := work(T(0.5))
 		_, err := f(0.5, NewComplex(T(1.5), T(0)), 0, w[:len(w)-1])
-		if !errorMatches(err, "InvalidInput:work") {
-			t.Errorf("%s: short work: %v", name, err)
-		}
+		checkObservable(t, errorMatches(err, "InvalidInput:work"), name, err)
 	}
 }
 
@@ -80,12 +73,8 @@ func TestMuellerS11PureMatrixIdentityAndPositiveIntensity(t *testing.T) {
 				s33 := must(MuellerS33(x, index, mu, w))
 				s34 := must(MuellerS34(x, index, mu, w))
 				square, sum := s11*s11, s12*s12+s33*s33+s34*s34
-				if s11 <= 0 || math.Abs(square-sum) > 1e-12*square {
-					t.Errorf("x %g m %v mu %g: %g %g", x, index, mu, square, sum)
-				}
-				if math.Abs(mu) == 1 && (math.Abs(s12) > 1e-13*s11 || math.Abs(s34) > 1e-13*s11) {
-					t.Errorf("endpoint: %g %g", s12, s34)
-				}
+				checkObservable(t, s11 > 0 && math.Abs(square-sum) <= 1e-12*square, x, index, mu, square, sum)
+				checkObservable(t, math.Abs(mu) != 1 || (math.Abs(s12) <= 1e-13*s11 && math.Abs(s34) <= 1e-13*s11), mu, s12, s34)
 			}
 		}
 	}

@@ -86,8 +86,7 @@ func RayleighPhase[T Float](mu T) (T, error) {
 	if err := checkMu(mu); err != nil {
 		return 0, err
 	}
-	result := T(3) * (1 + T(mu*mu)) / (T(16) * T(math.Pi))
-	return scalarValue(result)
+	return scalarValue(T(3) * (1 + T(mu*mu)) / (T(16) * T(math.Pi)))
 }
 
 // RayleighPhaseSample returns the dimensionless cosine solving mu³+3mu=4(2u-1).
