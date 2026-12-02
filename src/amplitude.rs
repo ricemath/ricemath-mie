@@ -47,6 +47,123 @@ use crate::complex::Complex;
 use crate::error::{Error, check_m, check_mu, check_x, complex_value};
 use crate::float::Float;
 
+/// The forward amplitude `S(0) = 1/2 sum (2n+1)(a_n + b_n)`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use this angle-free sum for the forward scattering amplitude. The caller supplies at least
+/// [`crate::coefficients::work_len`]`(x)` complex elements; their contents are overwritten.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::forward_amplitude, coefficients::work_len};
+/// let x = 1.0_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let s = forward_amplitude(x, Complex::real(1.5), &mut work).unwrap();
+/// assert!(s.re.is_finite() && s.im.is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`back_amplitude`]: the amplitude in the backward direction.
+/// - [`q_ext_optical_theorem`]: extinction from this forward amplitude.
+pub fn forward_amplitude<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    let n_max = fill_work(x, m, work)?;
+    let mut sum = Complex::real(T::ZERO);
+    for n in (1..=n_max).rev() {
+        let c = T::from_f64((2 * n + 1) as f64) * T::HALF;
+        sum = sum + (work[n - 1] + work[n_max + n - 1]).scale(c);
+    }
+    complex_value(sum)
+}
+
+/// The backward amplitude `S1(pi) = 1/2 sum (2n+1)(-1)^(n+1)(a_n - b_n)`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use this angle-free sum for the backward amplitude, with the same sign convention as
+/// [`amplitude_s1`] at `mu = -1`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::back_amplitude, coefficients::work_len};
+/// let x = 1.0_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let s = back_amplitude(x, Complex::real(1.5), &mut work).unwrap();
+/// assert!(s.re.is_finite() && s.im.is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`forward_amplitude`]: the amplitude in the forward direction.
+/// - [`amplitude_s1`]: the angular form of the perpendicular amplitude.
+pub fn back_amplitude<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<Complex<T>, Error> {
+    let n_max = fill_work(x, m, work)?;
+    let mut sum = Complex::real(T::ZERO);
+    for n in (1..=n_max).rev() {
+        // `amplitude_s1` at mu = -1 uses (-1)^(n + 1) for this convention.
+        let sign = if n % 2 == 0 { -T::ONE } else { T::ONE };
+        let c = T::from_f64((2 * n + 1) as f64) * T::HALF * sign;
+        sum = sum + (work[n - 1] - work[n_max + n - 1]).scale(c);
+    }
+    complex_value(sum)
+}
+
+/// Extinction efficiency from the optical theorem: `4 Re(S(0)) / x^2`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x`, `m`, or short `work`, and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Usage
+///
+/// Use this as an alternate calculation of the extinction efficiency from the optical theorem.
+/// The work slice must contain at least [`crate::coefficients::work_len`]`(x)` elements.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::q_ext_optical_theorem, coefficients::work_len};
+/// let x = 1.0_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let q = q_ext_optical_theorem(x, Complex::real(1.5), &mut work).unwrap();
+/// assert!(q.is_finite() && q >= 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`forward_amplitude`]: the forward amplitude used by this calculation.
+/// - [`crate::efficiency::q_ext`]: the coefficient sum for extinction.
+pub fn q_ext_optical_theorem<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let s = forward_amplitude(x, m, work)?;
+    crate::error::value(T::from_f64(4.0) * s.re / (x * x))
+}
+
 /// The perpendicular amplitude `S1 = sum (2n+1)/(n(n+1)) (a_n pi_n + b_n tau_n)`.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine of
