@@ -21,7 +21,7 @@ func TestBesselStartIndexRule(t *testing.T) {
 			t.Fatal(x, out, realOut, want)
 		}
 	}
-func TestBesselLargeImaginaryArgument(t *testing.T) {
+
 	out := make([]Complex[float32], 2)
 	logDerivative(NewComplex(float32(1), float32(200)), out)
 	if abs(out[0].Re) >= 1e-2 || abs(out[0].Im+1) >= 1e-2 {
