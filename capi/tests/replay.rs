@@ -8,33 +8,54 @@ trait Bits: Clone {
     fn bits(&self) -> Vec<u64>;
 }
 impl Bits for f64 {
-    fn bits(&self) -> Vec<u64> { vec![self.to_bits()] }
+    fn bits(&self) -> Vec<u64> {
+        vec![self.to_bits()]
+    }
 }
 impl Bits for f32 {
-    fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::from(self.to_bits())]
+    }
 }
 impl Bits for usize {
-    fn bits(&self) -> Vec<u64> { vec![u64::try_from(*self).unwrap()] }
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::try_from(*self).unwrap()]
+    }
 }
 impl<T: Bits> Bits for Complex<T> {
-    fn bits(&self) -> Vec<u64> { [self.re.bits(), self.im.bits()].concat() }
+    fn bits(&self) -> Vec<u64> {
+        [self.re.bits(), self.im.bits()].concat()
+    }
 }
 impl<T: Bits> Bits for (Vec<Complex<T>>, Vec<Complex<T>>, usize) {
     fn bits(&self) -> Vec<u64> {
-        self.0.iter().chain(&self.1).flat_map(Bits::bits).chain(self.2.bits()).collect()
+        self.0
+            .iter()
+            .chain(&self.1)
+            .flat_map(Bits::bits)
+            .chain(self.2.bits())
+            .collect()
     }
 }
 fn detail(dirty: bool) -> RmMieErrorDetail {
     let k = u8::from(dirty);
     RmMieErrorDetail {
-        code: i32::from(k), set: u32::from(k), expected: u64::from(k),
-        found: u64::from(k), index: u64::from(k), expected_value: f64::from(k),
-        found_value: f64::from(k), field: [i8::from_ne_bytes([k]); 32],
+        code: i32::from(k),
+        set: u32::from(k),
+        expected: u64::from(k),
+        found: u64::from(k),
+        index: u64::from(k),
+        expected_value: f64::from(k),
+        found_value: f64::from(k),
+        field: [i8::from_ne_bytes([k]); 32],
         reason: [i8::from_ne_bytes([k]); 128],
     }
 }
 fn check<O: Bits>(
-    core: &Result<O, Error>, marker: &O, names: &[&str], error: &str,
+    core: &Result<O, Error>,
+    marker: &O,
+    names: &[&str],
+    error: &str,
     mut call: impl FnMut(&mut O, *mut RmMieErrorDetail) -> i32,
 ) -> bool {
     let mut out = marker.clone();
@@ -44,15 +65,23 @@ fn check<O: Bits>(
         Ok(value) => code == 0 && error == "-" && out.bits() == value.bits() && d == detail(false),
         Err(e) => {
             let want = error.strip_prefix("InvalidInput:");
-            let expected_code = want.and_then(|name| names.iter().position(|n| *n == name))
+            let expected_code = want
+                .and_then(|name| names.iter().position(|n| *n == name))
                 .map(|k| 1 + 256 * i32::try_from(k + 1).unwrap());
-            let field: Vec<u8> = d.field.iter().take_while(|v| **v != 0)
-                .map(|v| v.to_ne_bytes()[0]).collect();
+            let field: Vec<u8> = d
+                .field
+                .iter()
+                .take_while(|v| **v != 0)
+                .map(|v| v.to_ne_bytes()[0])
+                .collect();
             let mut fresh = marker.clone();
             let null_code = call(&mut fresh, null_mut());
-            code == error_code(e, names) && Some(code) == expected_code
-                && out.bits() == marker.bits() && fresh.bits() == marker.bits()
-                && null_code == code && d == fault_of(e, names).detail()
+            code == error_code(e, names)
+                && Some(code) == expected_code
+                && out.bits() == marker.bits()
+                && fresh.bits() == marker.bits()
+                && null_code == code
+                && d == fault_of(e, names).detail()
                 && want.is_some_and(|name| field == name.as_bytes())
         }
     }
