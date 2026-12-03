@@ -9,3 +9,4 @@ run gate to find failing test
 - 2026-12-03T14:56:44Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/t/lib/Replay.pm.
 - 2026-12-03T14:58:15Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/t/21-dist.t, perl/t/lib/Replay.pm.
 - 2026-12-03T14:59:15Z launcher: no commit for 60 s; 724 s elapsed. Files changed so far: docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/t/21-dist.t, perl/t/lib/Replay.pm.
+- 2026-12-03T15:00:15Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/t/21-dist.t, perl/t/lib/Replay.pm.
