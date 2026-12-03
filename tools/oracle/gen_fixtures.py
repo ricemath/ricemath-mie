@@ -14,6 +14,7 @@ values; they differ in eps, in k and in the rows outside the range of f32.
 """
 
 import argparse
+from collections.abc import Callable
 import hashlib
 import importlib
 import itertools
@@ -78,7 +79,7 @@ BAD_M = [((f32(-0.1), 0.0), "m"), ((1.5, f32(-0.01)), "m"), ((float("nan"), 0.0)
 BAD_MU = [(1.5, "mu"), (f32(-1.0001), "mu"), (float("nan"), "mu")]
 
 
-def _interpolate(left: object, right: object, fraction: float) -> object:
+def _interpolate(left: float | tuple, right: float | tuple, fraction: float) -> float | tuple:
     """Return the f32 point between two grid points (a value or a tuple of values)."""
     if isinstance(left, tuple):
         return tuple(
@@ -113,12 +114,12 @@ def dense_grid(points: list, density: int) -> list:
     return result
 
 
-def eps_of(is32: bool) -> float:  # noqa: FBT001
+def eps_of(*, is32: bool) -> float:
     """Return the unit rounding of the type."""
     return 2.0 ** -23 if is32 else 2.0 ** -52
 
 
-def text(v: object) -> str:
+def text(v: float | None) -> str:
     """Return the text of an argument ('-' for none)."""
     if v is None:
         return "-"
@@ -136,7 +137,7 @@ def mag(v: object) -> float:
 
 
 # ---- one (x, m) case, computed in a worker process ------------------------------------------
-def all_values(x: float, coefs: tuple, angular: object, x_orders: object = None,
+def all_values(x: float, coefs: tuple, angular: Callable, x_orders: float | None = None,
                density: int = 1) -> tuple:
     """Return every Mie value of the case: {(function, n, part, mu): value} and the term sizes."""
     a, b, r = coefs
@@ -280,7 +281,7 @@ def _case_rows(case_data: tuple, x: float, m: complex) -> list:
             if not np.isfinite(yc):
                 msg = f"mirror gives no value: {k} x={x} m={m} f32={is32}"
                 raise GenError(msg)
-            errs[is32] = abs(yc - cplx(o)) / float(scale[k]) / eps_of(is32)
+            errs[is32] = abs(yc - cplx(o)) / float(scale[k]) / eps_of(is32=is32)
         out.append((k, o, float(scale[k]), errs, xc))
     return out
 
@@ -355,9 +356,9 @@ def mie_rows(results: list) -> tuple:
     worst = {}
     for (x, (mre, mim)), out, _ in results:
         kmax = {False: {}, True: {}}
-        for (name, _n, _part, _mu), o, _scale, errs, _xc in out:
+        for (name, *_), o, _scale, errs, _xc in out:
             for t in (False, True):
-                if not in_range(o, t):
+                if not in_range(o, is32=t):
                     continue
                 kmax[t][name] = max(kmax[t].get(name, 0.0), errs[t])
                 w = worst.setdefault((name, t), (0.0, None))
@@ -423,7 +424,7 @@ def _rayleigh_case(x: float, mre: float, mim: float) -> list:
             T = M.Typ(t)
             y = float(M.rayleigh(T, x, m)[name])
             errs[T.f32] = (0.0 if sc == 0 and y == 0
-                           else abs(y - float(o[name])) / float(sc) / eps_of(T.f32))
+                           else abs(y - float(o[name])) / float(sc) / eps_of(is32=T.f32))
         xx = xv[name] if abs(xv[name] - float(o[name])) <= X_DROP * float(sc) else None
         found.append((name, x, mre, mim, o[name], float(sc), errs, xx))
     return found
@@ -441,7 +442,7 @@ def rayleigh_rows(density: int = 1) -> tuple:
     for t in (False, True):
         kmax = {}
         for name, x, mre, mim, o, _sc, errs, _xx in rows:
-            if not in_range(o, t):
+            if not in_range(o, is32=t):
                 continue
             kmax[name] = max(kmax.get(name, 0.0), errs[t])
             w = worst.setdefault((name, t), (0.0, None))
@@ -458,9 +459,8 @@ def rayleigh_rows(density: int = 1) -> tuple:
     return out, worst
 
 
-def _physical_tables(density: int) -> tuple:
+def _physical_tables() -> tuple:
     """Return the grid, the exact formulas and the error cases of the physical functions."""
-    del density
     grid = {
         "size_parameter": [(f32(r), f32(w), f32(nm)) for r in [1e-9, 5e-7, 1e-3, 2.5]
                            for w in [4e-7, 5.5e-7, 1e-2] for nm in [1.0, 1.33]],
@@ -490,7 +490,7 @@ def _physical_tables(density: int) -> tuple:
     return grid, exact, bad
 
 
-def _physical_case(name: str, args: tuple, exact_fn: object) -> tuple:
+def _physical_case(name: str, args: tuple, exact_fn: Callable) -> tuple:
     """Return (args, o, scale, errors, route X value) of one physical case."""
     am = [mp.mpf(v) for v in args]
     o = exact_fn(am)
@@ -509,7 +509,7 @@ def _physical_case(name: str, args: tuple, exact_fn: object) -> tuple:
         T = M.Typ(t)
         y = M.physical(T, name, args)
         yc = complex(float(y[0]), float(y[1])) if isinstance(y, tuple) else complex(float(y), 0)
-        errs[T.f32] = abs(yc - cplx(o)) / float(sc) / eps_of(T.f32) if sc else 0.0
+        errs[T.f32] = abs(yc - cplx(o)) / float(sc) / eps_of(is32=T.f32) if sc else 0.0
     if name == "size_parameter":
         xx = 2 * np.pi * args[0] * args[2] / args[1]
     elif name == "relative_index":
@@ -525,14 +525,14 @@ def physical_rows(density: int = 1) -> tuple:
     The functions are size_parameter(radius, wavelength, n_medium),
     relative_index(m_re, m_im, n_medium) and cross_section(q, radius).
     """
-    grid, exact, bad = _physical_tables(density)
+    grid, exact, bad = _physical_tables()
     out = {False: [], True: []}
     worst = {}
     for name in PHYSICAL:
         rows = [_physical_case(name, args, exact[name])
                 for args in dense_grid(grid[name], density)]
         for t in (False, True):
-            kmax = max(r[3][t] for r in rows if in_range(r[1], t))
+            kmax = max(r[3][t] for r in rows if in_range(r[1], is32=t))
             worst[(name, t)] = (kmax, "")
             for args, o, sc, _errs, xx in rows:
                 out[t].append(row(name, args, o=o, scale=sc, k=pow2_at_least(4 * kmax), x=xx))
@@ -542,7 +542,7 @@ def physical_rows(density: int = 1) -> tuple:
 
 
 # ---- writing ---------------------------------------------------------------------------
-def in_range(o: object, is32: bool) -> bool:  # noqa: FBT001
+def in_range(o: object, *, is32: bool) -> bool:
     """Return False when a nonzero part of o is outside the normal range of the type."""
     if o is None:
         return True
@@ -571,7 +571,7 @@ def _value_columns(r: dict, *, cx: bool) -> list:
     return [ore, oim, odec, scale, k, xre, xim]
 
 
-def fmt_row(r: dict, is32: bool) -> str | None:  # noqa: FBT001
+def fmt_row(r: dict, *, is32: bool) -> str | None:
     """Return the text line of a row, or None when the value is outside the range of the type."""
     o = r["o"]
     if not in_range(o, is32):
@@ -584,7 +584,7 @@ def fmt_row(r: dict, is32: bool) -> str | None:  # noqa: FBT001
                       *columns])
 
 
-def header(is32: bool, counts: tuple, worst: dict, args: argparse.Namespace) -> list:  # noqa: FBT001
+def header(counts: tuple, worst: dict, args: argparse.Namespace, *, is32: bool) -> list:
     """Return the header lines of a fixture file; counts: rows, s_diff, dropped, x_dropped."""
     n_rows, s_diff, dropped, x_dropped = counts
     eps = "2^-23" if is32 else "2^-52"
@@ -679,7 +679,7 @@ def _write_values(args: argparse.Namespace, tables: tuple, worst: dict) -> list:
         rows += ray[is32] + phys[is32]
         lines, dropped = [], 0
         for r in rows:
-            t = fmt_row(r, is32)
+            t = fmt_row(r, is32=is32)
             if t is None:
                 dropped += 1
             else:
@@ -687,7 +687,7 @@ def _write_values(args: argparse.Namespace, tables: tuple, worst: dict) -> list:
         x_dropped = sum(1 for r in rows if r["o"] is not None and r["x"] is None)
         name = "values_f32.tsv" if is32 else "values.tsv"
         counts = (len(lines), s_diff, dropped, x_dropped)
-        out = header(is32, counts, worst, args) + ["\t".join(COLUMNS)] + lines
+        out = header(counts, worst, args, is32=is32) + ["\t".join(COLUMNS)] + lines
         (args.out / name).write_text("\n".join(out) + "\n", encoding="utf-8")
         print(f"{name}: {len(lines)} rows; O-S {s_diff:.2e}; dropped {dropped}; "
               f"x dropped {x_dropped}")
