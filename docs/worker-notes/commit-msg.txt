@@ -1,0 +1,5 @@
+MIE-PERL-2: remove the unformatted scratch example that failed the format step of the gate
+
+The file examples/scratch_bits.rs was outside perl/ and failed cargo fmt --check.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
