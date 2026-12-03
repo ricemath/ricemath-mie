@@ -20,3 +20,4 @@ run gate to find failing test
 - 2026-12-03T15:11:18Z launcher: no commit for 60 s; 1447 s elapsed. Files changed so far: docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t, perl/t/lib/Replay.pm.
 - 2026-12-03T15:12:19Z launcher: no commit for 60 s; 1508 s elapsed. Files changed so far: docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t, perl/t/lib/Replay.pm.
 - 2026-12-03T15:14:19Z launcher: no commit for 60 s; 1628 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-1c301d616d1344efb08a3d98c0beea1b.md, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t, perl/t/lib/Replay.pm.
+fixed perlcritic PackageVars in 21-dist.t, perltidy diffs, synced docs/perl.md; GATE GREEN
