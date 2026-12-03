@@ -13,7 +13,6 @@ from typing import TypeAlias
 
 import numpy as np
 
-
 Scalar: TypeAlias = np.float32 | np.float64
 Real: TypeAlias = float | Scalar
 Pair: TypeAlias = tuple[Scalar, Scalar]
@@ -22,7 +21,8 @@ Coefficients: TypeAlias = list[Pair | None]
 
 class Typ:
     """Round each operation to the selected numpy scalar type."""
-    def __init__(self, t: type[np.float32] | type[np.float64]) -> None:
+
+    def __init__(self, t: type[np.float32 | np.float64]) -> None:
         """Select float32 or float64 arithmetic."""
         self.t = t
         self.f32 = t is np.float32
