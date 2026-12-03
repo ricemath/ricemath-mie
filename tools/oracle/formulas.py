@@ -71,7 +71,7 @@ def _chi_o(n_top: Any, x: Any) -> Any:
     return c
 
 
-def coefficients_o(x, m):
+def coefficients_o(x: Any, m: Any) -> Any:
     """Route O: lists a[n], b[n] (index 0 unused), and |psi_n / xi_n|, n = 1..n_oracle."""
     with mp.workdps(DPS + 10):
         x, m = mp.mpf(x), mp.mpc(m)
@@ -83,12 +83,13 @@ def coefficients_o(x, m):
         a, b, r = [None], [None], [None]
         for n in range(1, no + 1):
             d = pz[n - 1] / pz[n] - n / z
-            a_, b_, r_ = _ab(n, x, m, d, px[n], px[n - 1], cx[n], cx[n - 1])
+            a_, b_, r_ = _ab(n, x, m, d, (px[n], px[n - 1], cx[n], cx[n - 1]))
             a.append(a_), b.append(b_), r.append(r_)
         return a, b, r
 
 
-def _ab(n, x, m, d, p, pm, c, cm):
+def _ab(n: Any, x: Any, m: Any, d: Any, pc: Any) -> Any:
+    p, pm, c, cm = pc
     xi, xim = p - 1j * c, pm - 1j * cm
     da = d / m + n / x
     db = m * d + n / x
@@ -98,7 +99,7 @@ def _ab(n, x, m, d, p, pm, c, cm):
 
 
 # ---- route S ---------------------------------------------------------------------------
-def coefficients_s(x, m, dps=DPS, terms=None):
+def coefficients_s(x: Any, m: Any, dps: Any = DPS, terms: Any = None) -> Any:
     """Route S: D_n by the downward recurrence, psi and chi by the upward recurrence."""
     with mp.workdps(dps + 10):
         x, m = mp.mpf(x), mp.mpc(m)
@@ -124,12 +125,12 @@ def coefficients_s(x, m, dps=DPS, terms=None):
     with mp.workdps(dps + 10):
         a, b, r = [None], [None], [None]
         for n in range(1, no + 1):
-            a_, b_, r_ = _ab(n, x, m, dz[n], +p[n], +p[n - 1], +c[n], +c[n - 1])
+            a_, b_, r_ = _ab(n, x, m, dz[n], (+p[n], +p[n - 1], +c[n], +c[n - 1]))
             a.append(a_), b.append(b_), r.append(r_)
         return a, b, r
 
 
-def _log10_growth(x, n):
+def _log10_growth(x: Any, n: Any) -> Any:
     """An upper estimate of log10(chi_n(x)^2 / x) for the upward recurrence loss."""
     x = float(x)
     lg = 0.0
@@ -145,7 +146,7 @@ def _log10_growth(x, n):
 
 
 # ---- the series (shared by routes O and S) ---------------------------------------------
-def angular_o(nt, mu):
+def angular_o(nt: Any, mu: Any) -> Any:
     """pi_n(mu), tau_n(mu), n = 0..nt, by the upward recurrence (route O)."""
     mu = mp.mpf(mu)
     pi = [mp.mpf(0), mp.mpf(1)]
@@ -155,7 +156,7 @@ def angular_o(nt, mu):
     return pi, tau
 
 
-def angular_s(nt, mu):
+def angular_s(nt: Any, mu: Any) -> Any:
     """pi_n = P_n'(mu), tau_n = n (n + 1) P_n - mu pi_n from mpmath.legendre (route S)."""
     mu = mp.mpf(mu)
     pl = [mp.legendre(n, mu) for n in range(nt + 1)]
@@ -172,7 +173,7 @@ def angular_s(nt, mu):
     return pi, tau
 
 
-def sums(x, a, b, r):
+def sums(x: Any, a: Any, b: Any, r: Any) -> Any:
     """The efficiencies and their term sizes from the coefficients (index 1..len - 1)."""
     x = mp.mpf(x)
     no = len(a) - 1
@@ -217,8 +218,12 @@ def sums(x, a, b, r):
     return v, t, s_sca, t_sca
 
 
-def angle_values(x, a, b, r, mu, s_sca, t_sca, angular):
-    """S1, S2 and the functions of the scattering matrix at mu, with their term sizes."""
+def angle_values(*args: Any) -> Any:
+    """Return S1, S2 and the scattering matrix functions at mu, with their term sizes.
+
+    The positional arguments are x, a, b, r, mu, s_sca, t_sca and angular.
+    """
+    _x, a, b, r, mu, s_sca, t_sca, angular = args
     no = len(a) - 1
     pi, tau = angular(no, mu)
     s1 = s2 = mp.mpc(0)
@@ -256,7 +261,8 @@ def angle_values(x, a, b, r, mu, s_sca, t_sca, angular):
 
 
 # ---- the small sphere and the physical helpers ------------------------------------------
-def rayleigh(x, m):
+def rayleigh(x: Any, m: Any) -> Any:
+    """Return the Rayleigh efficiencies of a small sphere in mpmath (route O)."""
     x, m = mp.mpf(x), mp.mpc(m)
     k = (m * m - 1) / (m * m + 2)
     sca = mp.mpf(8) / 3 * x ** 4 * abs(k) ** 2
@@ -264,7 +270,7 @@ def rayleigh(x, m):
     return {"rayleigh_q_sca": sca, "rayleigh_q_abs": ab, "rayleigh_q_ext": sca + ab}
 
 
-def rayleigh_s(x, m):
+def rayleigh_s(x: Any, m: Any) -> Any:
     """Route S: K = 1 - 3 / (m^2 + 2), the same quantities by another algebraic form."""
     x, m = mp.mpf(x), mp.mpc(m)
     k = 1 - 3 / (m * m + 2)
@@ -274,7 +280,7 @@ def rayleigh_s(x, m):
 
 
 # ---- route X ---------------------------------------------------------------------------
-def coefficients_x(x, m):
+def coefficients_x(x: Any, m: Any) -> Any:
     """Route X: the coefficients a_n, b_n (n = 1..n_max) in float64 with scipy."""
     x, m = float(x), complex(m)
     nm = n_max(x)
@@ -297,7 +303,7 @@ def coefficients_x(x, m):
     return np.concatenate([[0], a]), np.concatenate([[0], b])
 
 
-def x_values(x, m, mus):
+def x_values(x: Any, m: Any, mus: Any) -> Any:
     """Route X values of every Mie function at (x, m) and the angles mus (float64)."""
     a, b = coefficients_x(x, m)
     x = float(x)
@@ -338,7 +344,8 @@ def x_values(x, m, mus):
     return a, b, out
 
 
-def rayleigh_x(x, m):
+def rayleigh_x(x: Any, m: Any) -> Any:
+    """Return the Rayleigh efficiencies in float64 (route X)."""
     m = complex(m)
     k = (m * m - 1) / (m * m + 2)
     sca = 8 / 3 * x ** 4 * abs(k) ** 2
