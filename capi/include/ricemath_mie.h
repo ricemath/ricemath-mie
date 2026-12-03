@@ -173,6 +173,46 @@ int32_t rm_mie_mean_q_sca_f32(const float *xs, size_t xs_len, const float *weigh
 int32_t rm_mie_mean_q_abs(const double *xs, size_t xs_len, const double *weights, size_t weights_len, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 /* Weighted mean absorption efficiency over the sizes `xs`. */
 int32_t rm_mie_mean_q_abs_f32(const float *xs, size_t xs_len, const float *weights, size_t weights_len, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`. */
+int32_t rm_mie_henyey_greenstein_phase(double g, double mu, double *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`. */
+int32_t rm_mie_henyey_greenstein_phase_f32(float g, float mu, float *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`. */
+int32_t rm_mie_henyey_greenstein_sample(double g, double u, double *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`. */
+int32_t rm_mie_henyey_greenstein_sample_f32(float g, float u, float *out, rm_mie_error_detail *detail);
+/* Rayleigh phase function at cosine `mu`. */
+int32_t rm_mie_rayleigh_phase(double mu, double *out, rm_mie_error_detail *detail);
+/* Rayleigh phase function at cosine `mu`. */
+int32_t rm_mie_rayleigh_phase_f32(float mu, float *out, rm_mie_error_detail *detail);
+/* Rayleigh scattering cosine sampled from `u`. */
+int32_t rm_mie_rayleigh_phase_sample(double u, double *out, rm_mie_error_detail *detail);
+/* Rayleigh scattering cosine sampled from `u`. */
+int32_t rm_mie_rayleigh_phase_sample_f32(float u, float *out, rm_mie_error_detail *detail);
+/* Radius from size parameter, wavelength and medium index. */
+int32_t rm_mie_radius_from_size_parameter(double x, double wavelength, double n_medium, double *out, rm_mie_error_detail *detail);
+/* Radius from size parameter, wavelength and medium index. */
+int32_t rm_mie_radius_from_size_parameter_f32(float x, float wavelength, float n_medium, float *out, rm_mie_error_detail *detail);
+/* Wavelength from size parameter, radius and medium index. */
+int32_t rm_mie_wavelength_from_size_parameter(double x, double radius, double n_medium, double *out, rm_mie_error_detail *detail);
+/* Wavelength from size parameter, radius and medium index. */
+int32_t rm_mie_wavelength_from_size_parameter_f32(float x, float radius, float n_medium, float *out, rm_mie_error_detail *detail);
+/* Efficiency from a cross section and a radius. */
+int32_t rm_mie_efficiency_from_cross_section(double c, double radius, double *out, rm_mie_error_detail *detail);
+/* Efficiency from a cross section and a radius. */
+int32_t rm_mie_efficiency_from_cross_section_f32(float c, float radius, float *out, rm_mie_error_detail *detail);
+/* Mass extinction coefficient from efficiency, radius and density. */
+int32_t rm_mie_mass_extinction_coefficient(double q_ext, double radius, double density, double *out, rm_mie_error_detail *detail);
+/* Mass extinction coefficient from efficiency, radius and density. */
+int32_t rm_mie_mass_extinction_coefficient_f32(float q_ext, float radius, float density, float *out, rm_mie_error_detail *detail);
+/* Rayleigh backscattering efficiency. */
+int32_t rm_mie_rayleigh_q_back(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh backscattering efficiency. */
+int32_t rm_mie_rayleigh_q_back_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+/* Rayleigh extinction efficiency with the second-order term. */
+int32_t rm_mie_rayleigh_q_ext_second_order(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh extinction efficiency with the second-order term. */
+int32_t rm_mie_rayleigh_q_ext_second_order_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

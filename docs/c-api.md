@@ -125,6 +125,16 @@ each row also takes `out` and optional `detail` last. A scalar output uses
 | efficiency | `anomalous_diffraction_q_ext` | `x, m` | Anomalous diffraction extinction efficiency |
 | efficiency | `anomalous_diffraction_q_abs` | `x, m` | Anomalous diffraction absorption efficiency |
 | physical | `cross_section` | `q, radius` | Cross section in the radius unit squared |
+| phase | `henyey_greenstein_phase` | `g, mu` | Henyey-Greenstein phase function |
+| phase | `henyey_greenstein_sample` | `g, u` | Scattering cosine sampled from `u` |
+| phase | `rayleigh_phase` | `mu` | Rayleigh phase function |
+| phase | `rayleigh_phase_sample` | `u` | Rayleigh scattering cosine sampled from `u` |
+| physical | `radius_from_size_parameter` | `x, wavelength, n_medium` | Radius from the size parameter |
+| physical | `wavelength_from_size_parameter` | `x, radius, n_medium` | Wavelength from the size parameter |
+| physical | `efficiency_from_cross_section` | `c, radius` | Efficiency from a cross section |
+| physical | `mass_extinction_coefficient` | `q_ext, radius, density` | Mass extinction coefficient |
+| rayleigh | `rayleigh_q_back` | `x, m` | Rayleigh backscattering efficiency |
+| rayleigh | `rayleigh_q_ext_second_order` | `x, m` | Rayleigh extinction efficiency, second order |
 
 ## Codes and outputs
 
