@@ -1,0 +1,7 @@
+MIE-REFACTORY-3-FORMULAS: clear ruff findings in tools/oracle/formulas.py
+
+Annotations, docstrings, dict literal, packed _ab arguments, angle_values takes
+positional *args (callers unchanged). Arithmetic untouched. Removed the file from
+ruff-baseline.toml; updated only the formulas.py sha line of tests/fixtures/MANIFEST.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
