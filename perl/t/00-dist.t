@@ -3,9 +3,10 @@ package main;
 use strict;
 use warnings;
 
-use Test2::V0;
-use Carp qw(croak);
-use Cwd qw(abs_path);
+require Test2::V0;
+Test2::V0->import;
+use Carp       qw(croak);
+use Cwd        qw(abs_path);
 use File::Find qw(find);
 use File::Spec;
 use FindBin;
@@ -25,8 +26,7 @@ sub read_lines {
 my @manifest = read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -42,10 +42,10 @@ for my $file (@manifest) {
 
 my @cargo = read_lines( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } @cargo;
-is( $Math::RiceMath::Mie::VERSION, $version, 'Perl and Cargo versions agree' );
-is( \@Math::RiceMath::Mie::EXPORT_OK, [], 'The skeleton exports no functions' );
+is( $Math::RiceMath::Mie::VERSION,    $version, 'Perl and Cargo versions agree' );
+is( \@Math::RiceMath::Mie::EXPORT_OK, [],       'The skeleton exports no functions' );
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
-done_testing;
+done_testing();
 
 1;
