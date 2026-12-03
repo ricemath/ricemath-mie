@@ -34,7 +34,21 @@ _ARGUMENTS = {
     **dict.fromkeys(("q_ext_optical_theorem", "lidar_ratio", "single_scattering_albedo"), "scCnS"),
     **dict.fromkeys(("anomalous_diffraction_q_ext", "anomalous_diffraction_q_abs"), "scS"),
     **dict.fromkeys(("mean_q_ext", "mean_q_sca", "mean_q_abs"), "SnSncCnS"),
-    **dict.fromkeys(("rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext"), "scS"),
+    **dict.fromkeys(
+        ("rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back"), "scS"
+    ),
+    "rayleigh_q_ext_second_order": "scS",
+    **dict.fromkeys(("henyey_greenstein_phase", "henyey_greenstein_sample"), "ssS"),
+    **dict.fromkeys(("rayleigh_phase", "rayleigh_phase_sample"), "sS"),
+    **dict.fromkeys(
+        (
+            "radius_from_size_parameter",
+            "wavelength_from_size_parameter",
+            "mass_extinction_coefficient",
+        ),
+        "sssS",
+    ),
+    "efficiency_from_cross_section": "ssS",
     **dict.fromkeys(("q_ext", "q_sca", "q_abs", "asymmetry", "q_pr", "q_back"), "scCnS"),
     **dict.fromkeys(("amplitude_s1", "amplitude_s2"), "scsCnC"),
     **dict.fromkeys(
