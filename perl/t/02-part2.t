@@ -9,7 +9,7 @@ use Math::RiceMath::Mie ();
 
 sub flatten {
     my ($value) = @_;
-    return ($value) if !ref $value;
+    return ($value)             if !ref $value;
     return @{$value}{qw(re im)} if exists $value->{re};
     return ( $value->{count}, map { ( $_->{re}, $_->{im} ) } @{ $value->{a} }, @{ $value->{b} } );
 }
@@ -28,11 +28,14 @@ while ( my $row = <DATA> ) {
         push @args, 0.25 if $name =~ /^amplitude_s[12]/xms;
     }
     my @values = flatten( Math::RiceMath::Mie->can($name)->(@args) );
-    my $pack = $name =~ /_f32$/xms ? 'f<*' : 'd<*';
+    my $pack   = $name =~ /_f32$/xms ? 'f<*' : 'd<*';
     is( unpack( 'H*', pack( $pack, @values ) ), $hex, "$name($x) matches Rust bits" );
     $covered{$name}++;
 }
-is( [ sort keys %covered ], [ sort @Math::RiceMath::Mie::EXPORT_OK ], 'Every export has bit checks' );
+is( [ sort keys %covered ],
+    [ sort @Math::RiceMath::Mie::EXPORT_OK ],
+    'Every export has bit checks'
+);
 is( [ sort values %covered ], [ (2) x 44 ], 'Two valid inputs per export' );
 
 # Given invalid inputs in every module, preserve the C detail and typed exceptions.
@@ -41,16 +44,36 @@ for my $name (qw(terms amplitude_s1 asymmetry q_back q_ext)) {
         my $error = dies { Math::RiceMath::Mie->can( $name . $suffix )->( 0, [ 1.5, 0.125 ], 0 ) };
         isa_ok( $error, ['Math::RiceMath::Mie::Error::InvalidInput'] );
         is( [ map { $error->$_ } qw(status kind kind_name field position) ],
-            [ 257, 1, 'invalid_input', 'x', 0 ], 'C status and argument details' );
+            [ 257, 1, 'invalid_input', 'x', 0 ],
+            'C status and argument details'
+        );
         is( $error->reason, 'must be finite and between 2^-20 and 1e4', 'C reason is retained' );
     }
 }
 my $short = dies { Math::RiceMath::Mie::q_ext( 2, [ 1.5, 0.125 ], 0 ) };
 is( [ map { $short->$_ } qw(field position expected found) ],
-    [ 'work', 2, undef, undef ], 'Short buffer detail has no numeric validity bits' );
+    [ 'work', 2, undef, undef ],
+    'Short buffer detail has no numeric validity bits'
+);
 ok( !defined $short->index, 'Unset numeric detail is absent' );
-my $marked = dies { Math::RiceMath::Mie::Error->throw_status(257, { set => 31, field => 'x', reason => 'test', expected => 9, found => 3, index => 2, expected_value => 1.5, found_value => 0.5 }) };
-is( [ map { $marked->$_ } qw(expected found index expected_value found_value) ], [9, 3, 2, 1.5, 0.5], 'All marked numeric fields survive' );
+my $marked = dies {
+    Math::RiceMath::Mie::Error->throw_status(
+        257,
+        {   set            => 31,
+            field          => 'x',
+            reason         => 'test',
+            expected       => 9,
+            found          => 3,
+            index          => 2,
+            expected_value => 1.5,
+            found_value    => 0.5
+        }
+    )
+};
+is( [ map { $marked->$_ } qw(expected found index expected_value found_value) ],
+    [ 9, 3, 2, 1.5, 0.5 ],
+    'All marked numeric fields survive'
+);
 my $zero = dies { Math::RiceMath::Mie::mean_q_ext( [2], [0], [ 1.5, 0.125 ] ) };
 isa_ok( $zero, ['Math::RiceMath::Mie::Error::NoValue'] );
 is( $zero->reason, 'all weights are zero', 'NoValue reason' );
@@ -58,7 +81,7 @@ my $empty = dies { Math::RiceMath::Mie::mean_q_ext( [], [], [ 1.5, 0.125 ] ) };
 is( $empty->field, 'xs', 'Empty distribution reaches C validation' );
 
 open my $pod, '<', "$FindBin::Bin/../lib/Math/RiceMath/Mie.pm" or croak "Cannot open POD: $!";
-my $text = do { local $/; <$pod> };
+my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::Mie::EXPORT_OK) {
     like( $text, qr/\b\Q$name\E\(/xms, "$name has POD" );
