@@ -33,7 +33,9 @@ sub read_results {
         if !defined $file || !length $file;
     open my $in, '<', $file or croak "RICEMATH_MIE_RESULTS file $file: $!";
     my ( @rows, $end );
-    while ( my $line = <$in> ) {
+    my @lines = <$in>;
+    close $in or croak "close: $!";
+    for my $line (@lines) {
         chomp $line;
         croak 'record after END' if defined $end;
         if ( $line =~ /^END (\d+)$/xms ) { $end = $1; next }
@@ -43,7 +45,6 @@ sub read_results {
         @row{qw(precision function location args selection code expected field)} = @f[ 1 .. 8 ];
         push @rows, \%row;
     }
-    close $in or croak "close: $!";
     croak 'missing END count' if !defined $end;
     return ( \@rows, $end );
 }
