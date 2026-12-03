@@ -84,7 +84,7 @@ on the resulting size parameter or relative index.
 
 ## Function table
 
-The 23 Rust functions have both C precisions. Names below omit `rm_mie_` and
+The 34 Rust functions have both C precisions. Names below omit `rm_mie_` and
 optional `_f32`. Arguments list the C inputs, including slice lengths;
 each row also takes `out` and optional `detail` last. A scalar output uses
 `double *` (or `float *`); complex and count outputs are marked explicitly.
@@ -113,6 +113,17 @@ each row also takes `out` and optional `detail` last. A scalar output uses
 | rayleigh | `rayleigh_q_ext` | `x, m` | Rayleigh extinction efficiency |
 | physical | `size_parameter` | `radius, wavelength, n_medium` | Dimensionless size parameter |
 | physical | `relative_index` | `m, n_medium` | Complex particle index relative to medium |
+| coefficients | `internal_coefficients` | `x, m, a, a_len, b, b_len` | `size_t`: count; arrays receive the internal coefficients `c_n`, `d_n` |
+| amplitude | `forward_amplitude` | `x, m, work, work_len` | Complex forward amplitude |
+| amplitude | `back_amplitude` | `x, m, work, work_len` | Complex backward amplitude |
+| amplitude | `q_ext_optical_theorem` | `x, m, work, work_len` | Extinction efficiency from the optical theorem |
+| backscatter | `lidar_ratio` | `x, m, work, work_len` | Lidar ratio |
+| efficiency | `single_scattering_albedo` | `x, m, work, work_len` | Single scattering albedo |
+| efficiency | `mean_q_ext` | `xs, xs_len, weights, weights_len, m, work, work_len` | Weighted mean extinction efficiency |
+| efficiency | `mean_q_sca` | `xs, xs_len, weights, weights_len, m, work, work_len` | Weighted mean scattering efficiency |
+| efficiency | `mean_q_abs` | `xs, xs_len, weights, weights_len, m, work, work_len` | Weighted mean absorption efficiency |
+| efficiency | `anomalous_diffraction_q_ext` | `x, m` | Anomalous diffraction extinction efficiency |
+| efficiency | `anomalous_diffraction_q_abs` | `x, m` | Anomalous diffraction absorption efficiency |
 | physical | `cross_section` | `q, radius` | Cross section in the radius unit squared |
 
 ## Codes and outputs

@@ -58,6 +58,29 @@ static void suite##S(void) { \
     ANGLE(rm_mie_phase_function, S, T) ANGLE(rm_mie_linear_polarization, S, T)
 SUITE(, double, rm_mie_complex, 1e-15)
 SUITE(_f32, float, rm_mie_complex_f32, 1e-6)
+#define EXTRA(S, T, C) \
+static void extra##S(void) { \
+    static C work[4096]; static C a[4096]; static C b[4096]; \
+    const C m = {(T)1.5, (T)0.01}; const T xs[2] = {(T)1, (T)2}; const T ws[2] = {(T)1, (T)1}; \
+    T out = (T)9; C z = {(T)0, (T)0}; size_t n = 0; \
+    CHECK(rm_mie_work_len##S((T)2, &n, NULL) == 0); \
+    CHECK(rm_mie_internal_coefficients##S((T)2, m, a, n, b, n, &n, NULL) == 0 && n > 0); \
+    CHECK(rm_mie_work_len##S((T)2, &n, NULL) == 0); \
+    CHECK(rm_mie_forward_amplitude##S((T)2, m, work, n, &z, NULL) == 0 && isfinite((double)z.re)); \
+    CHECK(rm_mie_back_amplitude##S((T)2, m, work, n, &z, NULL) == 0 && isfinite((double)z.re)); \
+    CHECK(rm_mie_q_ext_optical_theorem##S((T)2, m, work, n, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_lidar_ratio##S((T)2, m, work, n, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_single_scattering_albedo##S((T)2, m, work, n, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_anomalous_diffraction_q_ext##S((T)2, m, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_anomalous_diffraction_q_abs##S((T)2, m, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_mean_q_ext##S(xs, 2, ws, 2, m, work, n, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_mean_q_sca##S(xs, 2, ws, 2, m, work, n, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_mean_q_abs##S(xs, 2, ws, 2, m, work, n, &out, NULL) == 0 && isfinite((double)out)); \
+    CHECK(rm_mie_mean_q_ext##S(NULL, 2, ws, 2, m, work, n, &out, NULL) == 259); \
+    CHECK(rm_mie_mean_q_ext##S(xs, 2, ws, 2, m, work, n, NULL, NULL) == 2051); \
+}
+EXTRA(, double, rm_mie_complex)
+EXTRA(_f32, float, rm_mie_complex_f32)
 static void details(void) {
     static rm_mie_complex work[4096];
     const rm_mie_complex m = {1.5, 0.01};
@@ -77,7 +100,7 @@ static void details(void) {
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer",
                                        "panic", "unknown_error"};
-    properties(); properties_f32(); suite(); suite_f32(); details();
+    properties(); properties_f32(); suite(); suite_f32(); extra(); extra_f32(); details();
     for (int32_t k = 0; k < 6; ++k) { CHECK(strcmp(rm_mie_error_kind_name(k), names[k]) == 0); }
     CHECK(rm_mie_error_kind(1283) == 3); CHECK(strcmp(rm_mie_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_mie_version()) > 0);
