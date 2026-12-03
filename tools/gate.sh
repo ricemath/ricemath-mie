@@ -246,4 +246,58 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$out"
+      exit 1
+    fi
+    if [[ "$out" == *WARNING* || "$out" == *ERROR* ]]; then
+      printf '%s\n' "$out"
+      exit 1
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+while IFS= read -r -d '' f; do
+  perl -ne '
+    if (/\#\#\s*no\s+critic\b/xms
+        && !/\#\#\s+no\s+critic\s+\([A-Za-z]\w*(?:::\w+)+\)\s+--\s+\S/xms) {
+      print STDERR "$ARGV:$.: lint exception needs a named policy and -- reason\n";
+      exit 1;
+    }
+  ' "$f"
+done < <(find perl -type f -print0)
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+PERL_TESTS_READY=true
+for module in FFI::Platypus=2.00 Test2::V0; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl tests under prove"
+    PERL_TESTS_READY=false
+  fi
+done
+if "$PERL_TESTS_READY"; then
+  cargo build --offline --locked $J --release -p ricemath-mie-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
 printf '\nGATE GREEN\n'
