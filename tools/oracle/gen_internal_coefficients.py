@@ -22,10 +22,12 @@ def mirror(dtype: type, x: float, index: complex) -> list[tuple[complex, complex
     T = dtype
     x, m = T(x), (T(index.real), T(index.imag))
     z = M.cscale(m, x)
-    nm, up = M.n_max(float(x)), math.floor(x)
+    xf = float(x)
+    nm = math.floor(xf + 8.0 * float(np.cbrt(np.float64(xf))) + 3.0)
+    up = math.floor(x)
     dz, dr = {}, {}
     v, r = (T(0), T(0)), T(0)
-    for n in range(M.start_index(nm, M.cabs(z, M.Typ(T))), 0, -1):
+    for n in range(M.start_index(nm, T(np.hypot(z[0], z[1]))), 0, -1):
         if n <= nm:
             dz[n] = v
         nz = M.cdiv((T(n), T(0)), z)
@@ -103,7 +105,8 @@ def generate(dtype: type, date: str) -> None:
             if not all(math.isfinite(abs(v)) for pair in values for v in pair):
                 lines.append("\t".join([*args, "1", "NoValue", *(["0"] * 10)]))
                 continue
-            for n in sorted({1, 2, 5, M.n_max(x)}):
+            nm = math.floor(x + 8.0 * float(np.cbrt(np.float64(x))) + 3.0)
+            for n in sorted({1, 2, 5, nm}):
                 if n > len(values):
                     continue
                 o, v = oracle(x, m, n), cross(x, m, n)
