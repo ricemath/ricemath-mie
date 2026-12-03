@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp       qw(croak);
-use Config     ();
 use Cwd        qw(abs_path getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -13,7 +12,7 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin;
 
-my $make = $Config::Config{make} || 'make';
+my $make = 'make';
 my $have_make = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all("$make is not installed") if !$have_make;
 
