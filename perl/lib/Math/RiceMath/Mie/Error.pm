@@ -2,26 +2,26 @@ package Math::RiceMath::Mie::Error;
 
 use strict;
 use warnings;
-use overload '""' => \&message, 'bool' => sub { 1 }, fallback => 1;
+use overload '""' => \&message, 'bool' => sub {1}, fallback => 1;
 
 our $VERSION = '0.1.0';
 
 my @FIELDS = qw(status kind kind_name field reason position
-  expected found index expected_value found_value);
+    expected found index expected_value found_value);
 my @KINDS = (
-    undef, [qw(InvalidInput invalid_input)], [qw(NoValue no_value)],
-    [qw(NullPointer null_pointer)], [qw(Panic panic)],
-    [qw(UnknownError unknown_error)],
+    undef,                  [qw(InvalidInput invalid_input)],
+    [qw(NoValue no_value)], [qw(NullPointer null_pointer)],
+    [qw(Panic panic)],      [qw(UnknownError unknown_error)],
 );
 my @MARKS = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 for my $name (@FIELDS) {
-    no strict 'refs';    ## no critic (ProhibitNoStrict)
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven symbols.
     *{$name} = sub { return $_[0]{$name} };
 }
 
 for my $class ( ( map { $_->[0] } @KINDS[ 1 .. $#KINDS ] ), 'LibraryNotFound' ) {
-    no strict 'refs';    ## no critic (ProhibitNoStrict)
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven symbols.
     @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
 }
 
@@ -32,7 +32,7 @@ sub new {
 
 sub throw {
     my ( $class, @args ) = @_;
-    die $class->new(@args);
+    die $class->new(@args);    ## no critic (ErrorHandling::RequireCarping) -- Preserve the typed exception object.
 }
 
 sub throw_status {
@@ -47,7 +47,7 @@ sub throw_status {
         reason    => $detail->{reason},
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
     );
-    for ( my $i = 0 ; $i < @MARKS ; $i += 2 ) {
+    for ( my $i = 0; $i < @MARKS; $i += 2 ) {
         $args{ $MARKS[$i] } = $detail->{ $MARKS[$i] } if $detail->{set} & $MARKS[ $i + 1 ];
     }
     my $subclass = __PACKAGE__ . '::' . $KINDS[$kind][0];
