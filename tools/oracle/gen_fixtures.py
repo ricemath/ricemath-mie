@@ -257,7 +257,7 @@ def _mirror_values(x: float, m: complex, vo: dict, density: int) -> dict:
             else:
                 vals[k] = None
         for mu in dense_grid(MU_GRID, density):
-            av = M.angle(T, x, a, b, mu, s_sca_t)
+            av = M.angle(T, a, b, mu, s_sca_t)
             for name in ANGLE:
                 vals[(name, None, None, mu)] = av[name]
         mir[T.f32] = vals
