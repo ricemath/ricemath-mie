@@ -10,28 +10,28 @@ our $VERSION = '0.1.0';
 
 # One row per function: name, C name, kind of result, argument names.
 my @TABLE = (
-    [ 'terms',                       'rm_mie_terms',                       'size',    'x' ],
-    [ 'work_len',                    'rm_mie_work_len',                    'size',    'x' ],
-    [ 'coefficients',                'rm_mie_coefficients',                'coef',    qw(x m a b) ],
-    [ 'internal_coefficients',       'rm_mie_internal_coefficients',       'coef',    qw(x m a b) ],
-    [ 'forward_amplitude',           'rm_mie_forward_amplitude',           'complex', qw(x m work) ],
-    [ 'back_amplitude',              'rm_mie_back_amplitude',              'complex', qw(x m work) ],
-    [ 'q_ext_optical_theorem',       'rm_mie_q_ext_optical_theorem',       'real',    qw(x m work) ],
-    [ 'amplitude_s1',                'rm_mie_amplitude_s1',                'complex', qw(x m mu work) ],
-    [ 'amplitude_s2',                'rm_mie_amplitude_s2',                'complex', qw(x m mu work) ],
-    [ 'asymmetry',                   'rm_mie_asymmetry',                   'real',    qw(x m work) ],
-    [ 'q_pr',                        'rm_mie_q_pr',                        'real',    qw(x m work) ],
-    [ 'q_back',                      'rm_mie_q_back',                      'real',    qw(x m work) ],
-    [ 'lidar_ratio',                 'rm_mie_lidar_ratio',                 'real',    qw(x m work) ],
-    [ 'q_ext',                       'rm_mie_q_ext',                       'real',    qw(x m work) ],
-    [ 'q_sca',                       'rm_mie_q_sca',                       'real',    qw(x m work) ],
-    [ 'q_abs',                       'rm_mie_q_abs',                       'real',    qw(x m work) ],
-    [ 'single_scattering_albedo',    'rm_mie_single_scattering_albedo',    'real',    qw(x m work) ],
-    [ 'mean_q_ext',                  'rm_mie_mean_q_ext',                  'real',    qw(xs weights m work) ],
-    [ 'mean_q_sca',                  'rm_mie_mean_q_sca',                  'real',    qw(xs weights m work) ],
-    [ 'mean_q_abs',                  'rm_mie_mean_q_abs',                  'real',    qw(xs weights m work) ],
-    [ 'anomalous_diffraction_q_ext', 'rm_mie_anomalous_diffraction_q_ext', 'real',    qw(x m) ],
-    [ 'anomalous_diffraction_q_abs', 'rm_mie_anomalous_diffraction_q_abs', 'real',    qw(x m) ],
+    [ 'terms',                    'rm_mie_terms',                    'size',    'x' ],
+    [ 'work_len',                 'rm_mie_work_len',                 'size',    'x' ],
+    [ 'coefficients',             'rm_mie_coefficients',             'coef',    qw(x m a b) ],
+    [ 'internal_coefficients',    'rm_mie_internal_coefficients',    'coef',    qw(x m a b) ],
+    [ 'forward_amplitude',        'rm_mie_forward_amplitude',        'complex', qw(x m work) ],
+    [ 'back_amplitude',           'rm_mie_back_amplitude',           'complex', qw(x m work) ],
+    [ 'q_ext_optical_theorem',    'rm_mie_q_ext_optical_theorem',    'real',    qw(x m work) ],
+    [ 'amplitude_s1',             'rm_mie_amplitude_s1',             'complex', qw(x m mu work) ],
+    [ 'amplitude_s2',             'rm_mie_amplitude_s2',             'complex', qw(x m mu work) ],
+    [ 'asymmetry',                'rm_mie_asymmetry',                'real',    qw(x m work) ],
+    [ 'q_pr',                     'rm_mie_q_pr',                     'real',    qw(x m work) ],
+    [ 'q_back',                   'rm_mie_q_back',                   'real',    qw(x m work) ],
+    [ 'lidar_ratio',              'rm_mie_lidar_ratio',              'real',    qw(x m work) ],
+    [ 'q_ext',                    'rm_mie_q_ext',                    'real',    qw(x m work) ],
+    [ 'q_sca',                    'rm_mie_q_sca',                    'real',    qw(x m work) ],
+    [ 'q_abs',                    'rm_mie_q_abs',                    'real',    qw(x m work) ],
+    [ 'single_scattering_albedo', 'rm_mie_single_scattering_albedo', 'real',    qw(x m work) ],
+    [ 'mean_q_ext',               'rm_mie_mean_q_ext', 'real', qw(xs weights m work) ],
+    [ 'mean_q_sca',               'rm_mie_mean_q_sca', 'real', qw(xs weights m work) ],
+    [ 'mean_q_abs',               'rm_mie_mean_q_abs', 'real', qw(xs weights m work) ],
+    [ 'anomalous_diffraction_q_ext', 'rm_mie_anomalous_diffraction_q_ext', 'real', qw(x m) ],
+    [ 'anomalous_diffraction_q_abs', 'rm_mie_anomalous_diffraction_q_abs', 'real', qw(x m) ],
 );
 
 our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
@@ -40,8 +40,8 @@ for my $row (@TABLE) {
     my ( $name, $cname, $out, @names ) = @{$row};
     for my $f32 ( 0, 1 ) {
         my $suffix = $f32 ? '_f32' : q{};
-        my $spec = { cname => $cname . $suffix, f32 => $f32, out => $out, names => \@names };
-        no strict 'refs';    ## no critic (ProhibitNoStrict)
+        my $spec   = { cname => $cname . $suffix, f32 => $f32, out => $out, names => \@names };
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven symbols.
         *{ $name . $suffix } = sub {
             my %args;
             @args{@names} = @_;

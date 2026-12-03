@@ -1,9 +1,9 @@
-## no critic (ProhibitMultiplePackages)
+## no critic (Modules::ProhibitMultiplePackages) -- Keep internal FFI records with their loader.
 package Math::RiceMath::Mie::FFI;
 
 use strict;
 use warnings;
-use Cwd ();
+use Cwd            ();
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Mie::Error;
@@ -15,19 +15,18 @@ my $PFX   = 'Math::RiceMath::Mie::FFI::';
 my ( $FFI, %FUNCTION );
 
 sub library_path {
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $here = dirname( File::Spec->rel2abs(__FILE__) );
-    my $root = Cwd::abs_path( File::Spec->catdir( $here, (File::Spec->updir) x 5 ) );
-    my $default =
-      File::Spec->catfile( $root, 'target', 'release', "libricemath_mie_capi.$ext" );
-    my $env = $ENV{RICEMATH_MIE_LIB};
+    my $ext     = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $here    = dirname( File::Spec->rel2abs(__FILE__) );
+    my $root    = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
+    my $default = File::Spec->catfile( $root, 'target', 'release', "libricemath_mie_capi.$ext" );
+    my $env     = $ENV{RICEMATH_MIE_LIB};
     return $env     if defined $env && -f $env;
     return $default if -f $default;
     return "${ERROR}::LibraryNotFound"->throw(
         kind_name => 'library_not_found',
         reason    => 'library not found in RICEMATH_MIE_LIB ('
-          . ( defined $env ? $env : 'unset' )
-          . ") or in $default",
+            . ( defined $env ? $env : 'unset' )
+            . ") or in $default",
     );
 }
 
@@ -48,15 +47,15 @@ sub _records {
 
         package Math::RiceMath::Mie::FFI::Detail;
         FFI::Platypus::Record::record_layout_1(
-            int32          => 'code',
-            uint32         => 'set',
-            uint64         => 'expected',
-            uint64         => 'found',
-            uint64         => 'index',
-            double         => 'expected_value',
-            double         => 'found_value',
-            'string(32)'   => 'field',
-            'string(128)'  => 'reason',
+            int32         => 'code',
+            uint32        => 'set',
+            uint64        => 'expected',
+            uint64        => 'found',
+            uint64        => 'index',
+            double        => 'expected_value',
+            double        => 'found_value',
+            'string(32)'  => 'field',
+            'string(128)' => 'reason',
         );
     }
     return;
@@ -80,19 +79,19 @@ sub _function {
 sub _scalar_arg {
     my ( $ctx, $name ) = @_;
     push @{ $ctx->{types} }, $ctx->{t};
-    push @{ $ctx->{vals} }, $ctx->{args}{$name};
+    push @{ $ctx->{vals} },  $ctx->{args}{$name};
     return;
 }
 
 sub _complex_arg {
     my ( $ctx, $name ) = @_;
     my $m = $ctx->{args}{$name};
-    my ( $re, $im ) =
-        ref $m eq 'ARRAY' ? @{$m}
-      : ref $m eq 'HASH'  ? @{$m}{qw(re im)}
-      :                     ( $m, 0 );
+    my ( $re, $im )
+        = ref $m eq 'ARRAY' ? @{$m}
+        : ref $m eq 'HASH'  ? @{$m}{qw(re im)}
+        :                     ( $m, 0 );
     push @{ $ctx->{types} }, 'record(' . $ctx->{cx} . ')';
-    push @{ $ctx->{vals} }, $ctx->{cx}->new( re => $re, im => $im );
+    push @{ $ctx->{vals} },  $ctx->{cx}->new( re => $re, im => $im );
     return;
 }
 
@@ -101,7 +100,7 @@ sub _buffer_arg {
     my $buf = $bytes . ( "\0" x 16 );
     my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     push @{ $ctx->{types} }, 'opaque', 'size_t';
-    push @{ $ctx->{vals} }, $ptr, $count;
+    push @{ $ctx->{vals} },  $ptr,     $count;
     $ctx->{buf}{$name} = \$buf;
     return;
 }
@@ -127,9 +126,14 @@ sub _out_arg {
 }
 
 my %ARG = (
-    x => \&_scalar_arg, mu => \&_scalar_arg, m => \&_complex_arg,
-    xs => \&_list_arg, weights => \&_list_arg, work => \&_work_arg,
-    a => \&_out_arg, b => \&_out_arg,
+    x       => \&_scalar_arg,
+    mu      => \&_scalar_arg,
+    m       => \&_complex_arg,
+    xs      => \&_list_arg,
+    weights => \&_list_arg,
+    work    => \&_work_arg,
+    a       => \&_out_arg,
+    b       => \&_out_arg,
 );
 
 sub _context {
@@ -150,14 +154,19 @@ sub _context {
 
 sub _count {
     my ( $cname, $ctx ) = @_;
-    my $spec = { cname => $cname . ( $ctx->{f32} ? '_f32' : '' ), f32 => $ctx->{f32},
-        out => 'size', names => ['x'] };
+    my $spec = {
+        cname => $cname . ( $ctx->{f32} ? '_f32' : '' ),
+        f32   => $ctx->{f32},
+        out   => 'size',
+        names => ['x']
+    };
     return invoke( $spec, { x => $ctx->{args}{x} } );
 }
 
 sub _pairs {
     my ( $ctx, $name, $count ) = @_;
-    my @flat = unpack $ctx->{pk} . '*', substr ${ $ctx->{buf}{$name} }, 0, $count * 2 * $ctx->{size};
+    my @flat = unpack $ctx->{pk} . '*', substr ${ $ctx->{buf}{$name} }, 0,
+        $count * 2 * $ctx->{size};
     my @pairs;
     push @pairs, { re => shift @flat, im => shift @flat } while @flat;
     return \@pairs;
@@ -203,11 +212,13 @@ sub invoke {
     my ( $type, $out, $result ) = $OUT{ $spec->{out} }->($ctx);
     my $detail = "${PFX}Detail"->new;
     push @{ $ctx->{types} }, $type, "record(${PFX}Detail)*";
-    push @{ $ctx->{vals} }, $out, $detail;
+    push @{ $ctx->{vals} },  $out,  $detail;
     my $code = _function( $spec->{cname}, $ctx->{types} )->( @{ $ctx->{vals} } );
+
     if ($code) {
-        my %d = map { $_ => $detail->$_ } qw(set expected found index expected_value found_value field reason);
-        s/\0.*//s for @d{qw(field reason)};
+        my %d = map { $_ => $detail->$_ }
+            qw(set expected found index expected_value found_value field reason);
+        s/\0.*//sx for @d{qw(field reason)};
         $ERROR->throw_status( $code, \%d );
     }
     return $result->();
