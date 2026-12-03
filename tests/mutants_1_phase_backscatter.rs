@@ -20,7 +20,15 @@ fn hg_phase_rejects_bad_g_as_invalid_input() {
 
 #[test]
 fn hg_sample_rejects_bad_g_as_invalid_input() {
-    for g in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 1.0, -1.0, 2.0, -2.0] {
+    for g in [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        1.0,
+        -1.0,
+        2.0,
+        -2.0,
+    ] {
         assert_eq!(invalid_name(henyey_greenstein_sample(g, 0.5)), "g", "g={g}");
     }
 }
