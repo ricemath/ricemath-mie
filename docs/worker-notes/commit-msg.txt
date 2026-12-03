@@ -1,0 +1,6 @@
+Bind the 10 new C exports in the Python ctypes table
+
+test_abi failed because the 10 new exports had no prototype. Added them
+to _ARGUMENTS in python/ricemath_mie/_native.py. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
