@@ -12,7 +12,7 @@ my $x = size_parameter( $radius, $wavelength, $n_medium );
 printf "size_parameter = %.15g\n", $x;
 my $m = relative_index( 1.33, $n_medium );
 printf "relative_index = %.15g %.15g\n", $m->{re}, $m->{im};
-printf "work_len = %d\n",                work_len($x);
+printf "work_len = %d\n", work_len($x);
 my $ext = q_ext( $x, $m );
 printf "q_ext = %.15g\n",         $ext;
 printf "q_sca = %.15g\n",         q_sca( $x, $m );
@@ -25,9 +25,9 @@ for my $mu ( -1, 0, 1 ) {
 }
 my $s1 = amplitude_s1( $x, $m, 1.0 );
 printf "amplitude_s1(1) = %.15g %.15g\n", $s1->{re}, $s1->{im};
-printf "q_ext_f32 = %.6g\n",              q_ext_f32( $x, $m );
+printf "q_ext_f32 = %.6g\n", q_ext_f32( $x, $m );
 
-my $ok = eval { q_ext( 2e4, $m ); 1 };
+my $ok    = eval { q_ext( 2e4, $m ); 1 };
 my $error = $@;
 if ( !$ok && ref $error && $error->isa('Math::RiceMath::Mie::Error::InvalidInput') ) {
     printf "q_ext(2e4) = %d %d %s %s\n", $error->status, $error->kind, $error->kind_name,
