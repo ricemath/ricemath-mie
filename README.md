@@ -143,6 +143,7 @@ The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for b
 The package `ricemath_mie` in `python/` binds the C library with ctypes (standard library only).
 Every C numerical function has f64 and f32 bindings, replayed bit for bit against the fixtures.
 The package is not published; see [docs/python.md](docs/python.md).
+The Perl distribution `Math::RiceMath::Mie` in `perl/` binds the C library with FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
 
 ## Licence
 
