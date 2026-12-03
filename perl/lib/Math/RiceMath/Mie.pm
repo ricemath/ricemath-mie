@@ -32,6 +32,36 @@ my @TABLE = (
     [ 'mean_q_abs',               'rm_mie_mean_q_abs', 'real', qw(xs weights m work) ],
     [ 'anomalous_diffraction_q_ext', 'rm_mie_anomalous_diffraction_q_ext', 'real', qw(x m) ],
     [ 'anomalous_diffraction_q_abs', 'rm_mie_anomalous_diffraction_q_abs', 'real', qw(x m) ],
+    [ 'mueller_s11',                 'rm_mie_mueller_s11',              'real', qw(x m mu work) ],
+    [ 'mueller_s12',                 'rm_mie_mueller_s12',              'real', qw(x m mu work) ],
+    [ 'mueller_s33',                 'rm_mie_mueller_s33',              'real', qw(x m mu work) ],
+    [ 'mueller_s34',                 'rm_mie_mueller_s34',              'real', qw(x m mu work) ],
+    [ 'phase_function',              'rm_mie_phase_function',           'real', qw(x m mu work) ],
+    [ 'linear_polarization',         'rm_mie_linear_polarization',      'real', qw(x m mu work) ],
+    [ 'henyey_greenstein_phase',     'rm_mie_henyey_greenstein_phase',  'real', qw(g mu) ],
+    [ 'henyey_greenstein_sample',    'rm_mie_henyey_greenstein_sample', 'real', qw(g u) ],
+    [ 'rayleigh_phase',              'rm_mie_rayleigh_phase',           'real', qw(mu) ],
+    [ 'rayleigh_phase_sample',       'rm_mie_rayleigh_phase_sample',    'real', qw(u) ],
+    [ 'size_parameter', 'rm_mie_size_parameter', 'real',    qw(radius wavelength n_medium) ],
+    [ 'relative_index', 'rm_mie_relative_index', 'complex', qw(m_particle n_medium) ],
+    [ 'cross_section',  'rm_mie_cross_section',  'real',    qw(q radius) ],
+    [   'radius_from_size_parameter', 'rm_mie_radius_from_size_parameter',
+        'real',                       qw(x wavelength n_medium)
+    ],
+    [   'wavelength_from_size_parameter', 'rm_mie_wavelength_from_size_parameter',
+        'real',                           qw(x radius n_medium)
+    ],
+    [   'efficiency_from_cross_section', 'rm_mie_efficiency_from_cross_section',
+        'real',                          qw(c radius)
+    ],
+    [   'mass_extinction_coefficient', 'rm_mie_mass_extinction_coefficient',
+        'real',                        qw(q_ext radius density)
+    ],
+    [ 'rayleigh_q_sca',              'rm_mie_rayleigh_q_sca',              'real', qw(x m) ],
+    [ 'rayleigh_q_abs',              'rm_mie_rayleigh_q_abs',              'real', qw(x m) ],
+    [ 'rayleigh_q_ext',              'rm_mie_rayleigh_q_ext',              'real', qw(x m) ],
+    [ 'rayleigh_q_back',             'rm_mie_rayleigh_q_back',             'real', qw(x m) ],
+    [ 'rayleigh_q_ext_second_order', 'rm_mie_rayleigh_q_ext_second_order', 'real', qw(x m) ],
 );
 
 our @EXPORT_OK = map { ( $_->[0], $_->[0] . '_f32' ) } @TABLE;
@@ -165,6 +195,94 @@ The extinction efficiency in the anomalous diffraction approximation.
 =item anomalous_diffraction_q_abs(x, m), anomalous_diffraction_q_abs_f32(x, m)
 
 The absorption efficiency in the anomalous diffraction approximation.
+
+=item mueller_s11(x, m, mu, work), mueller_s11_f32(x, m, mu, work)
+
+The Mueller element S11 at the cosine C<mu>.
+
+=item mueller_s12(x, m, mu, work), mueller_s12_f32(x, m, mu, work)
+
+The Mueller element S12.
+
+=item mueller_s33(x, m, mu, work), mueller_s33_f32(x, m, mu, work)
+
+The Mueller element S33.
+
+=item mueller_s34(x, m, mu, work), mueller_s34_f32(x, m, mu, work)
+
+The Mueller element S34.
+
+=item phase_function(x, m, mu, work), phase_function_f32(x, m, mu, work)
+
+The phase function; its integral over the sphere is 1.
+
+=item linear_polarization(x, m, mu, work), linear_polarization_f32(x, m, mu, work)
+
+The degree of linear polarization.
+
+=item henyey_greenstein_phase(g, mu), henyey_greenstein_phase_f32(g, mu)
+
+The Henyey-Greenstein phase function for the asymmetry C<g>.
+
+=item henyey_greenstein_sample(g, u), henyey_greenstein_sample_f32(g, u)
+
+A scattering cosine from the uniform number C<u>.
+
+=item rayleigh_phase(mu), rayleigh_phase_f32(mu)
+
+The Rayleigh phase function.
+
+=item rayleigh_phase_sample(u), rayleigh_phase_sample_f32(u)
+
+A Rayleigh scattering cosine from the uniform number C<u>.
+
+=item size_parameter(radius, wavelength, n_medium), size_parameter_f32(radius, wavelength, n_medium)
+
+The size parameter.
+
+=item relative_index(m_particle, n_medium), relative_index_f32(m_particle, n_medium)
+
+The relative index. Returns C<{re, im}>.
+
+=item cross_section(q, radius), cross_section_f32(q, radius)
+
+The cross section from an efficiency.
+
+=item radius_from_size_parameter(x, wavelength, n_medium), radius_from_size_parameter_f32(x, wavelength, n_medium)
+
+The radius from the size parameter.
+
+=item wavelength_from_size_parameter(x, radius, n_medium), wavelength_from_size_parameter_f32(x, radius, n_medium)
+
+The wavelength from the size parameter.
+
+=item efficiency_from_cross_section(c, radius), efficiency_from_cross_section_f32(c, radius)
+
+The efficiency from a cross section.
+
+=item mass_extinction_coefficient(q_ext, radius, density), mass_extinction_coefficient_f32(q_ext, radius, density)
+
+The mass extinction coefficient.
+
+=item rayleigh_q_sca(x, m), rayleigh_q_sca_f32(x, m)
+
+The Rayleigh scattering efficiency.
+
+=item rayleigh_q_abs(x, m), rayleigh_q_abs_f32(x, m)
+
+The Rayleigh absorption efficiency.
+
+=item rayleigh_q_ext(x, m), rayleigh_q_ext_f32(x, m)
+
+The Rayleigh extinction efficiency.
+
+=item rayleigh_q_back(x, m), rayleigh_q_back_f32(x, m)
+
+The Rayleigh backscatter efficiency.
+
+=item rayleigh_q_ext_second_order(x, m), rayleigh_q_ext_second_order_f32(x, m)
+
+The Rayleigh extinction efficiency with the second-order term.
 
 =back
 

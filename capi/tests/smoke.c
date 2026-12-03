@@ -33,6 +33,16 @@ static void properties##S(void) { \
     CHECK(rm_mie_relative_index##S(m, (T)1, &z, NULL) == 0 && isfinite(z.re) && isfinite(z.im)); \
     CHECK(rm_mie_rayleigh_q_abs##S((T)2, m, &out, NULL) == 0 && isfinite(out)); \
     CHECK(rm_mie_rayleigh_q_ext##S((T)2, m, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(rm_mie_henyey_greenstein_phase##S((T)0, (T)0.5, &out, NULL) == 0 && fabs((double)out - 1 / (4 * acos(-1.0))) <= (EPS)); \
+    CHECK(rm_mie_henyey_greenstein_sample##S((T)0, (T)0.5, &out, NULL) == 0 && fabs((double)out) <= (EPS)); \
+    CHECK(rm_mie_rayleigh_phase##S((T)0, &out, NULL) == 0 && isfinite(out) && out > 0); \
+    CHECK(rm_mie_rayleigh_phase_sample##S((T)0.5, &out, NULL) == 0 && fabs((double)out) <= 10 * (EPS)); \
+    CHECK(rm_mie_radius_from_size_parameter##S((T)1, (T)(2 * acos(-1.0)), (T)1, &out, NULL) == 0 && fabs((double)out - 1) <= (EPS)); \
+    CHECK(rm_mie_wavelength_from_size_parameter##S((T)1, (T)1, (T)1, &out, NULL) == 0 && fabs((double)out / (2 * acos(-1.0)) - 1) <= (EPS)); \
+    CHECK(rm_mie_efficiency_from_cross_section##S((T)(2 * acos(-1.0)), (T)1, &out, NULL) == 0 && fabs((double)out - 2) <= 10 * (EPS)); \
+    CHECK(rm_mie_mass_extinction_coefficient##S((T)2, (T)1, (T)1, &out, NULL) == 0 && isfinite(out) && out > 0); \
+    CHECK(rm_mie_rayleigh_q_back##S((T)0.5, m, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(rm_mie_rayleigh_q_ext_second_order##S((T)0.5, m, &out, NULL) == 0 && isfinite(out)); \
 } \
 static void suite##S(void) { \
     static C work[4096]; const C m = {(T)1.5, (T)0.01}; const C bad = {(T)-1, (T)0}; \

@@ -455,6 +455,18 @@ shape_mean!("Weighted mean extinction efficiency over the sizes `xs`.", rm_mie_m
 shape_mean!("Weighted mean scattering efficiency over the sizes `xs`.", rm_mie_mean_q_sca, rm_mie_mean_q_sca_f32, ricemath_mie::efficiency::mean_q_sca);
 #[rustfmt::skip]
 shape_mean!("Weighted mean absorption efficiency over the sizes `xs`.", rm_mie_mean_q_abs, rm_mie_mean_q_abs_f32, ricemath_mie::efficiency::mean_q_abs);
+shape_floats!("Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`.", rm_mie_henyey_greenstein_phase, rm_mie_henyey_greenstein_phase_f32, ricemath_mie::phase::henyey_greenstein_phase, g, mu; 2);
+shape_floats!("Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`.", rm_mie_henyey_greenstein_sample, rm_mie_henyey_greenstein_sample_f32, ricemath_mie::phase::henyey_greenstein_sample, g, u; 2);
+shape_floats!("Rayleigh phase function at cosine `mu`.", rm_mie_rayleigh_phase, rm_mie_rayleigh_phase_f32, ricemath_mie::phase::rayleigh_phase, mu; 1);
+shape_floats!("Rayleigh scattering cosine sampled from `u`.", rm_mie_rayleigh_phase_sample, rm_mie_rayleigh_phase_sample_f32, ricemath_mie::phase::rayleigh_phase_sample, u; 1);
+shape_floats!("Radius from size parameter, wavelength and medium index.", rm_mie_radius_from_size_parameter, rm_mie_radius_from_size_parameter_f32, ricemath_mie::physical::radius_from_size_parameter, x, wavelength, n_medium; 3);
+shape_floats!("Wavelength from size parameter, radius and medium index.", rm_mie_wavelength_from_size_parameter, rm_mie_wavelength_from_size_parameter_f32, ricemath_mie::physical::wavelength_from_size_parameter, x, radius, n_medium; 3);
+shape_floats!("Efficiency from a cross section and a radius.", rm_mie_efficiency_from_cross_section, rm_mie_efficiency_from_cross_section_f32, ricemath_mie::physical::efficiency_from_cross_section, c, radius; 2);
+shape_floats!("Mass extinction coefficient from efficiency, radius and density.", rm_mie_mass_extinction_coefficient, rm_mie_mass_extinction_coefficient_f32, ricemath_mie::physical::mass_extinction_coefficient, q_ext, radius, density; 3);
+#[rustfmt::skip]
+shape_x_m!("Rayleigh backscattering efficiency.", rm_mie_rayleigh_q_back, rm_mie_rayleigh_q_back_f32, ricemath_mie::rayleigh::rayleigh_q_back);
+#[rustfmt::skip]
+shape_x_m!("Rayleigh extinction efficiency with the second-order term.", rm_mie_rayleigh_q_ext_second_order, rm_mie_rayleigh_q_ext_second_order_f32, ricemath_mie::rayleigh::rayleigh_q_ext_second_order);
 
 #[cfg(test)]
 mod tests {

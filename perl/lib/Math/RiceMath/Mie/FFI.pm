@@ -131,16 +131,16 @@ sub _out_arg {
 }
 
 my %ARG = (
-    x       => \&_scalar_arg,
-    mu      => \&_scalar_arg,
-    m       => \&_complex_arg,
-    xs      => \&_list_arg,
-    weights => \&_list_arg,
-    work    => \&_work_arg,
-    a       => \&_out_arg,
-    b       => \&_out_arg,
-    c       => \&_out_arg,
-    d       => \&_out_arg,
+    ( map { $_ => \&_scalar_arg } qw(x mu g u radius wavelength n_medium q c q_ext density) ),
+    m          => \&_complex_arg,
+    m_particle => \&_complex_arg,
+    xs         => \&_list_arg,
+    weights    => \&_list_arg,
+    work       => \&_work_arg,
+    a          => \&_out_arg,
+    b          => \&_out_arg,
+    c          => \&_out_arg,
+    d          => \&_out_arg,
 );
 
 sub _context {
@@ -215,7 +215,12 @@ sub invoke {
     my ( $spec, $args ) = @_;
     _ffi();
     my $ctx = _context( $spec, $args );
-    $ARG{$_}->( $ctx, $_ ) for @{ $spec->{names} };
+    for my $name ( @{ $spec->{names} } ) {
+
+        # c is a coefficient buffer only for coefficient results.
+        my $arg = $name eq 'c' && $spec->{out} ne 'coef' ? \&_scalar_arg : $ARG{$name};
+        $arg->( $ctx, $name );
+    }
     my ( $type, $out, $result ) = $OUT{ $spec->{out} }->($ctx);
     my $detail = "${PFX}Detail"->new;
     push @{ $ctx->{types} }, $type, "record(${PFX}Detail)*";
