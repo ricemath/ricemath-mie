@@ -349,6 +349,40 @@ macro_rules! shape_coefficients {
         }
     };
 }
+macro_rules! shape_mean {
+    ($doc:literal, $n:ident, $n32:ident, $core:path) => { both!(shape_mean, $doc, $n, $n32, $core); };
+    (@one $doc:literal, $n:ident, $t:ty, $core:path) => {
+        #[doc = $doc]
+        /// `work` needs at least `rm_mie_work_len(x)` complex elements for the largest `x`.
+        ///
+        /// # Safety
+        /// `xs`, `weights` and `work` must be null or aligned and valid for their lengths
+        /// (`work` writable). `out` must be null or valid for one write. `detail` is null or
+        /// valid for one struct write. All are disjoint; overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $n(
+            xs: *const $t, xs_len: usize, weights: *const $t, weights_len: usize,
+            m: Complex<$t>, work: *mut Complex<$t>, work_len: usize,
+            out: *mut $t, detail: *mut RmMieErrorDetail,
+        ) -> i32 {
+            let result = run(|| {
+                null_check!(xs => 0, weights => 2, work => 5, out => 7);
+                // SAFETY: xs is non-null; the caller guarantees xs_len readable elements.
+                let xs = unsafe { core::slice::from_raw_parts(xs, xs_len) };
+                // SAFETY: weights is non-null; the caller guarantees weights_len readable elements.
+                let weights = unsafe { core::slice::from_raw_parts(weights, weights_len) };
+                // SAFETY: work is non-null; the caller guarantees work_len writable elements.
+                let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+                let names = ["xs", "xs_len", "weights", "weights_len", "m", "work", "work_len", "out"];
+                let value = $core(xs, weights, m, work).map_err(|e| fault_of(&e, &names))?;
+                // SAFETY: out is non-null; the caller guarantees one disjoint writable element.
+                unsafe { out.write(value) };
+                Ok(())
+            });
+            finish(result, detail)
+        }
+    };
+}
 shape_x!(
     "Number of terms of the series for size parameter `x`.",
     rm_mie_terms,
@@ -399,6 +433,28 @@ shape_work!("Mueller element `S34` at cosine `mu`.", rm_mie_mueller_s34, rm_mie_
 shape_work!("Phase function at cosine `mu`, with integral 1 over the sphere.", rm_mie_phase_function, rm_mie_phase_function_f32, ricemath_mie::phase::phase_function, scalar, mu; 3);
 #[rustfmt::skip]
 shape_work!("Degree of linear polarization, positive perpendicular to the scattering plane.", rm_mie_linear_polarization, rm_mie_linear_polarization_f32, ricemath_mie::phase::linear_polarization, scalar, mu; 3);
+#[rustfmt::skip]
+shape_coefficients!("Internal field coefficients `c_n`, `d_n`; `out` gets `n_max`.", rm_mie_internal_coefficients, rm_mie_internal_coefficients_f32, ricemath_mie::coefficients::internal_coefficients);
+#[rustfmt::skip]
+shape_work!("Forward complex scattering amplitude.", rm_mie_forward_amplitude, rm_mie_forward_amplitude_f32, ricemath_mie::amplitude::forward_amplitude, complex; 2);
+#[rustfmt::skip]
+shape_work!("Backward complex scattering amplitude.", rm_mie_back_amplitude, rm_mie_back_amplitude_f32, ricemath_mie::amplitude::back_amplitude, complex; 2);
+#[rustfmt::skip]
+shape_work!("Extinction efficiency from the optical theorem.", rm_mie_q_ext_optical_theorem, rm_mie_q_ext_optical_theorem_f32, ricemath_mie::amplitude::q_ext_optical_theorem, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Lidar ratio, extinction over backscatter.", rm_mie_lidar_ratio, rm_mie_lidar_ratio_f32, ricemath_mie::backscatter::lidar_ratio, scalar; 2);
+#[rustfmt::skip]
+shape_work!("Single scattering albedo.", rm_mie_single_scattering_albedo, rm_mie_single_scattering_albedo_f32, ricemath_mie::efficiency::single_scattering_albedo, scalar; 2);
+#[rustfmt::skip]
+shape_x_m!("Extinction efficiency in the anomalous diffraction approximation.", rm_mie_anomalous_diffraction_q_ext, rm_mie_anomalous_diffraction_q_ext_f32, ricemath_mie::efficiency::anomalous_diffraction_q_ext);
+#[rustfmt::skip]
+shape_x_m!("Absorption efficiency in the anomalous diffraction approximation.", rm_mie_anomalous_diffraction_q_abs, rm_mie_anomalous_diffraction_q_abs_f32, ricemath_mie::efficiency::anomalous_diffraction_q_abs);
+#[rustfmt::skip]
+shape_mean!("Weighted mean extinction efficiency over the sizes `xs`.", rm_mie_mean_q_ext, rm_mie_mean_q_ext_f32, ricemath_mie::efficiency::mean_q_ext);
+#[rustfmt::skip]
+shape_mean!("Weighted mean scattering efficiency over the sizes `xs`.", rm_mie_mean_q_sca, rm_mie_mean_q_sca_f32, ricemath_mie::efficiency::mean_q_sca);
+#[rustfmt::skip]
+shape_mean!("Weighted mean absorption efficiency over the sizes `xs`.", rm_mie_mean_q_abs, rm_mie_mean_q_abs_f32, ricemath_mie::efficiency::mean_q_abs);
 
 #[cfg(test)]
 mod tests {

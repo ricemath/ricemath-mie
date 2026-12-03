@@ -45,6 +45,8 @@ def declaration(arg: str, line: int) -> str:
     array = re.fullmatch(r"\[c_char; (32|128)\]", rust)
     if array:
         return f"char {name}[{array[1]}]"
+    if rust in ("*const f64", "*const f32"):
+        return f"const {TYPES[rust.removeprefix('*const ')]} *{name}"
     pointer = "*" if rust.startswith("*mut ") else ""
     base = TYPES.get(rust.removeprefix("*mut "), "")
     if not base:
@@ -57,14 +59,17 @@ def arguments(shape: str, tail: str, t: str) -> str:
     c = f"Complex<{t}>"
     grammar = {"shape_x": r", x", "shape_x_m": "", "shape_m_float": r", n_medium",
                "shape_coefficients": "", "shape_floats": r", \w+(?:, \w+)*; \d+",
-               "shape_work": r", (?:scalar|complex)(?:, mu)?; \d+"}
+               "shape_work": r", (?:scalar|complex)(?:, mu)?; \d+", "shape_mean": ""}
     if shape not in grammar or not re.fullmatch(grammar[shape], tail):
         return ""
     fields = {"shape_x": f"x: {t}, out: *mut usize",
               "shape_x_m": f"x: {t}, m: {c}, out: *mut {t}",
               "shape_m_float": f"m: {c}, n_medium: {t}, out: *mut {c}",
               "shape_coefficients": f"x: {t}, m: {c}, a: *mut {c}, a_len: usize, "
-                                    f"b: *mut {c}, b_len: usize, out: *mut usize"}
+                                    f"b: *mut {c}, b_len: usize, out: *mut usize",
+              "shape_mean": f"xs: *const {t}, xs_len: usize, weights: *const {t}, "
+                            f"weights_len: usize, m: {c}, work: *mut {c}, work_len: usize, "
+                            f"out: *mut {t}"}
     if shape == "shape_floats":
         names = tail.split(";", 1)[0].strip(", ").split(", ")
         fields[shape] = ", ".join(f"{n}: {t}" for n in (*names, "out"))
