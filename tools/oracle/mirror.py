@@ -32,6 +32,10 @@ class Typ:
         """Round a value to the selected scalar type."""
         return self.t(v)
 
+    def r(self, v: Real) -> float:
+        """Return a value rounded to the selected type as a Python float."""
+        return float(self.t(v))
+
 
 # complex numbers as (re, im) pairs of typ scalars; the algorithms of src/complex.rs
 def cadd(p: Pair, q: Pair) -> Pair:
@@ -70,6 +74,16 @@ def cnorm(p: Pair) -> Scalar:
     return p[0] * p[0] + p[1] * p[1]
 
 
+def cabs(p: Pair, T: Typ) -> Scalar:
+    """Return the modulus of a complex pair in the selected scalar type."""
+    return T.t(np.hypot(p[0], p[1]))
+
+
+def n_max(x: float) -> int:
+    """Return floor(x + 8 cbrt(x) + 3) in f64 (src/coefficients.rs `terms`)."""
+    return math.floor(x + 8.0 * float(np.cbrt(np.float64(x))) + 3.0)
+
+
 def start_index(nm: int, az: Real) -> int:
     """Return the downward recurrence start index (src/bessel.rs `start_index`), in f64."""
     az = float(az)
@@ -80,11 +94,10 @@ def coefficients(T: Typ, x: Real, m: complex) -> tuple[Coefficients, Coefficient
     """Return coefficient pairs for n = 1..n_max (index 0 unused), using the seed method."""
     x = T(x)
     mp = (T(m.real), T(m.imag))
-    xf = float(x)
-    nm = math.floor(xf + 8.0 * float(np.cbrt(np.float64(xf))) + 3.0)
+    nm = n_max(float(x))
     zero, one = T(0), T(1)
     z = (mp[0] * x, mp[1] * x)
-    az = T.t(np.hypot(z[0], z[1]))
+    az = cabs(z, T)
     # pass 1: D_n(m x), downward from the start index (src/bessel.rs log_derivative)
     dz: Coefficients = [None] * (nm + 1)
     d = (zero, zero)
