@@ -14,7 +14,6 @@ values; they differ in eps, in k and in the rows outside the range of f32.
 """
 
 import argparse
-from collections.abc import Callable
 import hashlib
 import importlib
 import itertools
@@ -23,6 +22,7 @@ import multiprocessing
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -114,7 +114,7 @@ def dense_grid(points: list, density: int) -> list:
     return result
 
 
-def eps_of(*, is32: bool) -> float:
+def eps_of(is32: int) -> float:
     """Return the unit rounding of the type."""
     return 2.0 ** -23 if is32 else 2.0 ** -52
 
@@ -281,7 +281,7 @@ def _case_rows(case_data: tuple, x: float, m: complex) -> list:
             if not np.isfinite(yc):
                 msg = f"mirror gives no value: {k} x={x} m={m} f32={is32}"
                 raise GenError(msg)
-            errs[is32] = abs(yc - cplx(o)) / float(scale[k]) / eps_of(is32=is32)
+            errs[is32] = abs(yc - cplx(o)) / float(scale[k]) / eps_of(is32)
         out.append((k, o, float(scale[k]), errs, xc))
     return out
 
@@ -424,7 +424,7 @@ def _rayleigh_case(x: float, mre: float, mim: float) -> list:
             T = M.Typ(t)
             y = float(M.rayleigh(T, x, m)[name])
             errs[T.f32] = (0.0 if sc == 0 and y == 0
-                           else abs(y - float(o[name])) / float(sc) / eps_of(is32=T.f32))
+                           else abs(y - float(o[name])) / float(sc) / eps_of(T.f32))
         xx = xv[name] if abs(xv[name] - float(o[name])) <= X_DROP * float(sc) else None
         found.append((name, x, mre, mim, o[name], float(sc), errs, xx))
     return found
@@ -509,7 +509,7 @@ def _physical_case(name: str, args: tuple, exact_fn: Callable) -> tuple:
         T = M.Typ(t)
         y = M.physical(T, name, args)
         yc = complex(float(y[0]), float(y[1])) if isinstance(y, tuple) else complex(float(y), 0)
-        errs[T.f32] = abs(yc - cplx(o)) / float(sc) / eps_of(is32=T.f32) if sc else 0.0
+        errs[T.f32] = abs(yc - cplx(o)) / float(sc) / eps_of(T.f32) if sc else 0.0
     if name == "size_parameter":
         xx = 2 * np.pi * args[0] * args[2] / args[1]
     elif name == "relative_index":
@@ -574,7 +574,7 @@ def _value_columns(r: dict, *, cx: bool) -> list:
 def fmt_row(r: dict, *, is32: bool) -> str | None:
     """Return the text line of a row, or None when the value is outside the range of the type."""
     o = r["o"]
-    if not in_range(o, is32):
+    if not in_range(o, is32=is32):
         return None
     cx = r["function"] in COMPLEX_FNS
     columns = ["-"] * 7 if o is None else _value_columns(r, cx=cx)
@@ -591,7 +591,8 @@ def header(counts: tuple, worst: dict, args: argparse.Namespace, *, is32: bool) 
     w = ", ".join(f"{name} {e:.1f} ({where})" if where else f"{name} {e:.1f}"
                   for (name, t), (e, where) in sorted(worst.items()) if t == is32)
     return ([f"# density: {args.density}"] if args.density > 1 else []) + [
-        (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+        (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
+         f"python {platform.python_version()}; "
          f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
          f"date {args.date}"),
         (f"# file: {'f32' if is32 else 'f64'} values of every function of the plan; "
@@ -687,7 +688,7 @@ def _write_values(args: argparse.Namespace, tables: tuple, worst: dict) -> list:
         x_dropped = sum(1 for r in rows if r["o"] is not None and r["x"] is None)
         name = "values_f32.tsv" if is32 else "values.tsv"
         counts = (len(lines), s_diff, dropped, x_dropped)
-        out = header(counts, worst, args, is32=is32) + ["\t".join(COLUMNS)] + lines
+        out = [*header(counts, worst, args, is32=is32), "\t".join(COLUMNS), *lines]
         (args.out / name).write_text("\n".join(out) + "\n", encoding="utf-8")
         print(f"{name}: {len(lines)} rows; O-S {s_diff:.2e}; dropped {dropped}; "
               f"x dropped {x_dropped}")
@@ -698,15 +699,14 @@ def _write_values(args: argparse.Namespace, tables: tuple, worst: dict) -> list:
 def _write_manifest(args: argparse.Namespace, files: list) -> None:
     """Write the MANIFEST: the sha256 of each fixture file and of the generator sources."""
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
-    m = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a "
-         "source file). "
-         "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    m = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a "
+          "source file). "
+          "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
     for name, n in files:
         path = args.out / name
         shown = path.relative_to(ROOT) if args.out.is_relative_to(ROOT) else path
         m.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {n}  {shown}")
-    for s in sources:
-        m.append(f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}")
+    m.extend(f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}" for s in sources)
     (args.out / "MANIFEST").write_text("\n".join(m) + "\n", encoding="utf-8")
 
 
