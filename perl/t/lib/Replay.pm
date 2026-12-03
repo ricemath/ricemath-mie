@@ -2,8 +2,8 @@ package Replay;
 
 use strict;
 use warnings;
-use Carp qw(croak);
-use Exporter qw(import);
+use Carp                qw(croak);
+use Exporter            qw(import);
 use Math::RiceMath::Mie ();
 
 our @EXPORT_OK = qw(read_results from_bits to_bits function_names call_row);
@@ -61,12 +61,12 @@ sub _flat {
 
 # Call the public sub; returns ( status, result bits, detail field ).
 sub call_row {
-    my ($row) = @_;
+    my ($row)  = @_;
     my $name   = $row->{function};
     my $layout = $LAYOUT{$name} or croak "unknown function $name";
     my @v      = map { from_bits($_) } split /,/xms, $row->{args};
-    my @args =
-          $layout eq 'a' ? ( $v[0], [ @v[ 1, 2 ] ], $v[3] )
+    my @args
+        = $layout eq 'a' ? ( $v[0], [ @v[ 1, 2 ] ], $v[3] )
         : $layout eq 's' ? ( $v[0], [ @v[ 1, 2 ] ] )
         : $layout eq 'i' ? ( [ @v[ 0, 1 ] ], $v[2] )
         :                  @v;
