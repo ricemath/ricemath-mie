@@ -139,6 +139,8 @@ my %ARG = (
     work    => \&_work_arg,
     a       => \&_out_arg,
     b       => \&_out_arg,
+    c       => \&_out_arg,
+    d       => \&_out_arg,
 );
 
 sub _context {
@@ -201,8 +203,8 @@ my %OUT = (
             sub {
                 return {
                     count => $o,
-                    a     => _pairs( $ctx, 'a', $o ),
-                    b     => _pairs( $ctx, 'b', $o ),
+                    map { $_ => _pairs( $ctx, $_, $o ) }
+                        grep { exists $ctx->{buf}{$_} } qw(a b c d),
                 };
             }
         );
