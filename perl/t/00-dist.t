@@ -42,8 +42,8 @@ for my $file (@manifest) {
 
 my @cargo = read_lines( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
 my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } @cargo;
-is( $Math::RiceMath::Mie::VERSION,    $version, 'Perl and Cargo versions agree' );
-is( scalar @Math::RiceMath::Mie::EXPORT_OK, 44, 'The binding exports both precisions' );
+is( $Math::RiceMath::Mie::VERSION,          $version, 'Perl and Cargo versions agree' );
+is( scalar @Math::RiceMath::Mie::EXPORT_OK, 44,       'The binding exports both precisions' );
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
 done_testing();

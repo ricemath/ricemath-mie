@@ -42,13 +42,15 @@ for my $name (qw(terms amplitude_s1 asymmetry q_back q_ext)) {
         isa_ok( $error, ['Math::RiceMath::Mie::Error::InvalidInput'] );
         is( [ map { $error->$_ } qw(status kind kind_name field position) ],
             [ 257, 1, 'invalid_input', 'x', 0 ], 'C status and argument details' );
-        like( $error->reason, qr/size parameter/xms, 'C reason is retained' );
+        is( $error->reason, 'must be finite and between 2^-20 and 1e4', 'C reason is retained' );
     }
 }
 my $short = dies { Math::RiceMath::Mie::q_ext( 2, [ 1.5, 0.125 ], 0 ) };
 is( [ map { $short->$_ } qw(field position expected found) ],
-    [ 'work', 2, Math::RiceMath::Mie::work_len(2), 0 ], 'Short buffer detail' );
+    [ 'work', 2, undef, undef ], 'Short buffer detail has no numeric validity bits' );
 ok( !defined $short->index, 'Unset numeric detail is absent' );
+my $marked = dies { Math::RiceMath::Mie::Error->throw_status(257, { set => 31, field => 'x', reason => 'test', expected => 9, found => 3, index => 2, expected_value => 1.5, found_value => 0.5 }) };
+is( [ map { $marked->$_ } qw(expected found index expected_value found_value) ], [9, 3, 2, 1.5, 0.5], 'All marked numeric fields survive' );
 my $zero = dies { Math::RiceMath::Mie::mean_q_ext( [2], [0], [ 1.5, 0.125 ] ) };
 isa_ok( $zero, ['Math::RiceMath::Mie::Error::NoValue'] );
 is( $zero->reason, 'all weights are zero', 'NoValue reason' );
