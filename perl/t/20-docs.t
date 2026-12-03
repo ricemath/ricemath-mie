@@ -55,8 +55,8 @@ open my $pipe, '-|', $^X, "-I$lib_dir", $script or croak "Cannot run $script: $!
 my @got = <$pipe>;
 ok( close($pipe), 'The example exits with 0' );
 chomp @got;
-my $last = @got > @expected ? $#got : $#expected;
-for my $i ( 0 .. $last ) {
+my $top = @got > @expected ? $#got : $#expected;
+for my $i ( 0 .. $top ) {
     my $want = $expected[$i];
     my $have = $got[$i];
     next if defined $want && defined $have && $want eq $have;
