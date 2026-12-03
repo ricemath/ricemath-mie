@@ -13,7 +13,7 @@ my @TABLE = (
     [ 'terms',                    'rm_mie_terms',                    'size',    'x' ],
     [ 'work_len',                 'rm_mie_work_len',                 'size',    'x' ],
     [ 'coefficients',             'rm_mie_coefficients',             'coef',    qw(x m a b) ],
-    [ 'internal_coefficients',    'rm_mie_internal_coefficients',    'coef',    qw(x m a b) ],
+    [ 'internal_coefficients',    'rm_mie_internal_coefficients',    'coef',    qw(x m c d) ],
     [ 'forward_amplitude',        'rm_mie_forward_amplitude',        'complex', qw(x m work) ],
     [ 'back_amplitude',           'rm_mie_back_amplitude',           'complex', qw(x m work) ],
     [ 'q_ext_optical_theorem',    'rm_mie_q_ext_optical_theorem',    'real',    qw(x m work) ],
