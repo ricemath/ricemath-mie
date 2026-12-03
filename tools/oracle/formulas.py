@@ -22,34 +22,38 @@ the series in numpy float64 with the n_max terms of the crate.
 """
 
 import math
+from typing import Any
 
 import mpmath as mp
 import numpy as np
 import scipy.special as sps
+
+Val = Any  # mpmath, numpy and plain numbers and their containers: the oracle is duck-typed
 
 DPS = 50
 S_ANGULAR_MAX = 300
 BESSEL_DIRECT_MAX = 300
 
 
-def n_max(x):
-    """The number of terms of the crate: floor(x + 8 x^(1/3) + 3), in mpmath."""
+def n_max(x: Val) -> int:
+    """Return the number of terms of the crate: floor(x + 8 x^(1/3) + 3), in mpmath."""
     x = mp.mpf(x)
     return int(mp.floor(x + 8 * mp.cbrt(x) + 3))
 
 
-def n_oracle(x):
+def n_oracle(x: Val) -> int:
+    """Return the number of terms of the oracle: int(x + 16 x^(1/3) + 30)."""
     x = float(x)
     return int(x + 16 * x ** (1.0 / 3.0) + 30)
 
 
 # ---- route O ---------------------------------------------------------------------------
-def _psi_o(n_top, z):
+def _psi_o(n_top: Val, z: Val) -> Val:
     """psi_n(z) for n = 0..n_top from mpmath.besselj (route O)."""
     f = mp.sqrt(mp.pi * z / 2)
     if n_top <= BESSEL_DIRECT_MAX:
         return [f * mp.besselj(n + mp.mpf(1) / 2, z) for n in range(n_top + 1)]
-    kw = dict(maxterms=10 ** 6, maxprec=400000)
+    kw = {"maxterms": 10 ** 6, "maxprec": 400000}
     p = [None] * (n_top + 2)
     p[n_top + 1] = f * mp.besselj(n_top + 1 + mp.mpf(1) / 2, z, **kw)
     p[n_top] = f * mp.besselj(n_top + mp.mpf(1) / 2, z, **kw)
@@ -58,35 +62,32 @@ def _psi_o(n_top, z):
     return p[: n_top + 1]
 
 
-def _chi_o(n_top, x):
-    """chi_n(x) = -x y_n(x) for n = 0..n_top from mpmath.bessely (route O)."""
-    f = -mp.sqrt(mp.pi * x / 2)
-    if n_top <= BESSEL_DIRECT_MAX:
-        return [f * mp.bessely(n + mp.mpf(1) / 2, x) for n in range(n_top + 1)]
-    c = [f * mp.bessely(mp.mpf(1) / 2, x), f * mp.bessely(mp.mpf(3) / 2, x)]
-    for n in range(1, n_top):
-        c.append((2 * n + 1) / x * c[n] - c[n - 1])
-    return c
-
-
-def coefficients_o(x, m):
+def coefficients_o(x: Val, m: Val) -> Val:
     """Route O: lists a[n], b[n] (index 0 unused), and |psi_n / xi_n|, n = 1..n_oracle."""
     with mp.workdps(DPS + 10):
         x, m = mp.mpf(x), mp.mpc(m)
         z = m * x
         no = n_oracle(x)
         px = _psi_o(no, x)
-        cx = _chi_o(no, x)
+        # chi_n(x) = -x y_n(x) for n = 0..no from mpmath.bessely
+        f = -mp.sqrt(mp.pi * x / 2)
+        if no <= BESSEL_DIRECT_MAX:
+            cx = [f * mp.bessely(n + mp.mpf(1) / 2, x) for n in range(no + 1)]
+        else:
+            cx = [f * mp.bessely(mp.mpf(1) / 2, x), f * mp.bessely(mp.mpf(3) / 2, x)]
+            for n in range(1, no):
+                cx.append((2 * n + 1) / x * cx[n] - cx[n - 1])
         pz = _psi_o(no, z)
         a, b, r = [None], [None], [None]
         for n in range(1, no + 1):
             d = pz[n - 1] / pz[n] - n / z
-            a_, b_, r_ = _ab(n, x, m, d, px[n], px[n - 1], cx[n], cx[n - 1])
+            a_, b_, r_ = _ab(n, x, m, d, (px[n], px[n - 1], cx[n], cx[n - 1]))
             a.append(a_), b.append(b_), r.append(r_)
         return a, b, r
 
 
-def _ab(n, x, m, d, p, pm, c, cm):
+def _ab(n: Val, x: Val, m: Val, d: Val, pc: Val) -> Val:
+    p, pm, c, cm = pc
     xi, xim = p - 1j * c, pm - 1j * cm
     da = d / m + n / x
     db = m * d + n / x
@@ -96,7 +97,7 @@ def _ab(n, x, m, d, p, pm, c, cm):
 
 
 # ---- route S ---------------------------------------------------------------------------
-def coefficients_s(x, m, dps=DPS, terms=None):
+def coefficients_s(x: Val, m: Val, dps: Val = DPS, terms: Val = None) -> Val:
     """Route S: D_n by the downward recurrence, psi and chi by the upward recurrence."""
     with mp.workdps(dps + 10):
         x, m = mp.mpf(x), mp.mpc(m)
@@ -111,7 +112,17 @@ def coefficients_s(x, m, dps=DPS, terms=None):
                 dz[n] = d
             d = n / z - 1 / (d + n / z)
         # digits lost by the upward recurrence of psi: about log10(chi_no * |psi_no| ... )
-        lost = 2 * max(0, int(_log10_growth(x, no))) + 10
+        # upper estimate of log10(chi_no(x)^2 / x), by a scaled float upward recurrence
+        xf, lg = float(x), 0.0
+        c0, c1 = math.cos(xf), math.cos(xf) / xf + math.sin(xf)
+        big = max(abs(c0), abs(c1), 1.0)
+        for k in range(1, no):
+            c0, c1 = c1, (2 * k + 1) / xf * c1 - c0
+            if abs(c1) > 1e100:
+                lg += 100
+                c0, c1 = c0 / 1e100, c1 / 1e100
+            big = max(big, abs(c1))
+        lost = 2 * max(0, int(lg + math.log10(big) + 1)) + 10
     with mp.workdps(dps + 10 + lost):
         x = mp.mpf(x)
         p = [mp.sin(x), mp.sin(x) / x - mp.cos(x)]
@@ -122,28 +133,13 @@ def coefficients_s(x, m, dps=DPS, terms=None):
     with mp.workdps(dps + 10):
         a, b, r = [None], [None], [None]
         for n in range(1, no + 1):
-            a_, b_, r_ = _ab(n, x, m, dz[n], +p[n], +p[n - 1], +c[n], +c[n - 1])
+            a_, b_, r_ = _ab(n, x, m, dz[n], (+p[n], +p[n - 1], +c[n], +c[n - 1]))
             a.append(a_), b.append(b_), r.append(r_)
         return a, b, r
 
 
-def _log10_growth(x, n):
-    """An upper estimate of log10(chi_n(x)^2 / x) for the upward recurrence loss."""
-    x = float(x)
-    lg = 0.0
-    c0, c1 = math.cos(x), math.cos(x) / x + math.sin(x)
-    big = max(abs(c0), abs(c1), 1.0)
-    for k in range(1, n):
-        c0, c1 = c1, (2 * k + 1) / x * c1 - c0
-        if abs(c1) > 1e100:
-            lg += 100
-            c0, c1 = c0 / 1e100, c1 / 1e100
-        big = max(big, abs(c1))
-    return lg + math.log10(big) + 1
-
-
 # ---- the series (shared by routes O and S) ---------------------------------------------
-def angular_o(nt, mu):
+def angular_o(nt: Val, mu: Val) -> Val:
     """pi_n(mu), tau_n(mu), n = 0..nt, by the upward recurrence (route O)."""
     mu = mp.mpf(mu)
     pi = [mp.mpf(0), mp.mpf(1)]
@@ -153,7 +149,7 @@ def angular_o(nt, mu):
     return pi, tau
 
 
-def angular_s(nt, mu):
+def angular_s(nt: Val, mu: Val) -> Val:
     """pi_n = P_n'(mu), tau_n = n (n + 1) P_n - mu pi_n from mpmath.legendre (route S)."""
     mu = mp.mpf(mu)
     pl = [mp.legendre(n, mu) for n in range(nt + 1)]
@@ -170,8 +166,8 @@ def angular_s(nt, mu):
     return pi, tau
 
 
-def sums(x, a, b, r):
-    """The efficiencies and their term sizes from the coefficients (index 1..len - 1)."""
+def sums(x: Val, a: Val, b: Val, r: Val) -> Val:
+    """Return the efficiencies and their term sizes from the coefficients (index 1..len - 1)."""
     x = mp.mpf(x)
     no = len(a) - 1
     s_ext = s_sca = g = mp.mpf(0)
@@ -215,8 +211,12 @@ def sums(x, a, b, r):
     return v, t, s_sca, t_sca
 
 
-def angle_values(x, a, b, r, mu, s_sca, t_sca, angular):
-    """S1, S2 and the functions of the scattering matrix at mu, with their term sizes."""
+def angle_values(*args: Val) -> Val:
+    """Return S1, S2 and the scattering matrix functions at mu, with their term sizes.
+
+    The positional arguments are x, a, b, r, mu, s_sca, t_sca and angular.
+    """
+    _x, a, b, r, mu, s_sca, t_sca, angular = args
     no = len(a) - 1
     pi, tau = angular(no, mu)
     s1 = s2 = mp.mpc(0)
@@ -254,7 +254,8 @@ def angle_values(x, a, b, r, mu, s_sca, t_sca, angular):
 
 
 # ---- the small sphere and the physical helpers ------------------------------------------
-def rayleigh(x, m):
+def rayleigh(x: Val, m: Val) -> Val:
+    """Return the Rayleigh efficiencies of a small sphere in mpmath (route O)."""
     x, m = mp.mpf(x), mp.mpc(m)
     k = (m * m - 1) / (m * m + 2)
     sca = mp.mpf(8) / 3 * x ** 4 * abs(k) ** 2
@@ -262,7 +263,7 @@ def rayleigh(x, m):
     return {"rayleigh_q_sca": sca, "rayleigh_q_abs": ab, "rayleigh_q_ext": sca + ab}
 
 
-def rayleigh_s(x, m):
+def rayleigh_s(x: Val, m: Val) -> Val:
     """Route S: K = 1 - 3 / (m^2 + 2), the same quantities by another algebraic form."""
     x, m = mp.mpf(x), mp.mpc(m)
     k = 1 - 3 / (m * m + 2)
@@ -272,7 +273,7 @@ def rayleigh_s(x, m):
 
 
 # ---- route X ---------------------------------------------------------------------------
-def coefficients_x(x, m):
+def coefficients_x(x: Val, m: Val) -> Val:
     """Route X: the coefficients a_n, b_n (n = 1..n_max) in float64 with scipy."""
     x, m = float(x), complex(m)
     nm = n_max(x)
@@ -295,7 +296,7 @@ def coefficients_x(x, m):
     return np.concatenate([[0], a]), np.concatenate([[0], b])
 
 
-def x_values(x, m, mus):
+def x_values(x: Val, m: Val, mus: Val) -> Val:
     """Route X values of every Mie function at (x, m) and the angles mus (float64)."""
     a, b = coefficients_x(x, m)
     x = float(x)
@@ -336,7 +337,8 @@ def x_values(x, m, mus):
     return a, b, out
 
 
-def rayleigh_x(x, m):
+def rayleigh_x(x: Val, m: Val) -> Val:
+    """Return the Rayleigh efficiencies in float64 (route X)."""
     m = complex(m)
     k = (m * m - 1) / (m * m + 2)
     sca = 8 / 3 * x ** 4 * abs(k) ** 2
