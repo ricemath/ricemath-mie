@@ -89,6 +89,19 @@ close $pod or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::Mie::EXPORT_OK) {
     like( $text, qr/\b\Q$name\E\(/xms, "$name has POD" );
 }
+{
+    my $root = "$FindBin::Bin/missing-root";
+    my $cwd  = mock 'Cwd' => ( override => [ abs_path => sub { return $root } ] );
+    local $ENV{RICEMATH_MIE_LIB} = "$root/explicit-missing.so";
+    my $missing = dies { Math::RiceMath::Mie::FFI::library_path() };
+    isa_ok( $missing, ['Math::RiceMath::Mie::Error::LibraryNotFound'] );
+    like( "$missing", qr/explicit-missing\.so/xms, 'Missing library names the environment path' );
+    like(
+        "$missing",
+        qr/target.*release.*libricemath_mie_capi/xms,
+        'Missing library names the fallback'
+    );
+}
 done_testing();
 
 1;
