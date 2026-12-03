@@ -61,7 +61,7 @@ def test_abi() -> None:
     """Given the C header, bind every export with a correctly sized detail last."""
     header = (ROOT / "capi/include/ricemath_mie.h").read_text()
     names = set(re.findall(r"\b(rm_mie_\w+)\(", header))
-    assert len(names) == 71
+    assert len(names) == 91
     assert ct.sizeof(ERROR_DETAIL) == 208
     for name in names:
         function = getattr(LIB, name)
