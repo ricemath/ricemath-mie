@@ -131,9 +131,9 @@ sub _out_arg {
 }
 
 my %ARG = (
-    x       => \&_scalar_arg,
-    mu      => \&_scalar_arg,
-    m       => \&_complex_arg,
+    ( map { $_ => \&_scalar_arg } qw(x mu g u radius wavelength n_medium q c q_ext density) ),
+    m          => \&_complex_arg,
+    m_particle => \&_complex_arg,
     xs      => \&_list_arg,
     weights => \&_list_arg,
     work    => \&_work_arg,
