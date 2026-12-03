@@ -62,17 +62,6 @@ def _psi_o(n_top: Val, z: Val) -> Val:
     return p[: n_top + 1]
 
 
-def _chi_o(n_top: Val, x: Val) -> Val:
-    """chi_n(x) = -x y_n(x) for n = 0..n_top from mpmath.bessely (route O)."""
-    f = -mp.sqrt(mp.pi * x / 2)
-    if n_top <= BESSEL_DIRECT_MAX:
-        return [f * mp.bessely(n + mp.mpf(1) / 2, x) for n in range(n_top + 1)]
-    c = [f * mp.bessely(mp.mpf(1) / 2, x), f * mp.bessely(mp.mpf(3) / 2, x)]
-    for n in range(1, n_top):
-        c.append((2 * n + 1) / x * c[n] - c[n - 1])
-    return c
-
-
 def coefficients_o(x: Val, m: Val) -> Val:
     """Route O: lists a[n], b[n] (index 0 unused), and |psi_n / xi_n|, n = 1..n_oracle."""
     with mp.workdps(DPS + 10):
@@ -80,7 +69,14 @@ def coefficients_o(x: Val, m: Val) -> Val:
         z = m * x
         no = n_oracle(x)
         px = _psi_o(no, x)
-        cx = _chi_o(no, x)
+        # chi_n(x) = -x y_n(x) for n = 0..no from mpmath.bessely
+        f = -mp.sqrt(mp.pi * x / 2)
+        if no <= BESSEL_DIRECT_MAX:
+            cx = [f * mp.bessely(n + mp.mpf(1) / 2, x) for n in range(no + 1)]
+        else:
+            cx = [f * mp.bessely(mp.mpf(1) / 2, x), f * mp.bessely(mp.mpf(3) / 2, x)]
+            for n in range(1, no):
+                cx.append((2 * n + 1) / x * cx[n] - cx[n - 1])
         pz = _psi_o(no, z)
         a, b, r = [None], [None], [None]
         for n in range(1, no + 1):
@@ -116,7 +112,17 @@ def coefficients_s(x: Val, m: Val, dps: Val = DPS, terms: Val = None) -> Val:
                 dz[n] = d
             d = n / z - 1 / (d + n / z)
         # digits lost by the upward recurrence of psi: about log10(chi_no * |psi_no| ... )
-        lost = 2 * max(0, int(_log10_growth(x, no))) + 10
+        # upper estimate of log10(chi_no(x)^2 / x), by a scaled float upward recurrence
+        xf, lg = float(x), 0.0
+        c0, c1 = math.cos(xf), math.cos(xf) / xf + math.sin(xf)
+        big = max(abs(c0), abs(c1), 1.0)
+        for k in range(1, no):
+            c0, c1 = c1, (2 * k + 1) / xf * c1 - c0
+            if abs(c1) > 1e100:
+                lg += 100
+                c0, c1 = c0 / 1e100, c1 / 1e100
+            big = max(big, abs(c1))
+        lost = 2 * max(0, int(lg + math.log10(big) + 1)) + 10
     with mp.workdps(dps + 10 + lost):
         x = mp.mpf(x)
         p = [mp.sin(x), mp.sin(x) / x - mp.cos(x)]
@@ -130,21 +136,6 @@ def coefficients_s(x: Val, m: Val, dps: Val = DPS, terms: Val = None) -> Val:
             a_, b_, r_ = _ab(n, x, m, dz[n], (+p[n], +p[n - 1], +c[n], +c[n - 1]))
             a.append(a_), b.append(b_), r.append(r_)
         return a, b, r
-
-
-def _log10_growth(x: Val, n: Val) -> Val:
-    """Return an upper estimate of log10(chi_n(x)^2 / x) for the upward recurrence loss."""
-    x = float(x)
-    lg = 0.0
-    c0, c1 = math.cos(x), math.cos(x) / x + math.sin(x)
-    big = max(abs(c0), abs(c1), 1.0)
-    for k in range(1, n):
-        c0, c1 = c1, (2 * k + 1) / x * c1 - c0
-        if abs(c1) > 1e100:
-            lg += 100
-            c0, c1 = c0 / 1e100, c1 / 1e100
-        big = max(big, abs(c1))
-    return lg + math.log10(big) + 1
 
 
 # ---- the series (shared by routes O and S) ---------------------------------------------
