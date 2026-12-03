@@ -16,6 +16,7 @@ import numpy as np
 Scalar: TypeAlias = np.float32 | np.float64
 Real: TypeAlias = float | Scalar
 Pair: TypeAlias = tuple[Scalar, Scalar]
+# Index zero is unused. Recurrences fill every entry consumed by the series.
 Coefficients: TypeAlias = list[Pair | None]
 
 
@@ -200,8 +201,9 @@ def angle(
             pi0, pi1 = pi1, (T(2 * n - 1) * mu * pi1 - T(n) * pi0) / T(n - 1)
         tau = T(n) * mu * pi1 - T(n + 1) * pi0
         c = T(float(2 * n + 1) / float(n * (n + 1)))
-        s1 = cadd(s1, cscale(cadd(cscale(cast("Pair", a[n]), pi1), cscale(cast("Pair", b[n]), tau)), c))
-        s2 = cadd(s2, cscale(cadd(cscale(cast("Pair", a[n]), tau), cscale(cast("Pair", b[n]), pi1)), c))
+        an, bn = cast("Pair", a[n]), cast("Pair", b[n])
+        s1 = cadd(s1, cscale(cadd(cscale(an, pi1), cscale(bn, tau)), c))
+        s2 = cadd(s2, cscale(cadd(cscale(an, tau), cscale(bn, pi1)), c))
     i1, i2 = cnorm(s1), cnorm(s2)
     half = T(0.5)
     return {
