@@ -82,3 +82,11 @@ sub call_row {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - read native fixture results and replay them through Math::RiceMath::Mie
+
+=cut
