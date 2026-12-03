@@ -14,7 +14,7 @@ my $script  = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 my $doc     = File::Spec->catfile( $dist, '..', 'docs', 'perl.md' );
 my $marker  = '<!-- expected output of perl/examples/example.pl -->';
 my $fence   = q{```};
-my $lib_dir =File::Spec->catdir( $dist, 'lib' );
+my $lib_dir = File::Spec->catdir( $dist, 'lib' );
 
 sub slurp {
     my ($path) = @_;
