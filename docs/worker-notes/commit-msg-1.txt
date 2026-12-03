@@ -1,8 +1,0 @@
-MIE-PERL-2: add the C exports that the Perl row binds
-
-Eleven functions in f64 and f32: internal_coefficients, forward_amplitude, back_amplitude,
-q_ext_optical_theorem, lidar_ratio, single_scattering_albedo, mean_q_ext, mean_q_sca,
-mean_q_abs, anomalous_diffraction_q_ext, anomalous_diffraction_q_abs. Header regenerated,
-docs and C smoke checks added.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
