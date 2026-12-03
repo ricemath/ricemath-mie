@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use Test2::V0;
@@ -29,3 +31,5 @@ my @missing = grep { !$seen{$_} } function_names();
 is( \@missing, [], 'Every function has a line' );
 
 done_testing;
+
+1;
