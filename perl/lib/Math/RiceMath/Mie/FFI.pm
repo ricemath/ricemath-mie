@@ -47,7 +47,7 @@ sub _records {
 
         package Math::RiceMath::Mie::FFI::Detail;
         FFI::Platypus::Record::record_layout_1(
-            int32         => 'code',
+            sint32        => 'code',
             uint32        => 'set',
             uint64        => 'expected',
             uint64        => 'found',
@@ -73,7 +73,7 @@ sub _ffi {
 
 sub _function {
     my ( $cname, $types ) = @_;
-    return $FUNCTION{$cname} //= _ffi()->function( $cname => [ @{$types} ] => 'int32' );
+    return $FUNCTION{$cname} //= _ffi()->function( $cname => [ @{$types} ] => 'sint32' );
 }
 
 sub _scalar_arg {
@@ -114,9 +114,9 @@ sub _list_arg {
 sub _work_arg {
     my ( $ctx, $name ) = @_;
     my $n = $ctx->{args}{$name};
-    if (!defined $ctx->{args}{x}) {
+    if ( !defined $ctx->{args}{x} ) {
         my $max = 1;
-        for my $x (@{ $ctx->{args}{xs} }) { $max = $x if $x > $max; }
+        for my $x ( @{ $ctx->{args}{xs} } ) { $max = $x if $x > $max; }
         $ctx->{args}{x} = $max;
     }
     $n //= _count( 'rm_mie_work_len', $ctx );
