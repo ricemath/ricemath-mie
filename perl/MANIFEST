@@ -4,3 +4,6 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Mie.pm
 t/00-dist.t
+lib/Math/RiceMath/Mie/Error.pm
+lib/Math/RiceMath/Mie/FFI.pm
+t/02-part2.t

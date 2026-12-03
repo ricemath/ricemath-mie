@@ -129,6 +129,50 @@ int32_t rm_mie_phase_function_f32(float x, rm_mie_complex_f32 m, float mu, rm_mi
 int32_t rm_mie_linear_polarization(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 /* Degree of linear polarization, positive perpendicular to the scattering plane. */
 int32_t rm_mie_linear_polarization_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Internal field coefficients `c_n`, `d_n`; `out` gets `n_max`. */
+int32_t rm_mie_internal_coefficients(double x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+/* Internal field coefficients `c_n`, `d_n`; `out` gets `n_max`. */
+int32_t rm_mie_internal_coefficients_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *a, size_t a_len, rm_mie_complex_f32 *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+/* Forward complex scattering amplitude. */
+int32_t rm_mie_forward_amplitude(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Forward complex scattering amplitude. */
+int32_t rm_mie_forward_amplitude_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+/* Backward complex scattering amplitude. */
+int32_t rm_mie_back_amplitude(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Backward complex scattering amplitude. */
+int32_t rm_mie_back_amplitude_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+/* Extinction efficiency from the optical theorem. */
+int32_t rm_mie_q_ext_optical_theorem(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Extinction efficiency from the optical theorem. */
+int32_t rm_mie_q_ext_optical_theorem_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Lidar ratio, extinction over backscatter. */
+int32_t rm_mie_lidar_ratio(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Lidar ratio, extinction over backscatter. */
+int32_t rm_mie_lidar_ratio_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Single scattering albedo. */
+int32_t rm_mie_single_scattering_albedo(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Single scattering albedo. */
+int32_t rm_mie_single_scattering_albedo_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Extinction efficiency in the anomalous diffraction approximation. */
+int32_t rm_mie_anomalous_diffraction_q_ext(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Extinction efficiency in the anomalous diffraction approximation. */
+int32_t rm_mie_anomalous_diffraction_q_ext_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+/* Absorption efficiency in the anomalous diffraction approximation. */
+int32_t rm_mie_anomalous_diffraction_q_abs(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Absorption efficiency in the anomalous diffraction approximation. */
+int32_t rm_mie_anomalous_diffraction_q_abs_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+/* Weighted mean extinction efficiency over the sizes `xs`. */
+int32_t rm_mie_mean_q_ext(const double *xs, size_t xs_len, const double *weights, size_t weights_len, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Weighted mean extinction efficiency over the sizes `xs`. */
+int32_t rm_mie_mean_q_ext_f32(const float *xs, size_t xs_len, const float *weights, size_t weights_len, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Weighted mean scattering efficiency over the sizes `xs`. */
+int32_t rm_mie_mean_q_sca(const double *xs, size_t xs_len, const double *weights, size_t weights_len, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Weighted mean scattering efficiency over the sizes `xs`. */
+int32_t rm_mie_mean_q_sca_f32(const float *xs, size_t xs_len, const float *weights, size_t weights_len, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+/* Weighted mean absorption efficiency over the sizes `xs`. */
+int32_t rm_mie_mean_q_abs(const double *xs, size_t xs_len, const double *weights, size_t weights_len, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Weighted mean absorption efficiency over the sizes `xs`. */
+int32_t rm_mie_mean_q_abs_f32(const float *xs, size_t xs_len, const float *weights, size_t weights_len, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
