@@ -22,9 +22,9 @@ my %LAYOUT = (
 
 sub function_names { my @names = sort keys %LAYOUT; return @names }
 
-sub from_bits { my ($hex) = @_; return unpack 'd<', pack 'Q<', hex $hex }
+sub from_bits { my ($hex) = @_; return unpack 'd>', pack 'H16', $hex }
 
-sub to_bits { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value }
+sub to_bits { my ($value) = @_; return unpack 'H16', pack 'd>', $value }
 
 # Read the stream: returns ( \@rows, $end ).
 sub read_results {
@@ -38,7 +38,7 @@ sub read_results {
     for my $line (@lines) {
         chomp $line;
         croak 'record after END' if defined $end;
-        if ( $line =~ /^END (\d+)$/xms ) { $end = $1; next }
+        if ( $line =~ /^END[ ](\d+)$/xms ) { $end = $1; next }
         my @f = split /\t/xms, $line, -1;
         croak 'invalid R record' if @f != 9 || $f[0] ne 'R';
         my %row;
