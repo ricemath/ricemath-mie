@@ -1,6 +1,0 @@
-MIE-REFACTORY-3-FORMULAS: cut function count in tools/oracle/formulas.py
-
-Inline the single-use helpers _chi_o and _log10_growth into their callers
-with the same operations in the same order, and update the MANIFEST sha line.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
