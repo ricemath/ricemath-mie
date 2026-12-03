@@ -31,9 +31,7 @@ _ARGUMENTS = {
     "cross_section": "ssS",
     "internal_coefficients": "scCnCnN",
     **dict.fromkeys(("forward_amplitude", "back_amplitude"), "scCnC"),
-    **dict.fromkeys(
-        ("q_ext_optical_theorem", "lidar_ratio", "single_scattering_albedo"), "scCnS"
-    ),
+    **dict.fromkeys(("q_ext_optical_theorem", "lidar_ratio", "single_scattering_albedo"), "scCnS"),
     **dict.fromkeys(("anomalous_diffraction_q_ext", "anomalous_diffraction_q_abs"), "scS"),
     **dict.fromkeys(("mean_q_ext", "mean_q_sca", "mean_q_abs"), "SnSncCnS"),
     **dict.fromkeys(("rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext"), "scS"),
