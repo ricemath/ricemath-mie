@@ -1,7 +1,10 @@
+package main;
+
 use strict;
 use warnings;
 
 use Test2::V0;
+use Carp qw(croak);
 use Cwd qw(abs_path);
 use File::Find qw(find);
 use File::Spec;
@@ -12,9 +15,9 @@ my $dist = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
 
 sub read_lines {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot open $path: $!";
+    open my $handle, '<', $path or croak "Cannot open $path: $!";
     my @lines = <$handle>;
-    close $handle or die "Cannot close $path: $!";
+    close $handle or croak "Cannot close $path: $!";
     chomp @lines;
     return @lines;
 }
@@ -44,3 +47,5 @@ is( \@Math::RiceMath::Mie::EXPORT_OK, [], 'The skeleton exports no functions' );
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
 done_testing;
+
+1;
