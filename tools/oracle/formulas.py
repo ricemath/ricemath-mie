@@ -22,6 +22,7 @@ the series in numpy float64 with the n_max terms of the crate.
 """
 
 import math
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -32,24 +33,25 @@ S_ANGULAR_MAX = 300
 BESSEL_DIRECT_MAX = 300
 
 
-def n_max(x):
-    """The number of terms of the crate: floor(x + 8 x^(1/3) + 3), in mpmath."""
+def n_max(x: Any) -> int:
+    """Return the number of terms of the crate: floor(x + 8 x^(1/3) + 3), in mpmath."""
     x = mp.mpf(x)
     return int(mp.floor(x + 8 * mp.cbrt(x) + 3))
 
 
-def n_oracle(x):
+def n_oracle(x: Any) -> int:
+    """Return the number of terms of the oracle: int(x + 16 x^(1/3) + 30)."""
     x = float(x)
     return int(x + 16 * x ** (1.0 / 3.0) + 30)
 
 
 # ---- route O ---------------------------------------------------------------------------
-def _psi_o(n_top, z):
+def _psi_o(n_top: Any, z: Any) -> Any:
     """psi_n(z) for n = 0..n_top from mpmath.besselj (route O)."""
     f = mp.sqrt(mp.pi * z / 2)
     if n_top <= BESSEL_DIRECT_MAX:
         return [f * mp.besselj(n + mp.mpf(1) / 2, z) for n in range(n_top + 1)]
-    kw = dict(maxterms=10 ** 6, maxprec=400000)
+    kw = {"maxterms": 10 ** 6, "maxprec": 400000}
     p = [None] * (n_top + 2)
     p[n_top + 1] = f * mp.besselj(n_top + 1 + mp.mpf(1) / 2, z, **kw)
     p[n_top] = f * mp.besselj(n_top + mp.mpf(1) / 2, z, **kw)
@@ -58,7 +60,7 @@ def _psi_o(n_top, z):
     return p[: n_top + 1]
 
 
-def _chi_o(n_top, x):
+def _chi_o(n_top: Any, x: Any) -> Any:
     """chi_n(x) = -x y_n(x) for n = 0..n_top from mpmath.bessely (route O)."""
     f = -mp.sqrt(mp.pi * x / 2)
     if n_top <= BESSEL_DIRECT_MAX:
