@@ -12,7 +12,7 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin;
 
-my $make = 'make';
+my $make      = 'make';
 my $have_make = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all("$make is not installed") if !$have_make;
 
