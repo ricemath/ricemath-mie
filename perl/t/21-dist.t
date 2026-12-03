@@ -38,9 +38,9 @@ find(
 my $start = getcwd();
 chdir $copy or croak "Cannot enter $copy: $!";
 
-is( system( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL works' );
-is( system( $make, 'distcheck' ), 0, 'make distcheck works' );
-is( system( $make, 'dist' ),      0, 'make dist works' );
+is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL works' );
+is( system( $make, 'distcheck' ),   0, 'make distcheck works' );
+is( system( $make, 'dist' ),        0, 'make dist works' );
 my @tarballs = glob 'Math-RiceMath-Mie-*.tar.gz';
 is( scalar @tarballs, 1, 'make dist makes one tarball' );
 
