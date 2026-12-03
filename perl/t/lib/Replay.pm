@@ -13,7 +13,7 @@ my %LAYOUT = (
     (   map { $_ => 'a' }
             qw(amplitude_s1 amplitude_s2 linear_polarization mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function)
     ),
-    (   map { $_ => 's' }
+    (   map { ( $_, "s" ) }
             qw(asymmetry coefficients q_abs q_back q_ext q_pr q_sca rayleigh_q_abs rayleigh_q_ext rayleigh_q_sca)
     ),
     ( map { $_ => 'n' } qw(cross_section size_parameter terms work_len) ),
