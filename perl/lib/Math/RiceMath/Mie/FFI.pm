@@ -114,6 +114,11 @@ sub _list_arg {
 sub _work_arg {
     my ( $ctx, $name ) = @_;
     my $n = $ctx->{args}{$name};
+    if (!defined $ctx->{args}{x}) {
+        my $max = 1;
+        for my $x (@{ $ctx->{args}{xs} }) { $max = $x if $x > $max; }
+        $ctx->{args}{x} = $max;
+    }
     $n //= _count( 'rm_mie_work_len', $ctx );
     return _buffer_arg( $ctx, $name, $n, "\0" x ( 2 * $n * $ctx->{size} ) );
 }
