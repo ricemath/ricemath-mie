@@ -91,7 +91,8 @@ of C<{re, im}>. The optional C<a> and C<b> are the buffer lengths.
 
 =item internal_coefficients(x, m, c, d), internal_coefficients_f32(x, m, c, d)
 
-The internal coefficients, with the same result as C<coefficients>.
+The internal coefficients. Returns C<{count, c, d}>; the optional C<c> and
+C<d> are the buffer lengths.
 
 =item forward_amplitude(x, m, work), forward_amplitude_f32(x, m, work)
 

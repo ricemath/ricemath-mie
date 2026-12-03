@@ -11,7 +11,8 @@ sub flatten {
     my ($value) = @_;
     return ($value)             if !ref $value;
     return @{$value}{qw(re im)} if exists $value->{re};
-    return ( $value->{count}, map { ( $_->{re}, $_->{im} ) } @{ $value->{a} }, @{ $value->{b} } );
+    my ( $a, $b ) = exists $value->{a} ? @{$value}{qw(a b)} : @{$value}{qw(c d)};
+    return ( $value->{count}, map { ( $_->{re}, $_->{im} ) } @{$a}, @{$b} );
 }
 
 # Given two inputs per export, compare little-endian bits from one direct Rust core run.
@@ -50,6 +51,8 @@ for my $name (qw(terms amplitude_s1 asymmetry q_back q_ext)) {
         is( $error->reason, 'must be finite and between 2^-20 and 1e4', 'C reason is retained' );
     }
 }
+my $angle = dies { Math::RiceMath::Mie::amplitude_s1( 2, [ 1.5, 0.125 ], 2 ) };
+is( [ $angle->field, $angle->position ], [ 'mu', 2 ], 'Angle validation reaches its own detail' );
 my $short = dies { Math::RiceMath::Mie::q_ext( 2, [ 1.5, 0.125 ], 0 ) };
 is( [ map { $short->$_ } qw(field position expected found) ],
     [ 'work', 2, undef, undef ],
