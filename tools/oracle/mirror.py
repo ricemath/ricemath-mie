@@ -186,7 +186,7 @@ def sums(
 
 
 def angle(
-    T: Typ, a: Coefficients, b: Coefficients, mu: Real, s_sca: Scalar,
+    T: Typ, x: Real, a: Coefficients, b: Coefficients, mu: Real, s_sca: Scalar,
 ) -> dict[str, Scalar | Pair]:
     """Compute amplitude, Mueller and phase values using the stub methods."""
     mu = T(mu)
