@@ -90,22 +90,6 @@ def start_index(nm: int, az: Real) -> int:
     return max(nm, math.ceil(az)) + math.ceil(8.0 * float(np.cbrt(np.float64(az)))) + 16
 
 
-def _real_derivatives(T: Typ, x: Scalar, nm: int, n_up: int) -> list[Scalar | None]:
-    """Compute D_n(x) downward for the real argument above n_up = floor(x)."""
-    zero, one = T(0), T(1)
-    dr: list[Scalar | None] = [None] * (nm + 1)
-    if n_up < nm:
-        d = zero
-        for n in range(start_index(nm, float(x)), 0, -1):
-            if n <= n_up:
-                break
-            if n <= nm:
-                dr[n] = d
-            nx = T(n) / x
-            d = nx - one / (d + nx)
-    return dr
-
-
 def coefficients(T: Typ, x: Real, m: complex) -> tuple[Coefficients, Coefficients]:
     """Return coefficient pairs for n = 1..n_max (index 0 unused), using the seed method."""
     x = T(x)
@@ -124,7 +108,13 @@ def coefficients(T: Typ, x: Real, m: complex) -> tuple[Coefficients, Coefficient
         d = csub(nz, cdiv((one, zero), cadd(d, nz)))
     # pass 1b: D_n(x) of the real argument, downward, used above n_up = floor(x)
     n_up = math.floor(float(x))
-    dr = _real_derivatives(T, x, nm, n_up)
+    dr: list[Scalar | None] = [None] * (nm + 1)
+    real_d = zero
+    for n in range(start_index(nm, float(x)), n_up, -1):
+        if n <= nm:
+            dr[n] = real_d
+        nx = T(n) / x
+        real_d = nx - one / (real_d + nx)
     # pass 2: psi_n, chi_n upward and the coefficients
     s, c = T(np.sin(x)), T(np.cos(x))
     p0, c0 = s, c
