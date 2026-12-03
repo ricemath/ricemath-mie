@@ -28,25 +28,27 @@ import mpmath as mp
 import numpy as np
 import scipy.special as sps
 
+Val = Any  # mpmath, numpy and plain numbers and their containers: the oracle is duck-typed
+
 DPS = 50
 S_ANGULAR_MAX = 300
 BESSEL_DIRECT_MAX = 300
 
 
-def n_max(x: Any) -> int:
+def n_max(x: Val) -> int:
     """Return the number of terms of the crate: floor(x + 8 x^(1/3) + 3), in mpmath."""
     x = mp.mpf(x)
     return int(mp.floor(x + 8 * mp.cbrt(x) + 3))
 
 
-def n_oracle(x: Any) -> int:
+def n_oracle(x: Val) -> int:
     """Return the number of terms of the oracle: int(x + 16 x^(1/3) + 30)."""
     x = float(x)
     return int(x + 16 * x ** (1.0 / 3.0) + 30)
 
 
 # ---- route O ---------------------------------------------------------------------------
-def _psi_o(n_top: Any, z: Any) -> Any:
+def _psi_o(n_top: Val, z: Val) -> Val:
     """psi_n(z) for n = 0..n_top from mpmath.besselj (route O)."""
     f = mp.sqrt(mp.pi * z / 2)
     if n_top <= BESSEL_DIRECT_MAX:
@@ -60,7 +62,7 @@ def _psi_o(n_top: Any, z: Any) -> Any:
     return p[: n_top + 1]
 
 
-def _chi_o(n_top: Any, x: Any) -> Any:
+def _chi_o(n_top: Val, x: Val) -> Val:
     """chi_n(x) = -x y_n(x) for n = 0..n_top from mpmath.bessely (route O)."""
     f = -mp.sqrt(mp.pi * x / 2)
     if n_top <= BESSEL_DIRECT_MAX:
@@ -71,7 +73,7 @@ def _chi_o(n_top: Any, x: Any) -> Any:
     return c
 
 
-def coefficients_o(x: Any, m: Any) -> Any:
+def coefficients_o(x: Val, m: Val) -> Val:
     """Route O: lists a[n], b[n] (index 0 unused), and |psi_n / xi_n|, n = 1..n_oracle."""
     with mp.workdps(DPS + 10):
         x, m = mp.mpf(x), mp.mpc(m)
@@ -88,7 +90,7 @@ def coefficients_o(x: Any, m: Any) -> Any:
         return a, b, r
 
 
-def _ab(n: Any, x: Any, m: Any, d: Any, pc: Any) -> Any:
+def _ab(n: Val, x: Val, m: Val, d: Val, pc: Val) -> Val:
     p, pm, c, cm = pc
     xi, xim = p - 1j * c, pm - 1j * cm
     da = d / m + n / x
@@ -99,7 +101,7 @@ def _ab(n: Any, x: Any, m: Any, d: Any, pc: Any) -> Any:
 
 
 # ---- route S ---------------------------------------------------------------------------
-def coefficients_s(x: Any, m: Any, dps: Any = DPS, terms: Any = None) -> Any:
+def coefficients_s(x: Val, m: Val, dps: Val = DPS, terms: Val = None) -> Val:
     """Route S: D_n by the downward recurrence, psi and chi by the upward recurrence."""
     with mp.workdps(dps + 10):
         x, m = mp.mpf(x), mp.mpc(m)
@@ -130,8 +132,8 @@ def coefficients_s(x: Any, m: Any, dps: Any = DPS, terms: Any = None) -> Any:
         return a, b, r
 
 
-def _log10_growth(x: Any, n: Any) -> Any:
-    """An upper estimate of log10(chi_n(x)^2 / x) for the upward recurrence loss."""
+def _log10_growth(x: Val, n: Val) -> Val:
+    """Return an upper estimate of log10(chi_n(x)^2 / x) for the upward recurrence loss."""
     x = float(x)
     lg = 0.0
     c0, c1 = math.cos(x), math.cos(x) / x + math.sin(x)
@@ -146,7 +148,7 @@ def _log10_growth(x: Any, n: Any) -> Any:
 
 
 # ---- the series (shared by routes O and S) ---------------------------------------------
-def angular_o(nt: Any, mu: Any) -> Any:
+def angular_o(nt: Val, mu: Val) -> Val:
     """pi_n(mu), tau_n(mu), n = 0..nt, by the upward recurrence (route O)."""
     mu = mp.mpf(mu)
     pi = [mp.mpf(0), mp.mpf(1)]
@@ -156,7 +158,7 @@ def angular_o(nt: Any, mu: Any) -> Any:
     return pi, tau
 
 
-def angular_s(nt: Any, mu: Any) -> Any:
+def angular_s(nt: Val, mu: Val) -> Val:
     """pi_n = P_n'(mu), tau_n = n (n + 1) P_n - mu pi_n from mpmath.legendre (route S)."""
     mu = mp.mpf(mu)
     pl = [mp.legendre(n, mu) for n in range(nt + 1)]
@@ -173,8 +175,8 @@ def angular_s(nt: Any, mu: Any) -> Any:
     return pi, tau
 
 
-def sums(x: Any, a: Any, b: Any, r: Any) -> Any:
-    """The efficiencies and their term sizes from the coefficients (index 1..len - 1)."""
+def sums(x: Val, a: Val, b: Val, r: Val) -> Val:
+    """Return the efficiencies and their term sizes from the coefficients (index 1..len - 1)."""
     x = mp.mpf(x)
     no = len(a) - 1
     s_ext = s_sca = g = mp.mpf(0)
@@ -218,7 +220,7 @@ def sums(x: Any, a: Any, b: Any, r: Any) -> Any:
     return v, t, s_sca, t_sca
 
 
-def angle_values(*args: Any) -> Any:
+def angle_values(*args: Val) -> Val:
     """Return S1, S2 and the scattering matrix functions at mu, with their term sizes.
 
     The positional arguments are x, a, b, r, mu, s_sca, t_sca and angular.
@@ -261,7 +263,7 @@ def angle_values(*args: Any) -> Any:
 
 
 # ---- the small sphere and the physical helpers ------------------------------------------
-def rayleigh(x: Any, m: Any) -> Any:
+def rayleigh(x: Val, m: Val) -> Val:
     """Return the Rayleigh efficiencies of a small sphere in mpmath (route O)."""
     x, m = mp.mpf(x), mp.mpc(m)
     k = (m * m - 1) / (m * m + 2)
@@ -270,7 +272,7 @@ def rayleigh(x: Any, m: Any) -> Any:
     return {"rayleigh_q_sca": sca, "rayleigh_q_abs": ab, "rayleigh_q_ext": sca + ab}
 
 
-def rayleigh_s(x: Any, m: Any) -> Any:
+def rayleigh_s(x: Val, m: Val) -> Val:
     """Route S: K = 1 - 3 / (m^2 + 2), the same quantities by another algebraic form."""
     x, m = mp.mpf(x), mp.mpc(m)
     k = 1 - 3 / (m * m + 2)
@@ -280,7 +282,7 @@ def rayleigh_s(x: Any, m: Any) -> Any:
 
 
 # ---- route X ---------------------------------------------------------------------------
-def coefficients_x(x: Any, m: Any) -> Any:
+def coefficients_x(x: Val, m: Val) -> Val:
     """Route X: the coefficients a_n, b_n (n = 1..n_max) in float64 with scipy."""
     x, m = float(x), complex(m)
     nm = n_max(x)
@@ -303,7 +305,7 @@ def coefficients_x(x: Any, m: Any) -> Any:
     return np.concatenate([[0], a]), np.concatenate([[0], b])
 
 
-def x_values(x: Any, m: Any, mus: Any) -> Any:
+def x_values(x: Val, m: Val, mus: Val) -> Val:
     """Route X values of every Mie function at (x, m) and the angles mus (float64)."""
     a, b = coefficients_x(x, m)
     x = float(x)
@@ -344,7 +346,7 @@ def x_values(x: Any, m: Any, mus: Any) -> Any:
     return a, b, out
 
 
-def rayleigh_x(x: Any, m: Any) -> Any:
+def rayleigh_x(x: Val, m: Val) -> Val:
     """Return the Rayleigh efficiencies in float64 (route X)."""
     m = complex(m)
     k = (m * m - 1) / (m * m + 2)
