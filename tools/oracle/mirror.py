@@ -9,7 +9,7 @@ is not a validation route.
 from __future__ import annotations
 
 import math
-from typing import TypeAlias
+from typing import TypeAlias, cast
 
 import numpy as np
 
@@ -92,7 +92,7 @@ def start_index(nm: int, az: Real) -> int:
 def _real_derivatives(T: Typ, x: Scalar, nm: int, n_up: int) -> list[Scalar | None]:
     """Compute D_n(x) downward for the real argument above n_up = floor(x)."""
     zero, one = T(0), T(1)
-    dr = [None] * (nm + 1)
+    dr: list[Scalar | None] = [None] * (nm + 1)
     if n_up < nm:
         d = zero
         for n in range(start_index(nm, float(x)), 0, -1):
@@ -108,13 +108,13 @@ def _real_derivatives(T: Typ, x: Scalar, nm: int, n_up: int) -> list[Scalar | No
 def coefficients(T: Typ, x: Real, m: complex) -> tuple[Coefficients, Coefficients]:
     """Return coefficient pairs for n = 1..n_max (index 0 unused), using the seed method."""
     x = T(x)
-    m = (T(m.real), T(m.imag))
+    mp = (T(m.real), T(m.imag))
     nm = n_max(float(x))
     zero, one = T(0), T(1)
-    z = (m[0] * x, m[1] * x)
+    z = (mp[0] * x, mp[1] * x)
     az = cabs(z, T)
     # pass 1: D_n(m x), downward from the start index (src/bessel.rs log_derivative)
-    dz = [None] * (nm + 1)
+    dz: Coefficients = [None] * (nm + 1)
     d = (zero, zero)
     for n in range(start_index(nm, az), 0, -1):
         if n <= nm:
@@ -129,7 +129,8 @@ def coefficients(T: Typ, x: Real, m: complex) -> tuple[Coefficients, Coefficient
     p0, c0 = s, c
     p1 = s / x - c
     c1 = c / x + s
-    a, b = [None], [None]
+    a: Coefficients = [None]
+    b: Coefficients = [None]
     for n in range(1, nm + 1):
         if n >= 2:
             k = T(2 * n - 1) / x
@@ -137,15 +138,15 @@ def coefficients(T: Typ, x: Real, m: complex) -> tuple[Coefficients, Coefficient
             if n <= n_up:
                 p0, p1 = p1, k * p1 - p0
             else:
-                p0, p1 = p1, p1 / (dr[n] + T(n) / x)
+                p0, p1 = p1, p1 / (cast("Scalar", dr[n]) + T(n) / x)
         elif n_up < 1:
-            p1 = p0 / (dr[1] + one / x)
+            p1 = p0 / (cast("Scalar", dr[1]) + one / x)
         xi = (p1, -c1)
         xim = (p0, -c0)
         nx = T(n) / x
-        dn = dz[n]
-        da = cadd(cdiv(dn, m), (nx, zero))
-        db = cadd(cmul(m, dn), (nx, zero))
+        dn = cast("Pair", dz[n])
+        da = cadd(cdiv(dn, mp), (nx, zero))
+        db = cadd(cmul(mp, dn), (nx, zero))
         a.append(cdiv(csub(cscale(da, p1), (p0, zero)), csub(cmul(da, xi), xim)))
         b.append(cdiv(csub(cscale(db, p1), (p0, zero)), csub(cmul(db, xi), xim)))
     return a, b
@@ -161,14 +162,14 @@ def sums(
     s_ext = s_sca = g = zero
     back = (zero, zero)
     for n in range(1, nm + 1):
-        an, bn = a[n], b[n]
+        an, bn = cast("Pair", a[n]), cast("Pair", b[n])
         c = T(2 * n + 1)
         s_ext = s_ext + c * (an[0] + bn[0])
         s_sca = s_sca + c * (cnorm(an) + cnorm(bn))
         sign = T(-1) if n % 2 else T(1)
         back = cadd(back, cscale(csub(an, bn), c * sign))
         if n < nm:
-            an1, bn1 = a[n + 1], b[n + 1]
+            an1, bn1 = cast("Pair", a[n + 1]), cast("Pair", b[n + 1])
             w = T(float(n * (n + 2)) / float(n + 1))
             g = g + w * (an[0] * an1[0] + an[1] * an1[1] + bn[0] * bn1[0] + bn[1] * bn1[1])
         w = T(float(2 * n + 1) / float(n * (n + 1)))
@@ -186,7 +187,7 @@ def sums(
 
 
 def angle(
-    T: Typ, x: Real, a: Coefficients, b: Coefficients, mu: Real, s_sca: Scalar,
+    T: Typ, a: Coefficients, b: Coefficients, mu: Real, s_sca: Scalar,
 ) -> dict[str, Scalar | Pair]:
     """Compute amplitude, Mueller and phase values using the stub methods."""
     mu = T(mu)
@@ -199,8 +200,8 @@ def angle(
             pi0, pi1 = pi1, (T(2 * n - 1) * mu * pi1 - T(n) * pi0) / T(n - 1)
         tau = T(n) * mu * pi1 - T(n + 1) * pi0
         c = T(float(2 * n + 1) / float(n * (n + 1)))
-        s1 = cadd(s1, cscale(cadd(cscale(a[n], pi1), cscale(b[n], tau)), c))
-        s2 = cadd(s2, cscale(cadd(cscale(a[n], tau), cscale(b[n], pi1)), c))
+        s1 = cadd(s1, cscale(cadd(cscale(cast("Pair", a[n]), pi1), cscale(cast("Pair", b[n]), tau)), c))
+        s2 = cadd(s2, cscale(cadd(cscale(cast("Pair", a[n]), tau), cscale(cast("Pair", b[n]), pi1)), c))
     i1, i2 = cnorm(s1), cnorm(s2)
     half = T(0.5)
     return {
@@ -218,8 +219,8 @@ def angle(
 def rayleigh(T: Typ, x: Real, m: complex) -> dict[str, Scalar]:
     """Compute the Rayleigh efficiencies using the stub method."""
     x = T(x)
-    m = (T(m.real), T(m.imag))
-    m2 = cmul(m, m)
+    mp = (T(m.real), T(m.imag))
+    m2 = cmul(mp, mp)
     k = cdiv((m2[0] - T(1), m2[1]), (m2[0] + T(2), m2[1]))
     sca = T(8.0 / 3.0) * (x * x) * (x * x) * cnorm(k)
     ab = T(4) * x * k[1]
