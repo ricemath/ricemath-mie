@@ -18,15 +18,17 @@ for my $row ( @{$rows} ) {
     if ( $code == 0 && $row->{code} == 0 && $bits ne $row->{expected} ) {
         push @bad, "bits $bits, expected $row->{expected}";
     }
-    push @bad, "field $field, expected $row->{field}" if $row->{code} != 0 && $field ne $row->{field};
-    push @diff, "$row->{precision} $row->{function} $row->{location}: " . join( q{; }, @bad ) if @bad;
+    push @bad, "field $field, expected $row->{field}"
+        if $row->{code} != 0 && $field ne $row->{field};
+    push @diff, "$row->{precision} $row->{function} $row->{location}: " . join( q{; }, @bad )
+        if @bad;
 }
 note "replayed $_: $count{$_}" for sort keys %count;
 note 'differences: ' . scalar @diff;
 note $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
 
-is( \@diff,             [],   'Every R line has the same status, bits and detail field' );
-is( scalar @{$rows},    $end, 'The R count equals END' );
+is( \@diff,          [],   'Every R line has the same status, bits and detail field' );
+is( scalar @{$rows}, $end, 'The R count equals END' );
 my @missing = grep { !$seen{$_} } function_names();
 is( \@missing, [], 'Every function has a line' );
 
