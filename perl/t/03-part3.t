@@ -7,25 +7,29 @@ use Carp qw(croak);
 use FindBin;
 use Math::RiceMath::Mie ();
 
-my @M = ( 1.5, 0.125 );
-my @ANGLE = ( [ 0.5, \@M, 0.25 ], [ 2, \@M, 0.25 ] );
+my @M        = ( 1.5, 0.125 );
+my @ANGLE    = ( [ 0.5, \@M, 0.25 ], [ 2, \@M, 0.25 ] );
 my @RAYLEIGH = ( [ 0.1, \@M ], [ 0.5, \@M ] );
 
 # Two valid inputs per function.
 my %INPUT = (
-    ( map { $_ => \@ANGLE } qw(mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization) ),
-    ( map { $_ => \@RAYLEIGH } qw(rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext rayleigh_q_back rayleigh_q_ext_second_order) ),
-    henyey_greenstein_phase        => [ [ 0.5, 0.25 ],   [ -0.3, -0.5 ] ],
-    henyey_greenstein_sample       => [ [ 0.5, 0.25 ],   [ -0.3, 0.75 ] ],
-    rayleigh_phase                 => [ [0.25],          [-0.5] ],
-    rayleigh_phase_sample          => [ [0.25],          [0.75] ],
+    (   map { $_ => \@ANGLE }
+            qw(mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization)
+    ),
+    (   map { $_ => \@RAYLEIGH }
+            qw(rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext rayleigh_q_back rayleigh_q_ext_second_order)
+    ),
+    henyey_greenstein_phase        => [ [ 0.5, 0.25 ],    [ -0.3, -0.5 ] ],
+    henyey_greenstein_sample       => [ [ 0.5, 0.25 ],    [ -0.3, 0.75 ] ],
+    rayleigh_phase                 => [ [0.25],           [-0.5] ],
+    rayleigh_phase_sample          => [ [0.25],           [0.75] ],
     size_parameter                 => [ [ 1, 0.5, 1.33 ], [ 0.1, 0.55, 1 ] ],
-    relative_index                 => [ [ \@M, 1.33 ],   [ [ 1.2, 0 ], 1 ] ],
-    cross_section                  => [ [ 2, 1.5 ],      [ 0.5, 0.25 ] ],
-    radius_from_size_parameter     => [ [ 2, 0.5, 1 ],   [ 1, 0.55, 1.33 ] ],
-    wavelength_from_size_parameter => [ [ 2, 1, 1 ],     [ 1, 0.5, 1.33 ] ],
-    efficiency_from_cross_section  => [ [ 3, 1.5 ],      [ 0.5, 0.25 ] ],
-    mass_extinction_coefficient    => [ [ 2, 1.5, 2 ],   [ 1, 0.25, 0.5 ] ],
+    relative_index                 => [ [ \@M, 1.33 ],    [ [ 1.2, 0 ], 1 ] ],
+    cross_section                  => [ [ 2, 1.5 ],       [ 0.5, 0.25 ] ],
+    radius_from_size_parameter     => [ [ 2, 0.5, 1 ],    [ 1, 0.55, 1.33 ] ],
+    wavelength_from_size_parameter => [ [ 2, 1, 1 ],      [ 1, 0.5, 1.33 ] ],
+    efficiency_from_cross_section  => [ [ 3, 1.5 ],       [ 0.5, 0.25 ] ],
+    mass_extinction_coefficient    => [ [ 2, 1.5, 2 ],    [ 1, 0.25, 0.5 ] ],
 );
 
 # Expected little-endian bits come from one run of each Rust core function (f64 and f32).
@@ -40,24 +44,27 @@ while ( my $row = <DATA> ) {
     $covered{$name}++;
 }
 my @new = @Math::RiceMath::Mie::EXPORT_OK[ 44 .. 87 ];
-is( [ sort keys %covered ], [ sort @new ], 'Every new export has bit checks' );
-is( [ sort values %covered ], [ (2) x 44 ], 'Two valid inputs per export' );
-is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88, 'Parts 2 and 3 export 88 names' );
+is( [ sort keys %covered ],                 [ sort @new ], 'Every new export has bit checks' );
+is( [ sort values %covered ],               [ (2) x 44 ],  'Two valid inputs per export' );
+is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88,            'Parts 2 and 3 export 88 names' );
 
 # One error case per module keeps the class and the fields of the C detail.
 my @ERRORS = (
-    [ 'mueller_s11',      [ 0, \@M, 0.25 ], 'x' ],
-    [ 'phase_function',   [ 0, \@M, 0.25 ], 'x' ],
-    [ 'rayleigh_q_sca',   [ 0, \@M ],       'x' ],
-    [ 'size_parameter',   [ 0, 0.5, 1 ],    'radius' ],
-    [ 'rayleigh_phase',   [2],              'mu' ],
+    [ 'mueller_s11',    [ 0, \@M, 0.25 ], 'x' ],
+    [ 'phase_function', [ 0, \@M, 0.25 ], 'x' ],
+    [ 'rayleigh_q_sca', [ 0, \@M ],       'x' ],
+    [ 'size_parameter', [ 0, 0.5, 1 ],    'radius' ],
+    [ 'rayleigh_phase', [2],              'mu' ],
 );
 for my $case (@ERRORS) {
     my ( $name, $args, $field ) = @{$case};
     for my $suffix ( q{}, '_f32' ) {
         my $error = dies { Math::RiceMath::Mie->can( $name . $suffix )->( @{$args} ) };
         isa_ok( $error, ['Math::RiceMath::Mie::Error::InvalidInput'], "$name$suffix" );
-        is( [ $error->kind_name, $error->field ], [ 'invalid_input', $field ], "$name$suffix detail" );
+        is( [ $error->kind_name, $error->field ],
+            [ 'invalid_input',   $field ],
+            "$name$suffix detail"
+        );
         ok( length $error->reason, "$name$suffix keeps the C reason" );
     }
 }
