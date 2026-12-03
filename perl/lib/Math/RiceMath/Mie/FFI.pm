@@ -215,7 +215,11 @@ sub invoke {
     my ( $spec, $args ) = @_;
     _ffi();
     my $ctx = _context( $spec, $args );
-    $ARG{$_}->( $ctx, $_ ) for @{ $spec->{names} };
+    for my $name ( @{ $spec->{names} } ) {
+        # c is a coefficient buffer only for coefficient results.
+        my $arg = $name eq 'c' && $spec->{out} ne 'coef' ? \&_scalar_arg : $ARG{$name};
+        $arg->( $ctx, $name );
+    }
     my ( $type, $out, $result ) = $OUT{ $spec->{out} }->($ctx);
     my $detail = "${PFX}Detail"->new;
     push @{ $ctx->{types} }, $type, "record(${PFX}Detail)*";
