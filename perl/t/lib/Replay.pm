@@ -20,7 +20,7 @@ my %LAYOUT = (
     relative_index => 'i',
 );
 
-sub function_names { return sort keys %LAYOUT }
+sub function_names { my @names = sort keys %LAYOUT; return @names }
 
 sub from_bits { my ($hex) = @_; return unpack 'd<', pack 'Q<', hex $hex }
 
