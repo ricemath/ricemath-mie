@@ -1,38 +1,4 @@
 ## no critic (ProhibitMultiplePackages)
-package Math::RiceMath::Mie::FFI::Complex;
-
-use strict;
-use warnings;
-use FFI::Platypus::Record;
-
-record_layout_1( double => 're', double => 'im' );
-
-package Math::RiceMath::Mie::FFI::ComplexF32;
-
-use strict;
-use warnings;
-use FFI::Platypus::Record;
-
-record_layout_1( float => 're', float => 'im' );
-
-package Math::RiceMath::Mie::FFI::Detail;
-
-use strict;
-use warnings;
-use FFI::Platypus::Record;
-
-record_layout_1(
-    int32        => 'code',
-    uint32       => 'set',
-    uint64       => 'expected',
-    uint64       => 'found',
-    uint64       => 'index',
-    double       => 'expected_value',
-    double       => 'found_value',
-    'string(32)' => 'field',
-    'string(128)' => 'reason',
-);
-
 package Math::RiceMath::Mie::FFI;
 
 use strict;
@@ -40,8 +6,6 @@ use warnings;
 use Cwd ();
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus 2.00;
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Mie::Error;
 
 our $VERSION = '0.1.0';
@@ -67,8 +31,44 @@ sub library_path {
     );
 }
 
+# The records are made on first use, so that the module compiles without FFI::Platypus.
+sub _records {
+    require FFI::Platypus::Record;
+    {
+
+        package Math::RiceMath::Mie::FFI::Complex;
+        FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
+    }
+    {
+
+        package Math::RiceMath::Mie::FFI::ComplexF32;
+        FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
+    }
+    {
+
+        package Math::RiceMath::Mie::FFI::Detail;
+        FFI::Platypus::Record::record_layout_1(
+            int32          => 'code',
+            uint32         => 'set',
+            uint64         => 'expected',
+            uint64         => 'found',
+            uint64         => 'index',
+            double         => 'expected_value',
+            double         => 'found_value',
+            'string(32)'   => 'field',
+            'string(128)'  => 'reason',
+        );
+    }
+    return;
+}
+
 sub _ffi {
-    $FFI //= FFI::Platypus->new( api => 2, lib => library_path() );
+    return $FFI if $FFI;
+    my $lib = library_path();
+    require FFI::Platypus;
+    require FFI::Platypus::Buffer;
+    _records();
+    $FFI = FFI::Platypus->new( api => 2, lib => $lib );
     return $FFI;
 }
 
@@ -99,7 +99,7 @@ sub _complex_arg {
 sub _buffer_arg {
     my ( $ctx, $name, $count, $bytes ) = @_;
     my $buf = $bytes . ( "\0" x 16 );
-    my ($ptr) = scalar_to_buffer($buf);
+    my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     push @{ $ctx->{types} }, 'opaque', 'size_t';
     push @{ $ctx->{vals} }, $ptr, $count;
     $ctx->{buf}{$name} = \$buf;
@@ -197,6 +197,7 @@ my %OUT = (
 
 sub invoke {
     my ( $spec, $args ) = @_;
+    _ffi();
     my $ctx = _context( $spec, $args );
     $ARG{$_}->( $ctx, $_ ) for @{ $spec->{names} };
     my ( $type, $out, $result ) = $OUT{ $spec->{out} }->($ctx);
