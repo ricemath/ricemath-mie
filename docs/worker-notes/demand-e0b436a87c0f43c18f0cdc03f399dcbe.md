@@ -13,3 +13,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 Final scope check is clean: only gateway, part-1 tests, generator, MATLAB lint-reason check, and required notes changed. Generator --check passes; no skipped exports remain because later rows already bound slice forms.
 Gate rerun with a writable cache has repeated Rust, no_std, C, and wasm checks successfully. Awaiting Go staticcheck and the MATLAB C-lint/build steps.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Remaining gate steps continue; all task-focused tests remain green.
+Go race tests and benchmarks passed. Gate is performing the existing cross-platform Go builds before Perl/MATLAB/Excel.
