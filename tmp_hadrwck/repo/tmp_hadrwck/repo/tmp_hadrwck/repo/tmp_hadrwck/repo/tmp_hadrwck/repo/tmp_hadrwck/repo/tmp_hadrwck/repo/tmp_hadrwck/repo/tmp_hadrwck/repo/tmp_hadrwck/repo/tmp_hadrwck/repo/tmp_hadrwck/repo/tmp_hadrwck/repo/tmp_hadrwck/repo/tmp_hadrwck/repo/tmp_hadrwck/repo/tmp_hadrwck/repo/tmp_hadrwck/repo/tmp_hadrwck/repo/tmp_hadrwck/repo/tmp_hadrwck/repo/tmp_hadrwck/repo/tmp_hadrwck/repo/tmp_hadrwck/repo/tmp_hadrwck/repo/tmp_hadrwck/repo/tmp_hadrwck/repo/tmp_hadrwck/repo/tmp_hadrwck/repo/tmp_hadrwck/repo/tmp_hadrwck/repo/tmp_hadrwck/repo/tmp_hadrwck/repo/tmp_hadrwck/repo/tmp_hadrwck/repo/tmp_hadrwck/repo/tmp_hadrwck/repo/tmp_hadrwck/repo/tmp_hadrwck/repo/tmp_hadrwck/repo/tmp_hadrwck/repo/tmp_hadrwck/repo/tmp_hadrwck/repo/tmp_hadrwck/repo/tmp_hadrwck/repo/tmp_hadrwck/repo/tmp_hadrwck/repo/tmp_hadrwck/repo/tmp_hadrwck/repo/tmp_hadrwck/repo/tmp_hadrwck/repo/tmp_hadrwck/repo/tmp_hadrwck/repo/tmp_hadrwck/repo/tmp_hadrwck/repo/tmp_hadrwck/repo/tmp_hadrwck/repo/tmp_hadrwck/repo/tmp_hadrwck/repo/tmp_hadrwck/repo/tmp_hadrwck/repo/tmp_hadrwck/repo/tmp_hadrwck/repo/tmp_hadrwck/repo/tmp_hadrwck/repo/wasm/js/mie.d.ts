@@ -1,0 +1,51 @@
+export declare const STATUS: Readonly<{
+  OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
+  PANIC: 4; UNKNOWN_ERROR: 5; BAD_CALL: 100;
+}>;
+export declare class MieError extends Error {
+  name: string;
+  code: number;
+  status: number;
+  kindName: string;
+  position: number | null;
+  field: string;
+  reason: string;
+  constructor(code: number, kindName: string, field?: string, reason?: string);
+}
+export interface Complex { readonly re: number; readonly im: number; }
+export type ComplexInput = number | Complex;
+export interface Coefficients { terms: number; a: Complex[]; b: Complex[]; }
+export interface Functions {
+  call(name: string, args: number[]): Float64Array;
+  terms(x: number): number;
+  workLen(x: number): number;
+  sizeParameter(radius: number, wavelength: number, nMedium: number): number;
+  crossSection(q: number, radius: number): number;
+  relativeIndex(m: ComplexInput, nMedium: number): Complex;
+  rayleighQSca(x: number, m: ComplexInput): number;
+  rayleighQAbs(x: number, m: ComplexInput): number;
+  rayleighQExt(x: number, m: ComplexInput): number;
+  qExt(x: number, m: ComplexInput): number;
+  qSca(x: number, m: ComplexInput): number;
+  qAbs(x: number, m: ComplexInput): number;
+  asymmetry(x: number, m: ComplexInput): number;
+  qPr(x: number, m: ComplexInput): number;
+  qBack(x: number, m: ComplexInput): number;
+  amplitudeS1(x: number, m: ComplexInput, mu: number): Complex;
+  amplitudeS2(x: number, m: ComplexInput, mu: number): Complex;
+  muellerS11(x: number, m: ComplexInput, mu: number): number;
+  muellerS12(x: number, m: ComplexInput, mu: number): number;
+  muellerS33(x: number, m: ComplexInput, mu: number): number;
+  muellerS34(x: number, m: ComplexInput, mu: number): number;
+  phaseFunction(x: number, m: ComplexInput, mu: number): number;
+  linearPolarization(x: number, m: ComplexInput, mu: number): number;
+  coefficients(x: number, m: ComplexInput): Coefficients;
+}
+export interface Mie {
+  version: string;
+  exports: WebAssembly.Exports;
+  functionNames: readonly string[];
+  f64: Functions;
+  f32: Functions;
+}
+export declare function load(source: BufferSource | WebAssembly.Module): Promise<Mie>;

@@ -1,0 +1,176 @@
+/** Status kinds returned by the module. */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3,
+  PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100,
+});
+
+/** A module error, including its C argument position and detail text. */
+export class MieError extends Error {
+  /** @override */
+  name = "MieError";
+
+  /**
+   * @param {number} code Returned code.
+   * @param {string} kindName Module's kind name.
+   * @param {string} [field] Core argument name.
+   * @param {string} [reason] Explanation.
+   */
+  constructor(code, kindName, field = "", reason = "") {
+    const detail = [field, reason].filter(Boolean).join(": ");
+    super(`${kindName} (code ${code})${detail ? `: ${detail}` : ""}`);
+    this.code = code;
+    this.status = code === STATUS.BAD_CALL ? STATUS.BAD_CALL : code & 255;
+    this.kindName = kindName;
+    this.position = code >= 256 ? (code >> 8) - 1 : null;
+    this.field = field;
+    this.reason = reason;
+  }
+}
+
+/** @typedef {{readonly re: number, readonly im: number}} Complex */
+/** @typedef {number | Complex} ComplexInput */
+/** @typedef {{terms: number, a: Complex[], b: Complex[]}} Coefficients */
+/**
+ * @typedef {object} Functions
+ * @property {(name: string, args: number[]) => Float64Array} call
+ * @property {(x: number) => number} terms
+ * @property {(x: number) => number} workLen
+ * @property {(radius: number, wavelength: number, nMedium: number) => number} sizeParameter
+ * @property {(q: number, radius: number) => number} crossSection
+ * @property {(m: ComplexInput, nMedium: number) => Complex} relativeIndex
+ * @property {(x: number, m: ComplexInput) => number} rayleighQSca
+ * @property {(x: number, m: ComplexInput) => number} rayleighQAbs
+ * @property {(x: number, m: ComplexInput) => number} rayleighQExt
+ * @property {(x: number, m: ComplexInput) => number} qExt
+ * @property {(x: number, m: ComplexInput) => number} qSca
+ * @property {(x: number, m: ComplexInput) => number} qAbs
+ * @property {(x: number, m: ComplexInput) => number} asymmetry
+ * @property {(x: number, m: ComplexInput) => number} qPr
+ * @property {(x: number, m: ComplexInput) => number} qBack
+ * @property {(x: number, m: ComplexInput, mu: number) => Complex} amplitudeS1
+ * @property {(x: number, m: ComplexInput, mu: number) => Complex} amplitudeS2
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS11
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS12
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS33
+ * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS34
+ * @property {(x: number, m: ComplexInput, mu: number) => number} phaseFunction
+ * @property {(x: number, m: ComplexInput, mu: number) => number} linearPolarization
+ * @property {(x: number, m: ComplexInput) => Coefficients} coefficients
+ */
+/** @typedef {WebAssembly.Exports & {
+ * memory: WebAssembly.Memory,
+ * rm_mie_wasm_args: (count: number) => number,
+ * rm_mie_wasm_call: (id: number) => number,
+ * rm_mie_wasm_call_f32: (id: number) => number,
+ * rm_mie_wasm_result_ptr: () => number,
+ * rm_mie_wasm_result_len: () => number,
+ * rm_mie_wasm_detail_ptr: () => number,
+ * rm_mie_wasm_function_count: () => number,
+ * rm_mie_wasm_function_name: (id: number) => number,
+ * rm_mie_wasm_kind_name: (code: number) => number,
+ * rm_mie_wasm_version: () => number
+ * }} ModuleExports */
+
+// Member, module name, argument kinds, result kind; no numeric function IDs.
+/** @type {Array<[string, string, string[], string]>} */
+const members = [
+  ["terms", "terms", ["n"], "n"],
+  ["workLen", "work_len", ["n"], "n"],
+  ["sizeParameter", "size_parameter", ["n", "n", "n"], "n"],
+  ["crossSection", "cross_section", ["n", "n"], "n"],
+  ["relativeIndex", "relative_index", ["c", "n"], "c"],
+  ["rayleighQSca", "rayleigh_q_sca", ["n", "c"], "n"],
+  ["rayleighQAbs", "rayleigh_q_abs", ["n", "c"], "n"],
+  ["rayleighQExt", "rayleigh_q_ext", ["n", "c"], "n"],
+  ["qExt", "q_ext", ["n", "c"], "n"],
+  ["qSca", "q_sca", ["n", "c"], "n"],
+  ["qAbs", "q_abs", ["n", "c"], "n"],
+  ["asymmetry", "asymmetry", ["n", "c"], "n"],
+  ["qPr", "q_pr", ["n", "c"], "n"],
+  ["qBack", "q_back", ["n", "c"], "n"],
+  ["amplitudeS1", "amplitude_s1", ["n", "c", "n"], "c"],
+  ["amplitudeS2", "amplitude_s2", ["n", "c", "n"], "c"],
+  ["muellerS11", "mueller_s11", ["n", "c", "n"], "n"],
+  ["muellerS12", "mueller_s12", ["n", "c", "n"], "n"],
+  ["muellerS33", "mueller_s33", ["n", "c", "n"], "n"],
+  ["muellerS34", "mueller_s34", ["n", "c", "n"], "n"],
+  ["phaseFunction", "phase_function", ["n", "c", "n"], "n"],
+  ["linearPolarization", "linear_polarization", ["n", "c", "n"], "n"],
+  ["coefficients", "coefficients", ["n", "c"], "coefficients"],
+];
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module without imports.
+ * @param {BufferSource | WebAssembly.Module} source Module or bytes; no URL fetching.
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports,
+ * functionNames: readonly string[], f64: Functions, f32: Functions}>} Both precisions and raw exports.
+ */
+export async function load(source) {
+  const instantiated = await WebAssembly.instantiate(source, {});
+  const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;
+  const exports = /** @type {ModuleExports} */ (instance.exports);
+  const decoder = new TextDecoder();
+  /** @param {number} address @param {number} [limit] */
+  function textAt(address, limit) {
+    const bytes = new Uint8Array(exports.memory.buffer, address, limit);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  }
+  const version = textAt(exports.rm_mie_wasm_version());
+  const functionNames = Object.freeze(Array.from(
+    { length: exports.rm_mie_wasm_function_count() },
+    (_, id) => textAt(exports.rm_mie_wasm_function_name(id)),
+  ));
+  /** @param {number} code @param {boolean} [readDetail] */
+  function error(code, readDetail = true) {
+    const kindName = textAt(exports.rm_mie_wasm_kind_name(code));
+    const address = readDetail ? exports.rm_mie_wasm_detail_ptr() : 0;
+    return new MieError(code, kindName,
+      readDetail ? textAt(address + 48, 32) : "",
+      readDetail ? textAt(address + 80, 128) : "unknown function name");
+  }
+  /** @param {(id: number) => number} invoke @returns {Functions} */
+  function precision(invoke) {
+    /** @param {string} name @param {number[]} args */
+    function call(name, args) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) throw error(STATUS.BAD_CALL, false);
+      const address = exports.rm_mie_wasm_args(args.length);
+      new Float64Array(exports.memory.buffer, address, args.length).set(args);
+      const code = invoke(id);
+      if (code !== STATUS.OK) throw error(code);
+      const length = exports.rm_mie_wasm_result_len();
+      const pointer = exports.rm_mie_wasm_result_ptr();
+      return new Float64Array(new Float64Array(exports.memory.buffer, pointer, length));
+    }
+    /** @type {Record<string, Function>} */
+    const functions = { call };
+    for (const [member, name, kinds, resultKind] of members) {
+      /** @param {...ComplexInput} values */
+      functions[member] = (...values) => {
+        const args = values.flatMap((value, i) => {
+          if (kinds[i] === "c") {
+            return typeof value === "number" ? [value, 0] : [value.re, value.im];
+          }
+          return [/** @type {number} */ (value)];
+        });
+        const result = call(name, args);
+        /** @param {number} offset */
+        const complex = (offset) => Object.freeze({ re: result[offset], im: result[offset + 1] });
+        if (resultKind === "c") return complex(0);
+        if (resultKind === "coefficients") {
+          const terms = result[0];
+          return {
+            terms,
+            a: Array.from({ length: terms }, (_, i) => complex(1 + 2 * i)),
+            b: Array.from({ length: terms }, (_, i) => complex(1 + 2 * terms + 2 * i)),
+          };
+        }
+        return result[0];
+      };
+    }
+    return /** @type {Functions} */ (/** @type {unknown} */ (functions));
+  }
+  return { version, exports, functionNames,
+    f64: precision(exports.rm_mie_wasm_call), f32: precision(exports.rm_mie_wasm_call_f32) };
+}

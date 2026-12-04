@@ -1,0 +1,239 @@
+//! The elements of the Mueller (scattering) matrix of a sphere at a scattering angle.
+//!
+//! Status: implemented. Row `MUELLER-MATRIX-ELEMENTS` writes this module and its test file
+//! `tests/mueller.rs`, and sets `status: implemented` in `spec/mueller.yaml`.
+//!
+//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! input rules, the citations and the routes):
+//!
+//! ```text
+//! pub fn mueller_s11<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+//! pub fn mueller_s12<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+//! pub fn mueller_s33<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+//! pub fn mueller_s34<T: Float>(x: T, m: Complex<T>, mu: T, work: &mut [Complex<T>]) -> Result<T, Error>
+//! ```
+//!
+//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
+//! names (`a1 = x`, `a2 = m_re`, `a3 = m_im`, `a4 = mu`).
+//!
+//! Inputs and errors: `let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;` (it
+//! checks `x`, `m`, `mu`, `work` in this order). Each result goes through
+//! `crate::error::value`.
+//!
+//! Method (design point C8 of `PLAN.md`; `tools/oracle/mirror.py`, function `angle`), with
+//! `i1 = s1.norm_sqr()` and `i2 = s2.norm_sqr()`:
+//!
+//! ```text
+//! mueller_s11 = (i1 + i2) * T::HALF
+//! mueller_s12 = (i2 - i1) * T::HALF
+//! mueller_s33 = s2.re * s1.re + s2.im * s1.im        (Re(S2 S1*))
+//! mueller_s34 = s2.im * s1.re - s2.re * s1.im        (Im(S2 S1*))
+//! ```
+
+use crate::complex::Complex;
+use crate::error::{Error, value};
+use crate::float::Float;
+
+/// The Mueller element `S11 = (|S1|^2 + |S2|^2) / 2`.
+///
+/// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
+/// of the scattering angle. `work` must contain at least
+/// `crate::coefficients::work_len(x)` complex elements.
+///
+/// # Usage
+///
+/// Use for the Mueller element the intensity `(|S1|^2 + |S2|^2) / 2`; the other elements are [`mueller_s12`], [`mueller_s33`], [`mueller_s34`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
+/// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
+/// or outside `[-1, 1]`), then `"work"` (too short), in that order.
+/// [`Error::NoValue`] if an amplitude or the computed element is not finite.
+///
+/// # Examples
+///
+/// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let element = ricemath_mie::mueller::mueller_s11(
+///     x, Complex::new(1.5, 0.0), 0.5, &mut work,
+/// ).unwrap();
+/// assert!(element.abs() < 1e-16);
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s12`]: another Mueller element.
+/// - [`mueller_s33`]: another Mueller element.
+/// - [`mueller_s34`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+pub fn mueller_s11<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
+    value((s1.norm_sqr() + s2.norm_sqr()) * T::HALF)
+}
+
+/// The Mueller element `S12 = (|S2|^2 - |S1|^2) / 2`.
+///
+/// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
+/// of the scattering angle. `work` must contain at least
+/// `crate::coefficients::work_len(x)` complex elements.
+///
+/// # Usage
+///
+/// Use for the Mueller element the difference `(|S2|^2 - |S1|^2) / 2`; the other elements are [`mueller_s11`], [`mueller_s33`], [`mueller_s34`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
+/// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
+/// or outside `[-1, 1]`), then `"work"` (too short), in that order.
+/// [`Error::NoValue`] if an amplitude or the computed element is not finite.
+///
+/// # Examples
+///
+/// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let element = ricemath_mie::mueller::mueller_s12(
+///     x, Complex::new(1.5, 0.0), 0.5, &mut work,
+/// ).unwrap();
+/// assert!(element.abs() < 1e-16);
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: another Mueller element.
+/// - [`mueller_s33`]: another Mueller element.
+/// - [`mueller_s34`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+pub fn mueller_s12<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
+    value((s2.norm_sqr() - s1.norm_sqr()) * T::HALF)
+}
+
+/// The Mueller element `S33 = Re(S2 S1*)`.
+///
+/// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
+/// of the scattering angle. `work` must contain at least
+/// `crate::coefficients::work_len(x)` complex elements.
+///
+/// # Usage
+///
+/// Use for the Mueller element `Re(S2 S1*)`; the other elements are [`mueller_s11`], [`mueller_s12`], [`mueller_s34`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
+/// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
+/// or outside `[-1, 1]`), then `"work"` (too short), in that order.
+/// [`Error::NoValue`] if an amplitude or the computed element is not finite.
+///
+/// # Examples
+///
+/// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let element = ricemath_mie::mueller::mueller_s33(
+///     x, Complex::new(1.5, 0.0), 0.5, &mut work,
+/// ).unwrap();
+/// assert!(element.abs() < 1e-16);
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: another Mueller element.
+/// - [`mueller_s12`]: another Mueller element.
+/// - [`mueller_s34`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+pub fn mueller_s33<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
+    value(s2.re * s1.re + s2.im * s1.im)
+}
+
+/// The Mueller element `S34 = Im(S2 S1*)`.
+///
+/// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
+/// of the scattering angle. `work` must contain at least
+/// `crate::coefficients::work_len(x)` complex elements.
+///
+/// # Usage
+///
+/// Use for the Mueller element `Im(S2 S1*)`; the other elements are [`mueller_s11`], [`mueller_s12`], [`mueller_s33`].
+/// `x` is the size parameter `2 pi r / wavelength`, in `[2^-20, 1e4]`; `m` is the relative index, both parts finite and at least 0, `0 < |m| <= 1000`; `work` needs `work_len(x)` elements.
+/// `mu` is the cosine of the scattering angle in `[-1, 1]` (not the angle in degrees or radians).
+/// Use `f64` by default; `f32` is accepted but has lower accuracy.
+/// Common mistake: using an angle in degrees as `mu`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"`
+/// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
+/// or outside `[-1, 1]`), then `"work"` (too short), in that order.
+/// [`Error::NoValue`] if an amplitude or the computed element is not finite.
+///
+/// # Examples
+///
+/// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
+///
+/// ```
+/// use ricemath_mie::{Complex, coefficients::work_len};
+/// let x = 1e-3_f64;
+/// let mut work = vec![Complex::default(); work_len(x).unwrap()];
+/// let element = ricemath_mie::mueller::mueller_s34(
+///     x, Complex::new(1.5, 0.0), 0.5, &mut work,
+/// ).unwrap();
+/// assert!(element.abs() < 1e-16);
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: another Mueller element.
+/// - [`mueller_s12`]: another Mueller element.
+/// - [`mueller_s33`]: another Mueller element.
+/// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+pub fn mueller_s34<T: Float>(
+    x: T,
+    m: Complex<T>,
+    mu: T,
+    work: &mut [Complex<T>],
+) -> Result<T, Error> {
+    let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
+    value(s2.im * s1.re - s2.re * s1.im)
+}
