@@ -3,7 +3,7 @@
 #define RICEMATH_XLL_ABI_H
 #include <stddef.h>
 #include <stdint.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL supports 64-bit Windows only
 #endif
 typedef uint16_t XCHAR;

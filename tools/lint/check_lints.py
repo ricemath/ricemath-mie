@@ -582,6 +582,9 @@ def self_test() -> int:
             ignore=shutil.ignore_patterns(*sorted(SKIP_DIRS)),
             symlinks=False,
         )
+        # Documentation may show lint syntax without creating code exceptions.
+        example = dest / "docs" / "lint-example.md"
+        example.write_text(PLAIN_MARK + "(check): reason\n" + SUPPRESS_MARK + " id\n", encoding="utf-8")
         script = dest / "tools" / "lint" / "check_lints.py"
         if run_script(script) != 0:
             faults.append("self-test: clean copy did not pass")
