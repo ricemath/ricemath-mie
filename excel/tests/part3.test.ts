@@ -16,8 +16,19 @@ const m2 = { re: 1.33, im: 0 };
 const row = (z: { re: number; im: number }): number[][] => [[z.re, z.im]];
 const camel = (n: string): string => n.replace(/_(.)/g, (_, c: string): string => c.toUpperCase());
 const mueller = ["mueller_s33", "mueller_s34", "phase_function", "linear_polarization"] as const;
-const physical = ["size_parameter", "radius_from_size_parameter"] as const;
-const rayleigh = ["rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back"] as const;
+const physical = [
+  "size_parameter",
+  "radius_from_size_parameter",
+  "wavelength_from_size_parameter",
+  "mass_extinction_coefficient",
+] as const;
+const rayleigh = [
+  "rayleigh_q_sca",
+  "rayleigh_q_abs",
+  "rayleigh_q_ext",
+  "rayleigh_q_back",
+  "rayleigh_q_ext_second_order",
+] as const;
 const same = (a: number, b: number): void => {
   assert.equal(bits([a]), bits([b]));
 };
@@ -47,8 +58,6 @@ await test("physical conversions equal the wrapper", (): void => {
   ] as const) {
     for (const name of physical)
       same(functions[name](a, b, c), f[camel(name) as "sizeParameter"](a, b, c));
-    same(functions.wavelength_from_size_parameter(a, b, c), f.wavelengthFromSizeParameter(a, b, c));
-    same(functions.mass_extinction_coefficient(a, b, c), f.massExtinctionCoefficient(a, b, c));
     same(functions.cross_section(a, b), f.crossSection(a, b));
     same(functions.efficiency_from_cross_section(a, b), f.efficiencyFromCrossSection(a, b));
     const z = functions.relative_index(row({ re: a, im: 0 }), c);
