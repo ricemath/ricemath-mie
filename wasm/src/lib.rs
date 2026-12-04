@@ -7,7 +7,7 @@ use ricemath_mie_capi::{RmMieErrorDetail, fault_of};
 
 /// Numbered functions, in fixture PLAN order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 34] = [
+pub const FUNCTION_NAMES: [&CStr; 44] = [
     c"amplitude_s1", c"amplitude_s2", c"asymmetry", c"coefficients",
     c"cross_section", c"linear_polarization", c"mueller_s11", c"mueller_s12",
     c"mueller_s33", c"mueller_s34", c"phase_function", c"q_abs",
@@ -15,6 +15,8 @@ pub const FUNCTION_NAMES: [&CStr; 34] = [
     c"rayleigh_q_abs", c"rayleigh_q_ext", c"rayleigh_q_sca", c"relative_index",
     c"size_parameter", c"terms", c"work_len", c"internal_coefficients",
     c"forward_amplitude", c"back_amplitude", c"q_ext_optical_theorem", c"lidar_ratio", c"single_scattering_albedo", c"mean_q_ext", c"mean_q_sca", c"mean_q_abs", c"anomalous_diffraction_q_ext", c"anomalous_diffraction_q_abs",
+    c"rayleigh_q_back", c"rayleigh_q_ext_second_order", c"henyey_greenstein_phase", c"henyey_greenstein_sample", c"rayleigh_phase", c"rayleigh_phase_sample",
+    c"radius_from_size_parameter", c"wavelength_from_size_parameter", c"efficiency_from_cross_section", c"mass_extinction_coefficient",
 ];
 /// Unknown function number or wrong argument count.
 pub const RM_MIE_WASM_BAD_CALL: i32 = 100;
@@ -124,7 +126,19 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let f = match function { 29 => mie::efficiency::mean_q_ext, 30 => mie::efficiency::mean_q_sca, _ => mie::efficiency::mean_q_abs };
             scalar!(f(&xs, &weights, Complex::new(T::from_f64(*r), T::from_f64(*i)), &mut work), &["xs", "weights", "m", "work", "out"]);
         }
-        (0..=33, _) => return Err(Fault::BadCall("wrong argument count")),
+        (34|35, [x,r,i]) => {
+            let f = if function == 34 { mie::rayleigh::rayleigh_q_back } else { mie::rayleigh::rayleigh_q_ext_second_order };
+            scalar!(f(T::from_f64(*x), Complex::new(T::from_f64(*r), T::from_f64(*i))), &["x", "m", "out"]);
+        }
+        (36, [g,mu]) => scalar!(mie::phase::henyey_greenstein_phase(T::from_f64(*g), T::from_f64(*mu)), &["g", "mu", "out"]),
+        (37, [g,u]) => scalar!(mie::phase::henyey_greenstein_sample(T::from_f64(*g), T::from_f64(*u)), &["g", "u", "out"]),
+        (38, [mu]) => scalar!(mie::phase::rayleigh_phase(T::from_f64(*mu)), &["mu", "out"]),
+        (39, [u]) => scalar!(mie::phase::rayleigh_phase_sample(T::from_f64(*u)), &["u", "out"]),
+        (40, [x,w,n]) => scalar!(mie::physical::radius_from_size_parameter(T::from_f64(*x), T::from_f64(*w), T::from_f64(*n)), &["x", "wavelength", "n_medium", "out"]),
+        (41, [x,r,n]) => scalar!(mie::physical::wavelength_from_size_parameter(T::from_f64(*x), T::from_f64(*r), T::from_f64(*n)), &["x", "radius", "n_medium", "out"]),
+        (42, [c,r]) => scalar!(mie::physical::efficiency_from_cross_section(T::from_f64(*c), T::from_f64(*r)), &["c", "radius", "out"]),
+        (43, [q,r,d]) => scalar!(mie::physical::mass_extinction_coefficient(T::from_f64(*q), T::from_f64(*r), T::from_f64(*d)), &["q_ext", "radius", "density", "out"]),
+        (0..=43, _) => return Err(Fault::BadCall("wrong argument count")),
         _ => return Err(Fault::BadCall("unknown function number")),
     }
     Ok(())
@@ -318,8 +332,8 @@ mod tests {
         let plan: Vec<_> = source.lines().skip_while(|l| !l.starts_with("const PLAN:")).skip(1).take_while(|l| !l.starts_with("];")).map(|l| l.trim().trim_end_matches(',').trim_matches('"')).collect();
         assert_eq!(FUNCTION_NAMES[..23].iter().map(|n| n.to_bytes()).collect::<Vec<_>>(), plan.iter().map(|n| n.as_bytes()).collect::<Vec<_>>());
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
-        assert_eq!(rm_mie_wasm_function_count(), 34);
-        assert_eq!(rm_mie_wasm_function_name(34), 0);
+        assert_eq!(rm_mie_wasm_function_count(), 44);
+        assert_eq!(rm_mie_wasm_function_name(44), 0);
         // SAFETY: both C API pointers refer to static, terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         // SAFETY: the C version pointer refers to a static, terminated string.
