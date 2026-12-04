@@ -497,7 +497,7 @@ def check_ruff_baseline(root: Path) -> list[str]:
 
 def ignore_pairs(filename: str, codes: str) -> set[tuple[str, str]]:
     """Return the nonempty lint codes listed for one file."""
-    parsed = (piece.strip().strip('"').strip("'") for piece in codes.split(","))
+    parsed = (piece.strip().strip('"\'') for piece in codes.split(","))
     return {(filename, code) for code in parsed if code}
 
 
