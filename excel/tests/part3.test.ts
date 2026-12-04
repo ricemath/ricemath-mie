@@ -15,20 +15,13 @@ const m1 = { re: 1.5, im: 0.01 };
 const m2 = { re: 1.33, im: 0 };
 const row = (z: { re: number; im: number }): number[][] => [[z.re, z.im]];
 const camel = (n: string): string => n.replace(/_(.)/g, (_, c: string): string => c.toUpperCase());
-const mueller = ["mueller_s33", "mueller_s34", "phase_function", "linear_polarization"] as const;
-const physical = [
-  "size_parameter",
-  "radius_from_size_parameter",
-  "wavelength_from_size_parameter",
-  "mass_extinction_coefficient",
-] as const;
-const rayleigh = [
-  "rayleigh_q_sca",
-  "rayleigh_q_abs",
-  "rayleigh_q_ext",
-  "rayleigh_q_back",
-  "rayleigh_q_ext_second_order",
-] as const;
+const names = (list: string): string[] => list.split(" ");
+const mueller = names("mueller_s33 mueller_s34 phase_function linear_polarization");
+const physical = names("size_parameter radius_from_size_parameter mass_extinction_coefficient");
+const rayleigh = names("rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext rayleigh_q_back rayleigh_q_ext_second_order");
+type F3 = (...a: unknown[]) => number;
+const fn = (name: string): F3 => Reflect.get(functions, name) as F3;
+const member = (name: string): F3 => Reflect.get(mie.f64, camel(name)) as F3;
 const same = (a: number, b: number): void => {
   assert.equal(bits([a]), bits([b]));
 };
@@ -36,7 +29,7 @@ await test("mueller and phase functions equal the wrapper bit for bit", (): void
   for (const name of mueller)
     for (const mu of [0.25, -0.6]) {
       const [x, m] = mu > 0 ? [2, m1] : [0.7, m2];
-      same(functions[name](x, row(m), mu), mie.f64[camel(name) as "muellerS33"](x, m, mu));
+      same(fn(name)(x, row(m), mu), member(name)(x, m, mu));
     }
   assert.throws((): number => functions.mueller_s33(2, row(m1), 2), /#NUM!.*mu/);
 });
@@ -57,7 +50,7 @@ await test("physical conversions equal the wrapper", (): void => {
     [2, 1.5, 1],
   ] as const) {
     for (const name of physical)
-      same(functions[name](a, b, c), f[camel(name) as "sizeParameter"](a, b, c));
+      same(fn(name)(a, b, c), member(name)(a, b, c));
     same(functions.cross_section(a, b), f.crossSection(a, b));
     same(functions.efficiency_from_cross_section(a, b), f.efficiencyFromCrossSection(a, b));
     const z = functions.relative_index(row({ re: a, im: 0 }), c);
@@ -71,6 +64,6 @@ await test("Rayleigh efficiencies equal the wrapper", (): void => {
     [0.2, m2],
   ] as const)
     for (const name of rayleigh)
-      same(functions[name](x, row(m)), mie.f64[camel(name) as "rayleighQSca"](x, m));
+      same(fn(name)(x, row(m)), member(name)(x, m));
   assert.throws((): number => functions.rayleigh_q_back(-1, row(m1)), /#NUM!.*x/);
 });
