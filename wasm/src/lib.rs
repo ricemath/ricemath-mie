@@ -114,10 +114,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         (32, [x,r,i]) => scalar!(mie::efficiency::anomalous_diffraction_q_ext(T::from_f64(*x), Complex::new(T::from_f64(*r), T::from_f64(*i))), &["x", "m", "out"]),
         (33, [x,r,i]) => scalar!(mie::efficiency::anomalous_diffraction_q_abs(T::from_f64(*x), Complex::new(T::from_f64(*r), T::from_f64(*i))), &["x", "m", "out"]),
         (29..=31, [r,i,n,rest @ ..]) => {
-            let len = rest.len() / 2;
-            if count(len).ok() != Some(*n) || rest.len() % 2 != 0 {
-                return Err(Fault::BadCall("expected m_re, m_im, count, xs, weights"));
-            }
+            let len = (0..=rest.len()).find(|len| count(*len).ok() == Some(*n))
+                .ok_or(Fault::BadCall("expected integer node count within arguments"))?;
             let (xs, weights) = rest.split_at(len);
             let xs: Vec<T> = xs.iter().map(|v| T::from_f64(*v)).collect();
             let weights: Vec<T> = weights.iter().map(|v| T::from_f64(*v)).collect();

@@ -73,9 +73,9 @@ fn direct<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Error> {
         32 => scalar!(mie::efficiency::anomalous_diffraction_q_ext(x, m)),
         33 => scalar!(mie::efficiency::anomalous_diffraction_q_abs(x, m)),
         29..=31 => {
-            let n = original.len().saturating_sub(3) / 2;
-            let xs: Vec<T> = original[3..3+n].iter().map(|v| T::from_f64(*v)).collect();
-            let weights: Vec<T> = original[3+n..].iter().map(|v| T::from_f64(*v)).collect();
+            let n = original.get(2).ok_or(Error::NoValue { reason: "missing count" })?.to_string().parse::<usize>().map_err(|_| Error::NoValue { reason: "invalid count" })?;
+            let xs: Vec<T> = original.iter().skip(3).take(n).map(|v| T::from_f64(*v)).collect();
+            let weights: Vec<T> = original.iter().skip(3+n).map(|v| T::from_f64(*v)).collect();
             let max_x = xs.iter().copied().fold(T::ZERO, Float::max);
             let mut work = vec![Complex::default(); mie::coefficients::work_len(max_x).unwrap_or(0)];
             let f = match id { 29 => mie::efficiency::mean_q_ext, 30 => mie::efficiency::mean_q_sca, _ => mie::efficiency::mean_q_abs };
@@ -190,17 +190,18 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
         let text = std::fs::read_to_string(format!("tests/data/{file}"))?;
         for (line, row) in text.lines().enumerate().filter(|(_, r)| !r.starts_with('#')) {
             let c: Vec<_> = row.split('\t').collect();
-            let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == c[0].as_bytes()).ok_or("unknown function")?)?;
+            let get = |i| c.get(i).copied().ok_or("missing fixture field");
+            let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == get(0)?.as_bytes()).ok_or("unknown function")?)?;
             let list = |v: &str| -> Result<Vec<f64>, Box<dyn core::error::Error>> {
                 if v.is_empty() || v == "-" { return Ok(Vec::new()); }
                 Ok(v.split(',').map(str::parse).collect::<Result<_, _>>()?)
             };
             let args = if family == "size_distribution" {
-                if c[10] == "work" { continue; } // Caller workspace is not an Excel argument.
-                let (xs, weights) = (list(c[1])?, list(c[2])?);
-                if id == 28 { vec![xs[0], c[3].parse()?, c[4].parse()?] }
-                else { [vec![c[3].parse()?, c[4].parse()?, count(xs.len())], xs, weights].concat() }
-            } else { vec![c[1].parse()?, c[2].parse()?, c[3].parse()?] };
+                if get(10)? == "work" { continue; } // Caller workspace is not an Excel argument.
+                let (xs, weights) = (list(get(1)?)?, list(get(2)?)?);
+                if id == 28 { vec![*xs.first().ok_or("missing node")?, get(3)?.parse()?, get(4)?.parse()?] }
+                else { [vec![get(3)?.parse()?, get(4)?.parse()?, count(xs.len())], xs, weights].concat() }
+            } else { vec![get(1)?.parse()?, get(2)?.parse()?, get(3)?.parse()?] };
             let mut got = Vec::new();
             let code = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
                 (Ok(()), Ok(want)) => { equal(hex(&got).as_str(), hex(&want).as_str(), "extended core bits")?; 0 }
@@ -208,7 +209,7 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
                 (a,b) => return Err(format!("{file}:{line}: {a:?} / {b:?}").into()),
             };
             let result = if code == 0 { hex(&got) } else { "-".to_owned() };
-            writeln!(out, "R\t{precision}\t{}\t{file}:{}\t{}\t-\t{code}\t{result}\t-", c[0], line+1, hex(&args))?;
+            writeln!(out, "R\t{precision}\t{}\t{file}:{}\t{}\t-\t{code}\t{result}\t-", get(0)?, line+1, hex(&args))?;
             count_rows += 1;
         }
     }
