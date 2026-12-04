@@ -9,7 +9,8 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_mie.h"
-typedef int (WINAPI *ExcelCallback)(int, XLOPER12 *, int, XLOPER12 **);
+/* MdCallBack12 uses host order; Excel12v exposes result before count. */
+typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback excel;
 static _Thread_local XLOPER12 result;
 /* terms(x) <= 10175 for the C API's stated range, rounded up for capacity. */
@@ -33,7 +34,7 @@ static XLOPER12 *coefficient_result(double x, XLOPER12 *input, Coefficients core
     if (input == NULL || excel == NULL) { return failure(RM_MIE_NULL_POINTER); }
     XLOPER12 multi = {0}; XLOPER12 type = {.val.num = xltypeMulti, .xltype = xltypeNum};
     XLOPER12 *args[] = {input, &type};
-    if (excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_MIE_INVALID_INPUT); }
+    if (excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return failure(RM_MIE_INVALID_INPUT); }
     int32_t code = RM_MIE_INVALID_INPUT; size_t n = 0;
     if ((multi.xltype & xltypeMask) == xltypeMulti && multi.val.array.rows == 1 && multi.val.array.columns == 2 && multi.val.array.lparray != NULL) {
         const XLOPER12 *v = multi.val.array.lparray;
@@ -41,7 +42,7 @@ static XLOPER12 *coefficient_result(double x, XLOPER12 *input, Coefficients core
             code = core(x, (rm_mie_complex){v[0].val.num, v[1].val.num}, first, CAPACITY, second, CAPACITY, &n, NULL);
         }
     }
-    XLOPER12 *free_args[] = {&multi}; (void)excel(xlFree, NULL, 1, free_args);
+    XLOPER12 *free_args[] = {&multi}; (void)excel(xlFree, 1, free_args, NULL);
     if (code != 0) { return failure(code); }
     if (n > CAPACITY) { return failure(RM_MIE_UNKNOWN_ERROR); }
     for (size_t i = 0; i < n; ++i) {
@@ -71,7 +72,7 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
     XLOPER12 *args[10] = {module};
     for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
     args[5]->xltype = xltypeNum; args[5]->val.num = 1;
-    return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
+    return excel(xlfRegister, 10, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
@@ -79,12 +80,12 @@ int WINAPI xlAutoOpen(void) {
     _Static_assert(sizeof(proc) == sizeof(excel), "callback pointer size");
     memcpy((void *)&excel, (const void *)&proc, sizeof(excel)); if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(func, id, shape, help) if (!register_udf(&module, "xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help)) { ok = 0; }
 #include "udf_list.h"
 #undef UDF
-    XLOPER12 *args[] = {&module}; (void)excel(xlFree, NULL, 1, args); return ok;
+    XLOPER12 *args[] = {&module}; (void)excel(xlFree, 1, args, NULL); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }

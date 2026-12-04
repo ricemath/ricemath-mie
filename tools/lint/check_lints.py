@@ -445,6 +445,9 @@ def check_baseline(root: Path) -> tuple[list[str], int]:
             faults.append(f"tools/lint/baseline.txt: bad count for {rel}")
     actual: dict[str, int] = {}
     for file in walk_files(root):
+        # Markdown shows suppression syntax; it does not suppress a code lint.
+        if file.suffix == ".md":
+            continue
         body = read_text(file)
         if body is None:
             continue
