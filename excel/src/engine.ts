@@ -22,7 +22,12 @@ export function call<T>(fn: () => T): T {
   } catch (error) {
     if (!(error instanceof MieError)) throw error;
     const code =
-      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
-    throw errorFactory(code, [error.field, error.reason || error.kindName].filter(Boolean).join(": "));
+      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
+        ? "#NUM!"
+        : "#VALUE!";
+    throw errorFactory(
+      code,
+      [error.field, error.reason || error.kindName].filter(Boolean).join(": "),
+    );
   }
 }

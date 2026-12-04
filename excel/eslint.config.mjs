@@ -4,20 +4,31 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(
-  resolve(process.env.RICEMATH_JS_TOOLS ?? `${homedir()}/.local/share/ricemath-js-tools`, "package.json"),
+  resolve(
+    process.env.RICEMATH_JS_TOOLS ?? `${homedir()}/.local/share/ricemath-js-tools`,
+    "package.json",
+  ),
 );
 const tseslint = require("typescript-eslint");
 const ts = require("typescript");
 const root = fileURLToPath(new URL(".", import.meta.url));
-const parsed = ts.getParsedCommandLineOfConfigFile(resolve(root, "tsconfig.json"), {}, {
-  ...ts.sys,
-  onUnRecoverableConfigFileDiagnostic(diagnostic) {
-    throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+const parsed = ts.getParsedCommandLineOfConfigFile(
+  resolve(root, "tsconfig.json"),
+  {},
+  {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic(diagnostic) {
+      throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+    },
   },
-});
+);
 const program = ts.createProgram({
   rootNames: [...parsed.fileNames, ...ts.sys.readDirectory(resolve(root, "tests"), [".ts"])],
-  options: { ...parsed.options, types: ["node"], typeRoots: [resolve(require.resolve("@types/node/package.json"), "../..") ] },
+  options: {
+    ...parsed.options,
+    types: ["node"],
+    typeRoots: [resolve(require.resolve("@types/node/package.json"), "../..")],
+  },
 });
 export default tseslint.config({
   files: ["excel/src/**/*.ts", "excel/tests/**/*.ts"],

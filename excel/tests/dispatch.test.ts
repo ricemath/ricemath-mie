@@ -20,16 +20,22 @@ await test("four functions preserve wrapper f64 bits", (): void => {
     assert.equal(work_len(x), mie.f64.workLen(x));
     const ab = mie.f64.coefficients(x, { re: 1.5, im: 0.01 });
     const cd = mie.f64.internalCoefficients(x, { re: 1.5, im: 0.01 });
-    assert.deepEqual(coefficients(x, m), ab.a.map((z, i): number[] => {
-      const b = ab.b[i];
-      assert.ok(b);
-      return [z.re, z.im, b.re, b.im];
-    }));
-    assert.deepEqual(internal_coefficients(x, m), cd.c.map((z, i): number[] => {
-      const d = cd.d[i];
-      assert.ok(d);
-      return [z.re, z.im, d.re, d.im];
-    }));
+    assert.deepEqual(
+      coefficients(x, m),
+      ab.a.map((z, i): number[] => {
+        const b = ab.b[i];
+        assert.ok(b);
+        return [z.re, z.im, b.re, b.im];
+      }),
+    );
+    assert.deepEqual(
+      internal_coefficients(x, m),
+      cd.c.map((z, i): number[] => {
+        const d = cd.d[i];
+        assert.ok(d);
+        return [z.re, z.im, d.re, d.im];
+      }),
+    );
   }
 });
 await test("input errors name the input and other exceptions pass through", (): void => {
@@ -37,8 +43,26 @@ await test("input errors name the input and other exceptions pass through", (): 
   assert.throws((): number[][] => coefficients(2, [[1, -1]]), /#NUM!.*m/);
   assert.throws((): number[][] => coefficients(2, [[]]), /#NUM!.*m/);
   const original = new Error("original");
-  assert.throws((): never => call((): never => { throw original; }), (e: unknown): boolean => e === original);
-  assert.throws((): never => call((): never => { throw new MieError(STATUS.NO_VALUE, "no_value", "x", "undefined"); }), /#NUM!.*x/);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (e: unknown): boolean => e === original,
+  );
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw new MieError(STATUS.NO_VALUE, "no_value", "x", "undefined");
+      }),
+    /#NUM!.*x/,
+  );
   setErrorFactory((code, message): Error => new Error(`${code} ${message}`));
-  assert.throws((): never => call((): never => { throw new MieError(STATUS.BAD_CALL, "bad_call"); }), /#VALUE!/);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw new MieError(STATUS.BAD_CALL, "bad_call");
+      }),
+    /#VALUE!/,
+  );
 });
