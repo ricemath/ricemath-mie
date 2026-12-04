@@ -75,7 +75,13 @@ await test("Given the metadata, when documented, then every function has a table
 await test("Given the document, when read, then required sections and owner steps exist", (): void => {
   const document = read("docs/excel.md");
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
