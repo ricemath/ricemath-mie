@@ -22,7 +22,7 @@ typedef int32_t (*Check_WS)(double, rm_mie_complex, rm_mie_complex *, size_t, do
 static XLOPER12 *invoke_WS(FARPROC proc, const double *a, size_t n, Check_WS core, int baseline) {
     if (proc == NULL || n < 3) { return NULL; }
     XLOPER12 *(*udf)(double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    XLOPER12 input = input_array(a + 1, 2, 0); 
+    static XLOPER12 input; input = input_array(a + 1, 2, 0); 
     if (baseline) { double out = {0}; int32_t code = core(a[0], (rm_mie_complex){a[1], a[2]}, replay_work, 20400, &out, NULL); const double expected[] = {out}; check(code == 0 && matches(udf(a[0], &input), expected, 1, code)); }
     return udf(a[0], &input);
 }
@@ -30,7 +30,7 @@ typedef int32_t (*Check_WC)(double, rm_mie_complex, rm_mie_complex *, size_t, rm
 static XLOPER12 *invoke_WC(FARPROC proc, const double *a, size_t n, Check_WC core, int baseline) {
     if (proc == NULL || n < 3) { return NULL; }
     XLOPER12 *(*udf)(double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    XLOPER12 input = input_array(a + 1, 2, 0); 
+    static XLOPER12 input; input = input_array(a + 1, 2, 0); 
     if (baseline) { rm_mie_complex out = {0}; int32_t code = core(a[0], (rm_mie_complex){a[1], a[2]}, replay_work, 20400, &out, NULL); const double expected[] = {out.re, out.im}; check(code == 0 && matches(udf(a[0], &input), expected, 2, code)); }
     return udf(a[0], &input);
 }
@@ -38,7 +38,7 @@ typedef int32_t (*Check_AS)(double, rm_mie_complex, double, rm_mie_complex *, si
 static XLOPER12 *invoke_AS(FARPROC proc, const double *a, size_t n, Check_AS core, int baseline) {
     if (proc == NULL || n < 4) { return NULL; }
     XLOPER12 *(*udf)(double, XLOPER12 *, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    XLOPER12 input = input_array(a + 1, 2, 0); 
+    static XLOPER12 input; input = input_array(a + 1, 2, 0); 
     if (baseline) { double out = {0}; int32_t code = core(a[0], (rm_mie_complex){a[1], a[2]}, a[3], replay_work, 20400, &out, NULL); const double expected[] = {out}; check(code == 0 && matches(udf(a[0], &input, a[3]), expected, 1, code)); }
     return udf(a[0], &input, a[3]);
 }
@@ -46,7 +46,7 @@ typedef int32_t (*Check_AC)(double, rm_mie_complex, double, rm_mie_complex *, si
 static XLOPER12 *invoke_AC(FARPROC proc, const double *a, size_t n, Check_AC core, int baseline) {
     if (proc == NULL || n < 4) { return NULL; }
     XLOPER12 *(*udf)(double, XLOPER12 *, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    XLOPER12 input = input_array(a + 1, 2, 0); 
+    static XLOPER12 input; input = input_array(a + 1, 2, 0); 
     if (baseline) { rm_mie_complex out = {0}; int32_t code = core(a[0], (rm_mie_complex){a[1], a[2]}, a[3], replay_work, 20400, &out, NULL); const double expected[] = {out.re, out.im}; check(code == 0 && matches(udf(a[0], &input, a[3]), expected, 2, code)); }
     return udf(a[0], &input, a[3]);
 }
@@ -54,7 +54,7 @@ typedef int32_t (*Check_XM)(double, rm_mie_complex, double *, rm_mie_error_detai
 static XLOPER12 *invoke_XM(FARPROC proc, const double *a, size_t n, Check_XM core, int baseline) {
     if (proc == NULL || n < 3) { return NULL; }
     XLOPER12 *(*udf)(double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    XLOPER12 input = input_array(a + 1, 2, 0); 
+    static XLOPER12 input; input = input_array(a + 1, 2, 0); 
     if (baseline) { double out = {0}; int32_t code = core(a[0], (rm_mie_complex){a[1], a[2]}, &out, NULL); const double expected[] = {out}; check(code == 0 && matches(udf(a[0], &input), expected, 1, code)); }
     return udf(a[0], &input);
 }
@@ -62,7 +62,7 @@ typedef int32_t (*Check_REL)(rm_mie_complex, double, rm_mie_complex *, rm_mie_er
 static XLOPER12 *invoke_REL(FARPROC proc, const double *a, size_t n, Check_REL core, int baseline) {
     if (proc == NULL || n < 3) { return NULL; }
     XLOPER12 *(*udf)(XLOPER12 *, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    XLOPER12 input = input_array(a, 2, 0); 
+    static XLOPER12 input; input = input_array(a, 2, 0); 
     if (baseline) { rm_mie_complex out = {0}; int32_t code = core((rm_mie_complex){a[0], a[1]}, a[2], &out, NULL); const double expected[] = {out.re, out.im}; check(code == 0 && matches(udf(&input, a[2]), expected, 2, code)); }
     return udf(&input, a[2]);
 }
@@ -94,7 +94,7 @@ typedef int32_t (*Check_MEAN)(const double *, size_t, const double *, size_t, rm
 static XLOPER12 *invoke_MEAN(FARPROC proc, const double *a, size_t n, Check_MEAN core, int baseline) {
     if (proc == NULL || n < 5) { return NULL; }
     XLOPER12 *(*udf)(XLOPER12 *, XLOPER12 *, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    size_t nx = (n - 3) / 2; if (nx > 1024 || a[2] != (double)nx) { return NULL; } XLOPER12 input = input_array(a, 2, 0); XLOPER12 xs = input_array(a + 3, nx, 2); XLOPER12 weights = input_array(a + 3 + nx, n - 3 - nx, 2 + nx); 
+    size_t nx = (n - 3) / 2; if (nx > 1024 || a[2] != (double)nx) { return NULL; } static XLOPER12 input; input = input_array(a, 2, 0); static XLOPER12 xs; xs = input_array(a + 3, nx, 2); static XLOPER12 weights; weights = input_array(a + 3 + nx, n - 3 - nx, 2 + nx); 
     if (baseline) { double out = {0}; int32_t code = core(a + 3, nx, a + 3 + nx, n - 3 - nx, (rm_mie_complex){a[0], a[1]}, replay_work, 20400, &out, NULL); const double expected[] = {out}; check(code == 0 && matches(udf(&xs, &weights, &input), expected, 1, code)); }
     return udf(&xs, &weights, &input);
 }
@@ -104,7 +104,7 @@ static XLOPER12 *invoke_COUNT(FARPROC proc, const double *a, size_t n) {
 }
 static XLOPER12 *invoke_COEFF(FARPROC proc, const double *a, size_t n) {
     if (proc == NULL || n != 3) { return NULL; }
-    XLOPER12 input = input_array(a + 1, 2, 0);
+    static XLOPER12 input; input = input_array(a + 1, 2, 0);
     XLOPER12 *(*udf)(double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); return udf(a[0], &input);
 }
 #define CALL_COUNT(func) invoke_COUNT(GetProcAddress(module, "xll_" #func), a, n)
@@ -204,8 +204,9 @@ static void scoped_coverage(HMODULE module) {
         if (strcmp(names[i], "relative_index") == 0) { a[0] = 1.5; a[1] = 0.01; a[2] = 1; }
         if (strncmp(names[i], "mean_", 5) == 0) { a[0] = 1.5; a[1] = 0.01; a[2] = 1; a[3] = 0.1; n = 5; }
         if (strncmp(names[i], "henyey_", 7) == 0) { a[1] = 0.3; }
-        const XLOPER12 *out = invoke(module, names[i], a, n, 1);
+        int before = failures; const XLOPER12 *out = invoke(module, names[i], a, n, 1);
         if (i < 4) { continue; } /* Counts and coefficients have separate tests. */
+        if (failures != before) { fprintf(stderr, "C bits differ: rm_mie_%s\n", names[i]); }
         if (out == NULL) { fprintf(stderr, "Missing C export UDF: rm_mie_%s\n", names[i]); ++failures; }
     }
 }
