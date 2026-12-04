@@ -59,7 +59,7 @@ try {
   assert.equal(count, end, 'END count');
   assert.equal(count, 16075, 'total fixture rows');
   assert.deepEqual(counts, { f64: 8230, f32: 7845 }, 'precision counts');
-  assert.equal(m.functionNames.length, 34, 'function count');
+  assert.equal(m.functionNames.length, 44, 'function count');
   for (const name of m.functionNames.slice(0, 23)) assert(seen.has(name), `no R line for ${name}`);
   if (differences.length) throw new Error(`${differences.length} fixture differences:\n${differences.slice(0, 20).join('\n')}`);
   let checks = 0;

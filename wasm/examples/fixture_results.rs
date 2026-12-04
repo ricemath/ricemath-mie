@@ -81,6 +81,16 @@ fn direct<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Error> {
             let f = match id { 29 => mie::efficiency::mean_q_ext, 30 => mie::efficiency::mean_q_sca, _ => mie::efficiency::mean_q_abs };
             scalar!(f(&xs, &weights, Complex::new(x, r), &mut work))
         }
+        34 => scalar!(mie::rayleigh::rayleigh_q_back(x, m)),
+        35 => scalar!(mie::rayleigh::rayleigh_q_ext_second_order(x, m)),
+        36 => scalar!(mie::phase::henyey_greenstein_phase(x, r)),
+        37 => scalar!(mie::phase::henyey_greenstein_sample(x, r)),
+        38 => scalar!(mie::phase::rayleigh_phase(x)),
+        39 => scalar!(mie::phase::rayleigh_phase_sample(x)),
+        40 => scalar!(mie::physical::radius_from_size_parameter(x, r, i)),
+        41 => scalar!(mie::physical::wavelength_from_size_parameter(x, r, i)),
+        42 => scalar!(mie::physical::efficiency_from_cross_section(x, r)),
+        43 => scalar!(mie::physical::mass_extinction_coefficient(x, r, i)),
         21 => vec![count(mie::coefficients::terms(x)?)],
         _ => vec![count(mie::coefficients::work_len(x)?)],
     })
@@ -92,7 +102,15 @@ fn names(id: u32) -> &'static [&'static str] {
         19 => &["m", "n_medium", "out"],
         20 => &["radius", "wavelength", "n_medium", "out"],
         21 | 22 => &["x", "out"],
-        16..=18 | 32..=33 => &["x", "m", "out"],
+        16..=18 | 32..=35 => &["x", "m", "out"],
+        36 => &["g", "mu", "out"],
+        37 => &["g", "u", "out"],
+        38 => &["mu", "out"],
+        39 => &["u", "out"],
+        40 => &["x", "wavelength", "n_medium", "out"],
+        41 => &["x", "radius", "n_medium", "out"],
+        42 => &["c", "radius", "out"],
+        43 => &["q_ext", "radius", "density", "out"],
         29..=31 => &["xs", "weights", "m", "work", "out"],
         0 | 1 | 5..=10 => &["x", "m", "mu", "work", "work_len", "out"],
         _ => &["x", "m", "work", "work_len", "out"],
@@ -186,13 +204,14 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
     let precision = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
     let suffix = if precision == "f64" { "" } else { "_f32" };
     let mut count_rows = 0;
-    for family in ["edge_amplitudes", "lidar_ratio", "size_distribution", "anomalous_diffraction", "internal_coefficients"] {
+    for family in ["edge_amplitudes", "lidar_ratio", "size_distribution", "anomalous_diffraction", "internal_coefficients", "rayleigh_more", "physical_more", "phase_sampling"] {
         let file = format!("{family}{suffix}.tsv");
         let text = std::fs::read_to_string(format!("tests/data/{file}"))?;
         for (line, row) in text.lines().enumerate().filter(|(_, r)| !r.starts_with('#') && !r.is_empty()) {
             let c: Vec<_> = row.split('\t').collect();
             let get = |i| c.get(i).copied().ok_or("missing fixture field");
             let name = get(0)?;
+            if name == "function" { continue; }
             let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes()).ok_or("unknown function")?)?;
             let list = |v: &str| -> Result<Vec<f64>, Box<dyn core::error::Error>> {
                 if v.is_empty() || v == "-" { return Ok(Vec::new()); }
@@ -203,6 +222,11 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
                 let (xs, weights) = (list(get(1)?)?, list(get(2)?)?);
                 if id == 28 { vec![*xs.first().ok_or("missing node")?, get(3)?.parse()?, get(4)?.parse()?] }
                 else { [vec![get(3)?.parse()?, get(4)?.parse()?, count(xs.len())], xs, weights].concat() }
+            } else if family == "phase_sampling" {
+                let skip = usize::from(name.starts_with("rayleigh_"));
+                (1 + skip..=2).map(|k| Ok(get(k)?.parse()?)).collect::<Result<Vec<f64>, Box<dyn core::error::Error>>>()?
+            } else if matches!(family, "rayleigh_more" | "physical_more") {
+                (1..=3).map(get).collect::<Result<Vec<_>, _>>()?.into_iter().filter(|v| *v != "-").map(str::parse::<f64>).collect::<Result<Vec<_>, _>>()?
             } else { vec![get(1)?.parse()?, get(2)?.parse()?, get(3)?.parse()?] };
             let mut got = Vec::new();
             let (code, detail) = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
