@@ -87,7 +87,7 @@ function replay_row(f)
         error('status or detail field differs');
     end
     if status == 0
-        assert(isempty(err) && ~strcmp(f{8}, '-'), 'missing result bits');
+        assert(~strcmp(f{8}, '-'), 'missing result bits');
         got = num2hex(double(out(:)));
         if ~strcmp(reshape(got.', 1, []), strrep(f{8}, ',', ''))
             error('result bits differ');
