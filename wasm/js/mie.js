@@ -199,19 +199,16 @@ export async function load(source) {
     }
     /** @param {number[]} xs @param {number[]} weights @param {ComplexInput} m */
     functions.meanQExt = (xs, weights, m) => {
-      if (xs.length !== weights.length) throw new MieError(STATUS.INVALID_INPUT, "invalid_input", "weights", "must have the same length as xs");
       const z = typeof m === "number" ? { re: m, im: 0 } : m;
       return call("mean_q_ext", [z.re, z.im, xs.length, ...xs, ...weights])[0];
     };
     /** @param {number[]} xs @param {number[]} weights @param {ComplexInput} m */
     functions.meanQSca = (xs, weights, m) => {
-      if (xs.length !== weights.length) throw new MieError(STATUS.INVALID_INPUT, "invalid_input", "weights", "must have the same length as xs");
       const z = typeof m === "number" ? { re: m, im: 0 } : m;
       return call("mean_q_sca", [z.re, z.im, xs.length, ...xs, ...weights])[0];
     };
     /** @param {number[]} xs @param {number[]} weights @param {ComplexInput} m */
     functions.meanQAbs = (xs, weights, m) => {
-      if (xs.length !== weights.length) throw new MieError(STATUS.INVALID_INPUT, "invalid_input", "weights", "must have the same length as xs");
       const z = typeof m === "number" ? { re: m, im: 0 } : m;
       return call("mean_q_abs", [z.re, z.im, xs.length, ...xs, ...weights])[0];
     };

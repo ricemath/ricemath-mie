@@ -94,7 +94,7 @@ await test("every bound f64 R line preserves bits or mapped Excel errors", async
       );
     replayed++;
   }
-  assert.ok(replayed > 0);
+  assert.equal(replayed, 6042);
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; unbound ${JSON.stringify([...unbound])}`,
   );
@@ -109,4 +109,12 @@ await test("fixture reader covers all eighteen tables and absent hex fields", ()
   assert.deepEqual(numbers("-"), []);
   assert.throws((): number[] => numbers("garbage"));
   assert.throws((): ResultRow[] => parseResults("END 1"));
+});
+await test("range validation and undefined ratios map to Excel errors", (): void => {
+  assert.throws((): number => functions.mean_q_ext([], [[1]], [[1.5, 0]]), /#NUM!.*xs/);
+  assert.throws((): number => functions.mean_q_sca([[1]], [[0]], [[1.5, 0]]), /#NUM!/);
+  assert.throws((): number => functions.mean_q_abs([[1]], [], [[1.5, 0]]), /#NUM!.*weights/);
+  assert.throws((): number[][] => functions.amplitude_s1(2, [[1.5, 0]], 2), /#NUM!.*mu/);
+  assert.throws((): number => functions.lidar_ratio(2, [[1, 0]]), /#NUM!/);
+  assert.throws((): number => functions.single_scattering_albedo(2, [[1, 0]]), /#NUM!/);
 });
