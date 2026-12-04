@@ -960,6 +960,26 @@ mod tests {
         copy_text(&long, &mut bytes);
         check_text(&bytes, &"é".repeat(63));
     }
+    #[test]
+    fn copy_text_exact_capacity_and_utf8_boundaries() {
+        let mut empty = [];
+        copy_text("é", &mut empty);
+        let mut singleton = [1];
+        copy_text("é", &mut singleton);
+        assert_eq!(singleton, [0]);
+        for (text, expected) in [
+            ("", [0, 0, 0, 0]),
+            ("abc", [97, 98, 99, 0]),
+            ("abcd", [97, 98, 99, 0]),
+            ("éé", [0xc3, 0xa9, 0, 0]),
+            ("aéz", [97, 0xc3, 0xa9, 0]),
+            ("a€", [97, 0, 0, 0]),
+        ] {
+            let mut dst = [1; 4];
+            copy_text(text, &mut dst);
+            assert_eq!(dst.map(|byte| byte.to_ne_bytes()[0]), expected);
+        }
+    }
     #[cfg(feature = "std")]
     #[test]
     fn panic_detail() {
