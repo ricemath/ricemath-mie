@@ -93,13 +93,15 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
-/* GCC includes replay.c. Clang only declares it: an include suppression would be a lint exception. */
+/* GCC includes the test helpers. Clang only declares them to avoid include lint exceptions. */
 #ifdef __clang__
 static int replay(HMODULE module, const char *path);
 static void scoped_coverage(HMODULE module);
 static void range_edges(HMODULE module);
+static int docs_check(HMODULE module);
 #else
 #include "replay.c"
+#include "docs.c"
 #endif
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
@@ -115,5 +117,6 @@ int main(int argc, char **argv) {
     test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
     scoped_coverage(module); range_edges(module);
     failures += replay(module, argv[2]);
+    failures += docs_check(module);
     check(FreeLibrary(module) != 0); printf("XLL harness: %d failures\n", failures); return failures != 0;
 }

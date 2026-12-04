@@ -147,6 +147,7 @@ The Perl distribution `Math::RiceMath::Mie` in `perl/` binds the C library with 
 
 - MATLAB/Octave functions in `matlab/` bind the C library; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 ## Licence
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
