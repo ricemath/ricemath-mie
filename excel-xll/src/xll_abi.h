@@ -26,8 +26,10 @@ _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 tag offset");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
-       xlSpecial = 0x4000, xlFree = xlSpecial, xlGetName = xlSpecial | 9,
+       xltypeMask = 0x0fff, xlSpecial = 0x4000, xlFree = xlSpecial, xlGetName = xlSpecial | 9,
        xlCoerce = xlSpecial | 2, xlfRegister = 149 };
+#define ARGS_COUNT "x"
+#define ARGS_COEFF "x,m"
 #define TYPE_COUNT "QB$"
 #define TYPE_COEFF "QBQ$"
 #endif
