@@ -70,7 +70,7 @@ def parse() -> tuple[list[Function], list[tuple[str, str]]]:
     decls = {name: (doc, params) for doc, name, params in DECL.findall(text)}
     bound, skipped = [], []
     for name, (doc, params) in decls.items():
-        if name.endswith("_f32"):
+        if name.endswith("_f32") or name == "error_kind":
             continue
         if name + "_f32" not in decls:
             skipped.append((name, "no _f32 twin"))
