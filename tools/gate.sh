@@ -107,7 +107,7 @@ step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then
   echo "SKIPPED: no JavaScript files"
-elif have node; then
+else
   for f in $JS_FILES; do
     node --check "$f"
   done
