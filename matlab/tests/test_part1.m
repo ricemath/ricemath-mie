@@ -151,7 +151,7 @@ end
 %!   message = err.message;
 %! end
 %! assert(~isempty(strfind(message, 'argument radius:')));
-%! assert(~isempty(strfind(message, 'positive')));
+%! assert(~isempty(strfind(message, 'must be finite and greater than 0')));
 
 %!test
 %! % Given an N-dimensional single array, broadcast preserves its shape and precision.
@@ -169,3 +169,40 @@ end
 %! [status, output] = system(sprintf('python3 -I "%s" --check', gen));
 %! assert(status, 0);
 %! assert(output, '');
+
+
+%!test
+%! % Given changed or stale generated files, the generator rejects each with a diff.
+%! gen = fullfile(repo_root(), 'tools', 'matlab', 'gen_mex.py');
+%! code = {
+%!   'import contextlib, importlib.util, io, sys, tempfile'
+%!   'from pathlib import Path'
+%!   'spec = importlib.util.spec_from_file_location("gen_mex", sys.argv[1])'
+%!   'm = importlib.util.module_from_spec(spec)'
+%!   'spec.loader.exec_module(m)'
+%!   'with tempfile.TemporaryDirectory() as tmp:'
+%!   '    m.ROOT = Path(tmp)'
+%!   '    m.OUT = m.ROOT / "matlab/generated"'
+%!   '    files, _, _ = m.build()'
+%!   '    for p, text in files.items():'
+%!   '        p.parent.mkdir(parents=True, exist_ok=True)'
+%!   '        p.write_text(text, encoding="utf-8")'
+%!   '    assert m.check(files) == 0'
+%!   '    p = next(p for p in files if p.suffix == ".m")'
+%!   '    p.write_text(files[p] + "% simulated hand edit\n", encoding="utf-8")'
+%!   '    out = io.StringIO()'
+%!   '    with contextlib.redirect_stdout(out):'
+%!   '        assert m.check(files) == 1'
+%!   '    assert "--- a/" in out.getvalue()'
+%!   '    assert "-% simulated hand edit" in out.getvalue()'
+%!   '    p.write_text(files[p], encoding="utf-8")'
+%!   '    (m.OUT / "stale.m").write_text("% stale wrapper\n", encoding="utf-8")'
+%!   '    out = io.StringIO()'
+%!   '    with contextlib.redirect_stdout(out):'
+%!   '        assert m.check(files) == 1'
+%!   '    assert "+++ /dev/null" in out.getvalue()'
+%!   '    assert "-% stale wrapper" in out.getvalue()'
+%! };
+%! cmd = sprintf('python3 -I - "%s" <<''PY''\n%s\nPY', gen, strjoin(code, "\n"));
+%! [status, output] = system(cmd);
+%! assert(status, 0, output);
