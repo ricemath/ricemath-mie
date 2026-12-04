@@ -56,7 +56,7 @@ export const associations = {
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_mie_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Wasm fetch failed: ${response.status}`);
+  if (!response.ok) throw new Error(`Wasm fetch failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

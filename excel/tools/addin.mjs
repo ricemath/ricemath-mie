@@ -28,7 +28,7 @@ function metadata() {
     for (const match of source.matchAll(
       /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\): (number(?:\[\]\[\])?)/g,
     )) {
-      const [, block, name, args, result] = match;
+      const [, block, , args, result] = match;
       const doc = block
         .split("\n")
         .map((s) => s.replace(/^\s*\* ?/, "").trim())
@@ -84,11 +84,9 @@ function xml(text) {
   const stack = [],
     nodes = [];
   let roots = 0;
-  const tokens =
-    text
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<\?xml[^?]*\?>/, "")
-      .match(/<[^>]*>|[^<]+/g) ?? [];
+  const clean = text.replace(/<!--[\s\S]*?-->/g, "").replace(/<\?xml[^?]*\?>/, "");
+  const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== clean) fail("Malformed XML markup");
   for (const token of tokens) {
     if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(token))
       fail("Malformed XML entity");
@@ -103,9 +101,9 @@ function xml(text) {
     }
     const open = /^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*\/?>$/.exec(token);
     if (!open) fail("Malformed XML tag");
-    const attrs = Object.fromEntries(
-      [...open[2].matchAll(/([\w:.-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1], m[3]]),
-    );
+    const pairs = [...open[2].matchAll(/([\w:.-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1], m[3]]);
+    const attrs = Object.fromEntries(pairs);
+    if (pairs.length !== Object.keys(attrs).length) fail("Duplicate XML attribute");
     if (!stack.length && ++roots !== 1) fail("Multiple XML roots");
     nodes.push({ name: open[1], attrs });
     if (!token.endsWith("/>")) stack.push(open[1]);
@@ -129,11 +127,12 @@ function manifest() {
   const ref = nodes.find((n) => n.name === "Namespace")?.attrs.resid;
   const namespace = nodes.find((n) => n.attrs.id === ref)?.attrs.DefaultValue;
   if (namespace !== "MIE") fail("Manifest namespace must be MIE");
-  for (const { attrs } of nodes) {
-    for (const value of Object.values(attrs).filter((v) =>
-      v.startsWith("https://localhost:3000/"),
-    )) {
-      const path = new URL(value).pathname.slice(1);
+  for (const { name, attrs } of nodes) {
+    if ((name === "bt:Url" || name === "SourceLocation") && attrs.DefaultValue) {
+      const url = new URL(attrs.DefaultValue);
+      if (url.origin !== "https://localhost:3000" || url.search || url.hash)
+        fail("Invalid resource URL");
+      const path = url.pathname.slice(1);
       const source =
         path.endsWith(".js") && path.startsWith("excel/src/") ? path.replace(/\.js$/, ".ts") : path;
       if (!(assets.includes(path) || source !== path) || !existsSync(resolve(root, source)))
