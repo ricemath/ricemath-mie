@@ -92,7 +92,8 @@ fn names(id: u32) -> &'static [&'static str] {
         19 => &["m", "n_medium", "out"],
         20 => &["radius", "wavelength", "n_medium", "out"],
         21 | 22 => &["x", "out"],
-        16..=18 => &["x", "m", "out"],
+        16..=18 | 32..=33 => &["x", "m", "out"],
+        29..=31 => &["xs", "weights", "m", "work", "out"],
         0 | 1 | 5..=10 => &["x", "m", "mu", "work", "work_len", "out"],
         _ => &["x", "m", "work", "work_len", "out"],
     }
@@ -204,13 +205,13 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
                 else { [vec![get(3)?.parse()?, get(4)?.parse()?, count(xs.len())], xs, weights].concat() }
             } else { vec![get(1)?.parse()?, get(2)?.parse()?, get(3)?.parse()?] };
             let mut got = Vec::new();
-            let code = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
-                (Ok(()), Ok(want)) => { equal(hex(&got).as_str(), hex(&want).as_str(), "extended core bits")?; 0 }
-                (Err(Fault::Core(d)), Err(e)) => { equal(d.code & 255, fault_of(&e, &[]).detail().code & 255, "extended core error")?; d.code }
+            let (code, detail) = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
+                (Ok(()), Ok(want)) => { equal(hex(&got).as_str(), hex(&want).as_str(), "extended core bits")?; (0, "-".to_owned()) }
+                (Err(Fault::Core(d)), Err(e)) => { equal(*d, fault_of(&e, names(id)).detail(), "extended core error")?; (d.code, field(&d)) }
                 (a,b) => return Err(format!("{file}:{line}: {a:?} / {b:?}").into()),
             };
             let result = if code == 0 { hex(&got) } else { "-".to_owned() };
-            writeln!(out, "R\t{precision}\t{}\t{file}:{}\t{}\t-\t{code}\t{result}\t-", get(0)?, line+1, hex(&args))?;
+            writeln!(out, "R\t{precision}\t{}\t{file}:{}\t{}\t-\t{code}\t{result}\t{detail}", get(0)?, line+1, hex(&args))?;
             count_rows += 1;
         }
     }
