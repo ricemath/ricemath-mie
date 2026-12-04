@@ -104,8 +104,8 @@ await test("fixture reader covers all eighteen tables and absent hex fields", ()
   assert.equal(tables.size, 18);
   assert.equal(tables.get("values.tsv")?.length, 8231);
   assert.equal(tables.get("values_f32.tsv")?.length, 7846);
-  assert.equal(tables.get("anomalous_diffraction.tsv")?.length, 159);
-  assert.equal(tables.get("anomalous_diffraction_f32.tsv")?.length, 159);
+  assert.equal(tables.get("anomalous_diffraction.tsv")?.length, 160);
+  assert.equal(tables.get("anomalous_diffraction_f32.tsv")?.length, 160);
   assert.deepEqual(numbers("-"), []);
   assert.throws((): number[] => numbers("garbage"));
   assert.throws((): ResultRow[] => parseResults("END 1"));

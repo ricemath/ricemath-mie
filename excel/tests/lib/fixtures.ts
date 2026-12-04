@@ -60,7 +60,7 @@ export function fixtures(): Map<string, string[][]> {
         readFileSync(new URL(file, root), "utf8")
           .trimEnd()
           .split("\n")
-          .filter((line): boolean => !line.startsWith("#"))
+          .filter((line): boolean => line.length > 0 && !line.startsWith("#"))
           .map((line): string[] => line.split("\t")),
       );
     }
