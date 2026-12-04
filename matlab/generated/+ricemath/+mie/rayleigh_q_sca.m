@@ -2,7 +2,7 @@ function out = rayleigh_q_sca(x, m)
     % RAYLEIGH_Q_SCA Rayleigh scattering efficiency.
     %   out = ricemath.mie.rayleigh_q_sca(x, m)
     %
-    %   Inputs (real double or single arrays; scalars broadcast, the shape is kept):
+    %   Inputs: double or single arrays; scalars broadcast, the shape is kept.
     %     x  dimensionless size parameter, 2*pi*radius*n_medium/wavelength
     %     m  complex refractive index of the particle relative to the medium, dimensionless (complex)
     %   Output: out  real, double, or single when an input is single.

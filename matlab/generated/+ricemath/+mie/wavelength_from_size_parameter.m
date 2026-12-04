@@ -2,7 +2,7 @@ function out = wavelength_from_size_parameter(x, radius, n_medium)
     % WAVELENGTH_FROM_SIZE_PARAMETER Wavelength from size parameter, radius and medium index.
     %   out = ricemath.mie.wavelength_from_size_parameter(x, radius, n_medium)
     %
-    %   Inputs (real double or single arrays; scalars broadcast, the shape is kept):
+    %   Inputs: double or single arrays; scalars broadcast, the shape is kept.
     %     x  dimensionless size parameter, 2*pi*radius*n_medium/wavelength
     %     radius  particle radius, in the unit of wavelength
     %     n_medium  refractive index of the medium, dimensionless
