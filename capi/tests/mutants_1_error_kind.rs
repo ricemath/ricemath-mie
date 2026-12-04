@@ -88,7 +88,8 @@ fn exported_status_codes_match_core_results_and_preserve_outputs()
         .err()
         .ok_or("overflow must be rejected by the core")?;
     // SAFETY: out and detail are valid, aligned, disjoint writable objects.
-    let code = unsafe { capi::rm_mie_size_parameter(f64::MAX, 1.0, 1.0, &raw mut out, &raw mut detail) };
+    let code =
+        unsafe { capi::rm_mie_size_parameter(f64::MAX, 1.0, 1.0, &raw mut out, &raw mut detail) };
     assert_eq!(code, 2);
     check_kind(code, 2, c"no_value");
     let ricemath_mie::Error::NoValue { reason } = core_error else {
