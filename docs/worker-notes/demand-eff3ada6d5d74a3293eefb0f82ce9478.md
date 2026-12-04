@@ -8,3 +8,4 @@ Formatting passes; mutation baseline passes. Mutation sweep is still running; no
 Mutation rerun finished: 53 tested in 72 seconds, 45 caught, 7 unviable, 1 known copy_text timeout, 0 missed. The timeout mutation can loop without a bound; production code remains unchanged. Starting the full gate.
 Full-gate formatting and workspace Clippy now pass, including the previously failing integration test; the gate has reached workspace tests.
 Workspace tests, no_std builds, C smoke checks, WebAssembly replay, and Python binding checks pass. The full gate is continuing through language binding checks.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing project configuration.
