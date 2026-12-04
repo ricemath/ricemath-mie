@@ -123,7 +123,6 @@ end
 %! bound = ricemath_mie_mex('functions');
 %! assert(sort(bound(:)), sort(names(:)));
 
-
 %!test
 %! % Given command-only exports, extra inputs and extra outputs have observable errors.
 %! for cmd = {'version', 'functions'}
@@ -163,3 +162,11 @@ end
 %! for k = 1:numel(mu)
 %!   assert(num2hex(out(k)), num2hex(ricemath.mie.henyey_greenstein_phase(0.5, mu(k))));
 %! end
+
+
+%!test
+%! % Given the header and generated wrappers, --check confirms exact agreement.
+%! gen = fullfile(repo_root(), 'tools', 'matlab', 'gen_mex.py');
+%! [status, output] = system(sprintf('python3 -I "%s" --check', gen));
+%! assert(status, 0);
+%! assert(output, '');
