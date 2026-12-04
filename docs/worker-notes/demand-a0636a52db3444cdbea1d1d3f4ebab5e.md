@@ -4,3 +4,4 @@ Extend missing wasm exports only as authorized, preserving existing behavior.
 Run focused Node checks and the project gate; record outcomes and timings here.
 Existing Excel tests reached initialization but failed because the wasm artifact is absent; prettier and strict eslint pass. Build the artifact, then add native replay coverage for the internal coefficient export.
 The host has no wasm32 target, so real wasm Node execution cannot run here. Added edge-case dispatch tests and native f64/f32 bit checks for internal coefficients without changing the shared fixture stream.
+The first native check exposed a compile-time Copy bound in the comparison helper; switched comparisons to string slices. Strict TypeScript and eslint checks are running; rerun the gate after native replay succeeds.
