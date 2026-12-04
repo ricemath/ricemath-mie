@@ -14,15 +14,12 @@ typedef int32_t (*rmx_fn)(const double *in, double *out, const mxArray *const *v
                           mxArray **buffers, rm_mie_error_detail *detail);
 typedef struct rmx_entry {
     const char *name;
-    const char *kinds; /* one letter per argument: r real, c complex */
+    const char *kinds; /* one letter per argument: r real, c complex, v real vector */
     int out_complex;
     int pair;
     rmx_fn f64;
     rmx_fn f32;
 } rmx_entry;
-
-
-
 
 static void fail_text(const char *kind, const char *text)
 {
@@ -214,7 +211,7 @@ static void run_call(const rmx_entry *e, const mxArray *const *args, mxArray **r
     if (e->pair) { mxDestroyArray(out); } else { *result = out; }
 }
 
-static void command_call(int nrhs, const mxArray *prhs[], mxArray **result)
+static void command_call(int nrhs, const mxArray *prhs[], mxArray **result, int nlhs)
 {
     char name[96];
     if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0) {
@@ -224,6 +221,10 @@ static void command_call(int nrhs, const mxArray *prhs[], mxArray **result)
     const rmx_entry *e = find_entry(name);
     if (e == NULL) {
         fail_text("invalid_input", "unknown function name");
+        return;
+    }
+    if (nlhs > 1 && !e->pair) {
+        fail_text("invalid_input", "this function returns one output");
         return;
     }
     if ((size_t)(nrhs - 2) != strlen(e->kinds)) {
@@ -260,7 +261,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = command_functions();
     } else if (strcmp(cmd, "call") == 0) {
         mxArray *outputs[2] = {NULL, NULL};
-        command_call(nrhs, prhs, outputs);
+        command_call(nrhs, prhs, outputs, nlhs);
         plhs[0] = outputs[0];
         if (nlhs == 2) { plhs[1] = outputs[1]; }
         else if (outputs[1] != NULL) { mxDestroyArray(outputs[1]); }
