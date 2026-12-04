@@ -236,10 +236,11 @@ static void command_call(int nrhs, const mxArray *prhs[], mxArray **result, int 
 
 static mxArray *command_functions(void)
 {
-    mxArray *cells = mxCreateCellMatrix(1, (mwSize)RMX_COUNT);
+    mxArray *cells = mxCreateCellMatrix(1, (mwSize)(RMX_COUNT + 1U));
     for (size_t i = 0; i < RMX_COUNT; i++) {
         mxSetCell(cells, (mwIndex)i, mxCreateString(rmx_table[i].name));
     }
+    mxSetCell(cells, (mwIndex)RMX_COUNT, mxCreateString("version"));
     return cells;
 }
 
@@ -253,6 +254,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (nlhs > 2) {
         fail_text("invalid_input", "at most two output arguments");
         return;
+    }
+    if (strcmp(cmd, "version") == 0 || strcmp(cmd, "functions") == 0) {
+        if (nrhs != 1 || nlhs > 1) {
+            fail_text("invalid_input", "this command takes no inputs and returns one output");
+            return;
+        }
     }
     plhs[0] = NULL;
     if (strcmp(cmd, "version") == 0) {
