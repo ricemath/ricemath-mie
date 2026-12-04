@@ -170,14 +170,14 @@ fn run() -> Check {
         let mut got = Vec::new();
         call::<f64>(23, &args, &mut got).map_err(|e| format!("{e:?}"))?;
         equal(
-            hex(&got),
-            hex(&direct::<f64>(23, &args)?),
+            hex(&got).as_str(),
+            hex(&direct::<f64>(23, &args)?).as_str(),
             "internal f64 bits",
         )?;
         call::<f32>(23, &args, &mut got).map_err(|e| format!("{e:?}"))?;
         equal(
-            hex(&got),
-            hex(&direct::<f32>(23, &args)?),
+            hex(&got).as_str(),
+            hex(&direct::<f32>(23, &args)?).as_str(),
             "internal f32 bits",
         )?;
     }
