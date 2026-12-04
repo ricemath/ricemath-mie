@@ -109,6 +109,24 @@ static int same_dims(const mxArray *a, const mxArray *b)
     return memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)nd * sizeof(mwSize)) == 0;
 }
 
+static int check_type(const mxArray *a, char kind)
+{
+    if (!mxIsNumeric(a) || mxIsSparse(a) || !(mxIsDouble(a) || mxIsSingle(a))) {
+        fail_text("invalid_input", "arguments must be double or single arrays");
+        return 1;
+    }
+    if (kind != 'c' && mxIsComplex(a)) {
+        fail_text("invalid_input", "a real argument must not be complex");
+        return 1;
+    }
+    if (kind == 'v' && (mxGetNumberOfDimensions(a) > 2 ||
+        (mxGetNumberOfElements(a) != 0 && mxGetM(a) != 1 && mxGetN(a) != 1))) {
+        fail_text("invalid_input", "slice arguments must be vectors");
+        return 1;
+    }
+    return 0;
+}
+
 /* Checks the arguments; sets the shape source and the single flag. Returns 0 when valid. */
 static int check_args(const rmx_entry *e, const mxArray *const *args, const mxArray **shape,
                       int *single)
@@ -118,23 +136,9 @@ static int check_args(const rmx_entry *e, const mxArray *const *args, const mxAr
     *single = 0;
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         const mxArray *a = args[i];
-        if (!mxIsNumeric(a) || mxIsSparse(a) || !(mxIsDouble(a) || mxIsSingle(a))) {
-            fail_text("invalid_input", "arguments must be real double or single arrays");
-            return 1;
-        }
-        if (e->kinds[i] != 'c' && mxIsComplex(a)) {
-            fail_text("invalid_input", "a real argument must not be complex");
-            return 1;
-        }
+        if (check_type(a, e->kinds[i]) != 0) { return 1; }
         *single = *single || mxIsSingle(a);
-        if (e->kinds[i] == 'v') {
-            if (mxGetNumberOfDimensions(a) > 2 ||
-                (mxGetNumberOfElements(a) != 0 && mxGetM(a) != 1 && mxGetN(a) != 1)) {
-                fail_text("invalid_input", "slice arguments must be vectors");
-                return 1;
-            }
-            continue;
-        }
+        if (e->kinds[i] == 'v') { continue; }
         if ((slices || e->pair) && mxGetNumberOfElements(a) != 1) {
             fail_text("invalid_input", "this function requires scalar arguments");
             return 1;

@@ -51,9 +51,8 @@ def arguments(params: str) -> tuple[str, str, str | None]:
         kind = ARG.match(raw)
         if raw.startswith("const "):
             kinds += "v:" + kind.group(3) + ","
-        elif "_len" in raw or (kind and kind.group(2) == "*" and kind.group(3) in {"a", "b", "work"}):
-            continue
-        elif raw == "rm_mie_error_detail *detail":
+        elif ("_len" in raw or raw == "rm_mie_error_detail *detail"
+              or (kind and kind.group(2) == "*" and kind.group(3) in {"a", "b", "work"})):
             continue
         elif kind and kind.group(2) == "*" and kind.group(3) == "out":
             out = kind.group(1)
@@ -176,7 +175,7 @@ def wrapper(fn: Function) -> str:
     lines = [
         f"function {output} = {fn['name']}({sig})",
         f"    % {fn['name'].upper()} {doc}",
-        f"    %   out = {path}({sig})",
+        f"    %   {output} = {path}({sig})",
         "    %",
         ("    %   Inputs: scalar x and m; outputs a and b are complex column vectors."
          if fn["mode"] == "pair" else
@@ -187,7 +186,8 @@ def wrapper(fn: Function) -> str:
     for kind, arg in fn["args"]:
         unit = UNITS.get(arg, "dimensionless")
         lines.append(f"    %     {arg}  {unit}" + (" (complex)" if kind == "c" else ""))
-    result = "complex" if fn["out"] == "rm_mie_complex" else "real"
+    result = "complex columns a and b" if fn["mode"] == "pair" else (
+        "complex" if fn["out"] == "rm_mie_complex" else "real")
     lines += [
         f"    %   Output: out  {result}, double, or single when an input is single.",
         "    %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names",
