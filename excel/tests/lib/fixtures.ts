@@ -53,7 +53,7 @@ export function results(text: string): ResultRow[] {
 export function fixtures(): Map<string, string[][]> {
   const tables = new Map<string, string[][]>();
   for (const dir of ["fixtures", "data"]) {
-    const root = new URL(`../../../../tests/${dir}/`, import.meta.url);
+    const root = new URL(`../../../tests/${dir}/`, import.meta.url);
     for (const file of readdirSync(root).filter((name): boolean => name.endsWith(".tsv"))) {
       tables.set(
         file,

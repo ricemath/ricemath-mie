@@ -95,7 +95,9 @@ await test("every bound f64 R line preserves bits or mapped Excel errors", async
     replayed++;
   }
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} bound f64 rows; unbound ${JSON.stringify([...unbound])}`);
+  console.log(
+    `Excel replay: ${String(replayed)} bound f64 rows; unbound ${JSON.stringify([...unbound])}`,
+  );
 });
 await test("fixture reader covers all eighteen tables and absent hex fields", (): void => {
   const tables = fixtures();
