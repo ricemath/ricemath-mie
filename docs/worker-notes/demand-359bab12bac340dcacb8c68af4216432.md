@@ -9,3 +9,4 @@
 - 2026-12-04T17:58:36Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T17:59:38Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T18:02:13Z launcher: no commit for 60 s; 488 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .zenodo.json, docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md, tools/gate.sh.
+- 2026-12-04T18:04:14Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .zenodo.json, docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md, tools/gate.sh.
