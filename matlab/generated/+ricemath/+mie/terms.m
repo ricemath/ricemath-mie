@@ -1,4 +1,4 @@
-function out = terms(x)
+function varargout = terms(x)
     % TERMS Number of terms of the series for size parameter x.
     %   out = ricemath.mie.terms(x)
     %
@@ -8,5 +8,5 @@ function out = terms(x)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('terms', x);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('terms', x);
 end

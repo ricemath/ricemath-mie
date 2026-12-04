@@ -1,4 +1,4 @@
-function [a, b] = internal_coefficients(x, m)
+function varargout = internal_coefficients(x, m)
     % INTERNAL_COEFFICIENTS Internal field coefficients c_n, d_n; out gets n_max.
     %   [a, b] = ricemath.mie.internal_coefficients(x, m)
     %
@@ -9,5 +9,5 @@ function [a, b] = internal_coefficients(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    [a, b] = ricemath_mie_call('internal_coefficients', x, m);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('internal_coefficients', x, m);
 end

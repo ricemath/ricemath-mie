@@ -1,4 +1,4 @@
-function out = linear_polarization(x, m, mu)
+function varargout = linear_polarization(x, m, mu)
     % LINEAR_POLARIZATION Degree of linear polarization, positive perpendicular to the scattering plane.
     %   out = ricemath.mie.linear_polarization(x, m, mu)
     %
@@ -10,5 +10,5 @@ function out = linear_polarization(x, m, mu)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('linear_polarization', x, m, mu);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('linear_polarization', x, m, mu);
 end
