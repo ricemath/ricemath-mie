@@ -10,3 +10,4 @@ Full-gate formatting and workspace Clippy now pass, including the previously fai
 Workspace tests, no_std builds, C smoke checks, WebAssembly replay, and Python binding checks pass. The full gate is continuing through language binding checks.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing project configuration.
 The gate rerun uses writable caches; monitoring its final checks. Production source and dependencies remain unchanged.
+Go staticcheck and golangci-lint pass with writable caches; waiting for the remaining binding tests and final gate status.
