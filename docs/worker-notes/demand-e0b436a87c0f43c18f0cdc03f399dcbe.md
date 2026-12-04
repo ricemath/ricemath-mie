@@ -14,3 +14,4 @@ Final scope check is clean: only gateway, part-1 tests, generator, MATLAB lint-r
 Gate rerun with a writable cache has repeated Rust, no_std, C, and wasm checks successfully. Awaiting Go staticcheck and the MATLAB C-lint/build steps.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Remaining gate steps continue; all task-focused tests remain green.
 Go race tests and benchmarks passed. Gate is performing the existing cross-platform Go builds before Perl/MATLAB/Excel.
+Waiting for existing Go cross builds with the new writable cache; no additional edits. Patch and generated-file consistency checks are clean.
