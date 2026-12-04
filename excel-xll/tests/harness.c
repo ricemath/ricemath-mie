@@ -24,8 +24,6 @@ static int equal_text(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
-#define ARGS_COUNT "x"
-#define ARGS_COEFF "x,m"
 static void registration(XLOPER12 **args) {
     static const struct { const char *proc; const char *types; const char *name; const char *arguments; const char *help; } rows[] = {
 #define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},

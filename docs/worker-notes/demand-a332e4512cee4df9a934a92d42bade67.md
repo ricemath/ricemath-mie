@@ -3,3 +3,4 @@ Fix only authorized XLL files and gate integration where needed.
 Run the harness and full project gate; record validation limits and timing.
 Existing XLL found; added provenance and regression checks for argument names, ownership flags, and safe output traversal. Focused gate next.
 Focused Windows build passes; clang-tidy running. New harness checks are expected to expose count argument metadata and cell ownership flag handling.
+Wine cannot create its socket directory under read-only /run/user/1001/wine; runtime override also fails. Fixed count registration metadata and masked Excel ownership bits; retry lint and full gate next.

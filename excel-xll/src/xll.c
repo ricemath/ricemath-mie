@@ -35,9 +35,9 @@ static XLOPER12 *coefficient_result(double x, XLOPER12 *input, Coefficients core
     XLOPER12 *args[] = {input, &type};
     if (excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_MIE_INVALID_INPUT); }
     int32_t code = RM_MIE_INVALID_INPUT; size_t n = 0;
-    if ((multi.xltype & xltypeMulti) != 0 && multi.val.array.rows == 1 && multi.val.array.columns == 2 && multi.val.array.lparray != NULL) {
+    if ((multi.xltype & xltypeMask) == xltypeMulti && multi.val.array.rows == 1 && multi.val.array.columns == 2 && multi.val.array.lparray != NULL) {
         const XLOPER12 *v = multi.val.array.lparray;
-        if (v[0].xltype == xltypeNum && v[1].xltype == xltypeNum) {
+        if ((v[0].xltype & xltypeMask) == xltypeNum && (v[1].xltype & xltypeMask) == xltypeNum) {
             code = core(x, (rm_mie_complex){v[0].val.num, v[1].val.num}, first, CAPACITY, second, CAPACITY, &n, NULL);
         }
     }
@@ -65,9 +65,9 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *source) {
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)source[i]; }
     out->xltype = xltypeStr; out->val.str = buffer;
 }
-static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
+static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *arguments, const char *help) {
     XLOPER12 values[9] = {0}; XLOPER12 registered = {0}; XCHAR buffers[9][256];
-    const char *strings[] = {procedure, types, name, "x,m", "", "ricemath mie", "", "", help};
+    const char *strings[] = {procedure, types, name, arguments, "", "ricemath mie", "", "", help};
     XLOPER12 *args[10] = {module};
     for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
     args[5]->xltype = xltypeNum; args[5]->val.num = 1;
@@ -81,7 +81,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(func, id, shape, help) if (!register_udf(&module, "xll_" #func, TYPE_##shape, "MIE." #id, help)) { ok = 0; }
+#define UDF(func, id, shape, help) if (!register_udf(&module, "xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help)) { ok = 0; }
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module}; (void)excel(xlFree, NULL, 1, args); return ok;
