@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/mie.js";
+import { bits, numbers, results as parseResults, fixtures } from "./lib/fixtures.ts";
+import type { ResultRow } from "./lib/fixtures.ts";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
@@ -18,3 +22,59 @@ assert.ok(results, "RICEMATH_MIE_RESULTS must name the native results file");
 const wasm = process.env.RICEMATH_MIE_WASM;
 assert.ok(wasm, "RICEMATH_MIE_WASM must name the wasm module");
 setEngine(await load(await readFile(wasm)));
+
+function invoke(row: ResultRow): number[] {
+  const a = row.args;
+  const fn: unknown = Reflect.get(functions, row.name);
+  assert.equal(typeof fn, "function");
+  let args: unknown[] = [a[0], [[a[1], a[2]]], a[3]];
+  if (row.name.startsWith("mean_")) {
+    const n = a[2];
+    assert.ok(n !== undefined);
+    args = [a.slice(3, 3 + n).map((v): number[] => [v]), [a.slice(3 + n)], [[a[0], a[1]]]];
+  } else if (row.name === "terms" || row.name === "work_len") args = [a[0]];
+  const value: unknown = Reflect.apply(fn as (...args: unknown[]) => unknown, undefined, args);
+  if (typeof value === "number") return [value];
+  const matrix = value as number[][];
+  if (row.name === "coefficients") {
+    const [order, part] = row.selection.split(":");
+    const selected = matrix[Number(order) - 1];
+    assert.ok(selected);
+    return [matrix.length, ...selected.slice(part === "a" ? 0 : 2, part === "a" ? 2 : 4)];
+  }
+  if (row.name === "internal_coefficients") {
+    return [matrix.length, ...matrix.flatMap((r): number[] => r.slice(0, 2)),
+      ...matrix.flatMap((r): number[] => r.slice(2))];
+  }
+  return matrix.flat();
+}
+await test("every bound f64 R line preserves bits or mapped Excel errors", async (): Promise<void> => {
+  const native = resolve("target/debug/examples/fixture_results");
+  const extra = execFileSync(native, ["--excel"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  const rows = [...parseResults(await readFile(results, "utf8")), ...parseResults(extra)];
+  const unbound = new Map<string, number>();
+  let replayed = 0;
+  for (const row of rows) {
+    if (typeof Reflect.get(functions, row.name) !== "function") {
+      unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1); continue;
+    }
+    if (row.code === 0) assert.equal(bits(invoke(row)), row.expected, `${row.name} ${row.at}`);
+    else assert.throws((): number[] => invoke(row), (e: unknown): boolean =>
+      e instanceof Error && e.message.startsWith((row.code & 255) <= 2 ? "#NUM!" : "#VALUE!") &&
+      (row.detail === "-" || e.message.includes(row.detail)), `${row.name} ${row.at}`);
+    replayed++;
+  }
+  assert.ok(replayed > 0);
+  console.log(`Excel replay: ${replayed} bound f64 rows; unbound ${JSON.stringify([...unbound])}`);
+});
+await test("fixture reader covers all eighteen tables and absent hex fields", (): void => {
+  const tables = fixtures();
+  assert.equal(tables.size, 18);
+  assert.equal(tables.get("values.tsv")?.length, 8231);
+  assert.equal(tables.get("values_f32.tsv")?.length, 7846);
+  assert.equal(tables.get("anomalous_diffraction.tsv")?.length, 159);
+  assert.equal(tables.get("anomalous_diffraction_f32.tsv")?.length, 159);
+  assert.deepEqual(numbers("-"), []);
+  assert.throws((): number[] => numbers("garbage"));
+  assert.throws((): ResultRow[] => parseResults("END 1"));
+});
