@@ -44,7 +44,11 @@ static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC proc = GetProcAddress(module, name); check(proc != NULL); return proc;
 }
 #endif
-/* Microsoft strtok_s split: skip leading delimiters and keep a private context.
+#if defined(_WINDOWS_)
+/* The harness already included string.h, which declares Microsoft strtok_s. */
+#define split_field strtok_s
+#else
+/* Same split as strtok_s: skip leading delimiters and keep a private context.
  * Line fields and hex lists are nested, so one shared strtok cursor would mix them. */
 static char *split_field(char *text, const char *delimiters, char **context) {
     if (context == NULL || delimiters == NULL) { return NULL; }
@@ -58,6 +62,7 @@ static char *split_field(char *text, const char *delimiters, char **context) {
     *context = text;
     return token;
 }
+#endif
 static rm_mie_complex replay_work[20400];
 static XLOPER12 input_cells[4096];
 static XLOPER12 input_array(const double *a, size_t n, size_t offset) {
