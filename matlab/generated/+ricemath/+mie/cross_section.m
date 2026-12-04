@@ -7,7 +7,7 @@ function varargout = cross_section(q, radius)
     %     radius  particle radius, in the unit of wavelength
     %   Output: out  real, double, or single when an input is single.
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
-    %   the argument and the reason. An extra output returns err, empty on success.
+    %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
     [varargout{1:max(1, nargout)}] = ricemath_mie_call('cross_section', q, radius);
 end
