@@ -93,8 +93,7 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
-/* Gate compiles this file alone. GCC includes the replay unit. Clang skips it:
-   bugprone-suspicious-include has no baseline slot, and a suppression is an exception. */
+/* GCC includes replay.c. Clang only declares it: an include suppression would be a lint exception. */
 #ifdef __clang__
 static int replay(HMODULE module, const char *path);
 static void scoped_coverage(HMODULE module);

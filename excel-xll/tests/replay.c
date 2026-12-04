@@ -70,7 +70,6 @@ typedef int32_t (*Check_ONE)(double, double *, rm_mie_error_detail *);
 static XLOPER12 *invoke_ONE(FARPROC proc, const double *a, size_t n, Check_ONE core, int baseline) {
     if (proc == NULL || n < 1) { return NULL; }
     XLOPER12 *(*udf)(double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    
     if (baseline) { double out = {0}; int32_t code = core(a[0], &out, NULL); const double expected[] = {out}; check(code == 0 && result_matches(udf(a[0]), expected, 1, code)); }
     return udf(a[0]);
 }
@@ -78,7 +77,6 @@ typedef int32_t (*Check_TWO)(double, double, double *, rm_mie_error_detail *);
 static XLOPER12 *invoke_TWO(FARPROC proc, const double *a, size_t n, Check_TWO core, int baseline) {
     if (proc == NULL || n < 2) { return NULL; }
     XLOPER12 *(*udf)(double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    
     if (baseline) { double out = {0}; int32_t code = core(a[0], a[1], &out, NULL); const double expected[] = {out}; check(code == 0 && result_matches(udf(a[0], a[1]), expected, 1, code)); }
     return udf(a[0], a[1]);
 }
@@ -86,7 +84,6 @@ typedef int32_t (*Check_THREE)(double, double, double, double *, rm_mie_error_de
 static XLOPER12 *invoke_THREE(FARPROC proc, const double *a, size_t n, Check_THREE core, int baseline) {
     if (proc == NULL || n < 3) { return NULL; }
     XLOPER12 *(*udf)(double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    
     if (baseline) { double out = {0}; int32_t code = core(a[0], a[1], a[2], &out, NULL); const double expected[] = {out}; check(code == 0 && result_matches(udf(a[0], a[1], a[2]), expected, 1, code)); }
     return udf(a[0], a[1], a[2]);
 }
