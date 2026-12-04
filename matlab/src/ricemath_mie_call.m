@@ -3,7 +3,7 @@ function varargout = ricemath_mie_call(name, varargin)
     %   An extra output returns an error struct; success gives an empty error.
     %   Paired coefficient columns retain their first two output positions.
     %   Copyright (c) 2026 Kevin J. Rice
-    paired = ismember(name, {'coefficients', 'internal_coefficients'});
+    paired = strcmp(name, 'coefficients') || strcmp(name, 'internal_coefficients');
     outputs = 1 + paired;
     if nargout > outputs + 1
         error('ricemath:mie:invalid_input', 'too many output arguments');

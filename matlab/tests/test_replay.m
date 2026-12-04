@@ -3,7 +3,11 @@ function test_replay()
     %   Copyright (c) 2026 Kevin J. Rice
     file = getenv('RICEMATH_MIE_RESULTS');
     assert(~isempty(file), 'RICEMATH_MIE_RESULTS must name the native fixture results');
-    lines = strsplit(strtrim(fileread(file)), char(10));
+    fid = fopen(file, 'r');
+    assert(fid >= 0, 'cannot open RICEMATH_MIE_RESULTS');
+    close_file = onCleanup(@() fclose(fid));
+    data = textscan(fid, '%s', 'Delimiter', char(10), 'Whitespace', '');
+    lines = data{1};
     count = 0;
     counts = [0 0];
     ending = [];
@@ -46,7 +50,8 @@ function test_replay()
 end
 
 function replay_row(f)
-    values = hex2num(char(strsplit(f{5}, ',')));
+    encoded = reshape([f{5}, ','], 17, []).';
+    values = hex2num(encoded(:, 1:16));
     if strcmp(f{2}, 'f32')
         values = single(values);
     end
@@ -74,7 +79,7 @@ function replay_row(f)
     else
         assert(f{6}, '-');
         [out, err] = fn(args{:});
-        if numel(strsplit(f{8}, ',')) == 2
+        if numel(f{8}) == 33
             out = [double(real(out)), double(imag(out))];
         end
     end
@@ -91,8 +96,10 @@ function replay_row(f)
     if status == 0
         assert(isempty(err));
         assert(~strcmp(f{8}, '-'), 'missing result bits');
-        want = char(strsplit(f{8}, ','));
-        assert(num2hex(double(out(:))), lower(want), 'result bits');
+        got = num2hex(double(out(:)));
+        if ~strcmp(reshape(got.', 1, []), strrep(f{8}, ',', ''))
+            error('result bits differ');
+        end
     else
         assert(isempty(out));
         assert(f{8}, '-');
