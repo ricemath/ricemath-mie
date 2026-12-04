@@ -9,7 +9,7 @@ end
 %! for cast = {@double, @single}
 %!   x = cast{1}(1);
 %!   [a, b] = ricemath.mie.coefficients(x, 1.5 + 0.1i);
-%!   assert(size(a), [ricemath.mie.terms(x), 1]);
+%!   assert(size(a), [double(ricemath.mie.terms(x)), 1]);
 %!   assert(size(b), size(a));
 %!   assert(class(a), class(x));
 %!   [c, d] = ricemath.mie.internal_coefficients(x, 1.5 + 0.1i);
