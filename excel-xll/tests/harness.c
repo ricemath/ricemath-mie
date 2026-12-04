@@ -41,8 +41,8 @@ static void registration(XLOPER12 **args) {
     }
     check(matches == 1);
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
+int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
