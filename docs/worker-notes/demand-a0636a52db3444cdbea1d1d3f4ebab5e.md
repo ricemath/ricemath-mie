@@ -9,3 +9,4 @@ Native wasm tests pass (4 tests); fixture producer passes all 16,075 existing ro
 Full gate has passed clippy, lint standards, C lint, JavaScript lint, Python lint, and shell syntax; workspace Rust tests are running. Isolated real-tool Excel gate checks are verifying file hashes before and after.
 Excel checks with installed tsc/eslint/prettier passed in 26 s and left every Excel file byte-identical; wasm execution was explicitly skipped for the missing target. Full gate continues through Rust validation.
 Workspace Rust and C tests and validation-report comparison passed. The gate is now building and testing no_std mode; no additional source changes are needed.
+Full gate stopped at Go staticcheck because its default cache is read-only; all 86 Python tests passed. Rerun with XDG_CACHE_HOME in target/ to keep caches writable without changing the gate or sources.
