@@ -1,4 +1,4 @@
-function out = single_scattering_albedo(x, m)
+function varargout = single_scattering_albedo(x, m)
     % SINGLE_SCATTERING_ALBEDO Single scattering albedo.
     %   out = ricemath.mie.single_scattering_albedo(x, m)
     %
@@ -9,5 +9,6 @@ function out = single_scattering_albedo(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('single_scattering_albedo', x, m);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('single_scattering_albedo', x, m);
 end

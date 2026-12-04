@@ -1,4 +1,4 @@
-function out = phase_function(x, m, mu)
+function varargout = phase_function(x, m, mu)
     % PHASE_FUNCTION Phase function at cosine mu, with integral 1 over the sphere.
     %   out = ricemath.mie.phase_function(x, m, mu)
     %
@@ -10,5 +10,6 @@ function out = phase_function(x, m, mu)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('phase_function', x, m, mu);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('phase_function', x, m, mu);
 end

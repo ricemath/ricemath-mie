@@ -1,4 +1,4 @@
-function out = rayleigh_q_ext_second_order(x, m)
+function varargout = rayleigh_q_ext_second_order(x, m)
     % RAYLEIGH_Q_EXT_SECOND_ORDER Rayleigh extinction efficiency with the second-order term.
     %   out = ricemath.mie.rayleigh_q_ext_second_order(x, m)
     %
@@ -9,5 +9,6 @@ function out = rayleigh_q_ext_second_order(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('rayleigh_q_ext_second_order', x, m);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('rayleigh_q_ext_second_order', x, m);
 end

@@ -1,4 +1,4 @@
-function out = efficiency_from_cross_section(c, radius)
+function varargout = efficiency_from_cross_section(c, radius)
     % EFFICIENCY_FROM_CROSS_SECTION Efficiency from a cross section and a radius.
     %   out = ricemath.mie.efficiency_from_cross_section(c, radius)
     %
@@ -9,5 +9,6 @@ function out = efficiency_from_cross_section(c, radius)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('efficiency_from_cross_section', c, radius);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('efficiency_from_cross_section', c, radius);
 end
