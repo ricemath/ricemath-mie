@@ -2,7 +2,6 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
-#include <_mingw.h>
 #include <stdint.h>
 #include <string.h>
 #include "xll_abi.h"
@@ -20,7 +19,7 @@ static XLOPER12 *failure(int32_t code) {
     result.val.err = kind == RM_MIE_INVALID_INPUT || kind == RM_MIE_NO_VALUE ? xlerrNum : xlerrValue;
     return &result;
 }
-typedef int32_t (*Count)(double, size_t *, rm_mie_error_detail *);
+typedef int32_t (*Count)(double, size_t *, rm_mie_error_detail *); // NOLINT(misc-include-cleaner): mingw predefines size_t before the included stddef.h.
 typedef int32_t (*Coefficients)(double, rm_mie_complex, rm_mie_complex *, size_t, rm_mie_complex *, size_t, size_t *, rm_mie_error_detail *);
 static XLOPER12 *count_result(double x, Count core) {
     size_t n = 0; int32_t code = core(x, &n, NULL);

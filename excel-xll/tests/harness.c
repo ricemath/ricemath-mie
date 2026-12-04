@@ -3,7 +3,8 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
-#include <_mingw.h>
+#include <winnt.h>
+#include <winnls.h>
 #include <stdint.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
@@ -15,22 +16,26 @@ static int failures;
 static unsigned registered[4];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal_text(const XLOPER12 *value, const char *text) {
-    size_t n = strlen(text);
+    size_t n = strlen(text); // NOLINT(misc-include-cleaner): mingw predefines size_t before the included stddef.h.
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
 static void registration(XLOPER12 **args) {
-        unsigned row = 0;
-#define UDF(func, id, shape, help) \
-        if (equal_text(args[1], "xll_" #func)) { \
-            check(equal_text(args[2], TYPE_##shape) && equal_text(args[3], "MIE." #id)); \
-            check(equal_text(args[6], "ricemath mie") && equal_text(args[9], help)); ++registered[row]; \
-        } \
-        row += 1;
+    static const struct { const char *proc; const char *types; const char *name; const char *help; } rows[] = {
+#define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, help},
 #include "udf_list.h"
 #undef UDF
-    check(row == 4);
+    };
+    unsigned matches = 0;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+        if (equal_text(args[1], rows[i].proc)) {
+            check(equal_text(args[2], rows[i].types) && equal_text(args[3], rows[i].name));
+            check(equal_text(args[6], "ricemath mie") && equal_text(args[9], rows[i].help));
+            ++registered[i]; ++matches;
+        }
+    }
+    check(matches == 1);
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
 int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
