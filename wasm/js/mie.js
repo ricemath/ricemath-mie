@@ -66,6 +66,16 @@ export class MieError extends Error {
  * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS34
  * @property {(x: number, m: ComplexInput, mu: number) => number} phaseFunction
  * @property {(x: number, m: ComplexInput, mu: number) => number} linearPolarization
+ * @property {(x: number, m: ComplexInput) => number} rayleighQBack
+ * @property {(x: number, m: ComplexInput) => number} rayleighQExtSecondOrder
+ * @property {(g: number, mu: number) => number} henyeyGreensteinPhase
+ * @property {(g: number, u: number) => number} henyeyGreensteinSample
+ * @property {(mu: number) => number} rayleighPhase
+ * @property {(u: number) => number} rayleighPhaseSample
+ * @property {(x: number, wavelength: number, nMedium: number) => number} radiusFromSizeParameter
+ * @property {(x: number, radius: number, nMedium: number) => number} wavelengthFromSizeParameter
+ * @property {(c: number, radius: number) => number} efficiencyFromCrossSection
+ * @property {(qExt: number, radius: number, density: number) => number} massExtinctionCoefficient
  * @property {(x: number, m: ComplexInput) => InternalCoefficients} internalCoefficients
  * @property {(x: number, m: ComplexInput) => Coefficients} coefficients
  */
@@ -115,6 +125,16 @@ const members = [
   ["muellerS34", "mueller_s34", ["n", "c", "n"], "n"],
   ["phaseFunction", "phase_function", ["n", "c", "n"], "n"],
   ["linearPolarization", "linear_polarization", ["n", "c", "n"], "n"],
+  ["rayleighQBack", "rayleigh_q_back", ["n", "c"], "n"],
+  ["rayleighQExtSecondOrder", "rayleigh_q_ext_second_order", ["n", "c"], "n"],
+  ["henyeyGreensteinPhase", "henyey_greenstein_phase", ["n", "n"], "n"],
+  ["henyeyGreensteinSample", "henyey_greenstein_sample", ["n", "n"], "n"],
+  ["rayleighPhase", "rayleigh_phase", ["n"], "n"],
+  ["rayleighPhaseSample", "rayleigh_phase_sample", ["n"], "n"],
+  ["radiusFromSizeParameter", "radius_from_size_parameter", ["n", "n", "n"], "n"],
+  ["wavelengthFromSizeParameter", "wavelength_from_size_parameter", ["n", "n", "n"], "n"],
+  ["efficiencyFromCrossSection", "efficiency_from_cross_section", ["n", "n"], "n"],
+  ["massExtinctionCoefficient", "mass_extinction_coefficient", ["n", "n", "n"], "n"],
   ["coefficients", "coefficients", ["n", "c"], "coefficients"],
   ["internalCoefficients", "internal_coefficients", ["n", "c"], "internal"],
 ];
