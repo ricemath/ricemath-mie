@@ -244,4 +244,8 @@ and checks this block; its fixture replay and final failure count print separate
 
 <!-- expected output of the XLL harness example -->
 ```text
+MIE.Q_EXT(2,{1.5,0.1}) = 1.94147843371
+MIE.ASYMMETRY(2,{1.5,0.1}) = 0.657083024707
+MIE.SIZE_PARAMETER(0.5,0.55,1) = 5.71198664289
+MIE.Q_EXT(-1,{1.5,0.1}) = #NUM!
 ```
