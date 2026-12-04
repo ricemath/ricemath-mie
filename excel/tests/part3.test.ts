@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/mie.js";
+import { bits } from "./lib/fixtures.ts";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+
+const wasm = process.env.RICEMATH_MIE_WASM;
+assert.ok(wasm, "RICEMATH_MIE_WASM must name the wasm module");
+const mie = await load(await readFile(wasm));
+setEngine(mie);
+const m1 = { re: 1.5, im: 0.01 };
+const row = (z: { re: number; im: number }): number[][] => [[z.re, z.im]];
+const camel = (n: string): string => n.replace(/_(.)/g, (_, c: string): string => c.toUpperCase());
+const names = (list: string): string[] => list.split(" ");
+const mueller = names("mueller_s33 mueller_s34 phase_function linear_polarization");
+const physical = names(
+  "size_parameter radius_from_size_parameter wavelength_from_size_parameter " +
+    "mass_extinction_coefficient cross_section efficiency_from_cross_section",
+);
+const rayleigh = names(
+  "rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext rayleigh_q_back rayleigh_q_ext_second_order",
+);
+type F3 = (...a: unknown[]) => number;
+const fn = (name: string): F3 => Reflect.get(functions, name) as F3;
+const member = (name: string): F3 => Reflect.get(mie.f64, camel(name)) as F3;
+const same = (a: number, b: number): void => {
+  assert.equal(bits([a]), bits([b]));
+};
+await test("mueller and phase functions equal the wrapper bit for bit", (): void => {
+  for (const name of mueller)
+    for (const mu of [0.25, -0.6]) same(fn(name)(2, row(m1), mu), member(name)(2, m1, mu));
+  assert.throws((): number => functions.mueller_s33(2, row(m1), 2), /#NUM!.*mu/);
+});
+await test("sampling and Rayleigh phase functions equal the wrapper", (): void => {
+  const f = mie.f64;
+  for (const v of [0.3, 0.6]) {
+    same(functions.henyey_greenstein_phase(v - 1, v), f.henyeyGreensteinPhase(v - 1, v));
+    same(functions.henyey_greenstein_sample(v - 1, v), f.henyeyGreensteinSample(v - 1, v));
+    same(functions.rayleigh_phase(v - 0.9), f.rayleighPhase(v - 0.9));
+    same(functions.rayleigh_phase_sample(v), f.rayleighPhaseSample(v));
+  }
+  assert.throws((): number => functions.henyey_greenstein_sample(0, 1.1), /#NUM!.*u/);
+});
+await test("physical conversions equal the wrapper", (): void => {
+  for (const a of [0.5, 2]) {
+    const [b, c] = [a + 0.2, 1.33];
+    for (const name of physical) {
+      const args = name.endsWith("cross_section") ? [a, b] : [a, b, c];
+      same(fn(name)(...args), member(name)(...args));
+    }
+    const z = functions.relative_index(row({ re: a, im: 0 }), c).flat();
+    assert.equal(bits(z), bits([mie.f64.relativeIndex(a, c).re, 0]));
+  }
+  assert.throws((): number => functions.size_parameter(-1, 1, 1), /#NUM!.*radius/);
+});
+await test("Rayleigh efficiencies equal the wrapper", (): void => {
+  for (const x of [0.01, 0.2])
+    for (const name of rayleigh) same(fn(name)(x, row(m1)), member(name)(x, m1));
+  assert.throws((): number => functions.rayleigh_q_back(-1, row(m1)), /#NUM!.*x/);
+});

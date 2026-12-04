@@ -50,6 +50,16 @@ export interface Functions {
   muellerS34(x: number, m: ComplexInput, mu: number): number;
   phaseFunction(x: number, m: ComplexInput, mu: number): number;
   linearPolarization(x: number, m: ComplexInput, mu: number): number;
+  rayleighQBack(x: number, m: ComplexInput): number;
+  rayleighQExtSecondOrder(x: number, m: ComplexInput): number;
+  henyeyGreensteinPhase(g: number, mu: number): number;
+  henyeyGreensteinSample(g: number, u: number): number;
+  rayleighPhase(mu: number): number;
+  rayleighPhaseSample(u: number): number;
+  radiusFromSizeParameter(x: number, wavelength: number, nMedium: number): number;
+  wavelengthFromSizeParameter(x: number, radius: number, nMedium: number): number;
+  efficiencyFromCrossSection(c: number, radius: number): number;
+  massExtinctionCoefficient(qExt: number, radius: number, density: number): number;
   internalCoefficients(x: number, m: ComplexInput): InternalCoefficients;
   coefficients(x: number, m: ComplexInput): Coefficients;
 }
