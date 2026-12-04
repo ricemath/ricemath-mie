@@ -184,8 +184,7 @@ install into Excel or demonstrate approval under an organization's security poli
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own declarations written from the public
-Excel C API reference for interoperability. There is no Microsoft SDK file in
-the tree, and no Microsoft SDK file is fetched by the build. No SDK code was
+Excel C API reference for interoperability. There is no Microsoft SDK file in the tree, and no Microsoft SDK file is fetched by the build. No SDK code was
 copied. These declarations are project code under **MIT OR Apache-2.0**, like
 the rest of the repository; they do not import an SDK licence.
 
@@ -218,12 +217,13 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The wine prefix stays in `target/xll/wine`. The DLL overrides disable `mscoree`
 and `mshtml`, which this console host does not need. The fixture replay checks
-all generated rows, both core precisions as represented by the exported f64
-UDFs, mapped errors, and scoped edge cases. It checks numerical results bit for
-bit with the independent C ABI path. No fixture values are typed by hand.
+the generated f64 rows, mapped errors, and scoped edge cases. It checks
+numerical results bit for bit against the core results and compares the
+scoped UDFs directly with the C ABI path. No fixture values are typed by hand.
 
 Lint exceptions, if needed, use only `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. The document check needs no exception.
+`// cppcheck-suppress <id> ; <reason>`. The harness uses the first form for its `docs.c` inclusion because the gate
+builds a single translation unit; the included document check is linted too.
 
 `excel-xll/tests/docs.c` is included in the harness translation unit. Given the
 guide exists, when the harness runs, then every registered ID must have exactly

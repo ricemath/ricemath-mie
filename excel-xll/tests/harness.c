@@ -98,11 +98,10 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
 static int replay(HMODULE module, const char *path);
 static void scoped_coverage(HMODULE module);
 static void range_edges(HMODULE module);
-static int docs_check(HMODULE module);
 #else
 #include "replay.c"
-#include "docs.c"
 #endif
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate builds one harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
