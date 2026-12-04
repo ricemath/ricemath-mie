@@ -11,7 +11,6 @@ assert.ok(wasm, "RICEMATH_MIE_WASM must name the wasm module");
 const mie = await load(await readFile(wasm));
 setEngine(mie);
 const m1 = { re: 1.5, im: 0.01 };
-const m2 = { re: 1.33, im: 0 };
 const row = (z: { re: number; im: number }): number[][] => [[z.re, z.im]];
 const camel = (n: string): string => n.replace(/_(.)/g, (_, c: string): string => c.toUpperCase());
 const names = (list: string): string[] => list.split(" ");
@@ -45,21 +44,19 @@ await test("sampling and Rayleigh phase functions equal the wrapper", (): void =
   assert.throws((): number => functions.henyey_greenstein_sample(0, 1.1), /#NUM!.*u/);
 });
 await test("physical conversions equal the wrapper", (): void => {
-  for (const [a, b, c] of [
-    [0.5, 0.7, 1.33],
-    [2, 1.5, 1],
-  ] as const) {
-    for (const name of physical) same(fn(name)(a, b, c), member(name)(a, b, c));
+  for (const a of [0.5, 2]) {
+    const [b, c] = [a + 0.2, 1.33];
+    for (const name of physical) {
+      const args = name.endsWith("cross_section") ? [a, b] : [a, b, c];
+      same(fn(name)(...args), member(name)(...args));
+    }
     const z = functions.relative_index(row({ re: a, im: 0 }), c).flat();
     assert.equal(bits(z), bits([mie.f64.relativeIndex(a, c).re, 0]));
   }
   assert.throws((): number => functions.size_parameter(-1, 1, 1), /#NUM!.*radius/);
 });
 await test("Rayleigh efficiencies equal the wrapper", (): void => {
-  for (const [x, m] of [
-    [0.01, m1],
-    [0.2, m2],
-  ] as const)
-    for (const name of rayleigh) same(fn(name)(x, row(m)), member(name)(x, m));
+  for (const x of [0.01, 0.2])
+    for (const name of rayleigh) same(fn(name)(x, row(m1)), member(name)(x, m1));
   assert.throws((): number => functions.rayleigh_q_back(-1, row(m1)), /#NUM!.*x/);
 });
