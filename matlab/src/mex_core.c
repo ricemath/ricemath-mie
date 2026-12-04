@@ -10,16 +10,18 @@
 
 #define RMX_MAX_IN 16
 
-typedef int32_t (*rmx_fn)(const double *in, double *out, rm_mie_error_detail *detail);
+typedef int32_t (*rmx_fn)(const double *in, double *out, const mxArray *const *v,
+                          mxArray **buffers, rm_mie_error_detail *detail);
 typedef struct rmx_entry {
     const char *name;
     const char *kinds; /* one letter per argument: r real, c complex */
     int out_complex;
+    int pair;
     rmx_fn f64;
     rmx_fn f32;
 } rmx_entry;
 
-#include "ricemath_mie_mex_table.h"
+
 
 
 static void fail_text(const char *kind, const char *text)
@@ -27,16 +29,6 @@ static void fail_text(const char *kind, const char *text)
     char id[64];
     (void)snprintf(id, sizeof id, "ricemath:mie:%s", kind);
     mexErrMsgIdAndTxt(id, "%s", text);
-}
-
-static const rmx_entry *find_entry(const char *name)
-{
-    for (size_t i = 0; i < RMX_COUNT; i++) {
-        if (strcmp(rmx_table[i].name, name) == 0) {
-            return &rmx_table[i];
-        }
-    }
-    return NULL;
 }
 
 static double value_at(const mxArray *arr, size_t idx, int imag)
@@ -65,6 +57,49 @@ static void store_at(mxArray *arr, size_t idx, int imag, double v)
     }
 }
 
+/* Slice conversion also supplies a non-null pointer for an empty vector. */
+static void *rmx_vector(const mxArray *arr, size_t width)
+{
+    const size_t n = mxGetNumberOfElements(arr);
+    void *p = mxCalloc(n ? n : 1U, width);
+    for (size_t j = 0; j < n; j++) {
+        if (width == sizeof(float)) {
+            ((float *)p)[j] = (float)value_at(arr, j, 0);
+        } else {
+            ((double *)p)[j] = value_at(arr, j, 0);
+        }
+    }
+    return p;
+}
+
+static mxArray *rmx_column(const void *p, size_t n, int single)
+{
+    const mwSize dims[2] = {(mwSize)n, 1};
+    mxArray *out = mxCreateNumericArray(2, dims, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                         mxCOMPLEX);
+    for (size_t j = 0; j < n; j++) {
+        const double re = single ? (double)((const rm_mie_complex_f32 *)p)[j].re
+                                 : ((const rm_mie_complex *)p)[j].re;
+        const double im = single ? (double)((const rm_mie_complex_f32 *)p)[j].im
+                                 : ((const rm_mie_complex *)p)[j].im;
+        store_at(out, j, 0, re);
+        store_at(out, j, 1, im);
+    }
+    return out;
+}
+
+#include "ricemath_mie_mex_table.h"
+
+static const rmx_entry *find_entry(const char *name)
+{
+    for (size_t i = 0; i < RMX_COUNT; i++) {
+        if (strcmp(rmx_table[i].name, name) == 0) {
+            return &rmx_table[i];
+        }
+    }
+    return NULL;
+}
+
 static int same_dims(const mxArray *a, const mxArray *b)
 {
     const mwSize nd = mxGetNumberOfDimensions(a);
@@ -78,7 +113,8 @@ static int same_dims(const mxArray *a, const mxArray *b)
 static int check_args(const rmx_entry *e, const mxArray *const *args, const mxArray **shape,
                       int *single)
 {
-    *shape = args[0];
+    const int slices = strchr(e->kinds, 'v') != NULL;
+    *shape = args[slices ? 2 : 0];
     *single = 0;
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         const mxArray *a = args[i];
@@ -86,11 +122,23 @@ static int check_args(const rmx_entry *e, const mxArray *const *args, const mxAr
             fail_text("invalid_input", "arguments must be real double or single arrays");
             return 1;
         }
-        if (e->kinds[i] == 'r' && mxIsComplex(a)) {
+        if (e->kinds[i] != 'c' && mxIsComplex(a)) {
             fail_text("invalid_input", "a real argument must not be complex");
             return 1;
         }
         *single = *single || mxIsSingle(a);
+        if (e->kinds[i] == 'v') {
+            if (mxGetNumberOfDimensions(a) > 2 ||
+                (mxGetNumberOfElements(a) != 0 && mxGetM(a) != 1 && mxGetN(a) != 1)) {
+                fail_text("invalid_input", "slice arguments must be vectors");
+                return 1;
+            }
+            continue;
+        }
+        if ((slices || e->pair) && mxGetNumberOfElements(a) != 1) {
+            fail_text("invalid_input", "this function requires scalar arguments");
+            return 1;
+        }
         if (mxGetNumberOfElements(a) != 1) {
             if (mxGetNumberOfElements(*shape) != 1 && !same_dims(*shape, a)) {
                 fail_text("invalid_input", "array arguments must have the same size");
@@ -121,6 +169,7 @@ static void gather(const rmx_entry *e, const mxArray *const *args, size_t idx, d
     size_t k = 0;
     for (size_t i = 0; e->kinds[i] != '\0'; i++) {
         const mxArray *a = args[i];
+        if (e->kinds[i] == 'v') { continue; }
         const size_t at = mxGetNumberOfElements(a) == 1 ? 0U : idx;
         in[k++] = value_at(a, at, 0);
         if (e->kinds[i] == 'c') {
@@ -147,7 +196,7 @@ static void run_call(const rmx_entry *e, const mxArray *const *args, mxArray **r
         rm_mie_error_detail detail;
         (void)memset(&detail, 0, sizeof detail);
         gather(e, args, idx, in);
-        const int32_t code = fn(in, res, &detail);
+        const int32_t code = fn(in, res, args, result, &detail);
         if (code != 0) {
             mxDestroyArray(out);
             fail_status(e, code, &detail);
@@ -158,7 +207,7 @@ static void run_call(const rmx_entry *e, const mxArray *const *args, mxArray **r
             store_at(out, idx, 1, res[1]);
         }
     }
-    *result = out;
+    if (e->pair) { mxDestroyArray(out); } else { *result = out; }
 }
 
 static void command_call(int nrhs, const mxArray *prhs[], mxArray **result)
@@ -196,8 +245,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         fail_text("invalid_input", "the first argument must be a command name");
         return;
     }
-    if (nlhs > 1) {
-        fail_text("invalid_input", "at most one output argument");
+    if (nlhs > 2) {
+        fail_text("invalid_input", "at most two output arguments");
         return;
     }
     plhs[0] = NULL;
@@ -206,7 +255,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else if (strcmp(cmd, "functions") == 0) {
         plhs[0] = command_functions();
     } else if (strcmp(cmd, "call") == 0) {
-        command_call(nrhs, prhs, &plhs[0]);
+        mxArray *outputs[2] = {NULL, NULL};
+        command_call(nrhs, prhs, outputs);
+        plhs[0] = outputs[0];
+        if (nlhs == 2) { plhs[1] = outputs[1]; }
+        else if (outputs[1] != NULL) { mxDestroyArray(outputs[1]); }
     } else {
         fail_text("invalid_input", "unknown command");
     }
