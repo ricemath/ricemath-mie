@@ -8,8 +8,7 @@ function varargout = wavelength_from_size_parameter(x, radius, n_medium)
     %     n_medium  refractive index of the medium, dimensionless
     %   Output: out  real, double, or single when an input is single.
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
-    %   the argument and the reason.
+    %   the argument and the reason. An extra output returns err, empty on success.
     %   Copyright (c) 2026 Kevin J. Rice
-    %   An extra output returns err (empty on success) instead of throwing a C status.
     [varargout{1:max(1, nargout)}] = ricemath_mie_call('wavelength_from_size_parameter', x, radius, n_medium);
 end
