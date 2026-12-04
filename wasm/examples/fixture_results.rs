@@ -203,7 +203,7 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
             } else { vec![c[1].parse()?, c[2].parse()?, c[3].parse()?] };
             let mut got = Vec::new();
             let code = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
-                (Ok(()), Ok(want)) => { equal(hex(&got), hex(&want), "extended core bits")?; 0 }
+                (Ok(()), Ok(want)) => { equal(hex(&got).as_str(), hex(&want).as_str(), "extended core bits")?; 0 }
                 (Err(Fault::Core(d)), Err(e)) => { equal(d.code & 255, fault_of(&e, &[]).detail().code & 255, "extended core error")?; d.code }
                 (a,b) => return Err(format!("{file}:{line}: {a:?} / {b:?}").into()),
             };

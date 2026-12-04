@@ -11,10 +11,12 @@ export function numbers(field: string): number[] {
   });
 }
 export function bits(values: number[]): string {
-  return values.map((value): string => {
-    view.setFloat64(0, value, true);
-    return view.getBigUint64(0, true).toString(16).padStart(16, "0");
-  }).join(",");
+  return values
+    .map((value): string => {
+      view.setFloat64(0, value, true);
+      return view.getBigUint64(0, true).toString(16).padStart(16, "0");
+    })
+    .join(",");
 }
 export interface ResultRow {
   name: string;
@@ -31,7 +33,10 @@ export function results(text: string): ResultRow[] {
   let end: number | undefined;
   for (const line of text.trimEnd().split("\n")) {
     assert.equal(end, undefined, "row after END");
-    if (line.startsWith("END ")) { end = Number(line.slice(4)); continue; }
+    if (line.startsWith("END ")) {
+      end = Number(line.slice(4));
+      continue;
+    }
     const c = line.split("\t");
     assert.equal(c.length, 9);
     const [tag, precision, name, at, args, selection, code, expected, detail] = c;
@@ -50,8 +55,14 @@ export function fixtures(): Map<string, string[][]> {
   for (const dir of ["fixtures", "data"]) {
     const root = new URL(`../../../../tests/${dir}/`, import.meta.url);
     for (const file of readdirSync(root).filter((name): boolean => name.endsWith(".tsv"))) {
-      tables.set(file, readFileSync(new URL(file, root), "utf8").trimEnd().split("\n")
-        .filter((line): boolean => !line.startsWith("#")).map((line): string[] => line.split("\t")));
+      tables.set(
+        file,
+        readFileSync(new URL(file, root), "utf8")
+          .trimEnd()
+          .split("\n")
+          .filter((line): boolean => !line.startsWith("#"))
+          .map((line): string[] => line.split("\t")),
+      );
     }
   }
   return tables;

@@ -11,11 +11,28 @@ import * as functions from "../src/functions.ts";
 
 await test("all twenty requested custom functions exist", (): void => {
   for (const name of [
-    "forward_amplitude", "back_amplitude", "q_ext_optical_theorem", "amplitude_s1", "amplitude_s2",
-    "asymmetry", "q_pr", "q_back", "lidar_ratio", "q_ext", "q_sca", "q_abs",
-    "single_scattering_albedo", "mean_q_ext", "mean_q_sca", "mean_q_abs",
-    "anomalous_diffraction_q_ext", "anomalous_diffraction_q_abs", "mueller_s11", "mueller_s12",
-  ]) assert.equal(typeof Reflect.get(functions, name), "function", name);
+    "forward_amplitude",
+    "back_amplitude",
+    "q_ext_optical_theorem",
+    "amplitude_s1",
+    "amplitude_s2",
+    "asymmetry",
+    "q_pr",
+    "q_back",
+    "lidar_ratio",
+    "q_ext",
+    "q_sca",
+    "q_abs",
+    "single_scattering_albedo",
+    "mean_q_ext",
+    "mean_q_sca",
+    "mean_q_abs",
+    "anomalous_diffraction_q_ext",
+    "anomalous_diffraction_q_abs",
+    "mueller_s11",
+    "mueller_s12",
+  ])
+    assert.equal(typeof Reflect.get(functions, name), "function", name);
 });
 const results = process.env.RICEMATH_MIE_RESULTS;
 assert.ok(results, "RICEMATH_MIE_RESULTS must name the native results file");
@@ -43,25 +60,38 @@ function invoke(row: ResultRow): number[] {
     return [matrix.length, ...selected.slice(part === "a" ? 0 : 2, part === "a" ? 2 : 4)];
   }
   if (row.name === "internal_coefficients") {
-    return [matrix.length, ...matrix.flatMap((r): number[] => r.slice(0, 2)),
-      ...matrix.flatMap((r): number[] => r.slice(2))];
+    return [
+      matrix.length,
+      ...matrix.flatMap((r): number[] => r.slice(0, 2)),
+      ...matrix.flatMap((r): number[] => r.slice(2)),
+    ];
   }
   return matrix.flat();
 }
 await test("every bound f64 R line preserves bits or mapped Excel errors", async (): Promise<void> => {
   const native = resolve("target/debug/examples/fixture_results");
-  const extra = execFileSync(native, ["--excel"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  const extra = execFileSync(native, ["--excel"], {
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+  });
   const rows = [...parseResults(await readFile(results, "utf8")), ...parseResults(extra)];
   const unbound = new Map<string, number>();
   let replayed = 0;
   for (const row of rows) {
     if (typeof Reflect.get(functions, row.name) !== "function") {
-      unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1); continue;
+      unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1);
+      continue;
     }
     if (row.code === 0) assert.equal(bits(invoke(row)), row.expected, `${row.name} ${row.at}`);
-    else assert.throws((): number[] => invoke(row), (e: unknown): boolean =>
-      e instanceof Error && e.message.startsWith((row.code & 255) <= 2 ? "#NUM!" : "#VALUE!") &&
-      (row.detail === "-" || e.message.includes(row.detail)), `${row.name} ${row.at}`);
+    else
+      assert.throws(
+        (): number[] => invoke(row),
+        (e: unknown): boolean =>
+          e instanceof Error &&
+          e.message.startsWith((row.code & 255) <= 2 ? "#NUM!" : "#VALUE!") &&
+          (row.detail === "-" || e.message.includes(row.detail)),
+        `${row.name} ${row.at}`,
+      );
     replayed++;
   }
   assert.ok(replayed > 0);
