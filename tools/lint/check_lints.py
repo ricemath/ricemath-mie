@@ -424,6 +424,21 @@ def file_exception_count(text: str) -> int:
     return total
 
 
+def exception_counts(root: Path) -> dict[str, int]:
+    """Count code exceptions, excluding documentation examples."""
+    actual: dict[str, int] = {}
+    for file in walk_files(root):
+        if file.suffix == ".md":
+            continue
+        body = read_text(file)
+        if body is None:
+            continue
+        count = file_exception_count(body)
+        if count:
+            actual[file.relative_to(root).as_posix()] = count
+    return actual
+
+
 def check_baseline(root: Path) -> tuple[list[str], int]:
     """R4: per-file exception counts equal tools/lint/baseline.txt."""
     path = root / "tools" / "lint" / "baseline.txt"
@@ -443,24 +458,15 @@ def check_baseline(root: Path) -> tuple[list[str], int]:
             listed[rel] = int(raw)
         except ValueError:
             faults.append(f"tools/lint/baseline.txt: bad count for {rel}")
-    actual: dict[str, int] = {}
-    for file in walk_files(root):
-        # Markdown shows suppression syntax; it does not suppress a code lint.
-        if file.suffix == ".md":
-            continue
-        body = read_text(file)
-        if body is None:
-            continue
-        count = file_exception_count(body)
-        if count:
-            actual[file.relative_to(root).as_posix()] = count
+    actual = exception_counts(root)
     for rel, count in sorted(actual.items()):
         if listed.get(rel) != count:
             faults.append(f"{rel}: {count} exceptions, baseline says {listed.get(rel, 0)}")
     for rel, count in sorted(listed.items()):
         if actual.get(rel, 0) != count:
             note = f"{rel}: baseline says {count}, file has {actual.get(rel, 0)}"
-            if note not in faults and f"{rel}: {actual.get(rel, 0)} exceptions, baseline says {count}" not in faults:
+            mismatch = f"{rel}: {actual.get(rel, 0)} exceptions, baseline says {count}"
+            if note not in faults and mismatch not in faults:
                 faults.append(note)
     return faults, sum(listed.values())
 
@@ -482,6 +488,12 @@ def check_ruff_baseline(root: Path) -> list[str]:
     if reported != parsed:
         return [f"{rel}: (file, code) pairs differ from ruff check"]
     return []
+
+
+def ignore_pairs(filename: str, codes: str) -> set[tuple[str, str]]:
+    """Return the nonempty lint codes listed for one file."""
+    parsed = (piece.strip().strip('"').strip("'") for piece in codes.split(","))
+    return {(filename, code) for code in parsed if code}
 
 
 def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
@@ -512,13 +524,7 @@ def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
         matched = re.match(r'^"([^"]+)"\s*=\s*\[(.*)\]\s*$', line)
         if matched is None:
             return f"bad ignore line {line}"
-        codes = matched.group(2).strip()
-        if not codes:
-            continue
-        for piece in codes.split(","):
-            code = piece.strip().strip('"').strip("'")
-            if code:
-                pairs.add((matched.group(1), code))
+        pairs.update(ignore_pairs(matched.group(1), matched.group(2)))
     if not saw_extend:
         return 'missing extend = "ruff.toml"'
     if not saw_table:
@@ -584,7 +590,9 @@ def self_test() -> int:
         )
         # Documentation may show lint syntax without creating code exceptions.
         example = dest / "docs" / "lint-example.md"
-        example.write_text(PLAIN_MARK + "(check): reason\n" + SUPPRESS_MARK + " id\n", encoding="utf-8")
+        example.write_text(
+            PLAIN_MARK + "(check): reason\n" + SUPPRESS_MARK + " id\n", encoding="utf-8"
+        )
         script = dest / "tools" / "lint" / "check_lints.py"
         if run_script(script) != 0:
             faults.append("self-test: clean copy did not pass")
