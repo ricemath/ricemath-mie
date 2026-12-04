@@ -24,9 +24,13 @@ fn check_detail(detail: &capi::RmMieErrorDetail, code: i32, field: &str, reason:
         (detail.reason.as_slice(), reason),
     ] {
         let bytes: Vec<_> = actual.iter().map(|byte| byte.to_ne_bytes()[0]).collect();
-        assert_eq!(&bytes[..expected.len()], expected.as_bytes());
+        assert_eq!(bytes.get(..expected.len()), Some(expected.as_bytes()));
         assert!(bytes.len() > expected.len());
-        assert!(bytes[expected.len()..].iter().all(|byte| *byte == 0));
+        assert!(
+            bytes
+                .get(expected.len()..)
+                .is_some_and(|padding| padding.iter().all(|byte| *byte == 0))
+        );
     }
 }
 
