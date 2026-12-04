@@ -2,7 +2,7 @@ function out = henyey_greenstein_sample(g, u)
     % HENYEY_GREENSTEIN_SAMPLE Henyey-Greenstein scattering cosine sampled from u for asymmetry g.
     %   out = ricemath.mie.henyey_greenstein_sample(g, u)
     %
-    %   Inputs (real double or single arrays; scalars broadcast, the shape is kept):
+    %   Inputs: double or single arrays; scalars broadcast, the shape is kept.
     %     g  asymmetry parameter, dimensionless, in (-1, 1)
     %     u  uniform sample, dimensionless, in [0, 1]
     %   Output: out  real, double, or single when an input is single.

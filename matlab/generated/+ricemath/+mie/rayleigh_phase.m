@@ -2,7 +2,7 @@ function out = rayleigh_phase(mu)
     % RAYLEIGH_PHASE Rayleigh phase function at cosine mu.
     %   out = ricemath.mie.rayleigh_phase(mu)
     %
-    %   Inputs (real double or single arrays; scalars broadcast, the shape is kept):
+    %   Inputs: double or single arrays; scalars broadcast, the shape is kept.
     %     mu  cosine of the scattering angle, dimensionless, in [-1, 1]
     %   Output: out  real, double, or single when an input is single.
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
