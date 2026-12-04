@@ -5,8 +5,8 @@ function test_docs()
 end
 
 %!function compare_lines(want, got)
-%!  a = strsplit(strtrim(want), "\n");
-%!  b = strsplit(strtrim(got), "\n");
+%!  a = strsplit(want, "\n");
+%!  b = strsplit(got, "\n");
 %!  for k = 1:max(numel(a), numel(b))
 %!    assert(k <= numel(a) && k <= numel(b), 'example output line %d: missing line', k);
 %!    assert(strcmp(a{k}, b{k}), 'example output line %d: expected "%s", got "%s"', ...
