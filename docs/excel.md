@@ -6,8 +6,8 @@ Nothing is published to AppSource or npm. The package in `excel/` is private.
 The Office.js chain provides metadata, a shared runtime, and a local build;
 the native Excel XLL chain follows separately.
 
-The metadata advertises 44 functions. This checkout's Rust core and wasm module
-provide the 23 release 0.1 functions. Rows marked **pending core** below have an
+The metadata advertises 44 functions. This checkout's wasm module exports
+the 23 release 0.1 functions. Rows marked **pending core** below have an
 Excel adapter but require a later core/wasm implementation before use.
 They currently return `#VALUE!` for an unknown wasm function. The example uses
 the available core functions.
@@ -78,15 +78,15 @@ intended function for pending adapters.
 | `MIE.SIZE_PARAMETER` | `radius, wavelength, n_medium` | Size parameter | `size_parameter` |
 | `MIE.RELATIVE_INDEX` | `m_particle, n_medium` | Complex relative index | `relative_index` |
 | `MIE.CROSS_SECTION` | `q, radius` | Squared length | `cross_section` |
-| `MIE.RADIUS_FROM_SIZE_PARAMETER` | `x > 0, wavelength, n_medium` | Length | `radius_from_size_parameter` |
-| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER` | `x > 0, radius, n_medium` | Length | `wavelength_from_size_parameter` |
-| `MIE.EFFICIENCY_FROM_CROSS_SECTION` | `c, radius` | Efficiency | `efficiency_from_cross_section` |
-| `MIE.MASS_EXTINCTION_COEFFICIENT` | `q_ext, radius, density` | Squared length per mass | `mass_extinction_coefficient` |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER` | `x > 0, wavelength, n_medium` | Length; pending wasm | `radius_from_size_parameter` |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER` | `x > 0, radius, n_medium` | Length; pending wasm | `wavelength_from_size_parameter` |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION` | `c, radius` | Efficiency; pending wasm | `efficiency_from_cross_section` |
+| `MIE.MASS_EXTINCTION_COEFFICIENT` | `q_ext, radius, density` | Squared length per mass; pending wasm | `mass_extinction_coefficient` |
 | `MIE.RAYLEIGH_Q_SCA` | `x > 0, m` | Scattering efficiency | `rayleigh_q_sca` |
 | `MIE.RAYLEIGH_Q_ABS` | `x > 0, m` | Absorption efficiency | `rayleigh_q_abs` |
 | `MIE.RAYLEIGH_Q_EXT` | `x > 0, m` | Extinction efficiency | `rayleigh_q_ext` |
-| `MIE.RAYLEIGH_Q_BACK` | `x > 0, m` | Backscattering efficiency | `rayleigh_q_back` |
-| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER` | `x > 0, m` | Second order extinction efficiency | `rayleigh_q_ext_second_order` |
+| `MIE.RAYLEIGH_Q_BACK` | `x > 0, m` | Backscattering efficiency; pending wasm | `rayleigh_q_back` |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER` | `x > 0, m` | Second order extinction efficiency; pending wasm | `rayleigh_q_ext_second_order` |
 
 Rayleigh approximations require both `x` and `|m| x` much smaller than 1 for
 physical use, even though larger positive inputs are accepted. The anomalous

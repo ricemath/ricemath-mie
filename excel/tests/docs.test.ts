@@ -49,11 +49,19 @@ await test("Given one changed output line, when compared, then its document line
     const changed = document.replace(output, output.replace(line, `${line} changed`));
     const offset = document.indexOf(output, document.indexOf(marker));
     const number = document.slice(0, offset).split("\n").length + i;
-    assert.throws((): void => { { { { { { { { { { compareOutpu; }t(; }ch; }an; }ge; }d,; } o; }ut; }pu; }t); }, {
-      message: new RegExp(`docs/excel\\.md line ${String(number)}\ { b`), {      { );
-  { }
-   { sser { .thr { w; }s(( { :; } vo { d; } => { c; }ompareO; { }utput(d; { }ocument; { }, ; }`${ou; { }tp; }ut}ex; { }tr; }a\n`); { }, ; }/line/ { ;
- ; } asser { .th; }rows(( { : v; }oid => { com; }pareOutput(d; }ocument, ""); }, /line/);
+    assert.throws(
+      (): void => {
+        compareOutput(changed, output);
+      },
+      { message: new RegExp(`docs/excel\\.md line ${String(number)}\\b`) },
+    );
+  }
+  assert.throws((): void => {
+    compareOutput(document, `${output}extra\n`);
+  }, /line/);
+  assert.throws((): void => {
+    compareOutput(document, "");
+  }, /line/);
 });
 
 await test("Given the example source, when documented, then the TypeScript block is exact", (): void => {
