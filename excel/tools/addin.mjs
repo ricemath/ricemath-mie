@@ -75,7 +75,8 @@ function manifest() {
   const nodes = xml(text);
   if (!/<Id>[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}<\/Id>/i.test(text)) fail("Invalid manifest GUID");
   if (!text.includes(`<Version>${JSON.parse(read("excel/package.json")).version}.0</Version>`)) fail("Manifest version mismatch");
-  const namespace = /<Namespace\b[^>]*>\s*<[^>]*String\b[^>]*DefaultValue="([^"]+)"/.exec(text)?.[1];
+  const ref = nodes.find((n) => n.name === "Namespace")?.attrs.resid;
+  const namespace = nodes.find((n) => n.attrs.id === ref)?.attrs.DefaultValue;
   if (namespace !== "MIE") fail("Manifest namespace must be MIE");
   for (const { attrs } of nodes) {
     for (const value of Object.values(attrs).filter((v) => v.startsWith("https://localhost:3000/"))) {
