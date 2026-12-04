@@ -24,9 +24,11 @@ static int equal_text(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;
 }
+#define ARGS_COUNT "x"
+#define ARGS_COEFF "x,m"
 static void registration(XLOPER12 **args) {
-    static const struct { const char *proc; const char *types; const char *name; const char *help; } rows[] = {
-#define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, help},
+    static const struct { const char *proc; const char *types; const char *name; const char *arguments; const char *help; } rows[] = {
+#define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},
 #include "udf_list.h"
 #undef UDF
     };
@@ -34,6 +36,7 @@ static void registration(XLOPER12 **args) {
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         if (equal_text(args[1], rows[i].proc)) {
             check(equal_text(args[2], rows[i].types) && equal_text(args[3], rows[i].name));
+            check(equal_text(args[4], rows[i].arguments) && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
             check(equal_text(args[6], "ricemath mie") && equal_text(args[9], rows[i].help));
             ++registered[i]; ++matches;
         }
@@ -71,7 +74,7 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
     check(core(2, (rm_mie_complex){1.5, 0.1}, a, 32, b, 32, &n, NULL) == 0);
     const XLOPER12 *out = udf(2, &m);
     check(out->xltype == xltypeMulti && out->val.array.rows == (int)n && out->val.array.columns == 4);
-    if (out->xltype == xltypeMulti && n <= 32) {
+    if (out->xltype == xltypeMulti && out->val.array.rows == (int)n && out->val.array.columns == 4 && out->val.array.lparray != NULL && n <= 32) {
         for (size_t i = 0; i < n; ++i) {
             const double expected[4] = {a[i].re, a[i].im, b[i].re, b[i].im};
             for (size_t j = 0; j < 4; ++j) {
@@ -83,6 +86,8 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
         }
     }
     out = udf(-1, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+    cells[0].xltype = xltypeNum | 0x1000; out = udf(2, &m); check(out->xltype == xltypeMulti);
+    cells[0].xltype = xltypeNum;
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
