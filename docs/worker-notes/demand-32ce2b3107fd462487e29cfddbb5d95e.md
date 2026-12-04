@@ -16,3 +16,4 @@ Fresh gate passed 86 Python tests and stopped at Go staticcheck because its defa
 Gate rerun with a writable cache has passed the standard Rust suites and is repeating no_std checks. No code changes since the passing focused MATLAB tests.
 Writable-cache rerun passes C and WebAssembly checks and is running Python binding tests before Go lint. Awaiting the formerly blocked cache stage.
 Go staticcheck and golangci-lint pass with XDG_CACHE_HOME under /tmp. Gate is running race tests and benchmarks before the final Perl/MATLAB stages.
+Go race tests and benchmarks pass; gate is cross-building the requested platforms. Validation continues with no source edits.
