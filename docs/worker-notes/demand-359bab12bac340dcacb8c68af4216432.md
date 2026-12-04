@@ -5,6 +5,7 @@
 - 2026-12-04T17:57:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - Plan: add root `.zenodo.json` in the seed form (owner fields empty), add `.github/workflows/ci.yml` pinned like `release-ci.yml` (the task's rust-toolchain hash was truncated; the sibling workflow has the same other pins), keep `CITATION.cff` unchanged, and add gate step `release files: CITATION.cff and .zenodo.json` plus prerequisite cases for a filled `doi`. Why: owner fix B3-3, release files of the seed are missing, and the gate must fail a filled owner field.
 - Wrote `.zenodo.json`, `.github/workflows/ci.yml`, the release-files step in `tools/gate.sh`, and the doi cases in `gate-prerequisites.mjs`. Next: run the prerequisite tests and `bash -n tools/gate.sh`.
+- Prerequisite tests passed (46) and `bash -n tools/gate.sh` passed. Next: run `nice -n 10 tools/gate.sh` and require the last line `GATE GREEN`.
 - 2026-12-04T17:58:36Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T17:59:38Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T18:02:13Z launcher: no commit for 60 s; 488 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .zenodo.json, docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md, tools/gate.sh.
