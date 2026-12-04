@@ -106,6 +106,7 @@ int main(int argc, char **argv) {
     test_count(module, "xll_terms", rm_mie_terms); test_count(module, "xll_work_len", rm_mie_work_len);
     test_coeff(module, "xll_coefficients", rm_mie_coefficients);
     test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
+    scoped_coverage(module);
     failures += replay(module, argv[2]);
     check(FreeLibrary(module) != 0); printf("XLL harness: %d failures\n", failures); return failures != 0;
 }
