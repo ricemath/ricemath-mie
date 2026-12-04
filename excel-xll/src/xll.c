@@ -1,4 +1,8 @@
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_mie.h"
@@ -24,8 +28,7 @@ static XLOPER12 *count_result(double x, Count core) {
 }
 static XLOPER12 *coefficient_result(double x, XLOPER12 *input, Coefficients core) {
     if (input == NULL || excel == NULL) { return failure(RM_MIE_NULL_POINTER); }
-    XLOPER12 multi = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeNum};
-    type.val.num = xltypeMulti;
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.num = xltypeMulti, .xltype = xltypeNum};
     XLOPER12 *args[] = {input, &type};
     if (excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_MIE_INVALID_INPUT); }
     int32_t code = RM_MIE_INVALID_INPUT; size_t n = 0;
@@ -39,7 +42,7 @@ static XLOPER12 *coefficient_result(double x, XLOPER12 *input, Coefficients core
     if (code != 0) { return failure(code); }
     if (n > CAPACITY) { return failure(RM_MIE_UNKNOWN_ERROR); }
     for (size_t i = 0; i < n; ++i) {
-        double values[] = {first[i].re, first[i].im, second[i].re, second[i].im};
+        const double values[] = {first[i].re, first[i].im, second[i].re, second[i].im};
         for (size_t j = 0; j < 4; ++j) { cells[4 * i + j].xltype = xltypeNum; cells[4 * i + j].val.num = values[j]; }
     }
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
@@ -60,18 +63,18 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *source) {
     out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    XLOPER12 values[9] = {0}, registered = {0}; XCHAR buffers[9][256];
+    XLOPER12 values[9] = {0}; XLOPER12 registered = {0}; XCHAR buffers[9][256];
     const char *strings[] = {procedure, types, name, "x,m", "", "ricemath mie", "", "", help};
     XLOPER12 *args[10] = {module};
     for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
+    args[5]->xltype = xltypeNum; args[5]->val.num = 1;
     return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(proc) == sizeof(excel), "callback pointer size");
-    memcpy(&excel, &proc, sizeof(excel)); if (excel == NULL) { return 0; }
+    memcpy((void *)&excel, (const void *)&proc, sizeof(excel)); if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
@@ -82,8 +85,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {12, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'm', 'i', 'e'};
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return failure(RM_MIE_UNKNOWN_ERROR); }
     result.xltype = xltypeStr; result.val.str = name; return &result;

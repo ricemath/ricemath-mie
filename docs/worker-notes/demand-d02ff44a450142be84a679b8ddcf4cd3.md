@@ -4,3 +4,4 @@ Run focused cross-build and harness checks, then the declared gate.
 Record timing and any host limitations here; launcher handles commits.
 Harness written before implementation; baseline cross-build must fail on missing xll_abi.h.
 Added own ABI, four UDF wrappers, registration and every XLL gate step; baseline harness compile failed as expected.
+Cross-build started. First lint found declaration, include and bit-comparison issues; replacing comparisons with uint64 bit checks and factoring registration checks.
