@@ -23,8 +23,9 @@ function test_replay()
         end
         assert(isempty(ending), 'row after END');
         fields = strsplit(text, char(9));
-        assert(numel(fields), 9);
-        assert(fields{1}, 'R');
+        if numel(fields) ~= 9 || ~strcmp(fields{1}, 'R')
+            error('invalid R row');
+        end
         precision = find(strcmp(fields{2}, {'f64', 'f32'}));
         assert(~isempty(precision), 'unknown precision');
         count = count + 1;
@@ -43,8 +44,8 @@ function test_replay()
         fprintf('%s\n', differences{k});
     end
     assert(~isempty(ending), 'missing END');
-    assert(count, ending, 'END count');
-    assert(counts, [8230 7845], 'native producer coverage');
+    assert(count == ending, 'END count');
+    assert(isequal(counts, [8230 7845]), 'native producer coverage');
     coverage(unique(seen));
     assert(isempty(differences), 'native fixture replay differs');
 end
@@ -77,7 +78,9 @@ function replay_row(f)
             out = [numel(a), double(real(column(n))), double(imag(column(n)))];
         end
     else
-        assert(f{6}, '-');
+        if ~strcmp(f{6}, '-')
+            error('unexpected selection');
+        end
         [out, err] = fn(args{:});
         if numel(f{8}) == 33
             out = [double(real(out)), double(imag(out))];
@@ -91,18 +94,21 @@ function replay_row(f)
             field = err.field;
         end
     end
-    assert(status, str2double(f{7}), 'status');
-    assert(field, f{9}, 'detail field');
+    if status ~= str2double(f{7}) || ~strcmp(field, f{9})
+        error('status or detail field differs');
+    end
     if status == 0
-        assert(isempty(err));
-        assert(~strcmp(f{8}, '-'), 'missing result bits');
+        if ~isempty(err) || strcmp(f{8}, '-')
+            error('missing result bits or unexpected error');
+        end
         got = num2hex(double(out(:)));
         if ~strcmp(reshape(got.', 1, []), strrep(f{8}, ',', ''))
             error('result bits differ');
         end
     else
-        assert(isempty(out));
-        assert(f{8}, '-');
+        if ~isempty(out) || ~strcmp(f{8}, '-')
+            error('unexpected error result');
+        end
     end
 end
 
@@ -116,8 +122,9 @@ function coverage(seen)
                     'radius_from_size_parameter', 'rayleigh_phase', 'rayleigh_phase_sample', ...
                     'rayleigh_q_back', 'rayleigh_q_ext_second_order', ...
                     'single_scattering_albedo', 'wavelength_from_size_parameter'};
-    assert(sort(setdiff(bound, seen)), sort(without_rows), 'bindings without native rows');
-    assert(setdiff(seen, bound), {}, 'native functions without bindings');
+    assert(isequal(sort(setdiff(bound, seen)), sort(without_rows)), ...
+           'bindings without native rows changed');
+    assert(isempty(setdiff(seen, bound)), 'native functions without bindings changed');
 end
 
 %!test
