@@ -60,8 +60,8 @@ The Octave tarball is not a MATLAB installer; use MATLAB's own compiled MEX file
 ## API
 
 All calls below are in `ricemath.mie`. Each numeric function has two C exports:
-`rm_mie_<name>` for double and `rm_mie_<name>_f32` for single. The table uses `[ _f32 ]`
-as notation for that optional suffix (without spaces). The gateway allocates C work
+`rm_mie_<name>` for double and `rm_mie_<name>_f32` for single. The table uses `[_f32]`
+as notation for that optional suffix. The gateway allocates C work
 buffers and output arrays; MATLAB callers do not pass pointers, lengths, `out`, or `detail`.
 The table lists the returned values; numeric outputs are arrays, not structs.
 
@@ -88,7 +88,7 @@ Argument count, unsupported type, and shape errors always throw, even with an er
 Thrown identifiers are `ricemath:mie:invalid_input`, `ricemath:mie:no_value`,
 `ricemath:mie:null_pointer`, `ricemath:mie:panic`, and `ricemath:mie:unknown_error`
 (or `ricemath:mie:unknown` for an unknown C kind). Error structs contain `status`
-(the C code), `kind`, `kind_name`, `field`, `reason`, `set`, and `message`.
+(the C code), `kind_name`, `field`, `reason`, `set`, and `message`.
 Numeric detail fields `expected`, `found`, `index`, `expected_value`, and `found_value`
 are present only when the corresponding `set` bits are set. C argument positions in
 `status` include the C buffers that the gateway manages. There is no stored last error.
@@ -101,13 +101,13 @@ are present only when the corresponding `set` bits are set. C argument positions
 | `rm_mie_anomalous_diffraction_q_ext[_f32]` | `ricemath.mie.anomalous_diffraction_q_ext(x, m)` | `x, m` | Real: Extinction efficiency in the anomalous diffraction approximation. |
 | `rm_mie_asymmetry[_f32]` | `ricemath.mie.asymmetry(x, m)` | `x, m` | Real: Mean scattering cosine. |
 | `rm_mie_back_amplitude[_f32]` | `ricemath.mie.back_amplitude(x, m)` | `x, m` | Complex: Backward complex scattering amplitude. |
-| `rm_mie_coefficients[_f32]` | `ricemath.mie.coefficients(x, m)` | `x, m` | Complex columns `a, b`: Mie coefficients a_n, b_n; out gets n_max. |
+| `rm_mie_coefficients[_f32]` | `ricemath.mie.coefficients(x, m)` | `x, m` | Complex columns `a, b`: Mie coefficients a_n, b_n. |
 | `rm_mie_cross_section[_f32]` | `ricemath.mie.cross_section(q, radius)` | `q, radius` | Real: Cross section from an efficiency and a radius. |
 | `rm_mie_efficiency_from_cross_section[_f32]` | `ricemath.mie.efficiency_from_cross_section(c, radius)` | `c, radius` | Real: Efficiency from a cross section and a radius. |
 | `rm_mie_forward_amplitude[_f32]` | `ricemath.mie.forward_amplitude(x, m)` | `x, m` | Complex: Forward complex scattering amplitude. |
 | `rm_mie_henyey_greenstein_phase[_f32]` | `ricemath.mie.henyey_greenstein_phase(g, mu)` | `g, mu` | Real: Henyey-Greenstein phase function at cosine mu for asymmetry g. |
 | `rm_mie_henyey_greenstein_sample[_f32]` | `ricemath.mie.henyey_greenstein_sample(g, u)` | `g, u` | Real: Henyey-Greenstein scattering cosine sampled from u for asymmetry g. |
-| `rm_mie_internal_coefficients[_f32]` | `ricemath.mie.internal_coefficients(x, m)` | `x, m` | Complex columns `c, d`: Internal field coefficients c_n, d_n; out gets n_max. |
+| `rm_mie_internal_coefficients[_f32]` | `ricemath.mie.internal_coefficients(x, m)` | `x, m` | Complex columns `c, d`: Internal field coefficients c_n, d_n. |
 | `rm_mie_lidar_ratio[_f32]` | `ricemath.mie.lidar_ratio(x, m)` | `x, m` | Real: Lidar ratio, extinction over backscatter. |
 | `rm_mie_linear_polarization[_f32]` | `ricemath.mie.linear_polarization(x, m, mu)` | `x, m, mu` | Real: Degree of linear polarization, positive perpendicular to the scattering plane. |
 | `rm_mie_mass_extinction_coefficient[_f32]` | `ricemath.mie.mass_extinction_coefficient(q_ext, radius, density)` | `q_ext, radius, density` | Real: Mass extinction coefficient from efficiency, radius and density. |
