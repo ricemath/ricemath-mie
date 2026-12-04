@@ -8,6 +8,7 @@
 - Prerequisite tests passed (46) and `bash -n tools/gate.sh` passed. Next: run `nice -n 10 tools/gate.sh` and require the last line `GATE GREEN`.
 - First gate run failed: Rust target x86_64-pc-windows-gnu is not installed, and the shared rustup download directory is not writable. Copied the stable toolchain to /tmp/rustup-mie and installed the target there. Next: rerun the gate with that RUSTUP_HOME.
 - Gate reached the WebAssembly step with the release-files step green, then the command timer killed it. Next: rerun the full gate; cargo incremental cache should shorten the early steps.
+- Second gate run passed the release-files step, Rust, C, wasm, Python and Go build, then staticcheck could not write ~/.cache/staticcheck. staticcheck and golangci-lint pass with caches under /tmp/mie-cache. Next: rerun the full gate with those caches.
 - 2026-12-04T17:58:36Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T17:59:38Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T18:02:13Z launcher: no commit for 60 s; 488 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .zenodo.json, docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md, tools/gate.sh.
