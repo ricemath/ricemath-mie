@@ -18,7 +18,9 @@ const camel = (n: string): string => n.replace(/_(.)/g, (_, c: string): string =
 const mueller = ["mueller_s33", "mueller_s34", "phase_function", "linear_polarization"] as const;
 const physical = ["size_parameter", "radius_from_size_parameter"] as const;
 const rayleigh = ["rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back"] as const;
-const same = (a: number, b: number): void => assert.equal(bits([a]), bits([b]));
+const same = (a: number, b: number): void => {
+  assert.equal(bits([a]), bits([b]));
+};
 await test("mueller and phase functions equal the wrapper bit for bit", (): void => {
   for (const name of mueller)
     for (const mu of [0.25, -0.6]) {
