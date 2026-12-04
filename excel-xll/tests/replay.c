@@ -177,11 +177,11 @@ static int replay(HMODULE module, const char *path) {
     while (fgets(line, sizeof(line), input) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { char *tail = NULL; end = strtoull(line + 4, &tail, 10); if (ended || tail == line + 4 || strspn(tail, "\r\n") != strlen(tail)) { ++differences; } ended = 1; continue; }
         ++rows;
-        if (ended || !replay_line(module, line, &skipped)) { if (differences < 10) { fprintf(stderr, "Replay difference at line %zu\n", rows); } ++differences; }
+        if (ended || !replay_line(module, line, &skipped)) { if (differences < 10) { fprintf(stderr, "Replay difference at line %llu\n", (unsigned long long)rows); } ++differences; }
     }
     if (ferror(input) || !ended || end != rows || rows == skipped) { ++differences; }
     (void)fclose(input);
-    printf("XLL replay: %zu replayed, %zu skipped, %zu differences (%zu R lines)\n", rows - skipped, skipped, differences, rows);
+    printf("XLL replay: %llu replayed, %llu skipped, %llu differences (%llu R lines)\n", (unsigned long long)(rows - skipped), (unsigned long long)skipped, (unsigned long long)differences, (unsigned long long)rows);
     return differences != 0;
 }
 static void scoped_coverage(HMODULE module) {
