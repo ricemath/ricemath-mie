@@ -92,5 +92,9 @@ await test("Given a build destination, when built, then page imports and resourc
   }
   assert.match(readFileSync(join(out, "excel/src/register.js"), "utf8"), /\.\/engine\.js/);
   const wasm = process.env.RICEMATH_MIE_WASM;
-  if (wasm) assert.deepEqual(readFileSync(join(out, "excel/src/ricemath_mie_wasm.wasm")), readFileSync(wasm));
+  if (wasm)
+    assert.deepEqual(
+      readFileSync(join(out, "excel/src/ricemath_mie_wasm.wasm")),
+      readFileSync(wasm),
+    );
 });
