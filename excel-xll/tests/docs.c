@@ -63,7 +63,7 @@ static int docs_policy(const char *document) {
     if (strstr(document, "TODO") != NULL) { fprintf(stderr, "XLL document: unfinished text\n"); return 1; }
     return 0;
 }
-static int docs_compare(const char *document, char lines[4][160]) {
+static int docs_compare(const char *document, const char *const lines[4]) {
     const char *marker = "<!-- expected output of the XLL harness example -->\n```text\n";
     const char *line = strstr(document, marker);
     if (line == NULL) { fprintf(stderr, "XLL document: missing example marker or text block\n"); return 1; }
@@ -71,7 +71,7 @@ static int docs_compare(const char *document, char lines[4][160]) {
     for (size_t i = 0; i < 4; ++i) {
         const char *end = strchr(line, '\n');
         size_t n = end == NULL ? strlen(line) : (size_t)(end - line);
-        if (n != strlen(lines[i]) || memcmp(line, lines[i], n) != 0) {
+        if (end == NULL || n != strlen(lines[i]) || memcmp(line, lines[i], n) != 0) {
             fprintf(stderr, "XLL example line %zu differs:\n  document: %.*s\n  harness:  %s\n",
                     i + 1, (int)n, line, lines[i]); return 1;
         }
@@ -94,5 +94,6 @@ static int docs_check(HMODULE module) {
     int closed = fclose(file);
     if (bad || closed != 0) { fprintf(stderr, "XLL document: read failed or document too large\n"); return 1; }
     document[n] = '\0';
-    return docs_functions(document) + docs_policy(document) + docs_compare(document, lines);
+    const char *const expected[] = {lines[0], lines[1], lines[2], lines[3]};
+    return docs_functions(document) + docs_policy(document) + docs_compare(document, expected);
 }
