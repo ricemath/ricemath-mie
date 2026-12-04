@@ -202,3 +202,25 @@ end
 %!   end
 %!   assert(id, 'ricemath:mie:invalid_input');
 %! end
+
+%!test
+%! % Every work-buffer wrapper rejects incompatible broadcast lengths.
+%! angular = {'amplitude_s1', 'amplitude_s2', 'mueller_s11', 'mueller_s12', ...
+%!            'mueller_s33', 'mueller_s34', 'phase_function', 'linear_polarization'};
+%! names = [angular, {'forward_amplitude', 'back_amplitude', 'q_ext_optical_theorem', ...
+%!                   'asymmetry', 'q_pr', 'q_back', 'lidar_ratio', 'q_ext', 'q_sca', ...
+%!                   'q_abs', 'single_scattering_albedo'}];
+%! for name = names
+%!   fn = str2func(['ricemath.mie.', name{1}]);
+%!   args = {[1 2], [1.5 1.6 1.7]};
+%!   if any(strcmp(name{1}, angular))
+%!     args{3} = 0.3;
+%!   end
+%!   id = '';
+%!   try
+%!     fn(args{:});
+%!   catch err
+%!     id = err.identifier;
+%!   end
+%!   assert(id, 'ricemath:mie:invalid_input');
+%! end
