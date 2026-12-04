@@ -10,3 +10,4 @@ All 21 Octave tests pass, including durable generator mutation tests. Optional-t
 Reviewed the final patch: four implementation/test files plus required worker notes; existing generated wrappers and later slice support are preserved. std/no_std, C smoke, header generation, and wasm build checks have passed so far.
 Header comparison with 22ada080f138 is unchanged. Python binding tests passed (86); wasm replay passed 16075 rows with equal bits. Waiting for remaining Go, Perl, MATLAB and Excel gate steps.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no source change is needed.
+Final scope check is clean: only gateway, part-1 tests, generator, MATLAB lint-reason check, and required notes changed. Generator --check passes; no skipped exports remain because later rows already bound slice forms.
