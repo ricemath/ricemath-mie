@@ -2,6 +2,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <_mingw.h>
 #include <stdint.h>
 #include <string.h>
 #include "xll_abi.h"

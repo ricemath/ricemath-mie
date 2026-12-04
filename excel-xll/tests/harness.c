@@ -3,6 +3,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <stddef.h>
+#include <_mingw.h>
 #include <stdint.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
