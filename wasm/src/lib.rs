@@ -7,13 +7,13 @@ use ricemath_mie_capi::{RmMieErrorDetail, fault_of};
 
 /// Numbered functions, in fixture PLAN order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 23] = [
+pub const FUNCTION_NAMES: [&CStr; 24] = [
     c"amplitude_s1", c"amplitude_s2", c"asymmetry", c"coefficients",
     c"cross_section", c"linear_polarization", c"mueller_s11", c"mueller_s12",
     c"mueller_s33", c"mueller_s34", c"phase_function", c"q_abs",
     c"q_back", c"q_ext", c"q_pr", c"q_sca",
     c"rayleigh_q_abs", c"rayleigh_q_ext", c"rayleigh_q_sca", c"relative_index",
-    c"size_parameter", c"terms", c"work_len",
+    c"size_parameter", c"terms", c"work_len", c"internal_coefficients",
 ];
 /// Unknown function number or wrong argument count.
 pub const RM_MIE_WASM_BAD_CALL: i32 = 100;
@@ -96,7 +96,16 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let f = if function == 21 { mie::coefficients::terms } else { mie::coefficients::work_len };
             out.push(count(f(T::from_f64(*x)).map_err(|e| Fault::Core(Box::new(fault_of(&e, &["x", "out"]).detail())))?).map_err(Fault::BadCall)?);
         }
-        (0..=22, _) => return Err(Fault::BadCall("wrong argument count")),
+        (23, [x,r,i]) => {
+            let x = T::from_f64(*x);
+            let n = mie::coefficients::terms(x).unwrap_or(0);
+            let (mut c, mut d) = (vec![Complex::default(); n], vec![Complex::default(); n]);
+            let n = mie::coefficients::internal_coefficients(x, Complex::new(T::from_f64(*r), T::from_f64(*i)), &mut c, &mut d)
+                .map_err(|e| Fault::Core(Box::new(fault_of(&e, &["x", "m", "c", "c_len", "d", "d_len", "out"]).detail())))?;
+            out.push(count(n).map_err(Fault::BadCall)?);
+            out.extend(c.into_iter().chain(d).flat_map(pair));
+        }
+        (0..=23, _) => return Err(Fault::BadCall("wrong argument count")),
         _ => return Err(Fault::BadCall("unknown function number")),
     }
     Ok(())
@@ -184,7 +193,7 @@ pub extern "C" fn rm_mie_wasm_detail_ptr() -> u32 {
 /// Number of numbered functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_function_count() -> u32 {
-    23
+    24
 }
 /// Address of a terminated function name, or zero for an unknown number.
 #[unsafe(no_mangle)]
@@ -242,7 +251,12 @@ mod tests {
         scalar!(mie::size_parameter(T::from_f64(0.5), T::from_f64(0.55), T::ONE));
         expected.push(vec![f64::from(u32::try_from(mie::terms(x)?)?)]);
         expected.push(vec![f64::from(u32::try_from(mie::work_len(x)?)?)]);
-        for (id, want) in (0..23).zip(expected) {
+        let (mut c, mut d) = (vec![Complex::default(); n], vec![Complex::default(); n]);
+        assert_eq!(mie::coefficients::internal_coefficients(x, m, &mut c, &mut d), Ok(n));
+        let mut internal = vec![f64::from(u32::try_from(n)?)];
+        internal.extend(c.into_iter().chain(d).flat_map(pair));
+        expected.push(internal);
+        for (id, want) in (0..24).zip(expected) {
             let args: &[f64] = match id { 4 => &[3.9, 0.5], 19 => &[1.33, 0.0, 1.33], 20 => &[0.5, 0.55, 1.0], 21|22 => &[2.0], 0|1|5..=10 => &[2.0, 1.5, 0.01, 0.25], _ => &[2.0, 1.5, 0.01] };
             let mut got = vec![99.0];
             assert!(call::<T>(id, args, &mut got).is_ok(), "{id}");
@@ -283,10 +297,10 @@ mod tests {
     fn names_and_version() {
         let source = include_str!("../../tests/fixtures.rs");
         let plan: Vec<_> = source.lines().skip_while(|l| !l.starts_with("const PLAN:")).skip(1).take_while(|l| !l.starts_with("];")).map(|l| l.trim().trim_end_matches(',').trim_matches('"')).collect();
-        assert_eq!(FUNCTION_NAMES.map(CStr::to_bytes).as_slice(), plan.iter().map(|n| n.as_bytes()).collect::<Vec<_>>());
+        assert_eq!(FUNCTION_NAMES[..23].iter().map(|n| n.to_bytes()).collect::<Vec<_>>(), plan.iter().map(|n| n.as_bytes()).collect::<Vec<_>>());
         assert_eq!(kind_name(100), c"bad_call".as_ptr());
-        assert_eq!(rm_mie_wasm_function_count(), 23);
-        assert_eq!(rm_mie_wasm_function_name(23), 0);
+        assert_eq!(rm_mie_wasm_function_count(), 24);
+        assert_eq!(rm_mie_wasm_function_name(24), 0);
         // SAFETY: both C API pointers refer to static, terminated strings.
         assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         // SAFETY: the C version pointer refers to a static, terminated string.
