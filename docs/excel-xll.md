@@ -222,8 +222,8 @@ numerical results bit for bit against the core results and compares the
 scoped UDFs directly with the C ABI path. No fixture values are typed by hand.
 
 Lint exceptions, if needed, use only `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`. The harness uses the first form for its `docs.c` inclusion because the gate
-builds a single translation unit; the included document check is linted too.
+`// cppcheck-suppress <id> ; <reason>`. The document check needs no exception. Like the replay helper, it is included
+for GCC and cppcheck; the clang-tidy pass sees its declaration in the harness.
 
 `excel-xll/tests/docs.c` is included in the harness translation unit. Given the
 guide exists, when the harness runs, then every registered ID must have exactly
