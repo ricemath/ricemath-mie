@@ -121,4 +121,87 @@ end
 %!   assert(exist(fullfile(folder, [names{k}, '.m']), 'file'), 2);
 %! end
 %! bound = ricemath_mie_mex('functions');
-%! assert(all(ismember(bound, names)));
+%! assert(sort(bound(:)), sort(names(:)));
+
+%!test
+%! % Given command-only exports, extra inputs and extra outputs have observable errors.
+%! for cmd = {'version', 'functions'}
+%!   id = '';
+%!   try
+%!     ricemath_mie_mex(cmd{1}, 1);
+%!   catch err
+%!     id = err.identifier;
+%!   end
+%!   assert(id, 'ricemath:mie:invalid_input');
+%!   id = '';
+%!   try
+%!     [a, b] = ricemath_mie_mex(cmd{1});
+%!   catch err
+%!     id = err.identifier;
+%!   end
+%!   assert(id, 'ricemath:mie:invalid_input');
+%! end
+
+%!test
+%! % Given an invalid radius, the C detail names the field and gives the reason.
+%! message = '';
+%! try
+%!   ricemath.mie.size_parameter(-1, 0.5, 1);
+%! catch err
+%!   message = err.message;
+%! end
+%! assert(~isempty(strfind(message, 'argument radius:')));
+%! assert(~isempty(strfind(message, 'must be finite and greater than 0')));
+
+%!test
+%! % Given an N-dimensional single array, broadcast preserves its shape and precision.
+%! mu = reshape(single(linspace(-1, 1, 12)), [2 3 2]);
+%! out = ricemath.mie.henyey_greenstein_phase(0.5, mu);
+%! assert(size(out), size(mu));
+%! assert(class(out), 'single');
+%! for k = 1:numel(mu)
+%!   assert(num2hex(out(k)), num2hex(ricemath.mie.henyey_greenstein_phase(0.5, mu(k))));
+%! end
+
+%!test
+%! % Given the header and generated wrappers, --check confirms exact agreement.
+%! gen = fullfile(repo_root(), 'tools', 'matlab', 'gen_mex.py');
+%! [status, output] = system(sprintf('python3 -I "%s" --check', gen));
+%! assert(status, 0);
+%! assert(output, '');
+
+%!test
+%! % Given changed or stale generated files, the generator rejects each with a diff.
+%! gen = fullfile(repo_root(), 'tools', 'matlab', 'gen_mex.py');
+%! code = {
+%!   'import contextlib, importlib.util, io, sys, tempfile'
+%!   'from pathlib import Path'
+%!   'spec = importlib.util.spec_from_file_location("gen_mex", sys.argv[1])'
+%!   'm = importlib.util.module_from_spec(spec)'
+%!   'spec.loader.exec_module(m)'
+%!   'with tempfile.TemporaryDirectory() as tmp:'
+%!   '    m.ROOT = Path(tmp)'
+%!   '    m.OUT = m.ROOT / "matlab/generated"'
+%!   '    files, _, _ = m.build()'
+%!   '    for p, text in files.items():'
+%!   '        p.parent.mkdir(parents=True, exist_ok=True)'
+%!   '        p.write_text(text, encoding="utf-8")'
+%!   '    assert m.check(files) == 0'
+%!   '    p = next(p for p in files if p.suffix == ".m")'
+%!   '    p.write_text(files[p] + "% simulated hand edit\n", encoding="utf-8")'
+%!   '    out = io.StringIO()'
+%!   '    with contextlib.redirect_stdout(out):'
+%!   '        assert m.check(files) == 1'
+%!   '    assert "--- a/" in out.getvalue()'
+%!   '    assert "-% simulated hand edit" in out.getvalue()'
+%!   '    p.write_text(files[p], encoding="utf-8")'
+%!   '    (m.OUT / "stale.m").write_text("% stale wrapper\n", encoding="utf-8")'
+%!   '    out = io.StringIO()'
+%!   '    with contextlib.redirect_stdout(out):'
+%!   '        assert m.check(files) == 1'
+%!   '    assert "+++ /dev/null" in out.getvalue()'
+%!   '    assert "-% stale wrapper" in out.getvalue()'
+%! };
+%! cmd = sprintf('python3 -I - "%s" <<''PY''\n%s\nPY', gen, strjoin(code, "\n"));
+%! [status, output] = system(cmd);
+%! assert(status, 0, output);
