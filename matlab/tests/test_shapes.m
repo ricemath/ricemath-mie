@@ -31,6 +31,26 @@ end
 %! end
 
 %!test
+%! % Sizing scratch space must preserve the core's slice validation and argument names.
+%! for cast = {@double, @single}
+%!   for name = {'mean_q_ext', 'mean_q_sca', 'mean_q_abs'}
+%!     fn = str2func(['ricemath.mie.', name{1}]);
+%!     for xs = {[], [20000 1], [0 0]}
+%!       id = '';
+%!       message = '';
+%!       try
+%!         fn(cast{1}(xs{1}), cast{1}(1), cast{1}(1.5));
+%!       catch err
+%!         id = err.identifier;
+%!         message = err.message;
+%!       end
+%!       assert(id, 'ricemath:mie:invalid_input');
+%!       assert(~isempty(strfind(message, 'argument weights:')));
+%!     end
+%!   end
+%! end
+
+%!test
 %! % Expected bits captured from one direct Rust run of all 24 functions, f64 and f32.
 %! % Coefficients compare every real and imaginary component of both returned columns.
 %! cases = {
