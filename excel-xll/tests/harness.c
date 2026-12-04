@@ -84,7 +84,9 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
         }
     }
     out = udf(-1, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
-    cells[0].xltype = xltypeNum | 0x1000; out = udf(2, &m); check(out->xltype == xltypeMulti);
+    XLOPER12 owned_cells[2] = {{.val.num = 1.5, .xltype = xltypeNum | 0x1000}, {.val.num = 0.1, .xltype = xltypeNum}};
+    XLOPER12 owned_m = {.val.array = {owned_cells, 1, 2}, .xltype = xltypeMulti | 0x1000};
+    out = udf(2, &owned_m); check(out->xltype == xltypeMulti);
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
