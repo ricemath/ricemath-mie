@@ -25,6 +25,15 @@ assert.ok(wasm, "RICEMATH_MIE_WASM must name the wasm module");
 const mie = await load(await readFile(wasm));
 setEngine(mie);
 
+// Functions whose arguments are all plain numbers, in the order of the replayed line.
+const plain = new Set(
+  (
+    "size_parameter cross_section radius_from_size_parameter wavelength_from_size_parameter " +
+    "efficiency_from_cross_section mass_extinction_coefficient henyey_greenstein_phase " +
+    "henyey_greenstein_sample rayleigh_phase rayleigh_phase_sample"
+  ).split(" "),
+);
+
 function invoke(row: ResultRow): number[] {
   const a = row.args;
   const fn: unknown = Reflect.get(functions, row.name);
@@ -34,7 +43,9 @@ function invoke(row: ResultRow): number[] {
     const n = a[2];
     assert.ok(n !== undefined);
     args = [a.slice(3, 3 + n).map((v): number[] => [v]), [a.slice(3 + n)], [[a[0], a[1]]]];
-  } else if (row.name === "terms" || row.name === "work_len") args = [a[0]];
+  } else if (row.name === "relative_index") args = [[[a[0], a[1]]], a[2]];
+  else if (plain.has(row.name)) args = a;
+  else if (row.name === "terms" || row.name === "work_len") args = [a[0]];
   const value: unknown = Reflect.apply(fn as (...args: unknown[]) => unknown, undefined, args);
   if (typeof value === "number") return [value];
   const matrix = value as number[][];
@@ -79,10 +90,19 @@ await test("every bound f64 R line preserves bits or mapped Excel errors", async
       );
     replayed++;
   }
-  assert.equal(replayed, 6042);
+  assert.deepEqual([...unbound], [], "R lines of members without a custom function");
+  assert.equal(replayed, REPLAYED);
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; unbound ${JSON.stringify([...unbound])}`,
   );
+});
+await test("every f64 wrapper member has one custom function", (): void => {
+  const members = Object.keys(mie.f64).filter((member): boolean => member !== "call");
+  assert.equal(members.length, 43);
+  for (const member of members) {
+    const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+    assert.equal(typeof Reflect.get(functions, name), "function", `no custom function for ${member}`);
+  }
 });
 await test("fixture reader covers all eighteen tables and absent hex fields", (): void => {
   const tables = fixtures();
