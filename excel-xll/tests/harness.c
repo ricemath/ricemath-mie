@@ -93,7 +93,7 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
