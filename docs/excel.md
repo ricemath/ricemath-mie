@@ -6,11 +6,8 @@ Nothing is published to AppSource or npm. The package in `excel/` is private.
 The Office.js chain provides metadata, a shared runtime, and a local build;
 the native Excel XLL chain follows separately.
 
-The metadata advertises 44 functions. This checkout's wasm module exports
-the 23 release 0.1 functions. Rows marked **pending core** below have an
-Excel adapter but require a later core/wasm implementation before use.
-They currently return `#VALUE!` for an unknown wasm function. The example uses
-the available core functions.
+The metadata and wasm module provide 44 functions. The add-in uses the Rust
+core through the JavaScript wrapper; no Excel host is needed for the Node tests.
 
 ## Functions
 
@@ -27,66 +24,66 @@ Common argument rules used in the table:
   It is the particle index relative to the medium. Positive imaginary part means absorption.
   `m_particle` has the same domain but is the particle's absolute index.
 - `mu`: scattering cosine in `[-1, 1]`, not an angle in degrees or radians.
-- `u`: uniform variate in `[0, 1]`; `g`: dimensionless mean scattering cosine.
+- `u`: uniform variate in `[0, 1]`; `g`: dimensionless mean scattering cosine strictly between -1 and 1.
 - `radius` and vacuum `wavelength`: positive lengths in the same chosen unit.
   `n_medium`: positive real refractive index. Helpers do not impose the Mie interval on results.
 - `q`, `q_ext`: nonnegative efficiencies; `c`: nonnegative area in squared length units.
   `density`: positive mass per cubic length unit.
 - `xs`: nonempty range of size nodes in the Mie interval; `weights`: same number
-  of nonnegative number weights. Ranges are flattened in row order.
+  of nonnegative number weights, with at least one positive weight for a defined mean.
+  Ranges are flattened in row order.
 
 Complex outputs spill into one row `[re, im]`. Coefficients spill into rows in
 increasing order starting at `n = 1`, with four columns `[a.re, a.im, b.re, b.im]`.
 Internal coefficients use `[c.re, c.im, d.re, d.im]`. Leave space for spilled results.
-The Rust function column names the corresponding core function, including the
-intended function for pending adapters.
+The Rust function column names the corresponding core function.
 
 | Excel name | Arguments (units and ranges as above) | Result | Rust function |
 |---|---|---|---|
 | `MIE.TERMS` | `x` | Integer term count | `terms` |
 | `MIE.WORK_LEN` | `x` | Integer complex workspace count | `work_len` |
 | `MIE.COEFFICIENTS` | `x, m` | Coefficient rows | `coefficients` |
-| `MIE.INTERNAL_COEFFICIENTS` | `x, m` | Internal coefficient rows; pending core | `internal_coefficients` |
-| `MIE.FORWARD_AMPLITUDE` | `x, m` | Complex amplitude; pending core | `forward_amplitude` |
-| `MIE.BACK_AMPLITUDE` | `x, m` | Complex amplitude; pending core | `back_amplitude` |
-| `MIE.Q_EXT_OPTICAL_THEOREM` | `x, m` | Efficiency; pending core | `q_ext_optical_theorem` |
+| `MIE.INTERNAL_COEFFICIENTS` | `x, m` | Internal coefficient rows | `internal_coefficients` |
+| `MIE.FORWARD_AMPLITUDE` | `x, m` | Complex amplitude | `forward_amplitude` |
+| `MIE.BACK_AMPLITUDE` | `x, m` | Complex amplitude | `back_amplitude` |
+| `MIE.Q_EXT_OPTICAL_THEOREM` | `x, m` | Efficiency | `q_ext_optical_theorem` |
 | `MIE.AMPLITUDE_S1` | `x, m, mu` | Complex perpendicular amplitude | `amplitude_s1` |
 | `MIE.AMPLITUDE_S2` | `x, m, mu` | Complex parallel amplitude | `amplitude_s2` |
 | `MIE.ASYMMETRY` | `x, m` | Mean cosine | `asymmetry` |
 | `MIE.Q_PR` | `x, m` | Radiation pressure efficiency | `q_pr` |
 | `MIE.Q_BACK` | `x, m` | Backscattering efficiency | `q_back` |
-| `MIE.LIDAR_RATIO` | `x, m` | Steradians; pending core | `lidar_ratio` |
+| `MIE.LIDAR_RATIO` | `x, m` | Steradians | `lidar_ratio` |
 | `MIE.Q_EXT` | `x, m` | Extinction efficiency | `q_ext` |
 | `MIE.Q_SCA` | `x, m` | Scattering efficiency | `q_sca` |
 | `MIE.Q_ABS` | `x, m` | Absorption efficiency | `q_abs` |
-| `MIE.SINGLE_SCATTERING_ALBEDO` | `x, m` | Albedo in `[0, 1]`; pending core | `single_scattering_albedo` |
-| `MIE.MEAN_Q_EXT` | `xs, weights, m` | Area weighted efficiency; pending core | `mean_q_ext` |
-| `MIE.MEAN_Q_SCA` | `xs, weights, m` | Area weighted efficiency; pending core | `mean_q_sca` |
-| `MIE.MEAN_Q_ABS` | `xs, weights, m` | Area weighted efficiency; pending core | `mean_q_abs` |
-| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT` | `x > 0, m` | Efficiency; pending core | `anomalous_diffraction_q_ext` |
-| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS` | `x > 0, m` | Efficiency; pending core | `anomalous_diffraction_q_abs` |
+| `MIE.SINGLE_SCATTERING_ALBEDO` | `x, m` | Albedo in `[0, 1]` | `single_scattering_albedo` |
+| `MIE.MEAN_Q_EXT` | `xs, weights, m` | Area weighted efficiency | `mean_q_ext` |
+| `MIE.MEAN_Q_SCA` | `xs, weights, m` | Area weighted efficiency | `mean_q_sca` |
+| `MIE.MEAN_Q_ABS` | `xs, weights, m` | Area weighted efficiency | `mean_q_abs` |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT` | `x > 0, m` | Efficiency | `anomalous_diffraction_q_ext` |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS` | `x > 0, m` | Efficiency | `anomalous_diffraction_q_abs` |
 | `MIE.MUELLER_S11` | `x, m, mu` | Mueller intensity element | `mueller_s11` |
 | `MIE.MUELLER_S12` | `x, m, mu` | Mueller intensity element | `mueller_s12` |
 | `MIE.MUELLER_S33` | `x, m, mu` | Mueller intensity element | `mueller_s33` |
 | `MIE.MUELLER_S34` | `x, m, mu` | Mueller intensity element | `mueller_s34` |
 | `MIE.PHASE_FUNCTION` | `x, m, mu` | Phase density per steradian | `phase_function` |
 | `MIE.LINEAR_POLARIZATION` | `x, m, mu` | Degree of linear polarization | `linear_polarization` |
-| `MIE.HENYEY_GREENSTEIN_PHASE` | `g` finite, `mu` | Density per steradian; pending core | `henyey_greenstein_phase` |
-| `MIE.HENYEY_GREENSTEIN_SAMPLE` | `g` finite, `u` | Cosine; pending core | `henyey_greenstein_sample` |
-| `MIE.RAYLEIGH_PHASE` | `mu` | Density per steradian; pending core | `rayleigh_phase` |
-| `MIE.RAYLEIGH_PHASE_SAMPLE` | `u` | Cosine; pending core | `rayleigh_phase_sample` |
+| `MIE.HENYEY_GREENSTEIN_PHASE` | `g` in `(-1, 1)`, `mu` | Density per steradian | `henyey_greenstein_phase` |
+| `MIE.HENYEY_GREENSTEIN_SAMPLE` | `g` in `(-1, 1)`, `u` | Cosine | `henyey_greenstein_sample` |
+| `MIE.RAYLEIGH_PHASE` | `mu` | Density per steradian | `rayleigh_phase` |
+| `MIE.RAYLEIGH_PHASE_SAMPLE` | `u` | Cosine | `rayleigh_phase_sample` |
 | `MIE.SIZE_PARAMETER` | `radius, wavelength, n_medium` | Size parameter | `size_parameter` |
 | `MIE.RELATIVE_INDEX` | `m_particle, n_medium` | Complex relative index | `relative_index` |
 | `MIE.CROSS_SECTION` | `q, radius` | Squared length | `cross_section` |
-| `MIE.RADIUS_FROM_SIZE_PARAMETER` | `x > 0, wavelength, n_medium` | Length; pending wasm | `radius_from_size_parameter` |
-| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER` | `x > 0, radius, n_medium` | Length; pending wasm | `wavelength_from_size_parameter` |
-| `MIE.EFFICIENCY_FROM_CROSS_SECTION` | `c, radius` | Efficiency; pending wasm | `efficiency_from_cross_section` |
-| `MIE.MASS_EXTINCTION_COEFFICIENT` | `q_ext, radius, density` | Squared length per mass; pending wasm | `mass_extinction_coefficient` |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER` | `x > 0, wavelength, n_medium` | Length | `radius_from_size_parameter` |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER` | `x > 0, radius, n_medium` | Length | `wavelength_from_size_parameter` |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION` | `c, radius` | Efficiency | `efficiency_from_cross_section` |
+| `MIE.MASS_EXTINCTION_COEFFICIENT` | `q_ext, radius, density` | Squared length per mass | `mass_extinction_coefficient` |
 | `MIE.RAYLEIGH_Q_SCA` | `x > 0, m` | Scattering efficiency | `rayleigh_q_sca` |
 | `MIE.RAYLEIGH_Q_ABS` | `x > 0, m` | Absorption efficiency | `rayleigh_q_abs` |
 | `MIE.RAYLEIGH_Q_EXT` | `x > 0, m` | Extinction efficiency | `rayleigh_q_ext` |
-| `MIE.RAYLEIGH_Q_BACK` | `x > 0, m` | Backscattering efficiency; pending wasm | `rayleigh_q_back` |
-| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER` | `x > 0, m` | Second order extinction efficiency; pending wasm | `rayleigh_q_ext_second_order` |
+| `MIE.RAYLEIGH_Q_BACK` | `x > 0, m` | Backscattering efficiency | `rayleigh_q_back` |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER` | `x > 0, m` | Second order extinction efficiency | `rayleigh_q_ext_second_order` |
 
 Rayleigh approximations require both `x` and `|m| x` much smaller than 1 for
 physical use, even though larger positive inputs are accepted. The anomalous
@@ -125,9 +122,6 @@ and copies metadata, the manifest, wrapper, and built wasm module.
 The Rust bits live in `wasm/`, which exposes a plain numbered ABI over the core crate.
 The wrapper copies results; the wasm layer owns work buffers. The add-in performs
 no physics calculations of its own. See [the wasm document](wasm.md) for the ABI.
-The physical conversion and extra Rayleigh helpers present in the core are also
-not yet exported by this checkout's wasm module; their Excel adapters are pending
-wasm integration.
 
 ## Build and sideload
 
