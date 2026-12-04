@@ -17,3 +17,5 @@ Gate rerun with a writable cache has passed the standard Rust suites and is repe
 Writable-cache rerun passes C and WebAssembly checks and is running Python binding tests before Go lint. Awaiting the formerly blocked cache stage.
 Go staticcheck and golangci-lint pass with XDG_CACHE_HOME under /tmp. Gate is running race tests and benchmarks before the final Perl/MATLAB stages.
 Go race tests and benchmarks pass; gate is cross-building the requested platforms. Validation continues with no source edits.
+Gate continues through Go cross-builds using the fresh writable cache; no failure reported. MATLAB focused tests and generator/lint checks remain complete.
+- 2026-12-04T06:52:39Z launcher: no commit for 60 s; 654 s elapsed. Files changed so far: docs/worker-notes/demand-32ce2b3107fd462487e29cfddbb5d95e.md, matlab/tests/test_shapes.m.
