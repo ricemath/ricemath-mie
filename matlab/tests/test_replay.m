@@ -23,9 +23,7 @@ function test_replay()
         end
         assert(isempty(ending), 'row after END');
         fields = strsplit(text, char(9));
-        if numel(fields) ~= 9 || ~strcmp(fields{1}, 'R')
-            error('invalid R row');
-        end
+        assert(numel(fields) == 9 && strcmp(fields{1}, 'R'), 'invalid R row');
         precision = find(strcmp(fields{2}, {'f64', 'f32'}));
         assert(~isempty(precision), 'unknown precision');
         count = count + 1;
@@ -49,7 +47,6 @@ function test_replay()
     coverage(unique(seen));
     assert(isempty(differences), 'native fixture replay differs');
 end
-
 function replay_row(f)
     encoded = reshape([f{5}, ','], 17, []).';
     values = hex2num(encoded(:, 1:16));
@@ -78,9 +75,7 @@ function replay_row(f)
             out = [numel(a), double(real(column(n))), double(imag(column(n)))];
         end
     else
-        if ~strcmp(f{6}, '-')
-            error('unexpected selection');
-        end
+        assert(strcmp(f{6}, '-'), 'unexpected selection');
         [out, err] = fn(args{:});
         if numel(f{8}) == 33
             out = [double(real(out)), double(imag(out))];
@@ -98,20 +93,15 @@ function replay_row(f)
         error('status or detail field differs');
     end
     if status == 0
-        if ~isempty(err) || strcmp(f{8}, '-')
-            error('missing result bits or unexpected error');
-        end
+        assert(isempty(err) && ~strcmp(f{8}, '-'), 'missing result bits');
         got = num2hex(double(out(:)));
         if ~strcmp(reshape(got.', 1, []), strrep(f{8}, ',', ''))
             error('result bits differ');
         end
     else
-        if ~isempty(out) || ~strcmp(f{8}, '-')
-            error('unexpected error result');
-        end
+        assert(isempty(out) && strcmp(f{8}, '-'), 'unexpected error result');
     end
 end
-
 function coverage(seen)
     bound = ricemath_mie_mex('functions');
     without_rows = {'anomalous_diffraction_q_abs', 'anomalous_diffraction_q_ext', ...
@@ -126,11 +116,9 @@ function coverage(seen)
            'bindings without native rows changed');
     assert(isempty(setdiff(seen, bound)), 'native functions without bindings changed');
 end
-
 %!test
 %! % Given native R rows, every wrapper matches status, result bits and detail field.
 %! test_replay();
-
 %!test
 %! % Given no results variable, replay fails with the variable name before reading.
 %! saved = getenv('RICEMATH_MIE_RESULTS');
