@@ -2,7 +2,7 @@ function out = terms(x)
     % TERMS Number of terms of the series for size parameter x.
     %   out = ricemath.mie.terms(x)
     %
-    %   Inputs (real double or single arrays; scalars broadcast, the shape is kept):
+    %   Inputs: double or single arrays; scalars broadcast, the shape is kept.
     %     x  dimensionless size parameter, 2*pi*radius*n_medium/wavelength
     %   Output: out  real, double, or single when an input is single.
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names

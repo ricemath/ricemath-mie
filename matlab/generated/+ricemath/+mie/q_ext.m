@@ -1,0 +1,13 @@
+function out = q_ext(x, m)
+    % Q_EXT Extinction efficiency.
+    %   out = ricemath.mie.q_ext(x, m)
+    %
+    %   Inputs: double or single arrays; scalars broadcast, the shape is kept.
+    %     x  dimensionless size parameter, 2*pi*radius*n_medium/wavelength
+    %     m  complex refractive index of the particle relative to the medium, dimensionless (complex)
+    %   Output: out  real, double, or single when an input is single.
+    %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
+    %   the argument and the reason.
+    %   Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_mie_call('q_ext', x, m);
+end
