@@ -30,3 +30,8 @@ The timeout was the listed `copy_text` division mutation. Both full passes used
 incomplete in practice because temporary storage exhaustion left 51 mutants
 unviable; the second pass used `TMPDIR` under `target/` and produced the counts
 above. An unviable mutant is not counted as killed or equivalent.
+
+After replacing unchecked slices in the integration-test detail assertions with
+checked access, another full pass reproduced 45 caught, 7 unviable, 1 timeout,
+and 0 missed in 72 seconds. The timeout was again `copy_text` with `/=`;
+the runner stopped that test after its automatically selected 20-second limit.
