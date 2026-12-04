@@ -15,6 +15,7 @@ export declare class MieError extends Error {
 export interface Complex { readonly re: number; readonly im: number; }
 export type ComplexInput = number | Complex;
 export interface Coefficients { terms: number; a: Complex[]; b: Complex[]; }
+export interface InternalCoefficients { terms: number; c: Complex[]; d: Complex[]; }
 export interface Functions {
   call(name: string, args: number[]): Float64Array;
   terms(x: number): number;
@@ -39,6 +40,7 @@ export interface Functions {
   muellerS34(x: number, m: ComplexInput, mu: number): number;
   phaseFunction(x: number, m: ComplexInput, mu: number): number;
   linearPolarization(x: number, m: ComplexInput, mu: number): number;
+  internalCoefficients(x: number, m: ComplexInput): InternalCoefficients;
   coefficients(x: number, m: ComplexInput): Coefficients;
 }
 export interface Mie {
