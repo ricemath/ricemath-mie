@@ -439,15 +439,8 @@ def exception_counts(root: Path) -> dict[str, int]:
     return actual
 
 
-def check_baseline(root: Path) -> tuple[list[str], int]:
-    """R4: per-file exception counts equal tools/lint/baseline.txt."""
-    path = root / "tools" / "lint" / "baseline.txt"
-    if not path.is_file():
-        return ["tools/lint/baseline.txt: missing"], 0
-    text = path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-    if not lines or lines[0] != BASELINE_HEADER:
-        return ["tools/lint/baseline.txt: header comment is missing"], 0
+def baseline_counts(lines: list[str]) -> tuple[dict[str, int], list[str]]:
+    """Read listed exception counts and retain invalid-count diagnostics."""
     listed: dict[str, int] = {}
     faults: list[str] = []
     for line in lines[1:]:
@@ -458,6 +451,18 @@ def check_baseline(root: Path) -> tuple[list[str], int]:
             listed[rel] = int(raw)
         except ValueError:
             faults.append(f"tools/lint/baseline.txt: bad count for {rel}")
+    return listed, faults
+
+
+def check_baseline(root: Path) -> tuple[list[str], int]:
+    """R4: per-file exception counts equal tools/lint/baseline.txt."""
+    path = root / "tools" / "lint" / "baseline.txt"
+    if not path.is_file():
+        return ["tools/lint/baseline.txt: missing"], 0
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] != BASELINE_HEADER:
+        return ["tools/lint/baseline.txt: header comment is missing"], 0
+    listed, faults = baseline_counts(lines)
     actual = exception_counts(root)
     for rel, count in sorted(actual.items()):
         if listed.get(rel) != count:
@@ -502,10 +507,8 @@ def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
     saw_extend = False
     saw_table = False
     in_table = False
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
+    lines = (raw.strip() for raw in text.splitlines())
+    for line in (line for line in lines if line and not line.startswith("#")):
         if line == 'extend = "ruff.toml"':
             if in_table:
                 return 'extend = "ruff.toml" is inside a table'
@@ -525,6 +528,13 @@ def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
         if matched is None:
             return f"bad ignore line {line}"
         pairs.update(ignore_pairs(matched.group(1), matched.group(2)))
+    return finish_ruff_baseline(pairs, saw_extend=saw_extend, saw_table=saw_table)
+
+
+def finish_ruff_baseline(
+    pairs: set[tuple[str, str]], *, saw_extend: bool, saw_table: bool
+) -> set[tuple[str, str]] | str:
+    """Check the required baseline sections after parsing all lines."""
     if not saw_extend:
         return 'missing extend = "ruff.toml"'
     if not saw_table:
