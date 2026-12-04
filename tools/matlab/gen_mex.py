@@ -35,12 +35,13 @@ ARG = re.compile(r"^(?:const )?(\w+) (\*?)(\w+)$")
 
 
 class Function(TypedDict):
-    """A scalar C export and the arguments needed by its MATLAB wrapper."""
+    """A C export and the arguments needed by its MATLAB wrapper."""
 
     name: str
     doc: str
     args: list[list[str]]
     out: str
+    mode: str
 
 
 def arguments(params: str) -> tuple[str, str, str | None]:
@@ -48,9 +49,10 @@ def arguments(params: str) -> tuple[str, str, str | None]:
     kinds, reason, out = "", "", None
     for raw in params.split(", "):
         kind = ARG.match(raw)
-        if raw.startswith("const ") or "work" in raw or "_len" in raw:
-            reason = "slice, work buffer or caller buffer argument"
-        elif raw == "rm_mie_error_detail *detail":
+        if raw.startswith("const "):
+            kinds += "v:" + kind.group(3) + ","
+        elif ("_len" in raw or raw == "rm_mie_error_detail *detail"
+              or (kind and kind.group(2) == "*" and kind.group(3) in {"a", "b", "work"})):
             continue
         elif kind and kind.group(2) == "*" and kind.group(3) == "out":
             out = kind.group(1)
@@ -67,7 +69,7 @@ def parse() -> tuple[list[Function], list[tuple[str, str]]]:
     decls = {name: (doc, params) for doc, name, params in DECL.findall(text)}
     bound, skipped = [], []
     for name, (doc, params) in decls.items():
-        if name.endswith("_f32"):
+        if name.endswith("_f32") or name == "error_kind":
             continue
         if name + "_f32" not in decls:
             skipped.append((name, "no _f32 twin"))
@@ -79,7 +81,10 @@ def parse() -> tuple[list[Function], list[tuple[str, str]]]:
             skipped.append((name, "no out argument"))
         else:
             args = [k.split(":") for k in kinds.rstrip(",").split(",")]
-            bound.append({"name": name, "doc": doc, "args": args, "out": out})
+            bound.append({"name": name, "doc": doc, "args": args, "out": out,
+                          "mode": "pair" if "*a," in params else
+                          "mean" if "const " in params else
+                          "work" if "*work," in params else "scalar"})
     return bound, skipped
 
 
@@ -88,13 +93,40 @@ def adapter(fn: Function, suffix: str) -> str:
     single = suffix == "_f32"
     real, cpx = ("float", "rm_mie_complex_f32") if single else ("double", "rm_mie_complex")
     call, k = [], 0
-    for kind, _ in fn["args"]:
+    setup = ["    (void)v;", "    (void)buffers;"]
+    cleanup = []
+    for kind, name in fn["args"]:
         if kind == "r":
             call.append(f"({real})a[{k}]")
             k += 1
+        elif kind == "v":
+            setup += [f"    const size_t {name}_len = mxGetNumberOfElements(v[{len(call) // 2}]);",
+                      f"    {real} *{name} = rmx_vector(v[{len(call) // 2}], sizeof({real}));"]
+            cleanup.append(f"    mxFree({name});")
+            call.extend([name, name + "_len"])
         else:
             call.append(f"({cpx}){{({real})a[{k}], ({real})a[{k + 1}]}}")
             k += 2
+    if fn["mode"] != "scalar":
+        count_fn = "terms" if fn["mode"] == "pair" else "work_len"
+        x = f"({real})a[0]"
+        if fn["mode"] == "mean":
+            setup += [f"    {real} largest = 0;",
+                      "    for (size_t j = 0; j < xs_len; j++) {",
+                      "        if (xs[j] > largest) { largest = xs[j]; }", "    }"]
+            x = "largest"
+        setup += ["    size_t n = 0;",
+                  f"    const int32_t sized = rm_mie_{count_fn}{suffix}({x}, &n, d);"]
+        if fn["mode"] == "mean":
+            # Let the core validate slices before reporting a size-parameter error.
+            setup += ["    if (sized != 0) { n = 0; }"]
+        else:
+            setup += ["    if (sized != 0) {", *["    " + c for c in cleanup],
+                      "        return sized;", "    }"]
+        for name in (["a_buf", "b_buf"] if fn["mode"] == "pair" else ["work"]):
+            setup.append(f"    {cpx} *{name} = mxCalloc(n ? n : 1U, sizeof({cpx}));")
+            call.extend([name, "n"])
+            cleanup.append(f"    mxFree({name});")
     out_type = {"size_t": "size_t", "double": real, "rm_mie_complex": cpx}[fn["out"]]
     init = "{0.0, 0.0}" if fn["out"] == "rm_mie_complex" else "0"
     cast = "(double)" if single else ""
@@ -103,13 +135,18 @@ def adapter(fn: Function, suffix: str) -> str:
         "double": "o[0] = (double)r;",
         "rm_mie_complex": f"o[0] = {cast}r.re;\n        o[1] = {cast}r.im;",
     }[fn["out"]]
+    if fn["mode"] == "pair":
+        store += (f"\n        buffers[0] = rmx_column(a_buf, r, {int(single)});"
+                  f"\n        buffers[1] = rmx_column(b_buf, r, {int(single)});")
     args = ", ".join([*call, "&r", "d"])
     return (
         f"static int32_t rmx_{fn['name']}{suffix}(const double *a, double *o, "
-        "rm_mie_error_detail *d)\n{\n"
+        "const mxArray *const *v, mxArray **buffers, rm_mie_error_detail *d)\n{\n"
+        + "\n".join(setup) + "\n"
         f"    {out_type} r = {init};\n"
         f"    const int32_t c = rm_mie_{fn['name']}{suffix}({args});\n"
-        f"    if (c == 0) {{\n        {store}\n    }}\n    return c;\n}}\n"
+        f"    if (c == 0) {{\n        {store}\n    }}\n"
+        + "\n".join(cleanup) + "\n    return c;\n}\n"
     )
 
 
@@ -124,7 +161,8 @@ def table(bound: list[Function]) -> str:
         kinds = "".join(a[0] for a in fn["args"])
         cplx = 1 if fn["out"] == "rm_mie_complex" else 0
         n = fn["name"]
-        lines.append(f'    {{"{n}", "{kinds}", {cplx}, rmx_{n}, rmx_{n}_f32}},')
+        pair = int(fn["mode"] == "pair")
+        lines.append(f'    {{"{n}", "{kinds}", {cplx}, {pair}, rmx_{n}, rmx_{n}_f32}},')
     lines.extend(("};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])"))
     return "\n".join(lines) + "\n"
 
@@ -135,23 +173,29 @@ def wrapper(fn: Function) -> str:
     sig = ", ".join(names)
     path = f"ricemath.mie.{fn['name']}"
     doc = fn["doc"].replace("`", "")
+    output = "[a, b]" if fn["mode"] == "pair" else "out"
     lines = [
-        f"function out = {fn['name']}({sig})",
+        f"function {output} = {fn['name']}({sig})",
         f"    % {fn['name'].upper()} {doc}",
-        f"    %   out = {path}({sig})",
+        f"    %   {output} = {path}({sig})",
         "    %",
-        "    %   Inputs (real double or single arrays; scalars broadcast, the shape is kept):",
+        ("    %   Inputs: scalar x and m; outputs a and b are complex column vectors."
+         if fn["mode"] == "pair" else
+         "    %   Inputs: real vectors xs and weights, scalar m; output is a scalar."
+         if fn["mode"] == "mean" else
+         "    %   Inputs: double or single arrays; scalars broadcast, the shape is kept."),
     ]
     for kind, arg in fn["args"]:
         unit = UNITS.get(arg, "dimensionless")
         lines.append(f"    %     {arg}  {unit}" + (" (complex)" if kind == "c" else ""))
-    result = "complex" if fn["out"] == "rm_mie_complex" else "real"
+    result = "complex columns a and b" if fn["mode"] == "pair" else (
+        "complex" if fn["out"] == "rm_mie_complex" else "real")
     lines += [
         f"    %   Output: out  {result}, double, or single when an input is single.",
         "    %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names",
         "    %   the argument and the reason.",
         f"    %   {COPYRIGHT}",
-        f"    out = ricemath_mie_call('{fn['name']}', {sig});",
+        f"    {output} = ricemath_mie_call('{fn['name']}', {sig});",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -210,7 +254,8 @@ def main(argv: list[str]) -> int:
     if argv == ["--list"]:
         print("\n".join([fn["name"] for fn in bound] + ["version"]))
     elif argv == ["--list-skipped"]:
-        print("\n".join(f"{n}: {why}" for n, why in skipped))
+        if skipped:
+            print("\n".join(f"{n}: {why}" for n, why in skipped))
     elif argv == ["--check"]:
         if check(files):
             print("matlab/generated/ differs from the C header: rerun tools/matlab/gen_mex.py")

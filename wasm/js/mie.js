@@ -30,6 +30,7 @@ export class MieError extends Error {
 /** @typedef {{readonly re: number, readonly im: number}} Complex */
 /** @typedef {number | Complex} ComplexInput */
 /** @typedef {{terms: number, a: Complex[], b: Complex[]}} Coefficients */
+/** @typedef {{terms: number, c: Complex[], d: Complex[]}} InternalCoefficients */
 /**
  * @typedef {object} Functions
  * @property {(name: string, args: number[]) => Float64Array} call
@@ -55,6 +56,7 @@ export class MieError extends Error {
  * @property {(x: number, m: ComplexInput, mu: number) => number} muellerS34
  * @property {(x: number, m: ComplexInput, mu: number) => number} phaseFunction
  * @property {(x: number, m: ComplexInput, mu: number) => number} linearPolarization
+ * @property {(x: number, m: ComplexInput) => InternalCoefficients} internalCoefficients
  * @property {(x: number, m: ComplexInput) => Coefficients} coefficients
  */
 /** @typedef {WebAssembly.Exports & {
@@ -97,6 +99,7 @@ const members = [
   ["phaseFunction", "phase_function", ["n", "c", "n"], "n"],
   ["linearPolarization", "linear_polarization", ["n", "c", "n"], "n"],
   ["coefficients", "coefficients", ["n", "c"], "coefficients"],
+  ["internalCoefficients", "internal_coefficients", ["n", "c"], "internal"],
 ];
 
 /**
@@ -158,6 +161,14 @@ export async function load(source) {
         /** @param {number} offset */
         const complex = (offset) => Object.freeze({ re: result[offset], im: result[offset + 1] });
         if (resultKind === "c") return complex(0);
+        if (resultKind === "internal") {
+          const terms = result[0];
+          return {
+            terms,
+            c: Array.from({ length: terms }, (_, i) => complex(1 + 2 * i)),
+            d: Array.from({ length: terms }, (_, i) => complex(1 + 2 * terms + 2 * i)),
+          };
+        }
         if (resultKind === "coefficients") {
           const terms = result[0];
           return {
