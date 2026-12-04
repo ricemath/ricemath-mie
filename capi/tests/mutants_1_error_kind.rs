@@ -42,7 +42,7 @@ fn every_low_byte_is_preserved_and_argument_bits_are_removed() {
 
 #[test]
 fn exported_status_codes_match_core_results_and_preserve_outputs()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let sentinel = f64::from_bits(0x7ff8_0000_0000_1234);
     let mut out = sentinel;
     let mut detail =
@@ -75,8 +75,8 @@ fn exported_status_codes_match_core_results_and_preserve_outputs()
     let code = unsafe { capi::rm_mie_size_parameter(1.0, 1.0, 1.0, &raw mut out, &raw mut detail) };
     assert_eq!(code, 0);
     check_kind(code, 0, c"ok");
-    let core: f64 = ricemath_mie::physical::size_parameter(1.0, 1.0, 1.0)?;
-    assert_eq!(out.to_bits(), core.to_bits());
+    let expected: f64 = ricemath_mie::physical::size_parameter(1.0, 1.0, 1.0)?;
+    assert_eq!(out.to_bits(), expected.to_bits());
     assert_eq!(detail.code, 0);
     assert_eq!(detail.set, 0);
     assert!(
