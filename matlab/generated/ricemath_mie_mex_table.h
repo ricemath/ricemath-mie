@@ -1098,11 +1098,7 @@ static int32_t rmx_mean_q_ext(const double *a, double *o, const mxArray *const *
     }
     size_t n = 0;
     const int32_t sized = rm_mie_work_len(largest, &n, d);
-    if (sized != 0 && xs_len != 0) {
-        mxFree(xs);
-        mxFree(weights);
-        return sized;
-    }
+    if (sized != 0) { n = 0; }
     rm_mie_complex *work = mxCalloc(n ? n : 1U, sizeof(rm_mie_complex));
     double r = 0;
     const int32_t c = rm_mie_mean_q_ext(xs, xs_len, weights, weights_len, (rm_mie_complex){(double)a[0], (double)a[1]}, work, n, &r, d);
@@ -1129,11 +1125,7 @@ static int32_t rmx_mean_q_ext_f32(const double *a, double *o, const mxArray *con
     }
     size_t n = 0;
     const int32_t sized = rm_mie_work_len_f32(largest, &n, d);
-    if (sized != 0 && xs_len != 0) {
-        mxFree(xs);
-        mxFree(weights);
-        return sized;
-    }
+    if (sized != 0) { n = 0; }
     rm_mie_complex_f32 *work = mxCalloc(n ? n : 1U, sizeof(rm_mie_complex_f32));
     float r = 0;
     const int32_t c = rm_mie_mean_q_ext_f32(xs, xs_len, weights, weights_len, (rm_mie_complex_f32){(float)a[0], (float)a[1]}, work, n, &r, d);
@@ -1160,11 +1152,7 @@ static int32_t rmx_mean_q_sca(const double *a, double *o, const mxArray *const *
     }
     size_t n = 0;
     const int32_t sized = rm_mie_work_len(largest, &n, d);
-    if (sized != 0 && xs_len != 0) {
-        mxFree(xs);
-        mxFree(weights);
-        return sized;
-    }
+    if (sized != 0) { n = 0; }
     rm_mie_complex *work = mxCalloc(n ? n : 1U, sizeof(rm_mie_complex));
     double r = 0;
     const int32_t c = rm_mie_mean_q_sca(xs, xs_len, weights, weights_len, (rm_mie_complex){(double)a[0], (double)a[1]}, work, n, &r, d);
@@ -1191,11 +1179,7 @@ static int32_t rmx_mean_q_sca_f32(const double *a, double *o, const mxArray *con
     }
     size_t n = 0;
     const int32_t sized = rm_mie_work_len_f32(largest, &n, d);
-    if (sized != 0 && xs_len != 0) {
-        mxFree(xs);
-        mxFree(weights);
-        return sized;
-    }
+    if (sized != 0) { n = 0; }
     rm_mie_complex_f32 *work = mxCalloc(n ? n : 1U, sizeof(rm_mie_complex_f32));
     float r = 0;
     const int32_t c = rm_mie_mean_q_sca_f32(xs, xs_len, weights, weights_len, (rm_mie_complex_f32){(float)a[0], (float)a[1]}, work, n, &r, d);
@@ -1222,11 +1206,7 @@ static int32_t rmx_mean_q_abs(const double *a, double *o, const mxArray *const *
     }
     size_t n = 0;
     const int32_t sized = rm_mie_work_len(largest, &n, d);
-    if (sized != 0 && xs_len != 0) {
-        mxFree(xs);
-        mxFree(weights);
-        return sized;
-    }
+    if (sized != 0) { n = 0; }
     rm_mie_complex *work = mxCalloc(n ? n : 1U, sizeof(rm_mie_complex));
     double r = 0;
     const int32_t c = rm_mie_mean_q_abs(xs, xs_len, weights, weights_len, (rm_mie_complex){(double)a[0], (double)a[1]}, work, n, &r, d);
@@ -1253,11 +1233,7 @@ static int32_t rmx_mean_q_abs_f32(const double *a, double *o, const mxArray *con
     }
     size_t n = 0;
     const int32_t sized = rm_mie_work_len_f32(largest, &n, d);
-    if (sized != 0 && xs_len != 0) {
-        mxFree(xs);
-        mxFree(weights);
-        return sized;
-    }
+    if (sized != 0) { n = 0; }
     rm_mie_complex_f32 *work = mxCalloc(n ? n : 1U, sizeof(rm_mie_complex_f32));
     float r = 0;
     const int32_t c = rm_mie_mean_q_abs_f32(xs, xs_len, weights, weights_len, (rm_mie_complex_f32){(float)a[0], (float)a[1]}, work, n, &r, d);
