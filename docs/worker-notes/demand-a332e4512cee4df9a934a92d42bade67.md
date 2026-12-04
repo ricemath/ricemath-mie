@@ -9,3 +9,4 @@ Harness ran under private Wine namespace with zero failures before the ownership
 Confirmed full-gate blocker: required AGENTS.md XLL wording contains two suppression examples counted as real exceptions. Only changing the protected lint baseline/checker or mandated wording can fix it; preparing owner scope question after final focused validation.
 Final focused XLL steps pass in 22 s; harness passes with fresh prefix in 8 s and kept prefix in 0 s, using a private Wine socket namespace. Added NEEDS_OWNER.json for protected lint-baseline/checker scope decision.
 Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04). No SDK or network source accessed; named C signatures remain compatible.
+Regression proof: enhanced harness reports 4 failures against the original XLL and 0 against the fixed XLL. Stopping for owner authorization of the lint baseline/checker fix; full gate remains blocked, XLL steps green.
