@@ -2,3 +2,4 @@ Implement the Excel TypeScript package and its gate checks within the authorized
 Read the plan and existing wrapper contracts before writing focused dispatch tests.
 Extend missing wasm exports only as authorized, preserving existing behavior.
 Run focused Node checks and the project gate; record outcomes and timings here.
+Existing Excel tests reached initialization but failed because the wasm artifact is absent; prettier and strict eslint pass. Build the artifact, then add native replay coverage for the internal coefficient export.
