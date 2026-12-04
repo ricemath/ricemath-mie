@@ -22,7 +22,8 @@ const results = process.env.RICEMATH_MIE_RESULTS;
 assert.ok(results, "RICEMATH_MIE_RESULTS must name the native results file");
 const wasm = process.env.RICEMATH_MIE_WASM;
 assert.ok(wasm, "RICEMATH_MIE_WASM must name the wasm module");
-setEngine(await load(await readFile(wasm)));
+const mie = await load(await readFile(wasm));
+setEngine(mie);
 
 function invoke(row: ResultRow): number[] {
   const a = row.args;
@@ -101,4 +102,21 @@ await test("range validation and undefined ratios map to Excel errors", (): void
   assert.throws((): number[][] => functions.amplitude_s1(2, [[1.5, 0]], 2), /#NUM!.*mu/);
   assert.throws((): number => functions.lidar_ratio(2, [[1, 0]]), /#NUM!/);
   assert.throws((): number => functions.single_scattering_albedo(2, [[1, 0]]), /#NUM!/);
+});
+
+await test("mean efficiencies flatten rectangular ranges row by row", (): void => {
+  const xs = [[0.1, 0.5], [1, 2]];
+  const weights = [[1, 2], [3, 4]];
+  const m = [[1.5, 0.01]];
+  for (const [custom, wrapper] of [
+    [functions.mean_q_ext, mie.f64.meanQExt],
+    [functions.mean_q_sca, mie.f64.meanQSca],
+    [functions.mean_q_abs, mie.f64.meanQAbs],
+  ] as const) {
+    const expected = bits([wrapper(xs.flat(), weights.flat(), { re: 1.5, im: 0.01 })]);
+    assert.equal(bits([custom(xs, weights, m)]), expected);
+    assert.equal(bits([custom([xs.flat()], weights.flat().map((v): number[] => [v]), m)]), expected);
+    assert.throws((): number => custom(xs, [[1]], m), /#NUM!.*weights/);
+    assert.throws((): number => custom(xs, [[1, -1], [3, 4]], m), /#NUM!.*weights/);
+  }
 });
