@@ -73,7 +73,7 @@ fn direct<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Error> {
         32 => scalar!(mie::efficiency::anomalous_diffraction_q_ext(x, m)),
         33 => scalar!(mie::efficiency::anomalous_diffraction_q_abs(x, m)),
         29..=31 => {
-            let n = original[2] as usize;
+            let n = original.len().saturating_sub(3) / 2;
             let xs: Vec<T> = original[3..3+n].iter().map(|v| T::from_f64(*v)).collect();
             let weights: Vec<T> = original[3+n..].iter().map(|v| T::from_f64(*v)).collect();
             let max_x = xs.iter().copied().fold(T::ZERO, Float::max);
