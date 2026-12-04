@@ -5,3 +5,5 @@ Will run focused tests and the project gate, recording results and Excel step ti
 Dispatch tests failed as required because engine.ts did not exist; implementing four functions and the missing internal-coefficient wasm route.
 Excel engine, spill functions and lint configuration are written; next adding offline gate checks and native/wasm bit comparisons.
 Native wasm tests pass, including new internal-coefficient f64/f32 comparisons against Rust. Building wasm for focused Excel dispatch tests.
+Focused Excel Node tests all pass in 0.26 s; strict type/lint checks pass. Full project gate is running.
+Verified Excel gate fallback emits SKIPPED for missing tsc/eslint; malformed lint exceptions are checked even without optional tools. Checking gate non-mutation and full integration results.
