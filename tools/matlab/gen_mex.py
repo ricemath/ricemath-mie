@@ -95,12 +95,11 @@ def adapter(fn: Function, suffix: str) -> str:
     call, k = [], 0
     setup = ["    (void)v;", "    (void)buffers;"]
     cleanup = []
-    for kind, _ in fn["args"]:
+    for kind, name in fn["args"]:
         if kind == "r":
             call.append(f"({real})a[{k}]")
             k += 1
         elif kind == "v":
-            name = _
             setup += [f"    const size_t {name}_len = mxGetNumberOfElements(v[{len(call) // 2}]);",
                       f"    {real} *{name} = rmx_vector(v[{len(call) // 2}], sizeof({real}));"]
             cleanup.append(f"    mxFree({name});")
