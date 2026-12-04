@@ -105,8 +105,14 @@ await test("range validation and undefined ratios map to Excel errors", (): void
 });
 
 await test("mean efficiencies flatten rectangular ranges row by row", (): void => {
-  const xs = [[0.1, 0.5], [1, 2]];
-  const weights = [[1, 2], [3, 4]];
+  const xs = [
+    [0.1, 0.5],
+    [1, 2],
+  ];
+  const weights = [
+    [1, 2],
+    [3, 4],
+  ];
   const m = [[1.5, 0.01]];
   for (const [custom, wrapper] of [
     [functions.mean_q_ext, mie.f64.meanQExt],
@@ -115,8 +121,28 @@ await test("mean efficiencies flatten rectangular ranges row by row", (): void =
   ] as const) {
     const expected = bits([wrapper(xs.flat(), weights.flat(), { re: 1.5, im: 0.01 })]);
     assert.equal(bits([custom(xs, weights, m)]), expected);
-    assert.equal(bits([custom([xs.flat()], weights.flat().map((v): number[] => [v]), m)]), expected);
+    assert.equal(
+      bits([
+        custom(
+          [xs.flat()],
+          weights.flat().map((v): number[] => [v]),
+          m,
+        ),
+      ]),
+      expected,
+    );
     assert.throws((): number => custom(xs, [[1]], m), /#NUM!.*weights/);
-    assert.throws((): number => custom(xs, [[1, -1], [3, 4]], m), /#NUM!.*weights/);
+    assert.throws(
+      (): number =>
+        custom(
+          xs,
+          [
+            [1, -1],
+            [3, 4],
+          ],
+          m,
+        ),
+      /#NUM!.*weights/,
+    );
   }
 });
