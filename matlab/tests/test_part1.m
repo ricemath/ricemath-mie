@@ -58,7 +58,7 @@ end
 %! assert(same_bits(ricemath.mie.terms(row.args(1)), row.want));
 %! row = fixture_row('f32', 'terms');
 %! out = ricemath.mie.terms(single(row.args(1)));
-%! assert(class(out), 'double');
+%! assert(class(out), 'single');
 %! assert(same_bits(out, row.want));
 
 %!test
@@ -97,11 +97,11 @@ end
 %! assert(id, 'ricemath:mie:invalid_input');
 %! id = '';
 %! try
-%!   ricemath.mie.rayleigh_phase([1 2], [1 2 3]);
+%!   ricemath.mie.henyey_greenstein_phase([1 2], [1 2 3]);
 %! catch err
 %!   id = err.identifier;
 %! end
-%! assert(id, 'Octave:invalid-fun-call');
+%! assert(id, 'ricemath:mie:invalid_input');
 
 %!test
 %! % version equals the version of Cargo.toml

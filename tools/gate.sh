@@ -300,4 +300,54 @@ if "$PERL_TESTS_READY"; then
   cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnP --include='*.m' 'mh:ignore_style(?!.* -- \S)' matlab; then
+  echo "mh:ignore_style needs ' -- <reason>'"
+  exit 1
+fi
+if grep -rnP --include='*.m' 'pragma Justify(?!\(\w+, "[^"]+", "[^"]+"\))' matlab; then
+  echo 'pragma Justify needs a reason'
+  exit 1
+fi
+if have mh_style; then mh_style --ci matlab; fi
+if have mh_lint; then mh_lint matlab; fi
+if have mh_metric; then mh_metric --ci matlab; fi
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow \
+    -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef \
+    -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" \
+    -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then
+    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- \
+      -std=c99 $M_INC -isystem "$OCT_INC"
+  fi
+  if have cppcheck; then
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr \
+      --std=c99 --quiet $M_INC matlab/src/mex_core.c
+  fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+M_START=$SECONDS
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-mie-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src \
+    -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_mie_capi.a \
+    -ldl -lpthread -lm -o target/matlab/ricemath_mie_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results \
+    > target/matlab/fixture_results.tsv
+  RICEMATH_MIE_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui \
+    --no-window-system --norc --quiet --eval \
+    "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB steps: $((SECONDS - M_START)) s in the build and test step"
 printf '\nGATE GREEN\n'
