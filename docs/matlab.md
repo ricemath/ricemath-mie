@@ -142,8 +142,7 @@ all stored bits.
 
 `tools/gate.sh` checks generated wrappers with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style`, `mh_lint`, and `mh_metric --ci`
 over `matlab/`, and lints the C gateway with GCC warnings and its analyzer, plus clang-tidy and cppcheck when installed. The generated namespace
-is written by the generator; do not edit it by hand. Lint exceptions must give a reason and use only `% mh:ignore_style -- <reason>` or `%|
-pragma Justify(mh_metric, "<metric>", "<reason>");`.
+is written by the generator; do not edit it by hand. Lint exceptions must give a reason and use only `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");`.
 
 The gate builds the gateway and emits direct Rust fixture results, then runs:
 
