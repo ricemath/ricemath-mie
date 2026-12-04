@@ -17,13 +17,14 @@ fn count(n: usize) -> f64 {
 }
 #[rustfmt::skip]
 fn direct<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Error> {
+    let original = args;
     let mut args = args.iter().copied().map(T::from_f64);
     let x = args.next().unwrap_or(T::ZERO);
     let r = args.next().unwrap_or(T::ZERO);
     let i = args.next().unwrap_or(T::ZERO);
     let mu = args.next().unwrap_or(T::ZERO);
     let m = Complex::new(r, i);
-    let series = matches!(id, 0..=2 | 5..=15);
+    let series = matches!(id, 0..=2 | 5..=15 | 24..=28);
     let mut work = vec![Complex::default(); if series { mie::coefficients::work_len(x).unwrap_or(0) } else { 0 }];
     macro_rules! scalar { ($e:expr) => { vec![$e?.to_f64()] }; }
     macro_rules! pair { ($e:expr) => {{ let z = $e?; vec![z.re.to_f64(), z.im.to_f64()] }}; }
@@ -63,6 +64,22 @@ fn direct<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Error> {
             let mut out = vec![count(n)];
             out.extend(c.into_iter().chain(d).flat_map(|z| [z.re.to_f64(), z.im.to_f64()]));
             out
+        }
+        24 => pair!(mie::amplitude::forward_amplitude(x, m, &mut work)),
+        25 => pair!(mie::amplitude::back_amplitude(x, m, &mut work)),
+        26 => scalar!(mie::amplitude::q_ext_optical_theorem(x, m, &mut work)),
+        27 => scalar!(mie::backscatter::lidar_ratio(x, m, &mut work)),
+        28 => scalar!(mie::efficiency::single_scattering_albedo(x, m, &mut work)),
+        32 => scalar!(mie::efficiency::anomalous_diffraction_q_ext(x, m)),
+        33 => scalar!(mie::efficiency::anomalous_diffraction_q_abs(x, m)),
+        29..=31 => {
+            let n = original[2] as usize;
+            let xs: Vec<T> = original[3..3+n].iter().map(|v| T::from_f64(*v)).collect();
+            let weights: Vec<T> = original[3+n..].iter().map(|v| T::from_f64(*v)).collect();
+            let max_x = xs.iter().copied().fold(T::ZERO, Float::max);
+            let mut work = vec![Complex::default(); mie::coefficients::work_len(max_x).unwrap_or(0)];
+            let f = match id { 29 => mie::efficiency::mean_q_ext, 30 => mie::efficiency::mean_q_sca, _ => mie::efficiency::mean_q_abs };
+            scalar!(f(&xs, &weights, Complex::new(x, r), &mut work))
         }
         21 => vec![count(mie::coefficients::terms(x)?)],
         _ => vec![count(mie::coefficients::work_len(x)?)],
@@ -163,7 +180,45 @@ fn table<T: Float>(
     }
     Ok(count)
 }
+#[rustfmt::skip]
+fn extended<T: Float>(out: &mut impl Write) -> Check {
+    let precision = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
+    let suffix = if precision == "f64" { "" } else { "_f32" };
+    let mut count_rows = 0;
+    for family in ["edge_amplitudes", "lidar_ratio", "size_distribution", "anomalous_diffraction", "internal_coefficients"] {
+        let file = format!("{family}{suffix}.tsv");
+        let text = std::fs::read_to_string(format!("tests/data/{file}"))?;
+        for (line, row) in text.lines().enumerate().filter(|(_, r)| !r.starts_with('#')) {
+            let c: Vec<_> = row.split('\t').collect();
+            let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == c[0].as_bytes()).ok_or("unknown function")?)?;
+            let list = |v: &str| -> Result<Vec<f64>, Box<dyn core::error::Error>> {
+                if v.is_empty() || v == "-" { return Ok(Vec::new()); }
+                Ok(v.split(',').map(str::parse).collect::<Result<_, _>>()?)
+            };
+            let args = if family == "size_distribution" {
+                if c[10] == "work" { continue; } // Caller workspace is not an Excel argument.
+                let (xs, weights) = (list(c[1])?, list(c[2])?);
+                if id == 28 { vec![xs[0], c[3].parse()?, c[4].parse()?] }
+                else { [vec![c[3].parse()?, c[4].parse()?, count(xs.len())], xs, weights].concat() }
+            } else { vec![c[1].parse()?, c[2].parse()?, c[3].parse()?] };
+            let mut got = Vec::new();
+            let code = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
+                (Ok(()), Ok(want)) => { equal(hex(&got), hex(&want), "extended core bits")?; 0 }
+                (Err(Fault::Core(d)), Err(e)) => { equal(d.code & 255, fault_of(&e, &[]).detail().code & 255, "extended core error")?; d.code }
+                (a,b) => return Err(format!("{file}:{line}: {a:?} / {b:?}").into()),
+            };
+            let result = if code == 0 { hex(&got) } else { "-".to_owned() };
+            writeln!(out, "R\t{precision}\t{}\t{file}:{}\t{}\t-\t{code}\t{result}\t-", c[0], line+1, hex(&args))?;
+            count_rows += 1;
+        }
+    }
+    writeln!(out, "END {count_rows}")?;
+    Ok(())
+}
 fn run() -> Check {
+    if std::env::args().any(|a| a == "--excel") {
+        return extended::<f64>(&mut io::stdout().lock());
+    }
     // Check the added export without changing the shared fixture stream.
     for x in [2_f64.powi(-20), 2.0, 100.0] {
         let args = [x, 1.5, 0.01];
