@@ -1,8 +1,8 @@
+#include <stddef.h>
 /* Console host: registration and bit-for-bit C ABI checks, without Excel. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
 #include <winnt.h>
 #include <winnls.h>
 #include <stdint.h>
@@ -16,7 +16,7 @@ static int failures;
 static unsigned registered[4];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal_text(const XLOPER12 *value, const char *text) {
-    size_t n = strlen(text); // NOLINT(misc-include-cleaner): mingw predefines size_t before the included stddef.h.
+    size_t n = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
     return 1;

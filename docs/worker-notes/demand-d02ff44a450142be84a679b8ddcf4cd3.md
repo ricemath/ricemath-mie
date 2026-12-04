@@ -6,3 +6,4 @@ Harness written before implementation; baseline cross-build must fail on missing
 Added own ABI, four UDF wrappers, registration and every XLL gate step; baseline harness compile failed as expected.
 Cross-build started. First lint found declaration, include and bit-comparison issues; replacing comparisons with uint64 bit checks and factoring registration checks.
 Cross-build passes -Werror. Wine cannot create its default /run socket in this sandbox; checking direct wine64 with a checkout-local runtime directory.
+Wine startup remains blocked by the sandbox /run mount even with direct wine64. Removed the ineffective runtime override. Full project gate is running; remaining lint fixes are focused and documented.
