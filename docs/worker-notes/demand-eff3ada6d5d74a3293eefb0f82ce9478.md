@@ -6,3 +6,5 @@ Focused regression tests pass (3 tests, 0.00 seconds); focused Clippy passes wit
 - 2026-12-04T11:55:14Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: capi/tests/mutants_1_error_kind.rs, docs/worker-notes/demand-eff3ada6d5d74a3293eefb0f82ce9478.md.
 Formatting passes; mutation baseline passes. Mutation sweep is still running; no additional source changes are needed before the full gate.
 Mutation rerun finished: 53 tested in 72 seconds, 45 caught, 7 unviable, 1 known copy_text timeout, 0 missed. The timeout mutation can loop without a bound; production code remains unchanged. Starting the full gate.
+Full-gate formatting and workspace Clippy now pass, including the previously failing integration test; the gate has reached workspace tests.
+Workspace tests, no_std builds, C smoke checks, WebAssembly replay, and Python binding checks pass. The full gate is continuing through language binding checks.
