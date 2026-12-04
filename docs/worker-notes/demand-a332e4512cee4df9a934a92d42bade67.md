@@ -5,3 +5,4 @@ Existing XLL found; added provenance and regression checks for argument names, o
 Focused Windows build passes; clang-tidy running. New harness checks are expected to expose count argument metadata and cell ownership flag handling.
 Wine cannot create its socket directory under read-only /run/user/1001/wine; runtime override also fails. Fixed count registration metadata and masked Excel ownership bits; retry lint and full gate next.
 Windows rebuild passes; cppcheck identified a test assignment it cannot follow through a function pointer, replaced with initialized inputs. Bubblewrap may supply a private Wine socket directory without changing the gate or host. Full gate running.
+Harness ran under private Wine namespace with zero failures before the ownership-array extension. Full gate fails at existing AGENTS.md lint baseline mismatch (2 versus 0); baseline/checker edits are outside scope. Corrected host coercion to accept ownership flags too.
