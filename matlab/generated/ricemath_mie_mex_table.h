@@ -65,8 +65,8 @@ static int32_t rmx_relative_index(const double *a, double *o, rm_mie_error_detai
     rm_mie_complex r = {0.0, 0.0};
     const int32_t c = rm_mie_relative_index((rm_mie_complex){(double)a[0], (double)a[1]}, (double)a[2], &r, d);
     if (c == 0) {
-        o[0] = (double)r.re;
-        o[1] = (double)r.im;
+        o[0] = r.re;
+        o[1] = r.im;
     }
     return c;
 }
