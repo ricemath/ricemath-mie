@@ -411,4 +411,52 @@ else
   echo "SKIPPED: excel/tools/addin.mjs is not present"
 fi
 echo "Excel steps: $((SECONDS - E_START)) s"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_START=$SECONDS
+have_xll() {
+  if ! command -v "$XLL_CC" >/dev/null 2>&1; then
+    echo "SKIPPED: $XLL_CC is not installed; $*"; return 1
+  fi
+  if ! rustup target list --installed | grep -qx "$XLL_TARGET"; then
+    echo "SKIPPED: Rust target $XLL_TARGET is not installed; $*"; return 1
+  fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
+-Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+if have_xll "capi static library"; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-mie-capi
+fi
+step "XLL: cross build with -Werror"
+if have_xll "cross build"; then
+  mkdir -p target/xll
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_mie_capi.a"
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" \
+    -p ricemath-mie-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 |
+    sed -n 's/.*native-static-libs: //p')
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_mie.xll
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if have_xll "C lint"; then
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
+      --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src \
+      -isystem "$("$XLL_CC" -print-sysroot)/usr/x86_64-w64-mingw32/include"
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 \
+      --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+fi
+step "XLL: UDF harness under wine"
+if have_xll "UDF harness" && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+    wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+echo "XLL steps: $((SECONDS - XLL_START)) s"
 printf '\nGATE GREEN\n'

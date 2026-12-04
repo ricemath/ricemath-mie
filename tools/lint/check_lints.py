@@ -424,15 +424,23 @@ def file_exception_count(text: str) -> int:
     return total
 
 
-def check_baseline(root: Path) -> tuple[list[str], int]:
-    """R4: per-file exception counts equal tools/lint/baseline.txt."""
-    path = root / "tools" / "lint" / "baseline.txt"
-    if not path.is_file():
-        return ["tools/lint/baseline.txt: missing"], 0
-    text = path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-    if not lines or lines[0] != BASELINE_HEADER:
-        return ["tools/lint/baseline.txt: header comment is missing"], 0
+def exception_counts(root: Path) -> dict[str, int]:
+    """Count code exceptions, excluding documentation examples."""
+    actual: dict[str, int] = {}
+    for file in walk_files(root):
+        if file.suffix == ".md":
+            continue
+        body = read_text(file)
+        if body is None:
+            continue
+        count = file_exception_count(body)
+        if count:
+            actual[file.relative_to(root).as_posix()] = count
+    return actual
+
+
+def baseline_counts(lines: list[str]) -> tuple[dict[str, int], list[str]]:
+    """Read listed exception counts and retain invalid-count diagnostics."""
     listed: dict[str, int] = {}
     faults: list[str] = []
     for line in lines[1:]:
@@ -443,21 +451,27 @@ def check_baseline(root: Path) -> tuple[list[str], int]:
             listed[rel] = int(raw)
         except ValueError:
             faults.append(f"tools/lint/baseline.txt: bad count for {rel}")
-    actual: dict[str, int] = {}
-    for file in walk_files(root):
-        body = read_text(file)
-        if body is None:
-            continue
-        count = file_exception_count(body)
-        if count:
-            actual[file.relative_to(root).as_posix()] = count
+    return listed, faults
+
+
+def check_baseline(root: Path) -> tuple[list[str], int]:
+    """R4: per-file exception counts equal tools/lint/baseline.txt."""
+    path = root / "tools" / "lint" / "baseline.txt"
+    if not path.is_file():
+        return ["tools/lint/baseline.txt: missing"], 0
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] != BASELINE_HEADER:
+        return ["tools/lint/baseline.txt: header comment is missing"], 0
+    listed, faults = baseline_counts(lines)
+    actual = exception_counts(root)
     for rel, count in sorted(actual.items()):
         if listed.get(rel) != count:
             faults.append(f"{rel}: {count} exceptions, baseline says {listed.get(rel, 0)}")
     for rel, count in sorted(listed.items()):
         if actual.get(rel, 0) != count:
             note = f"{rel}: baseline says {count}, file has {actual.get(rel, 0)}"
-            if note not in faults and f"{rel}: {actual.get(rel, 0)} exceptions, baseline says {count}" not in faults:
+            mismatch = f"{rel}: {actual.get(rel, 0)} exceptions, baseline says {count}"
+            if note not in faults and mismatch not in faults:
                 faults.append(note)
     return faults, sum(listed.values())
 
@@ -481,16 +495,20 @@ def check_ruff_baseline(root: Path) -> list[str]:
     return []
 
 
+def ignore_pairs(filename: str, codes: str) -> set[tuple[str, str]]:
+    """Return the nonempty lint codes listed for one file."""
+    parsed = (piece.strip().strip('"\'') for piece in codes.split(","))
+    return {(filename, code) for code in parsed if code}
+
+
 def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
     """Parse the only-two-part baseline, or return a fault message."""
     pairs: set[tuple[str, str]] = set()
     saw_extend = False
     saw_table = False
     in_table = False
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
+    lines = (raw.strip() for raw in text.splitlines())
+    for line in (line for line in lines if line and not line.startswith("#")):
         if line == 'extend = "ruff.toml"':
             if in_table:
                 return 'extend = "ruff.toml" is inside a table'
@@ -509,13 +527,14 @@ def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
         matched = re.match(r'^"([^"]+)"\s*=\s*\[(.*)\]\s*$', line)
         if matched is None:
             return f"bad ignore line {line}"
-        codes = matched.group(2).strip()
-        if not codes:
-            continue
-        for piece in codes.split(","):
-            code = piece.strip().strip('"').strip("'")
-            if code:
-                pairs.add((matched.group(1), code))
+        pairs.update(ignore_pairs(matched.group(1), matched.group(2)))
+    return finish_ruff_baseline(pairs, saw_extend=saw_extend, saw_table=saw_table)
+
+
+def finish_ruff_baseline(
+    pairs: set[tuple[str, str]], *, saw_extend: bool, saw_table: bool
+) -> set[tuple[str, str]] | str:
+    """Check the required baseline sections after parsing all lines."""
     if not saw_extend:
         return 'missing extend = "ruff.toml"'
     if not saw_table:
@@ -578,6 +597,11 @@ def self_test() -> int:
             dest,
             ignore=shutil.ignore_patterns(*sorted(SKIP_DIRS)),
             symlinks=False,
+        )
+        # Documentation may show lint syntax without creating code exceptions.
+        example = dest / "docs" / "lint-example.md"
+        example.write_text(
+            PLAIN_MARK + "(check): reason\n" + SUPPRESS_MARK + " id\n", encoding="utf-8"
         )
         script = dest / "tools" / "lint" / "check_lints.py"
         if run_script(script) != 0:
