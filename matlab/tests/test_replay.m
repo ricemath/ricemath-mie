@@ -47,6 +47,7 @@ function test_replay()
     coverage(unique(seen));
     assert(isempty(differences), 'native fixture replay differs');
 end
+
 function replay_row(f)
     encoded = reshape([f{5}, ','], 17, []).';
     values = hex2num(encoded(:, 1:16));
@@ -65,14 +66,7 @@ function replay_row(f)
         [a, b, err] = fn(args{:});
         out = [];
         if isempty(err)
-            selection = strsplit(f{6}, ':');
-            assert(numel(selection), 2);
-            n = str2double(selection{1});
-            assert(n >= 1 && n <= numel(a) && n == fix(n));
-            assert(ismember(selection{2}, {'a', 'b'}));
-            columns = {a, b};
-            column = columns{1 + strcmp(selection{2}, 'b')};
-            out = [numel(a), double(real(column(n))), double(imag(column(n)))];
+            out = coefficient_value(a, b, f{6});
         end
     else
         assert(strcmp(f{6}, '-'), 'unexpected selection');
@@ -102,6 +96,17 @@ function replay_row(f)
         assert(isempty(out) && strcmp(f{8}, '-'), 'unexpected error result');
     end
 end
+
+function out = coefficient_value(a, b, text)
+    selection = strsplit(text, ':');
+    n = str2double(selection{1});
+    assert(n >= 1 && n <= numel(a) && n == fix(n));
+    assert(ismember(selection{2}, {'a', 'b'}));
+    columns = {a, b};
+    column = columns{1 + strcmp(selection{2}, 'b')};
+    out = [numel(a), double(real(column(n))), double(imag(column(n)))];
+end
+
 function coverage(seen)
     bound = ricemath_mie_mex('functions');
     without_rows = {'anomalous_diffraction_q_abs', 'anomalous_diffraction_q_ext', ...
@@ -116,6 +121,7 @@ function coverage(seen)
            'bindings without native rows changed');
     assert(isempty(setdiff(seen, bound)), 'native functions without bindings changed');
 end
+
 %!test
 %! % Given native R rows, every wrapper matches status, result bits and detail field.
 %! test_replay();

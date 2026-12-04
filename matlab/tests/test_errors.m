@@ -3,6 +3,7 @@ function test_errors()
     %   Copyright (c) 2026 Kevin J. Rice
     error('ricemath:test', 'run with test(''test_errors'')');
 end
+
 %!test
 %! % Given invalid x, the two-output public wrapper returns the core error detail.
 %! [result, err] = ricemath.mie.q_ext(0, 1.5);
