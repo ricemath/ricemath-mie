@@ -1,4 +1,4 @@
-function out = q_pr(x, m)
+function varargout = q_pr(x, m)
     % Q_PR Radiation pressure efficiency.
     %   out = ricemath.mie.q_pr(x, m)
     %
@@ -9,5 +9,5 @@ function out = q_pr(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('q_pr', x, m);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('q_pr', x, m);
 end

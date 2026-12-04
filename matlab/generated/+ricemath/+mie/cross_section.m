@@ -1,4 +1,4 @@
-function out = cross_section(q, radius)
+function varargout = cross_section(q, radius)
     % CROSS_SECTION Cross section from an efficiency and a radius.
     %   out = ricemath.mie.cross_section(q, radius)
     %
@@ -9,5 +9,5 @@ function out = cross_section(q, radius)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('cross_section', q, radius);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('cross_section', q, radius);
 end

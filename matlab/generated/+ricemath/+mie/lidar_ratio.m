@@ -1,4 +1,4 @@
-function out = lidar_ratio(x, m)
+function varargout = lidar_ratio(x, m)
     % LIDAR_RATIO Lidar ratio, extinction over backscatter.
     %   out = ricemath.mie.lidar_ratio(x, m)
     %
@@ -9,5 +9,5 @@ function out = lidar_ratio(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('lidar_ratio', x, m);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('lidar_ratio', x, m);
 end

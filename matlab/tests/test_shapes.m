@@ -49,7 +49,7 @@ end
 %!       if isempty(xs{1})
 %!         field = 'xs';
 %!       end
-%!       assert(~isempty(strfind(message, ['argument ', field, ':'])));
+%!       assert(~isempty(strfind(message, ['invalid input ', field, ':'])));
 %!     end
 %!   end
 %! end

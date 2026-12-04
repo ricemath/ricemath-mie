@@ -151,17 +151,31 @@ static int check_args(const rmx_entry *e, const mxArray *const *args, const mxAr
     return 0;
 }
 
-static void fail_status(const rmx_entry *e, int32_t code, rm_mie_error_detail *d)
+/* Only validity-bit-selected numeric fields are exposed. */
+static mxArray *status_detail(int32_t code, const rm_mie_error_detail *d)
 {
-    char text[256];
-    d->field[sizeof d->field - 1U] = '\0';
-    d->reason[sizeof d->reason - 1U] = '\0';
-    if (d->field[0] != '\0') {
-        (void)snprintf(text, sizeof text, "%s: argument %s: %s", e->name, d->field, d->reason);
-    } else {
-        (void)snprintf(text, sizeof text, "%s: %s", e->name, d->reason);
+    const char *fields[] = {"status", "kind_name", "field", "reason", "set"};
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_mie_error_kind_name(code)));
+    mxSetField(out, 0, "field", mxCreateString(d->field));
+    mxSetField(out, 0, "reason", mxCreateString(d->reason));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar((double)d->set));
+    for (unsigned int k = 0; k < 5; k++) {
+        if ((d->set & (1U << k)) == 0) { continue; }
+        mxArray *value;
+        if (k < 3) {
+            const uint64_t integers[] = {d->expected, d->found, d->index};
+            value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            (void)memcpy(mxGetData(value), &integers[k], sizeof(uint64_t));
+        } else {
+            value = mxCreateDoubleScalar(k == 3 ? d->expected_value : d->found_value);
+        }
+        (void)mxAddField(out, numbers[k]);
+        mxSetField(out, 0, numbers[k], value);
     }
-    fail_text(rm_mie_error_kind_name(code), text);
+    return out;
 }
 
 /* Reads element idx of every argument into in[]; a complex argument takes two slots. */
@@ -200,7 +214,9 @@ static void run_call(const rmx_entry *e, const mxArray *const *args, mxArray **r
         const int32_t code = fn(in, res, args, result, &detail);
         if (code != 0) {
             mxDestroyArray(out);
-            fail_status(e, code, &detail);
+            result[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+            result[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+            result[2] = status_detail(code, &detail);
             return;
         }
         store_at(out, idx, 0, res[0]);
@@ -209,9 +225,11 @@ static void run_call(const rmx_entry *e, const mxArray *const *args, mxArray **r
         }
     }
     if (e->pair) { mxDestroyArray(out); } else { *result = out; }
+    if (result[1] == NULL) { result[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+    result[2] = mxCreateDoubleMatrix(0, 0, mxREAL);
 }
 
-static void command_call(int nrhs, const mxArray *prhs[], mxArray **result, int nlhs)
+static void command_call(int nrhs, const mxArray *prhs[], mxArray **result)
 {
     char name[96];
     if (nrhs < 2 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0) {
@@ -221,10 +239,6 @@ static void command_call(int nrhs, const mxArray *prhs[], mxArray **result, int 
     const rmx_entry *e = find_entry(name);
     if (e == NULL) {
         fail_text("invalid_input", "unknown function name");
-        return;
-    }
-    if (nlhs > 1 && !e->pair) {
-        fail_text("invalid_input", "this function returns one output");
         return;
     }
     if ((size_t)(nrhs - 2) != strlen(e->kinds)) {
@@ -251,8 +265,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         fail_text("invalid_input", "the first argument must be a command name");
         return;
     }
-    if (nlhs > 2) {
-        fail_text("invalid_input", "at most two output arguments");
+    if (nlhs > 3) {
+        fail_text("invalid_input", "at most three output arguments");
         return;
     }
     if (strcmp(cmd, "version") == 0 || strcmp(cmd, "functions") == 0) {
@@ -267,11 +281,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else if (strcmp(cmd, "functions") == 0) {
         plhs[0] = command_functions();
     } else if (strcmp(cmd, "call") == 0) {
-        mxArray *outputs[2] = {NULL, NULL};
-        command_call(nrhs, prhs, outputs, nlhs);
+        mxArray *outputs[3] = {NULL, NULL, NULL};
+        command_call(nrhs, prhs, outputs);
         plhs[0] = outputs[0];
-        if (nlhs == 2) { plhs[1] = outputs[1]; }
-        else if (outputs[1] != NULL) { mxDestroyArray(outputs[1]); }
+        for (int k = 1; k < 3; k++) {
+            if (k < nlhs) { plhs[k] = outputs[k]; }
+            else if (outputs[k] != NULL) { mxDestroyArray(outputs[k]); }
+        }
     } else {
         fail_text("invalid_input", "unknown command");
     }

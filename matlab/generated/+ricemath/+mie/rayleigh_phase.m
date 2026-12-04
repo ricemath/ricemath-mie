@@ -1,4 +1,4 @@
-function out = rayleigh_phase(mu)
+function varargout = rayleigh_phase(mu)
     % RAYLEIGH_PHASE Rayleigh phase function at cosine mu.
     %   out = ricemath.mie.rayleigh_phase(mu)
     %
@@ -8,5 +8,5 @@ function out = rayleigh_phase(mu)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('rayleigh_phase', mu);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('rayleigh_phase', mu);
 end
