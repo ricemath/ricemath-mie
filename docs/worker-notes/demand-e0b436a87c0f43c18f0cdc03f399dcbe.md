@@ -7,3 +7,4 @@ Added part-1 regression tests first: exact function listing, command arity, C er
 Exact listing regression failed on the existing gateway (44 vs 45 names). Fixed listing and command argument checks; stale generated files now show deletion diffs. Running full gate next.
 Generator mutation checks passed for changed and stale files. Focused tests found an overly specific new assertion about error wording; checking the actual C reason before correcting it. Full gate is running.
 All 21 Octave tests pass, including durable generator mutation tests. Optional-tool absence checks print all expected SKIPPED lines. Corrected a test-file blank-line lint issue; full gate has passed std Rust tests and is checking no_std.
+Reviewed the final patch: four implementation/test files plus required worker notes; existing generated wrappers and later slice support are preserved. std/no_std, C smoke, header generation, and wasm build checks have passed so far.
