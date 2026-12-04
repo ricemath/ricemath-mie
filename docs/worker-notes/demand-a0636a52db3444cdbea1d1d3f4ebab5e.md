@@ -11,3 +11,4 @@ Excel gate section passes in 25 s; all Excel files remain byte-identical after g
 Verified unset RICEMATH_MIE_WASM fails instead of skipping. Existing wasm API signatures and errors remain unchanged; only internalCoefficients is appended for this row.
 Reviewed final gate commands: checks never install packages or write Excel artifacts; functions.json, manifest and build checks activate when later-row files exist. Full gate has passed core tests in both feature modes.
 Full gate passed wasm type parity and all 16,075 original fixture rows with identical bits; 22 wrapper checks include the appended internal-coefficient API. Remaining language binding checks are running.
+Full gate stopped at staticcheck: its default cache directory is read-only. Rerunning with XDG_CACHE_HOME under target/; no source or gate change is needed for this environment issue.
