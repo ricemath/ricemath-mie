@@ -1,5 +1,5 @@
 #include <stddef.h>
-#if defined(__clang__)
+#ifdef __clang__
 #include <__stddef_size_t.h>
 #endif
 /* Console host: registration and bit-for-bit C ABI checks, without Excel. */
@@ -44,7 +44,10 @@ static void registration(XLOPER12 **args) {
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
-    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlGetName) {
+        if (count != 0 || args != NULL || out == NULL) { ++failures; return 1; }
+        out->xltype = xltypeStr; out->val.str = name; return xlretSuccess;
+    }
     if (fn == xlFree) { return xlretSuccess; }
     if (fn == xlCoerce) {
         if (count != 2 || args[0] == NULL || (args[0]->xltype & xltypeMask) != xltypeMulti) { return 1; }
