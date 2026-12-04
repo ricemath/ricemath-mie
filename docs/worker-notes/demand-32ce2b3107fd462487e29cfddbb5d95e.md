@@ -10,3 +10,4 @@ Full gate has reached the Rust integration suites without a failure; focused MAT
 The streamed gate overlapped the first run and a lint harness test collided in shared target/tmp/result. This was a validation orchestration error; wait for the first gate to finish, then rerun one gate alone. No protected test changes.
 The first gate remains active after the Rust stages; the failed streamed run ended. A fresh streamed validation is in progress; all authored MATLAB tests remain passing.
 The fresh gate passes lint_fn_docs, confirming the previous failure was overlap. It is progressing through the remaining suites; test_shapes continues to cover all requested functions and error forms.
+- 2026-12-04T06:46:55Z launcher: no commit for 60 s; 310 s elapsed. Files changed so far: docs/worker-notes/demand-32ce2b3107fd462487e29cfddbb5d95e.md, matlab/tests/test_shapes.m.
