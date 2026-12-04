@@ -1,4 +1,7 @@
 #include <stddef.h>
+#if defined(__clang__)
+#include <__stddef_size_t.h>
+#endif
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>

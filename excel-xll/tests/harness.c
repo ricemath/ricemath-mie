@@ -1,4 +1,7 @@
 #include <stddef.h>
+#if defined(__clang__)
+#include <__stddef_size_t.h>
+#endif
 /* Console host: registration and bit-for-bit C ABI checks, without Excel. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
