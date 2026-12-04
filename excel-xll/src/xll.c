@@ -52,6 +52,112 @@ static XLOPER12 *coefficient_result(double x, XLOPER12 *input, Coefficients core
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = (int32_t)n; result.val.array.columns = 4; return &result;
 }
+static _Thread_local rm_mie_complex work[2 * CAPACITY];
+static _Thread_local double sizes[CAPACITY], weights_data[CAPACITY];
+static int32_t numbers(XLOPER12 *input, double *out, size_t capacity, size_t *n) {
+    if (input == NULL || excel == NULL) { return RM_MIE_NULL_POINTER; }
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.num = xltypeMulti, .xltype = xltypeNum};
+    XLOPER12 *args[] = {input, &type};
+    if (excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return RM_MIE_INVALID_INPUT; }
+    int32_t code = RM_MIE_INVALID_INPUT;
+    if ((multi.xltype & xltypeMask) == xltypeMulti && multi.val.array.rows > 0 && multi.val.array.columns > 0 && multi.val.array.lparray != NULL) {
+        size_t count = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
+        if (count <= capacity) {
+            code = 0; *n = count;
+            for (size_t i = 0; i < count; ++i) {
+                if ((multi.val.array.lparray[i].xltype & xltypeMask) != xltypeNum) { code = RM_MIE_INVALID_INPUT; break; }
+                out[i] = multi.val.array.lparray[i].val.num;
+            }
+        }
+    }
+    XLOPER12 *free_args[] = {&multi}; (void)excel(xlFree, 1, free_args, NULL); return code;
+}
+static int32_t index_input(XLOPER12 *input, rm_mie_complex *m) {
+    double values[2] = {0}; size_t n = 0; int32_t code = numbers(input, values, 2, &n);
+    if (code != 0) { return code; }
+    if (n != 2) { return RM_MIE_INVALID_INPUT; }
+    *m = (rm_mie_complex){values[0], values[1]}; return 0;
+}
+static XLOPER12 *scalar_result(int32_t code, double out) {
+    if (code != 0) { return failure(code); }
+    result.xltype = xltypeNum; result.val.num = out; return &result;
+}
+static XLOPER12 *complex_result(int32_t code, rm_mie_complex out) {
+    if (code != 0) { return failure(code); }
+    cells[0].xltype = xltypeNum; cells[0].val.num = out.re;
+    cells[1].xltype = xltypeNum; cells[1].val.num = out.im;
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = 2; return &result;
+}
+typedef int32_t (*Core_WS)(double, rm_mie_complex, rm_mie_complex *, size_t, double *, rm_mie_error_detail *);
+static XLOPER12 *result_WS(double x, XLOPER12 *input, Core_WS core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    double out = {0}; int32_t status = core(x, m, work, (size_t)2 * CAPACITY, &out, NULL); return scalar_result(status, out);
+}
+#define WS(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input); \
+    XLOPER12 *xll_##func(double x, XLOPER12 *input) { return result_WS(x, input, rm_mie_##func); }
+typedef int32_t (*Core_WC)(double, rm_mie_complex, rm_mie_complex *, size_t, rm_mie_complex *, rm_mie_error_detail *);
+static XLOPER12 *result_WC(double x, XLOPER12 *input, Core_WC core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    rm_mie_complex out = {0}; int32_t status = core(x, m, work, (size_t)2 * CAPACITY, &out, NULL); return complex_result(status, out);
+}
+#define WC(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input); \
+    XLOPER12 *xll_##func(double x, XLOPER12 *input) { return result_WC(x, input, rm_mie_##func); }
+typedef int32_t (*Core_AS)(double, rm_mie_complex, double, rm_mie_complex *, size_t, double *, rm_mie_error_detail *);
+static XLOPER12 *result_AS(double x, XLOPER12 *input, double mu, Core_AS core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    double out = {0}; int32_t status = core(x, m, mu, work, (size_t)2 * CAPACITY, &out, NULL); return scalar_result(status, out);
+}
+#define AS(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu); \
+    XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu) { return result_AS(x, input, mu, rm_mie_##func); }
+typedef int32_t (*Core_AC)(double, rm_mie_complex, double, rm_mie_complex *, size_t, rm_mie_complex *, rm_mie_error_detail *);
+static XLOPER12 *result_AC(double x, XLOPER12 *input, double mu, Core_AC core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    rm_mie_complex out = {0}; int32_t status = core(x, m, mu, work, (size_t)2 * CAPACITY, &out, NULL); return complex_result(status, out);
+}
+#define AC(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu); \
+    XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu) { return result_AC(x, input, mu, rm_mie_##func); }
+typedef int32_t (*Core_XM)(double, rm_mie_complex, double *, rm_mie_error_detail *);
+static XLOPER12 *result_XM(double x, XLOPER12 *input, Core_XM core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    double out = {0}; int32_t status = core(x, m, &out, NULL); return scalar_result(status, out);
+}
+#define XM(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input); \
+    XLOPER12 *xll_##func(double x, XLOPER12 *input) { return result_XM(x, input, rm_mie_##func); }
+typedef int32_t (*Core_REL)(rm_mie_complex, double, rm_mie_complex *, rm_mie_error_detail *);
+static XLOPER12 *result_REL(XLOPER12 *input, double n, Core_REL core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    rm_mie_complex out = {0}; int32_t status = core(m, n, &out, NULL); return complex_result(status, out);
+}
+#define REL(func) __declspec(dllexport) XLOPER12 *xll_##func(XLOPER12 *input, double n); \
+    XLOPER12 *xll_##func(XLOPER12 *input, double n) { return result_REL(input, n, rm_mie_##func); }
+typedef int32_t (*Core_ONE)(double, double *, rm_mie_error_detail *);
+static XLOPER12 *result_ONE(double x, Core_ONE core) {
+    double out = {0}; int32_t status = core(x, &out, NULL); return scalar_result(status, out);
+}
+#define ONE(func) __declspec(dllexport) XLOPER12 *xll_##func(double x); \
+    XLOPER12 *xll_##func(double x) { return result_ONE(x, rm_mie_##func); }
+typedef int32_t (*Core_TWO)(double, double, double *, rm_mie_error_detail *);
+static XLOPER12 *result_TWO(double x, double y, Core_TWO core) {
+    double out = {0}; int32_t status = core(x, y, &out, NULL); return scalar_result(status, out);
+}
+#define TWO(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, double y); \
+    XLOPER12 *xll_##func(double x, double y) { return result_TWO(x, y, rm_mie_##func); }
+typedef int32_t (*Core_THREE)(double, double, double, double *, rm_mie_error_detail *);
+static XLOPER12 *result_THREE(double x, double y, double z, Core_THREE core) {
+    double out = {0}; int32_t status = core(x, y, z, &out, NULL); return scalar_result(status, out);
+}
+#define THREE(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, double y, double z); \
+    XLOPER12 *xll_##func(double x, double y, double z) { return result_THREE(x, y, z, rm_mie_##func); }
+typedef int32_t (*Core_MEAN)(const double *, size_t, const double *, size_t, rm_mie_complex, rm_mie_complex *, size_t, double *, rm_mie_error_detail *);
+static XLOPER12 *result_MEAN(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input, Core_MEAN core) {
+    rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
+    size_t nx = 0; size_t nw = 0; code = numbers(xs, sizes, CAPACITY, &nx); if (code == 0) { code = numbers(weights, weights_data, CAPACITY, &nw); }
+    if (code != 0) { return failure(code); }
+    double out = {0}; int32_t status = core(sizes, nx, weights_data, nw, m, work, (size_t)2 * CAPACITY, &out, NULL); return scalar_result(status, out);
+}
+#define MEAN(func) __declspec(dllexport) XLOPER12 *xll_##func(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input); \
+    XLOPER12 *xll_##func(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input) { return result_MEAN(xs, weights, input, rm_mie_##func); }
 #define COUNT(func) __declspec(dllexport) XLOPER12 *xll_##func(double x); \
     XLOPER12 *xll_##func(double x) { return count_result(x, rm_mie_##func); }
 #define COEFF(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *m); \
@@ -81,10 +187,15 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&excel, (const void *)&proc, sizeof(excel)); if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
-    int ok = 1;
-#define UDF(func, id, shape, help) if (!register_udf(&module, "xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help)) { ok = 0; }
+    static const struct { const char *procedure; const char *types; const char *name; const char *arguments; const char *help; } rows[] = {
+#define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+        if (!register_udf(&module, rows[i].procedure, rows[i].types, rows[i].name, rows[i].arguments, rows[i].help)) { ok = 0; }
+    }
     XLOPER12 *args[] = {&module}; (void)excel(xlFree, 1, args, NULL); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
