@@ -11,3 +11,5 @@ Workspace tests, no_std builds, C smoke checks, WebAssembly replay, and Python b
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing project configuration.
 The gate rerun uses writable caches; monitoring its final checks. Production source and dependencies remain unchanged.
 Go staticcheck and golangci-lint pass with writable caches; waiting for the remaining binding tests and final gate status.
+Go cross builds and Perl tests pass (548 Perl assertions); MATLAB lint passes and Octave checks are running.
+Complete: tools/gate.sh exits 0 and ends GATE GREEN with writable cache environment overrides. Focused tests and Clippy pass; mutation rerun has zero missed mutants. Only the regression test, mutation report, and required worker notes changed.
