@@ -92,28 +92,28 @@ static XLOPER12 *complex_result(int32_t code, rm_mie_complex out) {
 typedef int32_t (*Core_WS)(double, rm_mie_complex, rm_mie_complex *, size_t, double *, rm_mie_error_detail *);
 static XLOPER12 *result_WS(double x, XLOPER12 *input, Core_WS core) {
     rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
-    double out = {0}; int32_t status = core(x, m, work, 2 * CAPACITY, &out, NULL); return scalar_result(status, out);
+    double out = {0}; int32_t status = core(x, m, work, (size_t)2 * CAPACITY, &out, NULL); return scalar_result(status, out);
 }
 #define WS(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input); \
     XLOPER12 *xll_##func(double x, XLOPER12 *input) { return result_WS(x, input, rm_mie_##func); }
 typedef int32_t (*Core_WC)(double, rm_mie_complex, rm_mie_complex *, size_t, rm_mie_complex *, rm_mie_error_detail *);
 static XLOPER12 *result_WC(double x, XLOPER12 *input, Core_WC core) {
     rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
-    rm_mie_complex out = {0}; int32_t status = core(x, m, work, 2 * CAPACITY, &out, NULL); return complex_result(status, out);
+    rm_mie_complex out = {0}; int32_t status = core(x, m, work, (size_t)2 * CAPACITY, &out, NULL); return complex_result(status, out);
 }
 #define WC(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input); \
     XLOPER12 *xll_##func(double x, XLOPER12 *input) { return result_WC(x, input, rm_mie_##func); }
 typedef int32_t (*Core_AS)(double, rm_mie_complex, double, rm_mie_complex *, size_t, double *, rm_mie_error_detail *);
 static XLOPER12 *result_AS(double x, XLOPER12 *input, double mu, Core_AS core) {
     rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
-    double out = {0}; int32_t status = core(x, m, mu, work, 2 * CAPACITY, &out, NULL); return scalar_result(status, out);
+    double out = {0}; int32_t status = core(x, m, mu, work, (size_t)2 * CAPACITY, &out, NULL); return scalar_result(status, out);
 }
 #define AS(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu); \
     XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu) { return result_AS(x, input, mu, rm_mie_##func); }
 typedef int32_t (*Core_AC)(double, rm_mie_complex, double, rm_mie_complex *, size_t, rm_mie_complex *, rm_mie_error_detail *);
 static XLOPER12 *result_AC(double x, XLOPER12 *input, double mu, Core_AC core) {
     rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
-    rm_mie_complex out = {0}; int32_t status = core(x, m, mu, work, 2 * CAPACITY, &out, NULL); return complex_result(status, out);
+    rm_mie_complex out = {0}; int32_t status = core(x, m, mu, work, (size_t)2 * CAPACITY, &out, NULL); return complex_result(status, out);
 }
 #define AC(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu); \
     XLOPER12 *xll_##func(double x, XLOPER12 *input, double mu) { return result_AC(x, input, mu, rm_mie_##func); }
@@ -152,9 +152,9 @@ static XLOPER12 *result_THREE(double x, double y, double z, Core_THREE core) {
 typedef int32_t (*Core_MEAN)(const double *, size_t, const double *, size_t, rm_mie_complex, rm_mie_complex *, size_t, double *, rm_mie_error_detail *);
 static XLOPER12 *result_MEAN(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input, Core_MEAN core) {
     rm_mie_complex m = {0}; int32_t code = index_input(input, &m); if (code != 0) { return failure(code); }
-    size_t nx = 0, nw = 0; code = numbers(xs, sizes, CAPACITY, &nx); if (code == 0) { code = numbers(weights, weights_data, CAPACITY, &nw); }
+    size_t nx = 0; size_t nw = 0; code = numbers(xs, sizes, CAPACITY, &nx); if (code == 0) { code = numbers(weights, weights_data, CAPACITY, &nw); }
     if (code != 0) { return failure(code); }
-    double out = {0}; int32_t status = core(sizes, nx, weights_data, nw, m, work, 2 * CAPACITY, &out, NULL); return scalar_result(status, out);
+    double out = {0}; int32_t status = core(sizes, nx, weights_data, nw, m, work, (size_t)2 * CAPACITY, &out, NULL); return scalar_result(status, out);
 }
 #define MEAN(func) __declspec(dllexport) XLOPER12 *xll_##func(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input); \
     XLOPER12 *xll_##func(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input) { return result_MEAN(xs, weights, input, rm_mie_##func); }

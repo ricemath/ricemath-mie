@@ -8,7 +8,7 @@ static XLOPER12 input_array(const double *a, size_t n, size_t offset) {
     return (XLOPER12){.val.array = {input_cells + offset, 1, (int32_t)n}, .xltype = xltypeMulti};
 }
 static int same_bits(double a, double b) {
-    uint64_t x = 0, y = 0; memcpy(&x, &a, sizeof(x)); memcpy(&y, &b, sizeof(y)); return x == y;
+    uint64_t x = 0; uint64_t y = 0; memcpy(&x, &a, sizeof(x)); memcpy(&y, &b, sizeof(y)); return x == y;
 }
 static int matches(const XLOPER12 *out, const double *values, size_t n, int32_t code) {
     if (out == NULL) { return 0; }
@@ -107,7 +107,6 @@ static XLOPER12 *invoke_COEFF(FARPROC proc, const double *a, size_t n) {
     XLOPER12 input = input_array(a + 1, 2, 0);
     XLOPER12 *(*udf)(double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); return udf(a[0], &input);
 }
-static XLOPER12 *invoke(HMODULE module, const char *name, const double *a, size_t n, int baseline) {
 #define CALL_COUNT(func) invoke_COUNT(GetProcAddress(module, "xll_" #func), a, n)
 #define CALL_COEFF(func) invoke_COEFF(GetProcAddress(module, "xll_" #func), a, n)
 #define CALL_WS(func) invoke_WS(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
@@ -120,9 +119,17 @@ static XLOPER12 *invoke(HMODULE module, const char *name, const double *a, size_
 #define CALL_TWO(func) invoke_TWO(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define CALL_THREE(func) invoke_THREE(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define CALL_MEAN(func) invoke_MEAN(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
-#define UDF(func, id, shape, help) if (strcmp(name, #func) == 0) { return CALL_##shape(func); }
+#define UDF(func, id, shape, help) \
+    static XLOPER12 *call_##func(HMODULE module, const double *a, size_t n, int baseline) { (void)baseline; return CALL_##shape(func); }
 #include "udf_list.h"
 #undef UDF
+static XLOPER12 *invoke(HMODULE module, const char *name, const double *a, size_t n, int baseline) {
+    static const struct { const char *name; XLOPER12 *(*call)(HMODULE, const double *, size_t, int); } entries[] = {
+#define UDF(func, id, shape, help) {#func, call_##func},
+#include "udf_list.h"
+#undef UDF
+    };
+    for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) { if (strcmp(name, entries[i].name) == 0) { return entries[i].call(module, a, n, baseline); } }
     return NULL;
 }
 static int decode(char *field, double *values, size_t capacity, size_t *n) {
@@ -137,8 +144,9 @@ static int decode(char *field, double *values, size_t capacity, size_t *n) {
 }
 static int selected_matches(const XLOPER12 *out, const double *expected, size_t n, int32_t code, const char *selection) {
     if (code != 0 || strcmp(selection, "-") == 0) { return matches(out, expected, n, code); }
-    unsigned order = 0; char part = 0;
-    if (sscanf(selection, "%u:%c", &order, &part) != 2 || order == 0 ||
+    char *tail = NULL; unsigned long order = strtoul(selection, &tail, 10); char part = 0;
+    if (*tail != ':' || strlen(tail) != 2) { return 0; } part = tail[1];
+    if (order == 0 || order > INT32_MAX ||
         (part != 'a' && part != 'b') || out == NULL || out->xltype != xltypeMulti ||
         out->val.array.lparray == NULL || out->val.array.rows < (int64_t)order ||
         out->val.array.columns != 4 || n != 3) { return 0; }
@@ -156,7 +164,7 @@ static int replay_line(HMODULE module, char *line, size_t *skipped) {
     if (strcmp(fields[1], "f64") != 0) { return 0; }
     char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", fields[2]);
     if (GetProcAddress(module, symbol_name) == NULL) { ++*skipped; return 1; }
-    double args[2048], expected[4096]; size_t na = 0, ne = 0;
+    double args[2048]; double expected[4096]; size_t na = 0; size_t ne = 0;
     if (!decode(fields[4], args, 2048, &na) || !decode(fields[7], expected, 4096, &ne)) { return 0; }
     char *end = NULL; long code = strtol(fields[6], &end, 10);
     if (*end != 0 || code < 0 || code > INT32_MAX) { return 0; }
@@ -165,9 +173,9 @@ static int replay_line(HMODULE module, char *line, size_t *skipped) {
 static int replay(HMODULE module, const char *path) {
     FILE *input = fopen(path, "r");
     if (input == NULL) { fprintf(stderr, "Missing results file: %s\n", path); return 1; }
-    static char line[65536]; size_t rows = 0, skipped = 0, differences = 0, end = 0; int ended = 0;
+    static char line[65536]; size_t rows = 0; size_t skipped = 0; size_t differences = 0; size_t end = 0; int ended = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { if (ended || sscanf(line, "END %zu", &end) != 1) { ++differences; } ended = 1; continue; }
+        if (strncmp(line, "END ", 4) == 0) { char *tail = NULL; end = strtoull(line + 4, &tail, 10); if (ended || tail == line + 4 || strspn(tail, "\r\n") != strlen(tail)) { ++differences; } ended = 1; continue; }
         ++rows;
         if (ended || !replay_line(module, line, &skipped)) { if (differences < 10) { fprintf(stderr, "Replay difference at line %zu\n", rows); } ++differences; }
     }
@@ -179,50 +187,17 @@ static int replay(HMODULE module, const char *path) {
 static void scoped_coverage(HMODULE module) {
     /* Independent scope list: deleting a registration row must fail by name. */
     static const char *const names[] = {
-        "terms",
-        "work_len",
-        "coefficients",
-        "internal_coefficients",
-        "forward_amplitude",
-        "back_amplitude",
-        "q_ext_optical_theorem",
-        "asymmetry",
-        "q_pr",
-        "q_back",
-        "lidar_ratio",
-        "q_ext",
-        "q_sca",
-        "q_abs",
-        "single_scattering_albedo",
-        "amplitude_s1",
-        "amplitude_s2",
-        "mueller_s11",
-        "mueller_s12",
-        "mueller_s33",
-        "mueller_s34",
-        "phase_function",
-        "linear_polarization",
-        "mean_q_ext",
-        "mean_q_sca",
-        "mean_q_abs",
-        "anomalous_diffraction_q_ext",
-        "anomalous_diffraction_q_abs",
-        "rayleigh_q_sca",
-        "rayleigh_q_abs",
-        "rayleigh_q_ext",
-        "rayleigh_q_back",
-        "rayleigh_q_ext_second_order",
-        "henyey_greenstein_phase",
-        "henyey_greenstein_sample",
-        "cross_section",
-        "efficiency_from_cross_section",
-        "rayleigh_phase",
-        "rayleigh_phase_sample",
-        "size_parameter",
-        "radius_from_size_parameter",
-        "wavelength_from_size_parameter",
-        "mass_extinction_coefficient",
-        "relative_index",
+        "terms", "work_len", "coefficients", "internal_coefficients",
+        "forward_amplitude", "back_amplitude", "q_ext_optical_theorem", "asymmetry",
+        "q_pr", "q_back", "lidar_ratio", "q_ext",
+        "q_sca", "q_abs", "single_scattering_albedo", "amplitude_s1",
+        "amplitude_s2", "mueller_s11", "mueller_s12", "mueller_s33",
+        "mueller_s34", "phase_function", "linear_polarization", "mean_q_ext",
+        "mean_q_sca", "mean_q_abs", "anomalous_diffraction_q_ext", "anomalous_diffraction_q_abs",
+        "rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back",
+        "rayleigh_q_ext_second_order", "henyey_greenstein_phase", "henyey_greenstein_sample", "cross_section",
+        "efficiency_from_cross_section", "rayleigh_phase", "rayleigh_phase_sample", "size_parameter",
+        "radius_from_size_parameter", "wavelength_from_size_parameter", "mass_extinction_coefficient", "relative_index",
     };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         double a[] = {0.1, 1.5, 0.01, 0.3, 1}; size_t n = 4;
