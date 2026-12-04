@@ -16,7 +16,7 @@
 #include "xll_abi.h"
 #include "ricemath_mie.h"
 static int failures;
-static unsigned registered[4];
+static unsigned registered[44];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal_text(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -93,17 +93,19 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path); if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_xll)(void) = NULL; FARPROC proc = symbol(module, "xlAutoOpen");
     memcpy((void *)&open_xll, (const void *)&proc, sizeof(open_xll)); if (open_xll == NULL) { return 1; }
     check(open_xll() == 1);
-    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    for (size_t i = 0; i < 44; ++i) { check(registered[i] == 1); }
     test_count(module, "xll_terms", rm_mie_terms); test_count(module, "xll_work_len", rm_mie_work_len);
     test_coeff(module, "xll_coefficients", rm_mie_coefficients);
     test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
+    failures += replay(module, argv[2]);
     check(FreeLibrary(module) != 0); printf("XLL harness: %d failures\n", failures); return failures != 0;
 }
