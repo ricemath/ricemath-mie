@@ -10,7 +10,6 @@ const wasm = process.env.RICEMATH_MIE_WASM;
 assert.ok(wasm, "RICEMATH_MIE_WASM must name the wasm module");
 const mie = await load(await readFile(wasm));
 setEngine(mie);
-
 const m1 = { re: 1.5, im: 0.01 };
 const m2 = { re: 1.33, im: 0 };
 const row = (z: { re: number; im: number }): number[][] => [[z.re, z.im]];
