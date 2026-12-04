@@ -170,7 +170,6 @@ end
 %! assert(status, 0);
 %! assert(output, '');
 
-
 %!test
 %! % Given changed or stale generated files, the generator rejects each with a diff.
 %! gen = fullfile(repo_root(), 'tools', 'matlab', 'gen_mex.py');
