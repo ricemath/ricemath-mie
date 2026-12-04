@@ -10,6 +10,9 @@ The exported tests check the exact numeric kinds and nul-terminated names for al
 six documented kinds, unknown kinds, and codes containing positive and negative
 high bits. A separate export test checks exact packed return codes, details,
 unchanged output bits on failure, and successful output bits against the core.
+Invalid-input and overflow details are checked directly against the core error
+fields and reason, with independent checks of numeric zeros and nul padding;
+null-pointer details and clearing every detail field on success are also checked.
 The private `copy_text_exact_capacity_and_utf8_boundaries` test checks empty and
 one-byte buffers, exact capacity, truncation, UTF-8 boundaries, and zero padding.
 
