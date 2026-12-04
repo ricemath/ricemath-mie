@@ -1,6 +1,68 @@
-/* Included by harness.c: the gate compiles this replay with the host. */
-#include <stdlib.h>
+/* Included by harness.c after the Windows headers and the harness helpers.
+ * A host compile (C lint v1 gcc flags) has neither, so the stubs below stand in. */
 #include <inttypes.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ricemath_mie.h"
+#ifndef RICEMATH_XLL_ABI_H
+#if defined(_WIN64)
+#include "../src/xll_abi.h"
+#else
+#define RICEMATH_XLL_ABI_H
+typedef uint16_t XCHAR;
+typedef struct XLOPER12 XLOPER12;
+struct XLOPER12 {
+    union {
+        double num;
+        XCHAR *str;
+        int32_t err;
+        int32_t w;
+        struct { XLOPER12 *lparray; int32_t rows; int32_t columns; } array;
+        unsigned char reserved[24];
+    } val;
+    uint32_t xltype;
+};
+enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
+       xlerrValue = 15, xlerrNum = 36 };
+#endif
+#endif
+#ifndef _WINDOWS_
+#if defined(__MINGW32__) || defined(_MSC_VER)
+#include <windows.h>
+#endif
+#endif
+#if !defined(_WINDOWS_)
+typedef struct HINSTANCE__ *HMODULE;
+typedef intptr_t (*FARPROC)(void);
+FARPROC GetProcAddress(HMODULE module, const char *name);
+static int failures;
+static void check(int ok) { if (!ok) { ++failures; } }
+static FARPROC symbol(HMODULE module, const char *name) {
+    FARPROC proc = GetProcAddress(module, name); check(proc != NULL); return proc;
+}
+#endif
+#if defined(_WINDOWS_)
+/* The harness already included string.h, which declares Microsoft strtok_s. */
+#define split_field strtok_s
+#else
+/* Same split as strtok_s: skip leading delimiters and keep a private context.
+ * Line fields and hex lists are nested, so one shared strtok cursor would mix them. */
+static char *split_field(char *text, const char *delimiters, char **context) {
+    if (context == NULL || delimiters == NULL) { return NULL; }
+    if (text == NULL) { text = *context; }
+    if (text == NULL) { return NULL; }
+    text += strspn(text, delimiters);
+    if (*text == '\0') { *context = text; return NULL; }
+    char *token = text;
+    text += strcspn(text, delimiters);
+    if (*text != '\0') { *text = '\0'; text += 1; }
+    *context = text;
+    return token;
+}
+#endif
 static rm_mie_complex replay_work[20400];
 static XLOPER12 input_cells[4096];
 static XLOPER12 input_array(const double *a, size_t n, size_t offset) {
@@ -118,12 +180,12 @@ static XLOPER12 *invoke_COEFF(FARPROC proc, const double *a, size_t n) {
 #define CALL_MEAN(func) invoke_MEAN(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define UDF(func, id, shape, help) \
     static XLOPER12 *call_##func(HMODULE module, const double *a, size_t n, int baseline) { (void)baseline; return CALL_##shape(func); }
-#include "udf_list.h"
+#include "../src/udf_list.h"
 #undef UDF
 static XLOPER12 *invoke(HMODULE module, const char *name, const double *a, size_t n, int baseline) {
     static const struct { const char *name; XLOPER12 *(*call)(HMODULE, const double *, size_t, int); } entries[] = {
 #define UDF(func, id, shape, help) {#func, call_##func},
-#include "udf_list.h"
+#include "../src/udf_list.h"
 #undef UDF
     };
     for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) { if (strcmp(name, entries[i].name) == 0) { return entries[i].call(module, a, n, baseline); } }
@@ -133,7 +195,7 @@ static int decode(char *field, double *values, size_t capacity, size_t *n) {
     *n = 0;
     if (strcmp(field, "-") == 0) { return 1; }
     char *context = NULL;
-    for (const char *part = strtok_s(field, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+    for (const char *part = split_field(field, ",", &context); part != NULL; part = split_field(NULL, ",", &context)) {
         if (*n >= capacity || strlen(part) != 16 || strspn(part, "0123456789abcdefABCDEF") != 16) { return 0; }
         uint64_t bits = strtoull(part, NULL, 16); memcpy(&values[(*n)++], &bits, sizeof(bits));
     }
@@ -155,7 +217,7 @@ static int selected_matches(const XLOPER12 *out, const double *expected, size_t 
 }
 static int replay_line(HMODULE module, char *line, size_t *skipped) {
     char *fields[9]; char *context = NULL; size_t count = 0;
-    for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 9; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
+    for (char *part = split_field(line, "\t\r\n", &context); part != NULL && count < 9; part = split_field(NULL, "\t\r\n", &context)) { fields[count++] = part; }
     if (count != 9 || strcmp(fields[0], "R") != 0) { return 0; }
     if (strcmp(fields[1], "f32") == 0) { ++*skipped; return 1; }
     if (strcmp(fields[1], "f64") != 0) { return 0; }
@@ -211,3 +273,16 @@ static void range_edges(HMODULE module) {
     weights.val.array.columns = 3; check(result_matches(udf(&xs, &weights, &m), NULL, 0, RM_MIE_INVALID_INPUT));
     check(result_matches(udf(NULL, &weights, &m), NULL, 0, RM_MIE_NULL_POINTER));
 }
+#if !defined(__MINGW32__) && !defined(_MSC_VER)
+/* Host lint has no harness main. Referencing the entry points keeps them live. */
+void replay_lint_keep(int (**replay_fn)(HMODULE, const char *),
+                      void (**coverage_fn)(HMODULE),
+                      void (**edges_fn)(HMODULE));
+void replay_lint_keep(int (**replay_fn)(HMODULE, const char *),
+                      void (**coverage_fn)(HMODULE),
+                      void (**edges_fn)(HMODULE)) {
+    if (replay_fn != NULL) { *replay_fn = replay; }
+    if (coverage_fn != NULL) { *coverage_fn = scoped_coverage; }
+    if (edges_fn != NULL) { *edges_fn = range_edges; }
+}
+#endif

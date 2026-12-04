@@ -9,6 +9,9 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_mie.h"
+/* excel-xll/tests/replay.c is a test-harness change only. A host compile of that
+ * file has no Windows headers, so the test defines its own XLOPER12 stubs.
+ * This translation unit keeps the same signatures and the same results. */
 /* MdCallBack12 uses host order; Excel12v exposes result before count. */
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback excel;
