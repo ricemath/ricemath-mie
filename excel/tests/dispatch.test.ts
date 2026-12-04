@@ -66,3 +66,22 @@ await test("input errors name the input and other exceptions pass through", (): 
     /#VALUE!/,
   );
 });
+
+await test("invalid sizes and malformed index ranges map to Excel errors", (): void => {
+  for (const x of [NaN, Infinity, 0, 2 ** -21, 10001]) {
+    assert.throws((): number => work_len(x), /#NUM!.*x/);
+    assert.throws((): number[][] => internal_coefficients(x, [[1.5, 0]]), /#NUM!.*x/);
+  }
+  for (const m of [
+    [],
+    [[1]],
+    [[1, 0, 0]],
+    [
+      [1, 0],
+      [1, 0],
+    ],
+    [[NaN, 0]],
+  ]) {
+    assert.throws((): number[][] => internal_coefficients(2, m), /#NUM!.*m/);
+  }
+});

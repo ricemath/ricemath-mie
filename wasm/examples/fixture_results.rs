@@ -56,6 +56,14 @@ fn direct<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Error> {
         18 => scalar!(mie::rayleigh::rayleigh_q_sca(x, m)),
         19 => pair!(mie::physical::relative_index(Complex::new(x, r), i)),
         20 => scalar!(mie::physical::size_parameter(x, r, i)),
+        23 => {
+            let n = mie::coefficients::terms(x).unwrap_or(0);
+            let (mut c, mut d) = (vec![Complex::default(); n], vec![Complex::default(); n]);
+            let n = mie::coefficients::internal_coefficients(x, m, &mut c, &mut d)?;
+            let mut out = vec![count(n)];
+            out.extend(c.into_iter().chain(d).flat_map(|z| [z.re.to_f64(), z.im.to_f64()]));
+            out
+        }
         21 => vec![count(mie::coefficients::terms(x)?)],
         _ => vec![count(mie::coefficients::work_len(x)?)],
     })
@@ -156,6 +164,23 @@ fn table<T: Float>(
     Ok(count)
 }
 fn run() -> Check {
+    // Check the added export without changing the shared fixture stream.
+    for x in [2_f64.powi(-20), 2.0, 100.0] {
+        let args = [x, 1.5, 0.01];
+        let mut got = Vec::new();
+        call::<f64>(23, &args, &mut got).map_err(|e| format!("{e:?}"))?;
+        equal(
+            hex(&got),
+            hex(&direct::<f64>(23, &args)?),
+            "internal f64 bits",
+        )?;
+        call::<f32>(23, &args, &mut got).map_err(|e| format!("{e:?}"))?;
+        equal(
+            hex(&got),
+            hex(&direct::<f32>(23, &args)?),
+            "internal f32 bits",
+        )?;
+    }
     let mut out = io::stdout().lock();
     let a = table::<f64>(
         "values.tsv",
