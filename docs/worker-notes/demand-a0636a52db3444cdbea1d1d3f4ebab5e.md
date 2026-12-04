@@ -7,3 +7,4 @@ Excel engine, spill functions and lint configuration are written; next adding of
 Native wasm tests pass, including new internal-coefficient f64/f32 comparisons against Rust. Building wasm for focused Excel dispatch tests.
 Focused Excel Node tests all pass in 0.26 s; strict type/lint checks pass. Full project gate is running.
 Verified Excel gate fallback emits SKIPPED for missing tsc/eslint; malformed lint exceptions are checked even without optional tools. Checking gate non-mutation and full integration results.
+Excel gate section passes in 25 s; all Excel files remain byte-identical after gate checks. Missing-tool fallback and malformed-comment rejection both pass. Full gate continues through existing checks.
