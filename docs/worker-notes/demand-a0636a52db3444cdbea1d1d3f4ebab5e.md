@@ -10,3 +10,4 @@ Full gate has passed clippy, lint standards, C lint, JavaScript lint, Python lin
 Excel checks with installed tsc/eslint/prettier passed in 26 s and left every Excel file byte-identical; wasm execution was explicitly skipped for the missing target. Full gate continues through Rust validation.
 Workspace Rust and C tests and validation-report comparison passed. The gate is now building and testing no_std mode; no additional source changes are needed.
 Full gate stopped at Go staticcheck because its default cache is read-only; all 86 Python tests passed. Rerun with XDG_CACHE_HOME in target/ to keep caches writable without changing the gate or sources.
+Direct Node engine checks passed for initialization, encoded input errors, no-value/other errors, custom error factories, and exception identity. The cache-adjusted gate has passed Rust/no_std/docs again and is continuing through bindings.
