@@ -115,15 +115,16 @@ await test("mean efficiencies flatten rectangular ranges row by row", (): void =
   ];
   const m = [[1.5, 0.01]];
   for (const [custom, wrapper] of [
-    [functions.mean_q_ext, mie.f64.meanQExt],
-    [functions.mean_q_sca, mie.f64.meanQSca],
-    [functions.mean_q_abs, mie.f64.meanQAbs],
+    ["mean_q_ext", "meanQExt"],
+    ["mean_q_sca", "meanQSca"],
+    ["mean_q_abs", "meanQAbs"],
   ] as const) {
-    const expected = bits([wrapper(xs.flat(), weights.flat(), { re: 1.5, im: 0.01 })]);
-    assert.equal(bits([custom(xs, weights, m)]), expected);
+    const customFunction = functions[custom];
+    const expected = bits([mie.f64[wrapper](xs.flat(), weights.flat(), { re: 1.5, im: 0.01 })]);
+    assert.equal(bits([customFunction(xs, weights, m)]), expected);
     assert.equal(
       bits([
-        custom(
+        customFunction(
           [xs.flat()],
           weights.flat().map((v): number[] => [v]),
           m,
@@ -131,10 +132,10 @@ await test("mean efficiencies flatten rectangular ranges row by row", (): void =
       ]),
       expected,
     );
-    assert.throws((): number => custom(xs, [[1]], m), /#NUM!.*weights/);
+    assert.throws((): number => customFunction(xs, [[1]], m), /#NUM!.*weights/);
     assert.throws(
       (): number =>
-        custom(
+        customFunction(
           xs,
           [
             [1, -1],
