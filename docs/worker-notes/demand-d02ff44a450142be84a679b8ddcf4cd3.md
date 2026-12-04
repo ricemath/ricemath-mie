@@ -5,3 +5,4 @@ Record timing and any host limitations here; launcher handles commits.
 Harness written before implementation; baseline cross-build must fail on missing xll_abi.h.
 Added own ABI, four UDF wrappers, registration and every XLL gate step; baseline harness compile failed as expected.
 Cross-build started. First lint found declaration, include and bit-comparison issues; replacing comparisons with uint64 bit checks and factoring registration checks.
+Cross-build passes -Werror. Wine cannot create its default /run socket in this sandbox; checking direct wine64 with a checkout-local runtime directory.
