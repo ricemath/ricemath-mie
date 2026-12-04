@@ -117,10 +117,12 @@ def adapter(fn: Function, suffix: str) -> str:
             x = "largest"
         setup += ["    size_t n = 0;",
                   f"    const int32_t sized = rm_mie_{count_fn}{suffix}({x}, &n, d);"]
-        # An empty mean is passed to the core, which diagnoses the empty slices.
-        cond = "sized != 0 && xs_len != 0" if fn["mode"] == "mean" else "sized != 0"
-        setup += [f"    if ({cond}) {{", *["    " + c for c in cleanup],
-                  "        return sized;", "    }"]
+        if fn["mode"] == "mean":
+            # Let the core validate slices before reporting a size-parameter error.
+            setup += ["    if (sized != 0) { n = 0; }"]
+        else:
+            setup += ["    if (sized != 0) {", *["    " + c for c in cleanup],
+                      "        return sized;", "    }"]
         for name in (["a_buf", "b_buf"] if fn["mode"] == "pair" else ["work"]):
             setup.append(f"    {cpx} *{name} = mxCalloc(n ? n : 1U, sizeof({cpx}));")
             call.extend([name, "n"])

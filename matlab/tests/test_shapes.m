@@ -45,7 +45,11 @@ end
 %!         message = err.message;
 %!       end
 %!       assert(id, 'ricemath:mie:invalid_input');
-%!       assert(~isempty(strfind(message, 'argument weights:')));
+%!       field = 'weights';
+%!       if isempty(xs{1})
+%!         field = 'xs';
+%!       end
+%!       assert(~isempty(strfind(message, ['argument ', field, ':'])));
 %!     end
 %!   end
 %! end
