@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -84,3 +84,24 @@ for (const workflow of [undefined,
     assert.match(result.stderr, /unexpected cargo invocation/);
   });
 }
+
+test('gate keeps only repository-presence skips', () => {
+  const source = readFileSync(gate, 'utf8');
+  assert.doesNotMatch(source, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
+  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.equal(skips.length, 5);
+  for (const line of skips) {
+    assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+  }
+});
+
+test('release workflow pins actions and runs setup, tests, then gate', () => {
+  const workflow = readFileSync(resolve('.github/workflows/release-ci.yml'), 'utf8');
+  const result = run({ workflow });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  const setup = workflow.indexOf('- run: bash .github/workflows/gate-setup.sh');
+  const tests = workflow.indexOf('- run: node --test .github/workflows/gate-prerequisites.mjs');
+  const gateRun = workflow.indexOf('- run: nice -n 10 tools/gate.sh');
+  assert.ok(setup >= 0 && setup < tests && tests < gateRun);
+  assert.doesNotMatch(workflow, /gate_output=/);
+});
