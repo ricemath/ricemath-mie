@@ -59,8 +59,8 @@ try {
   assert.equal(count, end, 'END count');
   assert.equal(count, 16075, 'total fixture rows');
   assert.deepEqual(counts, { f64: 8230, f32: 7845 }, 'precision counts');
-  assert.equal(m.functionNames.length, 23, 'function count');
-  for (const name of m.functionNames) assert(seen.has(name), `no R line for ${name}`);
+  assert.equal(m.functionNames.length, 24, 'function count');
+  for (const name of m.functionNames.slice(0, 23)) assert(seen.has(name), `no R line for ${name}`);
   if (differences.length) throw new Error(`${differences.length} fixture differences:\n${differences.slice(0, 20).join('\n')}`);
   let checks = 0;
   const x = 5.71198664289053, index = { re: 1.33, im: 0 };
@@ -86,6 +86,13 @@ try {
       assert.equal(hex(flattened), hex(exported.result), `${precision}.${member} versus exports`);
       checks++;
     }
+  }
+  for (const precision of ['f64', 'f32']) {
+    const f = m[precision], value = f.internalCoefficients(2, { re: 1.5, im: 0.01 });
+    const flattened = [value.terms, ...value.c.concat(value.d).flatMap(z => [z.re, z.im])];
+    assert.equal(hex(flattened), hex(f.call('internal_coefficients', [2, 1.5, 0.01])));
+    assert.equal(hex(flattened), hex(raw(precision, 'internal_coefficients', [2, 1.5, 0.01]).result));
+    checks++;
   }
   assert.equal(m.f64.qAbs(2, 1.5), 0); checks++;
   for (const [invoke, code, field] of [[() => m.f64.qExt(2e4, 1.33), 257, 'x'], [() => m.f64.amplitudeS1(2, 1.5, 1.5), 769, 'mu']]) {
