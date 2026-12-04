@@ -228,6 +228,7 @@ static void scoped_coverage(HMODULE module) {
         double a[] = {0.1, 1.5, 0.01, 0.3, 1}; size_t n = 4;
         if (strcmp(names[i], "relative_index") == 0) { a[0] = 1.5; a[1] = 0.01; a[2] = 1; }
         if (strncmp(names[i], "mean_", 5) == 0) { a[0] = 1.5; a[1] = 0.01; a[2] = 1; a[3] = 0.1; n = 5; }
+        if (strncmp(names[i], "henyey_", 7) == 0) { a[1] = 0.3; }
         const XLOPER12 *out = invoke(module, names[i], a, n, 1);
         if (i < 4) { continue; } /* Counts and coefficients have separate tests. */
         if (out == NULL) { fprintf(stderr, "Missing C export UDF: rm_mie_%s\n", names[i]); ++failures; }
