@@ -72,8 +72,8 @@ static int docs_compare(const char *document, const char *const lines[4]) {
         const char *end = strchr(line, '\n');
         size_t n = end == NULL ? strlen(line) : (size_t)(end - line);
         if (end == NULL || n != strlen(lines[i]) || memcmp(line, lines[i], n) != 0) {
-            fprintf(stderr, "XLL example line %zu differs:\n  document: %.*s\n  harness:  %s\n",
-                    i + 1, (int)n, line, lines[i]); return 1;
+            fprintf(stderr, "XLL example line %u differs:\n  document: %.*s\n  harness:  %s\n",
+                    (unsigned)(i + 1), (int)n, line, lines[i]); return 1;
         }
         line = end + 1;
     }
