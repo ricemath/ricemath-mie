@@ -282,3 +282,224 @@ export function mueller_s11(x: number, m: number[][], mu: number): number {
 export function mueller_s12(x: number, m: number[][], mu: number): number {
   return call(() => engine().f64.muellerS12(x, index(m), mu));
 }
+/**
+ * Mueller element S33.
+ * @customfunction MUELLER_S33
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @param mu Dimensionless scattering cosine, finite in [-1, 1].
+ * @returns Dimensionless value.
+ */
+export function mueller_s33(x: number, m: number[][], mu: number): number {
+  return call(() => engine().f64.muellerS33(x, index(m), mu));
+}
+/**
+ * Mueller element S34.
+ * @customfunction MUELLER_S34
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @param mu Dimensionless scattering cosine, finite in [-1, 1].
+ * @returns Dimensionless value.
+ */
+export function mueller_s34(x: number, m: number[][], mu: number): number {
+  return call(() => engine().f64.muellerS34(x, index(m), mu));
+}
+/**
+ * Mie phase function.
+ * @customfunction PHASE_FUNCTION
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @param mu Dimensionless scattering cosine, finite in [-1, 1].
+ * @returns Value per steradian.
+ */
+export function phase_function(x: number, m: number[][], mu: number): number {
+  return call(() => engine().f64.phaseFunction(x, index(m), mu));
+}
+/**
+ * Degree of linear polarization.
+ * @customfunction LINEAR_POLARIZATION
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @param mu Dimensionless scattering cosine, finite in [-1, 1].
+ * @returns Dimensionless value.
+ */
+export function linear_polarization(x: number, m: number[][], mu: number): number {
+  return call(() => engine().f64.linearPolarization(x, index(m), mu));
+}
+/**
+ * Henyey-Greenstein phase function.
+ * @customfunction HENYEY_GREENSTEIN_PHASE
+ * @param g Dimensionless mean cosine, finite.
+ * @param mu Dimensionless scattering cosine, finite in [-1, 1].
+ * @returns Value per steradian.
+ */
+export function henyey_greenstein_phase(g: number, mu: number): number {
+  return call(() => engine().f64.henyeyGreensteinPhase(g, mu));
+}
+/**
+ * Scattering cosine drawn from the Henyey-Greenstein density.
+ * @customfunction HENYEY_GREENSTEIN_SAMPLE
+ * @param g Dimensionless mean cosine, finite.
+ * @param u Dimensionless uniform variate, finite in [0, 1].
+ * @returns Dimensionless cosine.
+ */
+export function henyey_greenstein_sample(g: number, u: number): number {
+  return call(() => engine().f64.henyeyGreensteinSample(g, u));
+}
+/**
+ * Rayleigh phase function.
+ * @customfunction RAYLEIGH_PHASE
+ * @param mu Dimensionless scattering cosine, finite in [-1, 1].
+ * @returns Value per steradian.
+ */
+export function rayleigh_phase(mu: number): number {
+  return call(() => engine().f64.rayleighPhase(mu));
+}
+/**
+ * Scattering cosine drawn from the Rayleigh density.
+ * @customfunction RAYLEIGH_PHASE_SAMPLE
+ * @param u Dimensionless uniform variate, finite in [0, 1].
+ * @returns Dimensionless cosine.
+ */
+export function rayleigh_phase_sample(u: number): number {
+  return call(() => engine().f64.rayleighPhaseSample(u));
+}
+/**
+ * Size parameter of a sphere.
+ * @customfunction SIZE_PARAMETER
+ * @param radius Radius in length units, finite greater than 0.
+ * @param wavelength Vacuum wavelength in the same length units, finite greater than 0.
+ * @param n_medium Dimensionless real index of the medium, finite greater than 0.
+ * @returns Dimensionless value.
+ */
+export function size_parameter(radius: number, wavelength: number, n_medium: number): number {
+  return call(() => engine().f64.sizeParameter(radius, wavelength, n_medium));
+}
+/**
+ * Index of a particle relative to its medium.
+ * @customfunction RELATIVE_INDEX
+ * @param m_particle Dimensionless index row [re, im] of the particle.
+ * @param n_medium Dimensionless real index of the medium, finite greater than 0.
+ * @returns Dimensionless row [re, im].
+ */
+export function relative_index(m_particle: number[][], n_medium: number): number[][] {
+  return call(() => {
+    const z = engine().f64.relativeIndex(index(m_particle), n_medium);
+    return [[z.re, z.im]];
+  });
+}
+/**
+ * Cross section from an efficiency.
+ * @customfunction CROSS_SECTION
+ * @param q Dimensionless efficiency, finite.
+ * @param radius Radius in length units, finite greater than 0.
+ * @returns Area in squared length units.
+ */
+export function cross_section(q: number, radius: number): number {
+  return call(() => engine().f64.crossSection(q, radius));
+}
+/**
+ * Radius from a size parameter.
+ * @customfunction RADIUS_FROM_SIZE_PARAMETER
+ * @param x Dimensionless size parameter, finite greater than 0.
+ * @param wavelength Vacuum wavelength in length units, finite greater than 0.
+ * @param n_medium Dimensionless real index of the medium, finite greater than 0.
+ * @returns Radius in the length units of wavelength.
+ */
+export function radius_from_size_parameter(
+  x: number,
+  wavelength: number,
+  n_medium: number,
+): number {
+  return call(() => engine().f64.radiusFromSizeParameter(x, wavelength, n_medium));
+}
+/**
+ * Vacuum wavelength from a size parameter.
+ * @customfunction WAVELENGTH_FROM_SIZE_PARAMETER
+ * @param x Dimensionless size parameter, finite greater than 0.
+ * @param radius Radius in length units, finite greater than 0.
+ * @param n_medium Dimensionless real index of the medium, finite greater than 0.
+ * @returns Wavelength in the length units of radius.
+ */
+export function wavelength_from_size_parameter(
+  x: number,
+  radius: number,
+  n_medium: number,
+): number {
+  return call(() => engine().f64.wavelengthFromSizeParameter(x, radius, n_medium));
+}
+/**
+ * Efficiency from a cross section.
+ * @customfunction EFFICIENCY_FROM_CROSS_SECTION
+ * @param c Cross section in squared length units, finite.
+ * @param radius Radius in length units, finite greater than 0.
+ * @returns Dimensionless efficiency.
+ */
+export function efficiency_from_cross_section(c: number, radius: number): number {
+  return call(() => engine().f64.efficiencyFromCrossSection(c, radius));
+}
+/**
+ * Extinction area per unit mass.
+ * @customfunction MASS_EXTINCTION_COEFFICIENT
+ * @param q_ext Dimensionless extinction efficiency, finite.
+ * @param radius Radius in length units, finite greater than 0.
+ * @param density Particle density in mass per cubic length unit, finite greater than 0.
+ * @returns Area per mass in squared length units per mass unit.
+ */
+export function mass_extinction_coefficient(
+  q_ext: number,
+  radius: number,
+  density: number,
+): number {
+  return call(() => engine().f64.massExtinctionCoefficient(q_ext, radius, density));
+}
+/**
+ * Rayleigh scattering efficiency.
+ * @customfunction RAYLEIGH_Q_SCA
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @returns Dimensionless value.
+ */
+export function rayleigh_q_sca(x: number, m: number[][]): number {
+  return call(() => engine().f64.rayleighQSca(x, index(m)));
+}
+/**
+ * Rayleigh absorption efficiency.
+ * @customfunction RAYLEIGH_Q_ABS
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @returns Dimensionless value.
+ */
+export function rayleigh_q_abs(x: number, m: number[][]): number {
+  return call(() => engine().f64.rayleighQAbs(x, index(m)));
+}
+/**
+ * Rayleigh extinction efficiency.
+ * @customfunction RAYLEIGH_Q_EXT
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @returns Dimensionless value.
+ */
+export function rayleigh_q_ext(x: number, m: number[][]): number {
+  return call(() => engine().f64.rayleighQExt(x, index(m)));
+}
+/**
+ * Rayleigh backscatter efficiency.
+ * @customfunction RAYLEIGH_Q_BACK
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @returns Dimensionless value.
+ */
+export function rayleigh_q_back(x: number, m: number[][]): number {
+  return call(() => engine().f64.rayleighQBack(x, index(m)));
+}
+/**
+ * Rayleigh extinction efficiency with the second order term.
+ * @customfunction RAYLEIGH_Q_EXT_SECOND_ORDER
+ * @param x Dimensionless size parameter, finite in [2^-20, 1e4].
+ * @param m Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].
+ * @returns Dimensionless value.
+ */
+export function rayleigh_q_ext_second_order(x: number, m: number[][]): number {
+  return call(() => engine().f64.rayleighQExtSecondOrder(x, index(m)));
+}
