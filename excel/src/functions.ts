@@ -63,7 +63,6 @@ export function internal_coefficients(x: number, m: number[][]): number[][] {
     return rows(c, d);
   });
 }
-
 /**
  * Forward scattering amplitude.
  * @customfunction FORWARD_AMPLITUDE
@@ -77,7 +76,6 @@ export function forward_amplitude(x: number, m: number[][]): number[][] {
     return [[z.re, z.im]];
   });
 }
-
 /**
  * Backward scattering amplitude.
  * @customfunction BACK_AMPLITUDE
@@ -91,7 +89,6 @@ export function back_amplitude(x: number, m: number[][]): number[][] {
     return [[z.re, z.im]];
   });
 }
-
 /**
  * Extinction efficiency from the optical theorem.
  * @customfunction Q_EXT_OPTICAL_THEOREM
@@ -102,7 +99,6 @@ export function back_amplitude(x: number, m: number[][]): number[][] {
 export function q_ext_optical_theorem(x: number, m: number[][]): number {
   return call(() => engine().f64.qExtOpticalTheorem(x, index(m)));
 }
-
 /**
  * Perpendicular scattering amplitude.
  * @customfunction AMPLITUDE_S1
@@ -117,7 +113,6 @@ export function amplitude_s1(x: number, m: number[][], mu: number): number[][] {
     return [[z.re, z.im]];
   });
 }
-
 /**
  * Parallel scattering amplitude.
  * @customfunction AMPLITUDE_S2
@@ -132,7 +127,6 @@ export function amplitude_s2(x: number, m: number[][], mu: number): number[][] {
     return [[z.re, z.im]];
   });
 }
-
 /**
  * Mean scattering cosine.
  * @customfunction ASYMMETRY
@@ -143,7 +137,6 @@ export function amplitude_s2(x: number, m: number[][], mu: number): number[][] {
 export function asymmetry(x: number, m: number[][]): number {
   return call(() => engine().f64.asymmetry(x, index(m)));
 }
-
 /**
  * Radiation pressure efficiency.
  * @customfunction Q_PR
@@ -154,7 +147,6 @@ export function asymmetry(x: number, m: number[][]): number {
 export function q_pr(x: number, m: number[][]): number {
   return call(() => engine().f64.qPr(x, index(m)));
 }
-
 /**
  * Backscattering efficiency.
  * @customfunction Q_BACK
@@ -165,7 +157,6 @@ export function q_pr(x: number, m: number[][]): number {
 export function q_back(x: number, m: number[][]): number {
   return call(() => engine().f64.qBack(x, index(m)));
 }
-
 /**
  * Extinction divided by differential backscatter.
  * @customfunction LIDAR_RATIO
@@ -176,7 +167,6 @@ export function q_back(x: number, m: number[][]): number {
 export function lidar_ratio(x: number, m: number[][]): number {
   return call(() => engine().f64.lidarRatio(x, index(m)));
 }
-
 /**
  * Extinction efficiency.
  * @customfunction Q_EXT
@@ -187,7 +177,6 @@ export function lidar_ratio(x: number, m: number[][]): number {
 export function q_ext(x: number, m: number[][]): number {
   return call(() => engine().f64.qExt(x, index(m)));
 }
-
 /**
  * Scattering efficiency.
  * @customfunction Q_SCA
@@ -198,7 +187,6 @@ export function q_ext(x: number, m: number[][]): number {
 export function q_sca(x: number, m: number[][]): number {
   return call(() => engine().f64.qSca(x, index(m)));
 }
-
 /**
  * Absorption efficiency.
  * @customfunction Q_ABS
@@ -209,7 +197,6 @@ export function q_sca(x: number, m: number[][]): number {
 export function q_abs(x: number, m: number[][]): number {
   return call(() => engine().f64.qAbs(x, index(m)));
 }
-
 /**
  * Single scattering albedo bounded to [0, 1].
  * @customfunction SINGLE_SCATTERING_ALBEDO
@@ -220,7 +207,6 @@ export function q_abs(x: number, m: number[][]): number {
 export function single_scattering_albedo(x: number, m: number[][]): number {
   return call(() => engine().f64.singleScatteringAlbedo(x, index(m)));
 }
-
 /**
  * Area weighted extinction efficiency.
  * @customfunction MEAN_Q_EXT
@@ -232,7 +218,6 @@ export function single_scattering_albedo(x: number, m: number[][]): number {
 export function mean_q_ext(xs: number[][], weights: number[][], m: number[][]): number {
   return call(() => engine().f64.meanQExt(xs.flat(), weights.flat(), index(m)));
 }
-
 /**
  * Area weighted scattering efficiency.
  * @customfunction MEAN_Q_SCA
@@ -244,7 +229,6 @@ export function mean_q_ext(xs: number[][], weights: number[][], m: number[][]): 
 export function mean_q_sca(xs: number[][], weights: number[][], m: number[][]): number {
   return call(() => engine().f64.meanQSca(xs.flat(), weights.flat(), index(m)));
 }
-
 /**
  * Area weighted absorption efficiency.
  * @customfunction MEAN_Q_ABS
@@ -256,7 +240,6 @@ export function mean_q_sca(xs: number[][], weights: number[][], m: number[][]): 
 export function mean_q_abs(xs: number[][], weights: number[][], m: number[][]): number {
   return call(() => engine().f64.meanQAbs(xs.flat(), weights.flat(), index(m)));
 }
-
 /**
  * Extinction in the large soft sphere approximation.
  * @customfunction ANOMALOUS_DIFFRACTION_Q_EXT
@@ -267,7 +250,6 @@ export function mean_q_abs(xs: number[][], weights: number[][], m: number[][]): 
 export function anomalous_diffraction_q_ext(x: number, m: number[][]): number {
   return call(() => engine().f64.anomalousDiffractionQExt(x, index(m)));
 }
-
 /**
  * Absorption in the large soft sphere approximation.
  * @customfunction ANOMALOUS_DIFFRACTION_Q_ABS
@@ -278,7 +260,6 @@ export function anomalous_diffraction_q_ext(x: number, m: number[][]): number {
 export function anomalous_diffraction_q_abs(x: number, m: number[][]): number {
   return call(() => engine().f64.anomalousDiffractionQAbs(x, index(m)));
 }
-
 /**
  * Mueller intensity element S11.
  * @customfunction MUELLER_S11
@@ -290,7 +271,6 @@ export function anomalous_diffraction_q_abs(x: number, m: number[][]): number {
 export function mueller_s11(x: number, m: number[][], mu: number): number {
   return call(() => engine().f64.muellerS11(x, index(m), mu));
 }
-
 /**
  * Mueller intensity element S12.
  * @customfunction MUELLER_S12

@@ -188,10 +188,11 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
     for family in ["edge_amplitudes", "lidar_ratio", "size_distribution", "anomalous_diffraction", "internal_coefficients"] {
         let file = format!("{family}{suffix}.tsv");
         let text = std::fs::read_to_string(format!("tests/data/{file}"))?;
-        for (line, row) in text.lines().enumerate().filter(|(_, r)| !r.starts_with('#')) {
+        for (line, row) in text.lines().enumerate().filter(|(_, r)| !r.starts_with('#') && !r.is_empty()) {
             let c: Vec<_> = row.split('\t').collect();
             let get = |i| c.get(i).copied().ok_or("missing fixture field");
-            let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == get(0)?.as_bytes()).ok_or("unknown function")?)?;
+            let name = get(0)?;
+            let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes()).ok_or("unknown function")?)?;
             let list = |v: &str| -> Result<Vec<f64>, Box<dyn core::error::Error>> {
                 if v.is_empty() || v == "-" { return Ok(Vec::new()); }
                 Ok(v.split(',').map(str::parse).collect::<Result<_, _>>()?)
