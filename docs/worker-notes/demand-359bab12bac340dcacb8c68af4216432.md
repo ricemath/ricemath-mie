@@ -3,5 +3,6 @@
 - 2026-12-04T17:55:34Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
 - 2026-12-04T17:56:35Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T17:57:36Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
+- Plan: add root `.zenodo.json` in the seed form (owner fields empty), add `.github/workflows/ci.yml` pinned like `release-ci.yml` (the task's rust-toolchain hash was truncated; the sibling workflow has the same other pins), keep `CITATION.cff` unchanged, and add gate step `release files: CITATION.cff and .zenodo.json` plus prerequisite cases for a filled `doi`. Why: owner fix B3-3, release files of the seed are missing, and the gate must fail a filled owner field.
 - 2026-12-04T17:58:36Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.
 - 2026-12-04T17:59:38Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-359bab12bac340dcacb8c68af4216432.md.

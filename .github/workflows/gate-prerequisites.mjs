@@ -5,6 +5,9 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
+const realPython = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], {
+  encoding: 'utf8',
+}).stdout.trim();
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
@@ -12,13 +15,17 @@ const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const gate = resolve('tools/gate.sh');
 
-function run({ missing, target, rustupFails, module, component, workflow } = {}) {
+function run({ missing, target, rustupFails, module, component, workflow, citation, zenodo } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'mie-gate-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
     mkdirSync(join(root, 'tools'));
     copyFileSync(gate, join(root, 'tools/gate.sh'));
+    copyFileSync(resolve('CITATION.cff'), join(root, 'CITATION.cff'));
+    copyFileSync(resolve('.zenodo.json'), join(root, '.zenodo.json'));
+    if (citation !== undefined) writeFileSync(join(root, 'CITATION.cff'), citation);
+    if (zenodo !== undefined) writeFileSync(join(root, '.zenodo.json'), zenodo);
     if (workflow !== undefined) {
       mkdirSync(join(root, '.github/workflows'), { recursive: true });
       writeFileSync(join(root, '.github/workflows/check.yml'), workflow);
@@ -37,7 +44,16 @@ else
 fi`;
       if (tool === 'perl' && module?.startsWith('Perl')) body =
         `[[ "$*" != '-M${module.slice(5)} -e1' ]]`;
-      if (tool === 'python3' && module === 'Python pytest') body = 'exit 1';
+      if (tool === 'python3') {
+        const pytestStatus = module === 'Python pytest' ? 'exit 1' : 'exit 0';
+        body = `if [[ "\${1-}" == '-c' && "$*" == *'import pytest'* ]]; then
+  ${pytestStatus}
+fi
+if [[ "\${1-}" == '-I' && "\${2-}" == '-' ]]; then
+  exec '${realPython}' -I -
+fi
+exit 0`;
+      }
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
@@ -104,4 +120,41 @@ test('release workflow pins actions and runs setup, tests, then gate', () => {
   const gateRun = workflow.indexOf('- run: nice -n 10 tools/gate.sh');
   assert.ok(setup >= 0 && setup < tests && tests < gateRun);
   assert.doesNotMatch(workflow, /gate_output=/);
+});
+
+test('ci workflow runs setup, the prerequisite test and the gate on push and pull request', () => {
+  const workflow = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  const setup = workflow.indexOf('- run: bash .github/workflows/gate-setup.sh');
+  const tests = workflow.indexOf('- run: node --test .github/workflows/gate-prerequisites.mjs');
+  const gateRun = workflow.indexOf('- run: nice -n 10 tools/gate.sh');
+  assert.ok(setup >= 0 && setup < tests && tests < gateRun);
+  const uses = workflow.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line));
+  assert.equal(uses.length, 4);
+  for (const line of uses) {
+    assert.match(line, /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
+  }
+  const result = run({ workflow });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+});
+
+test('release files pass', () => {
+  const result = run();
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stdout, /== release files: CITATION\.cff and \.zenodo\.json/);
+  assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+
+test('filled doi in .zenodo.json fails the release step', () => {
+  const zenodo = JSON.parse(readFileSync(resolve('.zenodo.json'), 'utf8'));
+  zenodo.doi = 'filled';
+  failed(run({ zenodo: `${JSON.stringify(zenodo, null, 2)}\n` }),
+    '.zenodo.json: doi must be empty');
+});
+
+test('filled doi in CITATION.cff fails the release step', () => {
+  const citation = `${readFileSync(resolve('CITATION.cff'), 'utf8').trimEnd()}\ndoi: "filled"\n`;
+  failed(run({ citation }), 'CITATION.cff: doi must be absent or empty');
 });

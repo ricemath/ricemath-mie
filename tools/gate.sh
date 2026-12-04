@@ -54,6 +54,76 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def scalars(text, key):
+    prefix = key + ":"
+    found = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("- "):
+            line = line[2:].strip()
+        if not line.startswith(prefix):
+            continue
+        value = line[len(prefix):].strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        found.append(value)
+    return found
+
+
+def one(text, key):
+    found = scalars(text, key)
+    if len(found) != 1 or found[0] == "":
+        fail(f"CITATION.cff: {key} must be present")
+    return found[0]
+
+
+try:
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError) as exc:
+    fail(f".zenodo.json: {exc}")
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+except OSError as exc:
+    fail(f"CITATION.cff: {exc}")
+
+if not isinstance(zenodo, dict):
+    fail(".zenodo.json: must be a JSON object")
+if one(citation, "cff-version") != "1.2.0":
+    fail("CITATION.cff: cff-version must be 1.2.0")
+title = one(citation, "title")
+if scalars(citation, "license") != ["MIT OR Apache-2.0"]:
+    fail('CITATION.cff: license must be "MIT OR Apache-2.0"')
+for key in ("orcid", "doi", "date-released"):
+    for value in scalars(citation, key):
+        if value != "":
+            fail(f"CITATION.cff: {key} must be absent or empty")
+if zenodo.get("title") != title:
+    fail(".zenodo.json: title must equal the title of CITATION.cff")
+if zenodo.get("license") != "MIT OR Apache-2.0":
+    fail(".zenodo.json: license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    if zenodo.get(key) != "":
+        fail(f".zenodo.json: {key} must be empty")
+creators = zenodo.get("creators")
+if not isinstance(creators, list) or not creators:
+    fail(".zenodo.json: creators must be a non-empty list")
+for creator in creators:
+    if not isinstance(creator, dict) or creator.get("orcid") != "":
+        fail(".zenodo.json: creator orcid must be empty")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
