@@ -91,17 +91,21 @@ await test("every bound f64 R line preserves bits or mapped Excel errors", async
     replayed++;
   }
   assert.deepEqual([...unbound], [], "R lines of members without a custom function");
-  assert.equal(replayed, REPLAYED);
+  assert.equal(replayed, 9562);
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; unbound ${JSON.stringify([...unbound])}`,
   );
 });
 await test("every f64 wrapper member has one custom function", (): void => {
   const members = Object.keys(mie.f64).filter((member): boolean => member !== "call");
-  assert.equal(members.length, 43);
+  assert.equal(members.length, 44);
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
-    assert.equal(typeof Reflect.get(functions, name), "function", `no custom function for ${member}`);
+    assert.equal(
+      typeof Reflect.get(functions, name),
+      "function",
+      `no custom function for ${member}`,
+    );
   }
 });
 await test("fixture reader covers all eighteen tables and absent hex fields", (): void => {

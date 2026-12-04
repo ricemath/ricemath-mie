@@ -406,7 +406,11 @@ export function cross_section(q: number, radius: number): number {
  * @param n_medium Dimensionless real index of the medium, finite greater than 0.
  * @returns Radius in the length units of wavelength.
  */
-export function radius_from_size_parameter(x: number, wavelength: number, n_medium: number): number {
+export function radius_from_size_parameter(
+  x: number,
+  wavelength: number,
+  n_medium: number,
+): number {
   return call(() => engine().f64.radiusFromSizeParameter(x, wavelength, n_medium));
 }
 /**
@@ -417,7 +421,11 @@ export function radius_from_size_parameter(x: number, wavelength: number, n_medi
  * @param n_medium Dimensionless real index of the medium, finite greater than 0.
  * @returns Wavelength in the length units of radius.
  */
-export function wavelength_from_size_parameter(x: number, radius: number, n_medium: number): number {
+export function wavelength_from_size_parameter(
+  x: number,
+  radius: number,
+  n_medium: number,
+): number {
   return call(() => engine().f64.wavelengthFromSizeParameter(x, radius, n_medium));
 }
 /**
@@ -438,7 +446,11 @@ export function efficiency_from_cross_section(c: number, radius: number): number
  * @param density Particle density in mass per cubic length unit, finite greater than 0.
  * @returns Area per mass in squared length units per mass unit.
  */
-export function mass_extinction_coefficient(q_ext: number, radius: number, density: number): number {
+export function mass_extinction_coefficient(
+  q_ext: number,
+  radius: number,
+  density: number,
+): number {
   return call(() => engine().f64.massExtinctionCoefficient(q_ext, radius, density));
 }
 /**
