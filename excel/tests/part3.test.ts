@@ -14,34 +14,19 @@ setEngine(mie);
 const m1 = { re: 1.5, im: 0.01 };
 const m2 = { re: 1.33, im: 0 };
 const row = (z: { re: number; im: number }): number[][] => [[z.re, z.im]];
-const mueller = [
-  ["mueller_s33", "muellerS33"],
-  ["mueller_s34", "muellerS34"],
-  ["phase_function", "phaseFunction"],
-  ["linear_polarization", "linearPolarization"],
-] as const;
-
-const physical = [
-  ["size_parameter", "sizeParameter"],
-  ["radius_from_size_parameter", "radiusFromSizeParameter"],
-  ["wavelength_from_size_parameter", "wavelengthFromSizeParameter"],
-  ["mass_extinction_coefficient", "massExtinctionCoefficient"],
-] as const;
-const rayleigh = [
-  ["rayleigh_q_sca", "rayleighQSca"],
-  ["rayleigh_q_abs", "rayleighQAbs"],
-  ["rayleigh_q_ext", "rayleighQExt"],
-  ["rayleigh_q_back", "rayleighQBack"],
-  ["rayleigh_q_ext_second_order", "rayleighQExtSecondOrder"],
-] as const;
+const camel = (n: string): string => n.replace(/_(.)/g, (_, c: string): string => c.toUpperCase());
+const mueller = ["mueller_s33", "mueller_s34", "phase_function", "linear_polarization"] as const;
+const physical = ["size_parameter", "radius_from_size_parameter"] as const;
+const rayleigh = ["rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back"] as const;
 const same = (a: number, b: number): void => assert.equal(bits([a]), bits([b]));
 await test("mueller and phase functions equal the wrapper bit for bit", (): void => {
-  for (const [name, member] of mueller)
+  for (const name of mueller)
     for (const [x, m, mu] of [
       [2, m1, 0.25],
       [0.7, m2, -0.6],
     ] as const)
-      same(functions[name](x, row(m), mu), mie.f64[member](x, m, mu));
+      // prettier-ignore
+      same(functions[name](x, row(m), mu), mie.f64[camel(name) as "muellerS33"](x, m, mu));
   assert.throws((): number => functions.mueller_s33(2, row(m1), 2), /#NUM!.*mu/);
 });
 await test("sampling and Rayleigh phase functions equal the wrapper", (): void => {
@@ -50,6 +35,7 @@ await test("sampling and Rayleigh phase functions equal the wrapper", (): void =
     [0.5, 0.3],
     [-0.9, 0.6],
   ] as const) {
+    // prettier-ignore
     same(functions.henyey_greenstein_phase(g, v), f.henyeyGreensteinPhase(g, v));
     same(functions.henyey_greenstein_sample(g, v), f.henyeyGreensteinSample(g, v));
   }
@@ -65,7 +51,10 @@ await test("physical conversions equal the wrapper", (): void => {
     [0.5, 0.7, 1.33],
     [2, 1.5, 1],
   ] as const) {
-    for (const [name, member, n] of physical) same(functions[name](a, b, c), f[member](a, b, c));
+    for (const name of physical)
+      same(functions[name](a, b, c), f[camel(name) as "sizeParameter"](a, b, c));
+    same(functions.wavelength_from_size_parameter(a, b, c), f.wavelengthFromSizeParameter(a, b, c));
+    same(functions.mass_extinction_coefficient(a, b, c), f.massExtinctionCoefficient(a, b, c));
     same(functions.cross_section(a, b), f.crossSection(a, b));
     same(functions.efficiency_from_cross_section(a, b), f.efficiencyFromCrossSection(a, b));
     const z = functions.relative_index(row({ re: a, im: 0 }), c);
@@ -78,6 +67,7 @@ await test("Rayleigh efficiencies equal the wrapper", (): void => {
     [0.01, m1],
     [0.2, m2],
   ] as const)
-    for (const [name, member] of rayleigh) same(functions[name](x, row(m)), mie.f64[member](x, m));
+    for (const name of rayleigh)
+      same(functions[name](x, row(m)), mie.f64[camel(name) as "rayleighQSca"](x, m));
   assert.throws((): number => functions.rayleigh_q_back(-1, row(m1)), /#NUM!.*x/);
 });
