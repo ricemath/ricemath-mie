@@ -160,7 +160,8 @@ def table(bound: list[Function]) -> str:
         kinds = "".join(a[0] for a in fn["args"])
         cplx = 1 if fn["out"] == "rm_mie_complex" else 0
         n = fn["name"]
-        lines.append(f'    {{"{n}", "{kinds}", {cplx}, {int(fn["mode"] == "pair")}, rmx_{n}, rmx_{n}_f32}},')
+        pair = int(fn["mode"] == "pair")
+        lines.append(f'    {{"{n}", "{kinds}", {cplx}, {pair}, rmx_{n}, rmx_{n}_f32}},')
     lines.extend(("};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])"))
     return "\n".join(lines) + "\n"
 
