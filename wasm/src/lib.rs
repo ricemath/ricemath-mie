@@ -64,6 +64,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             $emit!($f(x, m, $(T::from_f64(*$mu),)? &mut work), &["x", "m", $( { let _ = $mu; "mu" },)? "work", "work_len", "out"]);
         }};
     }
+    if function >= 34 { return call_more::<T>(function, args, out); }
     match (function, args) {
         (0, [x,r,i,mu]) => series!(mie::amplitude::amplitude_s1, x,r,i,complex,mu),
         (1, [x,r,i,mu]) => series!(mie::amplitude::amplitude_s2, x,r,i,complex,mu),
@@ -126,6 +127,17 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let f = match function { 29 => mie::efficiency::mean_q_ext, 30 => mie::efficiency::mean_q_sca, _ => mie::efficiency::mean_q_abs };
             scalar!(f(&xs, &weights, Complex::new(T::from_f64(*r), T::from_f64(*i)), &mut work), &["xs", "weights", "m", "work", "out"]);
         }
+        _ => return Err(Fault::BadCall("wrong argument count")),
+    }
+    Ok(())
+}
+/// Numbered functions 34 and above: Rayleigh extras, sampling and physical conversions.
+/// # Errors
+/// Returns `BadCall` for unknown numbers or wrong counts, or the core's C error detail.
+#[rustfmt::skip]
+fn call_more<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    macro_rules! scalar { ($e:expr, $names:expr) => { out.push($e.map_err(|e| Fault::Core(Box::new(fault_of(&e, $names).detail())))?.to_f64()) }; }
+    match (function, args) {
         (34|35, [x,r,i]) => {
             let f = if function == 34 { mie::rayleigh::rayleigh_q_back } else { mie::rayleigh::rayleigh_q_ext_second_order };
             scalar!(f(T::from_f64(*x), Complex::new(T::from_f64(*r), T::from_f64(*i))), &["x", "m", "out"]);
@@ -138,7 +150,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         (41, [x,r,n]) => scalar!(mie::physical::wavelength_from_size_parameter(T::from_f64(*x), T::from_f64(*r), T::from_f64(*n)), &["x", "radius", "n_medium", "out"]),
         (42, [c,r]) => scalar!(mie::physical::efficiency_from_cross_section(T::from_f64(*c), T::from_f64(*r)), &["c", "radius", "out"]),
         (43, [q,r,d]) => scalar!(mie::physical::mass_extinction_coefficient(T::from_f64(*q), T::from_f64(*r), T::from_f64(*d)), &["q_ext", "radius", "density", "out"]),
-        (0..=43, _) => return Err(Fault::BadCall("wrong argument count")),
+        (34..=43, _) => return Err(Fault::BadCall("wrong argument count")),
         _ => return Err(Fault::BadCall("unknown function number")),
     }
     Ok(())

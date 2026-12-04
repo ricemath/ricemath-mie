@@ -226,7 +226,7 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
                 let skip = usize::from(name.starts_with("rayleigh_"));
                 (1 + skip..=2).map(|k| Ok(get(k)?.parse()?)).collect::<Result<Vec<f64>, Box<dyn core::error::Error>>>()?
             } else if matches!(family, "rayleigh_more" | "physical_more") {
-                (1..=3).map(|k| get(k)).collect::<Result<Vec<_>, _>>()?.into_iter().filter(|v| *v != "-").map(str::parse::<f64>).collect::<Result<Vec<_>, _>>()?
+                (1..=3).map(get).collect::<Result<Vec<_>, _>>()?.into_iter().filter(|v| *v != "-").map(str::parse::<f64>).collect::<Result<Vec<_>, _>>()?
             } else { vec![get(1)?.parse()?, get(2)?.parse()?, get(3)?.parse()?] };
             let mut got = Vec::new();
             let (code, detail) = match (call::<T>(id, &args, &mut got), direct::<T>(id, &args)) {
