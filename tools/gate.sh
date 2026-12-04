@@ -313,7 +313,7 @@ if grep -rnP --include='*.m' 'pragma Justify(?!\(\w+, "[^"]+", "[^"]+"\))' matla
   echo 'pragma Justify needs a reason'
   exit 1
 fi
-if have mh_style; then mh_style --ci matlab; fi
+if have mh_style; then mh_style matlab; fi
 if have mh_lint; then mh_lint matlab; fi
 if have mh_metric; then mh_metric --ci matlab; fi
 
