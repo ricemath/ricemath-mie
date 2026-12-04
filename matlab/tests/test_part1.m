@@ -163,7 +163,6 @@ end
 %!   assert(num2hex(out(k)), num2hex(ricemath.mie.henyey_greenstein_phase(0.5, mu(k))));
 %! end
 
-
 %!test
 %! % Given the header and generated wrappers, --check confirms exact agreement.
 %! gen = fullfile(repo_root(), 'tools', 'matlab', 'gen_mex.py');
