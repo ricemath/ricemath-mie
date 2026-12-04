@@ -3,3 +3,4 @@ Read the plan and existing wrapper contracts before writing focused dispatch tes
 Extend missing wasm exports only as authorized, preserving existing behavior.
 Run focused Node checks and the project gate; record outcomes and timings here.
 Existing Excel tests reached initialization but failed because the wasm artifact is absent; prettier and strict eslint pass. Build the artifact, then add native replay coverage for the internal coefficient export.
+The host has no wasm32 target, so real wasm Node execution cannot run here. Added edge-case dispatch tests and native f64/f32 bit checks for internal coefficients without changing the shared fixture stream.
