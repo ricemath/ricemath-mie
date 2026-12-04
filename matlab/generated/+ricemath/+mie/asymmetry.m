@@ -1,4 +1,4 @@
-function out = asymmetry(x, m)
+function varargout = asymmetry(x, m)
     % ASYMMETRY Mean scattering cosine.
     %   out = ricemath.mie.asymmetry(x, m)
     %
@@ -9,5 +9,5 @@ function out = asymmetry(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('asymmetry', x, m);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('asymmetry', x, m);
 end

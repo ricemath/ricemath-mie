@@ -1,4 +1,4 @@
-function out = mueller_s33(x, m, mu)
+function varargout = mueller_s33(x, m, mu)
     % MUELLER_S33 Mueller element S33 at cosine mu.
     %   out = ricemath.mie.mueller_s33(x, m, mu)
     %
@@ -10,5 +10,5 @@ function out = mueller_s33(x, m, mu)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('mueller_s33', x, m, mu);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('mueller_s33', x, m, mu);
 end

@@ -1,4 +1,4 @@
-function out = rayleigh_phase_sample(u)
+function varargout = rayleigh_phase_sample(u)
     % RAYLEIGH_PHASE_SAMPLE Rayleigh scattering cosine sampled from u.
     %   out = ricemath.mie.rayleigh_phase_sample(u)
     %
@@ -8,5 +8,5 @@ function out = rayleigh_phase_sample(u)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('rayleigh_phase_sample', u);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('rayleigh_phase_sample', u);
 end
