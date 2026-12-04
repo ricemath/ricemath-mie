@@ -14,3 +14,4 @@ The fresh gate passes lint_fn_docs, confirming the previous failure was overlap.
 Fresh gate passes Rust std/no_std suites, documentation, and C smoke tests (152 checks); now running WebAssembly and other bindings. No further edits needed.
 Fresh gate passed 86 Python tests and stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME in /tmp; this changes only the validation environment, not repository configuration.
 Gate rerun with a writable cache has passed the standard Rust suites and is repeating no_std checks. No code changes since the passing focused MATLAB tests.
+Writable-cache rerun passes C and WebAssembly checks and is running Python binding tests before Go lint. Awaiting the formerly blocked cache stage.
