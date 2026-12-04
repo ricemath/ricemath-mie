@@ -59,7 +59,7 @@ try {
   assert.equal(count, end, 'END count');
   assert.equal(count, 16075, 'total fixture rows');
   assert.deepEqual(counts, { f64: 8230, f32: 7845 }, 'precision counts');
-  assert.equal(m.functionNames.length, 24, 'function count');
+  assert.equal(m.functionNames.length, 34, 'function count');
   for (const name of m.functionNames.slice(0, 23)) assert(seen.has(name), `no R line for ${name}`);
   if (differences.length) throw new Error(`${differences.length} fixture differences:\n${differences.slice(0, 20).join('\n')}`);
   let checks = 0;
@@ -67,6 +67,16 @@ try {
   for (const precision of ['f64', 'f32']) {
     const f = m[precision];
     const cases = [
+      ['forwardAmplitude', 'forward_amplitude', [x, index], [x, 1.33, 0]],
+      ['backAmplitude', 'back_amplitude', [x, index], [x, 1.33, 0]],
+      ['qExtOpticalTheorem', 'q_ext_optical_theorem', [x, index], [x, 1.33, 0]],
+      ['lidarRatio', 'lidar_ratio', [x, index], [x, 1.33, 0]],
+      ['singleScatteringAlbedo', 'single_scattering_albedo', [x, index], [x, 1.33, 0]],
+      ['meanQExt', 'mean_q_ext', [[x], [1], index], [1.33, 0, 1, x, 1]],
+      ['meanQSca', 'mean_q_sca', [[x], [1], index], [1.33, 0, 1, x, 1]],
+      ['meanQAbs', 'mean_q_abs', [[x], [1], index], [1.33, 0, 1, x, 1]],
+      ['anomalousDiffractionQExt', 'anomalous_diffraction_q_ext', [x, index], [x, 1.33, 0]],
+      ['anomalousDiffractionQAbs', 'anomalous_diffraction_q_abs', [x, index], [x, 1.33, 0]],
       ['qExt', 'q_ext', [x, index], [x, 1.33, 0]],
       ['asymmetry', 'asymmetry', [x, index], [x, 1.33, 0]],
       ['amplitudeS1', 'amplitude_s1', [x, index, 1], [x, 1.33, 0, 1]],

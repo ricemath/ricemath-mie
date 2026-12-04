@@ -17,6 +17,16 @@ export type ComplexInput = number | Complex;
 export interface Coefficients { terms: number; a: Complex[]; b: Complex[]; }
 export interface InternalCoefficients { terms: number; c: Complex[]; d: Complex[]; }
 export interface Functions {
+  forwardAmplitude(x: number, m: ComplexInput): Complex;
+  backAmplitude(x: number, m: ComplexInput): Complex;
+  qExtOpticalTheorem(x: number, m: ComplexInput): number;
+  lidarRatio(x: number, m: ComplexInput): number;
+  singleScatteringAlbedo(x: number, m: ComplexInput): number;
+  meanQExt(xs: number[], weights: number[], m: ComplexInput): number;
+  meanQSca(xs: number[], weights: number[], m: ComplexInput): number;
+  meanQAbs(xs: number[], weights: number[], m: ComplexInput): number;
+  anomalousDiffractionQExt(x: number, m: ComplexInput): number;
+  anomalousDiffractionQAbs(x: number, m: ComplexInput): number;
   call(name: string, args: number[]): Float64Array;
   terms(x: number): number;
   workLen(x: number): number;
