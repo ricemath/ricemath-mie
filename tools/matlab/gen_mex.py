@@ -175,7 +175,7 @@ def wrapper(fn: Function) -> str:
     doc = fn["doc"].replace("`", "")
     output = "[a, b]" if fn["mode"] == "pair" else "out"
     lines = [
-        f"function {output} = {fn['name']}({sig})",
+        f"function varargout = {fn['name']}({sig})",
         f"    % {fn['name'].upper()} {doc}",
         f"    %   {output} = {path}({sig})",
         "    %",
@@ -195,7 +195,8 @@ def wrapper(fn: Function) -> str:
         "    %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names",
         "    %   the argument and the reason.",
         f"    %   {COPYRIGHT}",
-        f"    {output} = ricemath_mie_call('{fn['name']}', {sig});",
+        "    %   An extra output returns err (empty on success) instead of throwing a C status.",
+        f"    [varargout{{1:max(1, nargout)}}] = ricemath_mie_call('{fn['name']}', {sig});",
         "end",
     ]
     return "\n".join(lines) + "\n"
