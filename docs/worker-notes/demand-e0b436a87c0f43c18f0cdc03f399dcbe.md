@@ -5,3 +5,4 @@ Only authorized task paths will change; no publish or git writes.
 Existing part 1 and later slice bindings are present; generator and MISS_HIT checks pass. Testing gateway command arity and test-runner failure accounting next.
 Added part-1 regression tests first: exact function listing, command arity, C error text, and N-dimensional single broadcasting. Native C build and Rust reference generation succeeded.
 Exact listing regression failed on the existing gateway (44 vs 45 names). Fixed listing and command argument checks; stale generated files now show deletion diffs. Running full gate next.
+Generator mutation checks passed for changed and stale files. Focused tests found an overly specific new assertion about error wording; checking the actual C reason before correcting it. Full gate is running.
