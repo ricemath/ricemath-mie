@@ -455,7 +455,8 @@ fi
 step "XLL: UDF harness under wine"
 if have_xll "UDF harness" && have wine; then
   cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  mkdir -p -m 700 target/xll/runtime
+  XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
     wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 echo "XLL steps: $((SECONDS - XLL_START)) s"

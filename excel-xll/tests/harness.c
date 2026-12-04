@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <errhandlingapi.h>
+#include <stringapiset.h>
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
@@ -78,7 +79,9 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE module = LoadLibraryA(argv[1]); if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path); if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_xll)(void) = NULL; FARPROC proc = symbol(module, "xlAutoOpen");
     memcpy((void *)&open_xll, (const void *)&proc, sizeof(open_xll)); if (open_xll == NULL) { return 1; }
     check(open_xll() == 1);
