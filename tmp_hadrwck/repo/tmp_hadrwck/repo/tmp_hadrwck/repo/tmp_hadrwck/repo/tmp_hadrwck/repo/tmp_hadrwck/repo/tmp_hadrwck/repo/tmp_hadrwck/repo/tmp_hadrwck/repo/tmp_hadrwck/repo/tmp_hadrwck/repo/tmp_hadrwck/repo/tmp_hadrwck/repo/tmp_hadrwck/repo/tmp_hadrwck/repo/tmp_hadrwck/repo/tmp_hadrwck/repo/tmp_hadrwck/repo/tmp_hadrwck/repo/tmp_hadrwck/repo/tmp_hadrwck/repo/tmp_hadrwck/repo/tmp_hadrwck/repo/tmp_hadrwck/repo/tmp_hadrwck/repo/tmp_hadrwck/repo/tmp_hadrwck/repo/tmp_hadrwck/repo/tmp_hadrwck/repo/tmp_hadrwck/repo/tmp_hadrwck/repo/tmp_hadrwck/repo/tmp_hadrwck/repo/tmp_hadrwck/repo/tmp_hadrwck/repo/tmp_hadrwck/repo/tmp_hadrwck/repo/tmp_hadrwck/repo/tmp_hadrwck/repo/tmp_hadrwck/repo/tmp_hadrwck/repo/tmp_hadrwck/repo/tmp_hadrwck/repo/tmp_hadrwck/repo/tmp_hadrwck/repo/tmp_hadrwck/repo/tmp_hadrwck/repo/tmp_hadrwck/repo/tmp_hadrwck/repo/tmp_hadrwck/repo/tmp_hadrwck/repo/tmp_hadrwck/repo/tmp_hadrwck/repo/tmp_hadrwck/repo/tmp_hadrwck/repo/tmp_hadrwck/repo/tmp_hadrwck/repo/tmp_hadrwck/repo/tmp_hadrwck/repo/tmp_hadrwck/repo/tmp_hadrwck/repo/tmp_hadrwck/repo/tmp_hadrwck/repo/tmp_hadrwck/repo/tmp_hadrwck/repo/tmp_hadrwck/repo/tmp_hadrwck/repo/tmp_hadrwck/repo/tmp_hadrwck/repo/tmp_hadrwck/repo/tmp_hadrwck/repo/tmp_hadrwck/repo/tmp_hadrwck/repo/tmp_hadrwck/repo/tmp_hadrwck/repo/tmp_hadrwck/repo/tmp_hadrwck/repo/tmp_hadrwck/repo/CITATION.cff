@@ -1,9 +1,0 @@
-cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "ricemath-mie"
-version: 0.1.0
-license: "MIT OR Apache-2.0"
-authors:
-  - family-names: "Rice"
-    given-names: "Kevin J."
-abstract: "Mie scattering of light by a homogeneous sphere for f32 and f64: the Mie coefficients, the efficiencies, the asymmetry parameter, the amplitude functions, the Mueller matrix elements, the phase function, the Rayleigh limit and helpers from physical units."
