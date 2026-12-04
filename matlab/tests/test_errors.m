@@ -43,3 +43,19 @@ end
 %! assert(err.status, 257);
 %! [a, b, err] = ricemath.mie.internal_coefficients(1, 1.5);
 %! assert(~isempty(a) && ~isempty(b) && isempty(err));
+
+%!test
+%! % Given a finite input that overflows the result, both forms expose no_value.
+%! [out, err] = ricemath.mie.cross_section(realmax, realmax);
+%! assert(isempty(out) && err.status == 2);
+%! assert(err.kind_name, 'no_value');
+%! assert(err.message, ['no value: ', err.reason]);
+%! caught = false;
+%! try
+%!   ricemath.mie.cross_section(realmax, realmax);
+%! catch thrown
+%!   caught = true;
+%!   assert(thrown.identifier, 'ricemath:mie:no_value');
+%!   assert(thrown.message, err.message);
+%! end
+%! assert(caught);
