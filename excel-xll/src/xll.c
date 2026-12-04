@@ -187,10 +187,15 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&excel, (const void *)&proc, sizeof(excel)); if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
-    int ok = 1;
-#define UDF(func, id, shape, help) if (!register_udf(&module, "xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help)) { ok = 0; }
+    static const struct { const char *procedure; const char *types; const char *name; const char *arguments; const char *help; } rows[] = {
+#define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+        if (!register_udf(&module, rows[i].procedure, rows[i].types, rows[i].name, rows[i].arguments, rows[i].help)) { ok = 0; }
+    }
     XLOPER12 *args[] = {&module}; (void)excel(xlFree, 1, args, NULL); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
