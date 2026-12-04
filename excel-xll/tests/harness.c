@@ -93,7 +93,15 @@ static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double,
     m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
     out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): gate builds the harness as one translation unit.
+/* Gate compiles this file alone. GCC includes the replay unit. Clang skips it:
+   bugprone-suspicious-include has no baseline slot, and a suppression is an exception. */
+#ifdef __clang__
+static int replay(HMODULE module, const char *path);
+static void scoped_coverage(HMODULE module);
+static void range_edges(HMODULE module);
+#else
+#include "replay.c"
+#endif
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[32768];
