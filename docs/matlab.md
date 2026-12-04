@@ -2,10 +2,9 @@
 
 ## Status
 
-The `ricemath.mie` functions in `matlab/` wrap the C library through one MEX gateway.
-They are not published, including on MATLAB File Exchange. The Octave package contains
-native code for the Octave ABI and platform on which the gateway was built; rebuild it
-for another host. Octave 8 or later is required. No MATLAB licence is available to the gate.
+The `ricemath.mie` functions in `matlab/` wrap the C library through one MEX gateway. They are not published, including on MATLAB File Exchange.
+The Octave package contains native code for the Octave ABI and platform on which the gateway was built; rebuild it for another host. Octave 8 or
+later is required. No MATLAB licence is available to the gate.
 
 ## Build with Octave
 
@@ -31,15 +30,12 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-mie');
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-mie-<version>.tar.gz` under `out_dir`.
-The output parent must exist, and the output directory must be outside the checkout.
-The builder stages the MATLAB sources, generated namespace, prebuilt gateway, DESCRIPTION,
-INDEX (from `tools/matlab/gen_mex.py --list`), and both licences there. It removes its
-staging directory on return, including on error. It does not compile or write into the tree.
-Python 3 is needed to generate INDEX. Package installation requires only Octave and the
-matching binary. To use the installed package alone, remove the three checkout binding
-paths before loading, or start a fresh Octave and run `pkg load ricemath-mie`.
-Use `pkg uninstall -local ricemath-mie` to remove the local installation.
+`build_pkg(out_dir, mex_file)` returns `ricemath-mie-<version>.tar.gz` under `out_dir`. The output parent must exist, and the output directory
+must be outside the checkout. The builder stages the MATLAB sources, generated namespace, prebuilt gateway, DESCRIPTION, INDEX (from
+`tools/matlab/gen_mex.py --list`), and both licences there. It removes its staging directory on return, including on error. It does not compile
+or write into the tree. Python 3 is needed to generate INDEX. Package installation requires only Octave and the matching binary. To use the
+installed package alone, remove the three checkout binding paths before loading, or start a fresh Octave and run `pkg load ricemath-mie`. Use
+`pkg uninstall -local ricemath-mie` to remove the local installation.
 
 ## Build with MATLAB
 
@@ -53,45 +49,35 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-The gateway uses the separate complex API (`-R2017b`). The MATLAB `mex` build and
-`checkcode` are owner steps (D54), not run by the gate: no MATLAB licence is available.
-The Octave tarball is not a MATLAB installer; use MATLAB's own compiled MEX file.
+The gateway uses the separate complex API (`-R2017b`). The MATLAB `mex` build and `checkcode` are owner steps (D54), not run by the gate: no
+MATLAB licence is available. The Octave tarball is not a MATLAB installer; use MATLAB's own compiled MEX file.
 
 ## API
 
-All calls below are in `ricemath.mie`. Each numeric function has two C exports:
-`rm_mie_<name>` for double and `rm_mie_<name>_f32` for single. The table uses `[_f32]`
-as notation for that optional suffix. The gateway allocates C work
-buffers and output arrays; MATLAB callers do not pass pointers, lengths, `out`, or `detail`.
-The table lists the returned values; numeric outputs are arrays, not structs.
+All calls below are in `ricemath.mie`. Each numeric function has two C exports: `rm_mie_<name>` for double and `rm_mie_<name>_f32` for single.
+The table uses `[_f32]` as notation for that optional suffix. The gateway allocates C work buffers and output arrays; MATLAB callers do not pass
+pointers, lengths, `out`, or `detail`. The table lists the returned values; numeric outputs are arrays, not structs.
 
-`x` is the dimensionless size parameter, `m` the complex particle index relative to the
-medium, and `mu = cos(theta)`. The convention is `exp(-i omega t)`, so absorbing indices
-have positive imaginary parts. Radius and vacuum wavelength use the same length unit;
-cross sections use its square. See [C input rules](c-api.md#input-rules) for domains.
+`x` is the dimensionless size parameter, `m` the complex particle index relative to the medium, and `mu = cos(theta)`. The convention is `exp(-i
+omega t)`, so absorbing indices have positive imaginary parts. Radius and vacuum wavelength use the same length unit; cross sections use its
+square. See [C input rules](c-api.md#input-rules) for domains.
 
-Inputs must be double or single (not integer, logical or sparse). If any input is single,
-all numeric inputs are converted to single and the `_f32` export is used; otherwise the
-call uses double. Counts also return that floating type. Complex `m` uses ordinary MATLAB
-complex numbers, including real values with zero imaginary part. Scalar inputs broadcast
-against arrays; nonscalar inputs must have exactly the same shape. Empty arrays preserve
-shape. Coefficient calls require scalar `x, m` and return complex columns. Weighted means
-take real vectors `xs, weights` and scalar `m`, and return a scalar; vectors are flattened.
+Inputs must be double or single (not integer, logical or sparse). If any input is single, all numeric inputs are converted to single and the
+`_f32` export is used; otherwise the call uses double. Counts also return that floating type. Complex `m` uses ordinary MATLAB complex numbers,
+including real values with zero imaginary part. Scalar inputs broadcast against arrays; nonscalar inputs must have exactly the same shape. Empty
+arrays preserve shape. Coefficient calls require scalar `x, m` and return complex columns. Weighted means take real vectors `xs, weights` and
+scalar `m`, and return a scalar; vectors are flattened.
 
-Use `value = ricemath.mie.q_ext(x, m)` to throw on a C error, or
-`[value, err] = ricemath.mie.q_ext(x, m)` to receive it. On success `err` is empty; on
-error `value` is empty. For coefficients, use `[a, b]` or `[a, b, err]`; both columns
-are empty on error. An array call returns the first error, without partial results.
-Argument count, unsupported type, and shape errors always throw, even with an error output.
-`version()` returns a character vector and has no error-output form.
+Use `value = ricemath.mie.q_ext(x, m)` to throw on a C error, or `[value, err] = ricemath.mie.q_ext(x, m)` to receive it. On success `err` is
+empty; on error `value` is empty. For coefficients, use `[a, b]` or `[a, b, err]`; both columns are empty on error. An array call returns the
+first error, without partial results. Argument count, unsupported type, and shape errors always throw, even with an error output. `version()`
+returns a character vector and has no error-output form.
 
-Thrown identifiers are `ricemath:mie:invalid_input`, `ricemath:mie:no_value`,
-`ricemath:mie:null_pointer`, `ricemath:mie:panic`, and `ricemath:mie:unknown_error`
-(or `ricemath:mie:unknown` for an unknown C kind). Error structs contain `status`
-(the C code), `kind_name`, `field`, `reason`, `set`, and `message`.
-Numeric detail fields `expected`, `found`, `index`, `expected_value`, and `found_value`
-are present only when the corresponding `set` bits are set. C argument positions in
-`status` include the C buffers that the gateway manages. There is no stored last error.
+Thrown identifiers are `ricemath:mie:invalid_input`, `ricemath:mie:no_value`, `ricemath:mie:null_pointer`, `ricemath:mie:panic`, and
+`ricemath:mie:unknown_error` (or `ricemath:mie:unknown` for an unknown C kind). Error structs contain `status` (the C code), `kind_name`,
+`field`, `reason`, `set`, and `message`. Numeric detail fields `expected`, `found`, `index`, `expected_value`, and `found_value` are present only
+when the corresponding `set` bits are set. C argument positions in `status` include the C buffers that the gateway manages. There is no stored
+last error.
 
 | C export (optional suffix) | MATLAB call | Arguments | Result |
 |---|---|---|---|
@@ -141,28 +127,23 @@ are present only when the corresponding `set` bits are set. C argument positions
 | `rm_mie_wavelength_from_size_parameter[_f32]` | `ricemath.mie.wavelength_from_size_parameter(x, radius, n_medium)` | `x, radius, n_medium` | Real: Wavelength from size parameter, radius and medium index. |
 | `rm_mie_work_len[_f32]` | `ricemath.mie.work_len(x)` | `x` | Real: Length of the work buffer for size parameter x. |
 
-The C helpers `rm_mie_error_kind` and `rm_mie_error_kind_name` are reflected in error
-structs rather than exposed as separate MATLAB calls. `version` has no `_f32` twin.
+The C helpers `rm_mie_error_kind` and `rm_mie_error_kind_name` are reflected in error structs rather than exposed as separate MATLAB calls.
+`version` has no `_f32` twin.
 
 ## Bits
 
-The gateway performs no scattering formulas. Each output element has the bits of the
-corresponding C/Rust computation in its selected precision. The Rust core routes
-transcendental functions through `libm`. Complex real and imaginary components are
-copied separately. Single input conversion happens before the core call; it can change
-which inputs pass a boundary check. The replay compares both components and every
-coefficient, along with C status codes and error details, against direct Rust results.
-Formatted example output uses `%.12g`; it does not display all stored bits.
+The gateway performs no scattering formulas. Each output element has the bits of the corresponding C/Rust computation in its selected precision.
+The Rust core routes transcendental functions through `libm`. Complex real and imaginary components are copied separately. Single input
+conversion happens before the core call; it can change which inputs pass a boundary check. The replay compares both components and every
+coefficient, along with C status codes and error details, against direct Rust results. Formatted example output uses `%.12g`; it does not display
+all stored bits.
 
 ## Lint and tests
 
-`tools/gate.sh` checks generated wrappers with `python3 -I tools/matlab/gen_mex.py --check`,
-runs `mh_style`, `mh_lint`, and `mh_metric --ci` over `matlab/`, and lints the C gateway
-with GCC warnings and its analyzer, plus clang-tidy and cppcheck when installed.
-The generated namespace is written by the generator; do not edit it by hand.
-Lint exceptions must give a reason and use only
-`% mh:ignore_style -- <reason>` or
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");`.
+`tools/gate.sh` checks generated wrappers with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style`, `mh_lint`, and `mh_metric --ci`
+over `matlab/`, and lints the C gateway with GCC warnings and its analyzer, plus clang-tidy and cppcheck when installed. The generated namespace
+is written by the generator; do not edit it by hand. Lint exceptions must give a reason and use only `% mh:ignore_style -- <reason>` or `%|
+pragma Justify(mh_metric, "<metric>", "<reason>");`.
 
 The gate builds the gateway and emits direct Rust fixture results, then runs:
 
@@ -174,19 +155,16 @@ RICEMATH_MIE_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui \
   "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-`matlab/tests/run_tests.m` runs every `test_*.m` with Octave's `%!test` blocks.
-They check shapes, precision, errors, all fixture rows, and generated API coverage.
-`test_docs.m` checks the script and its output below, reports a changed output line,
-and checks that the table covers every `--list` function. `test_pkg.m` builds under a
-temporary directory and installs, loads, calls, and uninstalls in a fresh Octave process
-with temporary package prefixes and list files. `onCleanup` removes its temporary files.
-No checkout binding path is passed to that process. Tests run in under one minute.
+`matlab/tests/run_tests.m` runs every `test_*.m` with Octave's `%!test` blocks. They check shapes, precision, errors, all fixture rows, and
+generated API coverage. `test_docs.m` checks the script and its output below, reports a changed output line, and checks that the table covers
+every `--list` function. `test_pkg.m` builds under a temporary directory and installs, loads, calls, and uninstalls in a fresh Octave process
+with temporary package prefixes and list files. `onCleanup` removes its temporary files. No checkout binding path is passed to that process.
+Tests run in under one minute.
 
 ## Example
 
-Run from the repository root after the `addpath` setup above:
-`eval(fileread('matlab/examples/example.m'))`. Five typical calls cover physical helpers,
-efficiency, amplitude, phase, and Rayleigh modules; the last call shows a returned error.
+Run from the repository root after the `addpath` setup above: `eval(fileread('matlab/examples/example.m'))`. Five typical calls cover physical
+helpers, efficiency, amplitude, phase, and Rayleigh modules; the last call shows a returned error.
 
 ```matlab
 % Mie scattering of a water droplet; lengths are in micrometres.
