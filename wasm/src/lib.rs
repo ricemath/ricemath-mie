@@ -226,7 +226,7 @@ pub extern "C" fn rm_mie_wasm_detail_ptr() -> u32 {
 /// Number of numbered functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_function_count() -> u32 {
-    34
+    44
 }
 /// Address of a terminated function name, or zero for an unknown number.
 #[unsafe(no_mangle)]

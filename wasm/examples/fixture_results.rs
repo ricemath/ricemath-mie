@@ -211,6 +211,7 @@ fn extended<T: Float>(out: &mut impl Write) -> Check {
             let c: Vec<_> = row.split('\t').collect();
             let get = |i| c.get(i).copied().ok_or("missing fixture field");
             let name = get(0)?;
+            if name == "function" { continue; }
             let id = u32::try_from(FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes()).ok_or("unknown function")?)?;
             let list = |v: &str| -> Result<Vec<f64>, Box<dyn core::error::Error>> {
                 if v.is_empty() || v == "-" { return Ok(Vec::new()); }
