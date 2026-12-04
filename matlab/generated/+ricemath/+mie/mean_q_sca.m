@@ -1,4 +1,4 @@
-function out = mean_q_sca(xs, weights, m)
+function varargout = mean_q_sca(xs, weights, m)
     % MEAN_Q_SCA Weighted mean scattering efficiency over the sizes xs.
     %   out = ricemath.mie.mean_q_sca(xs, weights, m)
     %
@@ -10,5 +10,6 @@ function out = mean_q_sca(xs, weights, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('mean_q_sca', xs, weights, m);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('mean_q_sca', xs, weights, m);
 end

@@ -1,4 +1,4 @@
-function out = mass_extinction_coefficient(q_ext, radius, density)
+function varargout = mass_extinction_coefficient(q_ext, radius, density)
     % MASS_EXTINCTION_COEFFICIENT Mass extinction coefficient from efficiency, radius and density.
     %   out = ricemath.mie.mass_extinction_coefficient(q_ext, radius, density)
     %
@@ -10,5 +10,6 @@ function out = mass_extinction_coefficient(q_ext, radius, density)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('mass_extinction_coefficient', q_ext, radius, density);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('mass_extinction_coefficient', q_ext, radius, density);
 end

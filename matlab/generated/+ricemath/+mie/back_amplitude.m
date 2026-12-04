@@ -1,4 +1,4 @@
-function out = back_amplitude(x, m)
+function varargout = back_amplitude(x, m)
     % BACK_AMPLITUDE Backward complex scattering amplitude.
     %   out = ricemath.mie.back_amplitude(x, m)
     %
@@ -9,5 +9,6 @@ function out = back_amplitude(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('back_amplitude', x, m);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('back_amplitude', x, m);
 end

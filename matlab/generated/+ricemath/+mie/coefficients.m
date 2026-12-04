@@ -1,4 +1,4 @@
-function [a, b] = coefficients(x, m)
+function varargout = coefficients(x, m)
     % COEFFICIENTS Mie coefficients a_n, b_n; out gets n_max.
     %   [a, b] = ricemath.mie.coefficients(x, m)
     %
@@ -9,5 +9,6 @@ function [a, b] = coefficients(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    [a, b] = ricemath_mie_call('coefficients', x, m);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('coefficients', x, m);
 end

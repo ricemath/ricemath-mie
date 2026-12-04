@@ -1,4 +1,4 @@
-function out = henyey_greenstein_phase(g, mu)
+function varargout = henyey_greenstein_phase(g, mu)
     % HENYEY_GREENSTEIN_PHASE Henyey-Greenstein phase function at cosine mu for asymmetry g.
     %   out = ricemath.mie.henyey_greenstein_phase(g, mu)
     %
@@ -9,5 +9,6 @@ function out = henyey_greenstein_phase(g, mu)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('henyey_greenstein_phase', g, mu);
+    %   An extra output returns err (empty on success) instead of throwing a C status.
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('henyey_greenstein_phase', g, mu);
 end
