@@ -1,0 +1,1082 @@
+{
+  "functions": [
+    {
+      "id": "TERMS",
+      "name": "TERMS",
+      "description": "Number of Mie series terms.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WORK_LEN",
+      "name": "WORK_LEN",
+      "description": "Number of complex values required for series workspace.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COEFFICIENTS",
+      "name": "COEFFICIENTS",
+      "description": "External Mie coefficients in increasing order from n = 1.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTERNAL_COEFFICIENTS",
+      "name": "INTERNAL_COEFFICIENTS",
+      "description": "Internal field coefficients in increasing order from n = 1.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FORWARD_AMPLITUDE",
+      "name": "FORWARD_AMPLITUDE",
+      "description": "Forward scattering amplitude.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BACK_AMPLITUDE",
+      "name": "BACK_AMPLITUDE",
+      "description": "Backward scattering amplitude.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Q_EXT_OPTICAL_THEOREM",
+      "name": "Q_EXT_OPTICAL_THEOREM",
+      "description": "Extinction efficiency from the optical theorem.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AMPLITUDE_S1",
+      "name": "AMPLITUDE_S1",
+      "description": "Perpendicular scattering amplitude.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AMPLITUDE_S2",
+      "name": "AMPLITUDE_S2",
+      "description": "Parallel scattering amplitude.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASYMMETRY",
+      "name": "ASYMMETRY",
+      "description": "Mean scattering cosine.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Q_PR",
+      "name": "Q_PR",
+      "description": "Radiation pressure efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Q_BACK",
+      "name": "Q_BACK",
+      "description": "Backscattering efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LIDAR_RATIO",
+      "name": "LIDAR_RATIO",
+      "description": "Extinction divided by differential backscatter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Q_EXT",
+      "name": "Q_EXT",
+      "description": "Extinction efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Q_SCA",
+      "name": "Q_SCA",
+      "description": "Scattering efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Q_ABS",
+      "name": "Q_ABS",
+      "description": "Absorption efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINGLE_SCATTERING_ALBEDO",
+      "name": "SINGLE_SCATTERING_ALBEDO",
+      "description": "Single scattering albedo bounded to [0, 1].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_Q_EXT",
+      "name": "MEAN_Q_EXT",
+      "description": "Area weighted extinction efficiency.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "Dimensionless size nodes, nonempty, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless number weights, finite nonnegative, same length as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_Q_SCA",
+      "name": "MEAN_Q_SCA",
+      "description": "Area weighted scattering efficiency.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "Dimensionless size nodes, nonempty, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless number weights, finite nonnegative, same length as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_Q_ABS",
+      "name": "MEAN_Q_ABS",
+      "description": "Area weighted absorption efficiency.",
+      "parameters": [
+        {
+          "name": "xs",
+          "description": "Dimensionless size nodes, nonempty, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless number weights, finite nonnegative, same length as xs.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANOMALOUS_DIFFRACTION_Q_EXT",
+      "name": "ANOMALOUS_DIFFRACTION_Q_EXT",
+      "description": "Extinction in the large soft sphere approximation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANOMALOUS_DIFFRACTION_Q_ABS",
+      "name": "ANOMALOUS_DIFFRACTION_Q_ABS",
+      "description": "Absorption in the large soft sphere approximation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MUELLER_S11",
+      "name": "MUELLER_S11",
+      "description": "Mueller intensity element S11.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MUELLER_S12",
+      "name": "MUELLER_S12",
+      "description": "Mueller intensity element S12.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MUELLER_S33",
+      "name": "MUELLER_S33",
+      "description": "Mueller element S33.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MUELLER_S34",
+      "name": "MUELLER_S34",
+      "description": "Mueller element S34.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PHASE_FUNCTION",
+      "name": "PHASE_FUNCTION",
+      "description": "Mie phase function.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LINEAR_POLARIZATION",
+      "name": "LINEAR_POLARIZATION",
+      "description": "Degree of linear polarization.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HENYEY_GREENSTEIN_PHASE",
+      "name": "HENYEY_GREENSTEIN_PHASE",
+      "description": "Henyey-Greenstein phase function.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless mean cosine, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HENYEY_GREENSTEIN_SAMPLE",
+      "name": "HENYEY_GREENSTEIN_SAMPLE",
+      "description": "Scattering cosine drawn from the Henyey-Greenstein density.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless mean cosine, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Dimensionless uniform variate, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_PHASE",
+      "name": "RAYLEIGH_PHASE",
+      "description": "Rayleigh phase function.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Dimensionless scattering cosine, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_PHASE_SAMPLE",
+      "name": "RAYLEIGH_PHASE_SAMPLE",
+      "description": "Scattering cosine drawn from the Rayleigh density.",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Dimensionless uniform variate, finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIZE_PARAMETER",
+      "name": "SIZE_PARAMETER",
+      "description": "Size parameter of a sphere.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Vacuum wavelength in the same length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RELATIVE_INDEX",
+      "name": "RELATIVE_INDEX",
+      "description": "Index of a particle relative to its medium.",
+      "parameters": [
+        {
+          "name": "m_particle",
+          "description": "Dimensionless index row [re, im] of the particle.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSS_SECTION",
+      "name": "CROSS_SECTION",
+      "description": "Cross section from an efficiency.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless efficiency, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RADIUS_FROM_SIZE_PARAMETER",
+      "name": "RADIUS_FROM_SIZE_PARAMETER",
+      "description": "Radius from a size parameter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Vacuum wavelength in length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVELENGTH_FROM_SIZE_PARAMETER",
+      "name": "WAVELENGTH_FROM_SIZE_PARAMETER",
+      "description": "Vacuum wavelength from a size parameter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EFFICIENCY_FROM_CROSS_SECTION",
+      "name": "EFFICIENCY_FROM_CROSS_SECTION",
+      "description": "Efficiency from a cross section.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cross section in squared length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_EXTINCTION_COEFFICIENT",
+      "name": "MASS_EXTINCTION_COEFFICIENT",
+      "description": "Extinction area per unit mass.",
+      "parameters": [
+        {
+          "name": "q_ext",
+          "description": "Dimensionless extinction efficiency, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Particle density in mass per cubic length unit, finite greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_SCA",
+      "name": "RAYLEIGH_Q_SCA",
+      "description": "Rayleigh scattering efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_ABS",
+      "name": "RAYLEIGH_Q_ABS",
+      "description": "Rayleigh absorption efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_EXT",
+      "name": "RAYLEIGH_Q_EXT",
+      "description": "Rayleigh extinction efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_BACK",
+      "name": "RAYLEIGH_Q_BACK",
+      "description": "Rayleigh backscatter efficiency.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_EXT_SECOND_ORDER",
+      "name": "RAYLEIGH_Q_EXT_SECOND_ORDER",
+      "description": "Rayleigh extinction efficiency with the second order term.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter, finite in [2^-20, 1e4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im], finite nonnegative parts, modulus in (0, 1000].",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
