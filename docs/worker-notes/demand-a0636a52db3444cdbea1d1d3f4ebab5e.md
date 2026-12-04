@@ -7,3 +7,4 @@ The host has no wasm32 target, so real wasm Node execution cannot run here. Adde
 The first native check exposed a compile-time Copy bound in the comparison helper; switched comparisons to string slices. Strict TypeScript and eslint checks are running; rerun the gate after native replay succeeds.
 Native wasm tests pass (4 tests); fixture producer passes all 16,075 existing rows plus internal f64/f32 bit checks. Isolated Excel gate checks pass for missing tools, malformed lint suppressions, final GREEN, and no Excel writes.
 Full gate has passed clippy, lint standards, C lint, JavaScript lint, Python lint, and shell syntax; workspace Rust tests are running. Isolated real-tool Excel gate checks are verifying file hashes before and after.
+Excel checks with installed tsc/eslint/prettier passed in 26 s and left every Excel file byte-identical; wasm execution was explicitly skipped for the missing target. Full gate continues through Rust validation.
