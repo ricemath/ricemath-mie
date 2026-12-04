@@ -15,3 +15,5 @@ Gate rerun with a writable cache has repeated Rust, no_std, C, and wasm checks s
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Remaining gate steps continue; all task-focused tests remain green.
 Go race tests and benchmarks passed. Gate is performing the existing cross-platform Go builds before Perl/MATLAB/Excel.
 Waiting for existing Go cross builds with the new writable cache; no additional edits. Patch and generated-file consistency checks are clean.
+Go cross builds and all 548 Perl checks passed. Gate reached MATLAB generation, MISS_HIT, C lint, and native MEX verification.
+Final result: COMPLETE. Full gate ended GATE GREEN with XDG_CACHE_HOME=/home/kevin/.cache/skybuild-keeper-runs/run-78989-f3f5627ac0544f2e8396341b5e64a5cb/demand-e0b436a87c0f43c18f0cdc03f399dcbe-20261204-070558/work/target/gate-cache; MATLAB passed 14 part-1 and 7 slice tests, MISS_HIT and C lint. Preserved existing bindings and AGENTS rule; fixed command arity/listing, stale-file diffs, and empty lint reasons. Header unchanged from 22ada080f138. No publish or git writes performed.
