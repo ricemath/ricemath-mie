@@ -5,9 +5,9 @@ function test_pkg()
 end
 
 %!function restore_package(old_path, prefix, arch, local, global_list, folder)
-%!  pkg('unload', 'ricemath-mie');
-%!  installed = pkg('list', 'ricemath-mie');
-%!  if ~isempty(installed)
+%!  installed = pkg('list');
+%!  if any(cellfun(@(p) strcmp(p.name, 'ricemath-mie'), installed))
+%!    pkg('unload', 'ricemath-mie');
 %!    pkg('uninstall', '-local', 'ricemath-mie');
 %!  end
 %!  pkg('prefix', prefix, arch);

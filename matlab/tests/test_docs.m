@@ -24,7 +24,7 @@ end
 %! block = regexp(doc, ['<!-- expected output of matlab/examples/example.m -->\s*', ...
 %!                       '```text\n([^`]+)```'], 'tokens', 'once');
 %! assert(~isempty(block), 'document expected output block is missing');
-%! output = evalc('run(script)');
+%! output = evalc('eval(fileread(script))');
 %! compare_lines(block{1}, output);
 %! % A changed output must be rejected with its line number.
 %! caught = false;
