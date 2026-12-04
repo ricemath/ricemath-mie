@@ -21,7 +21,6 @@ typedef struct rmx_entry {
 
 #include "ricemath_mie_mex_table.h"
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 
 static void fail_text(const char *kind, const char *text)
 {

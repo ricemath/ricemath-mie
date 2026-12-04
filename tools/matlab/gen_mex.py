@@ -97,10 +97,11 @@ def adapter(fn: Function, suffix: str) -> str:
             k += 2
     out_type = {"size_t": "size_t", "double": real, "rm_mie_complex": cpx}[fn["out"]]
     init = "{0.0, 0.0}" if fn["out"] == "rm_mie_complex" else "0"
+    cast = "(double)" if single else ""
     store = {
         "size_t": "o[0] = (double)r;",
         "double": "o[0] = (double)r;",
-        "rm_mie_complex": "o[0] = (double)r.re;\n        o[1] = (double)r.im;",
+        "rm_mie_complex": f"o[0] = {cast}r.re;\n        o[1] = {cast}r.im;",
     }[fn["out"]]
     args = ", ".join([*call, "&r", "d"])
     return (
