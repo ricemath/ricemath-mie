@@ -33,6 +33,16 @@ export class MieError extends Error {
 /** @typedef {{terms: number, c: Complex[], d: Complex[]}} InternalCoefficients */
 /**
  * @typedef {object} Functions
+ * @property {(x: number, m: ComplexInput) => Complex} forwardAmplitude
+ * @property {(x: number, m: ComplexInput) => Complex} backAmplitude
+ * @property {(x: number, m: ComplexInput) => number} qExtOpticalTheorem
+ * @property {(x: number, m: ComplexInput) => number} lidarRatio
+ * @property {(x: number, m: ComplexInput) => number} singleScatteringAlbedo
+ * @property {(xs: number[], weights: number[], m: ComplexInput) => number} meanQExt
+ * @property {(xs: number[], weights: number[], m: ComplexInput) => number} meanQSca
+ * @property {(xs: number[], weights: number[], m: ComplexInput) => number} meanQAbs
+ * @property {(x: number, m: ComplexInput) => number} anomalousDiffractionQExt
+ * @property {(x: number, m: ComplexInput) => number} anomalousDiffractionQAbs
  * @property {(name: string, args: number[]) => Float64Array} call
  * @property {(x: number) => number} terms
  * @property {(x: number) => number} workLen
@@ -76,6 +86,13 @@ export class MieError extends Error {
 // Member, module name, argument kinds, result kind; no numeric function IDs.
 /** @type {Array<[string, string, string[], string]>} */
 const members = [
+  ["anomalousDiffractionQAbs", "anomalous_diffraction_q_abs", ["n", "c"], "n"],
+  ["anomalousDiffractionQExt", "anomalous_diffraction_q_ext", ["n", "c"], "n"],
+  ["singleScatteringAlbedo", "single_scattering_albedo", ["n", "c"], "n"],
+  ["lidarRatio", "lidar_ratio", ["n", "c"], "n"],
+  ["qExtOpticalTheorem", "q_ext_optical_theorem", ["n", "c"], "n"],
+  ["backAmplitude", "back_amplitude", ["n", "c"], "c"],
+  ["forwardAmplitude", "forward_amplitude", ["n", "c"], "c"],
   ["terms", "terms", ["n"], "n"],
   ["workLen", "work_len", ["n"], "n"],
   ["sizeParameter", "size_parameter", ["n", "n", "n"], "n"],
@@ -180,6 +197,21 @@ export async function load(source) {
         return result[0];
       };
     }
+    /** @param {number[]} xs @param {number[]} weights @param {ComplexInput} m */
+    functions.meanQExt = (xs, weights, m) => {
+      const z = typeof m === "number" ? { re: m, im: 0 } : m;
+      return call("mean_q_ext", [z.re, z.im, xs.length, ...xs, ...weights])[0];
+    };
+    /** @param {number[]} xs @param {number[]} weights @param {ComplexInput} m */
+    functions.meanQSca = (xs, weights, m) => {
+      const z = typeof m === "number" ? { re: m, im: 0 } : m;
+      return call("mean_q_sca", [z.re, z.im, xs.length, ...xs, ...weights])[0];
+    };
+    /** @param {number[]} xs @param {number[]} weights @param {ComplexInput} m */
+    functions.meanQAbs = (xs, weights, m) => {
+      const z = typeof m === "number" ? { re: m, im: 0 } : m;
+      return call("mean_q_abs", [z.re, z.im, xs.length, ...xs, ...weights])[0];
+    };
     return /** @type {Functions} */ (/** @type {unknown} */ (functions));
   }
   return { version, exports, functionNames,

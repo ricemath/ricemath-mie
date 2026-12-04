@@ -244,7 +244,11 @@ def check(files: dict[Path, str]) -> int:
         for path in sorted(OUT.rglob("*")):
             if path.is_file() and path not in files:
                 bad += 1
-                print(f"stale file: {path.relative_to(ROOT)}")
+                rel = path.relative_to(ROOT)
+                sys.stdout.writelines(difflib.unified_diff(
+                    path.read_text(encoding="utf-8").splitlines(keepends=True), [],
+                    f"a/{rel}", "/dev/null"))
+                print(f"stale file: {rel}")
     return bad
 
 
