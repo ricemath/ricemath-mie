@@ -21,27 +21,19 @@ const rayleigh = ["rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleig
 const same = (a: number, b: number): void => assert.equal(bits([a]), bits([b]));
 await test("mueller and phase functions equal the wrapper bit for bit", (): void => {
   for (const name of mueller)
-    for (const [x, m, mu] of [
-      [2, m1, 0.25],
-      [0.7, m2, -0.6],
-    ] as const)
-      // prettier-ignore
+    for (const mu of [0.25, -0.6]) {
+      const [x, m] = mu > 0 ? [2, m1] : [0.7, m2];
       same(functions[name](x, row(m), mu), mie.f64[camel(name) as "muellerS33"](x, m, mu));
+    }
   assert.throws((): number => functions.mueller_s33(2, row(m1), 2), /#NUM!.*mu/);
 });
 await test("sampling and Rayleigh phase functions equal the wrapper", (): void => {
   const f = mie.f64;
-  for (const [g, v] of [
-    [0.5, 0.3],
-    [-0.9, 0.6],
-  ] as const) {
-    // prettier-ignore
-    same(functions.henyey_greenstein_phase(g, v), f.henyeyGreensteinPhase(g, v));
-    same(functions.henyey_greenstein_sample(g, v), f.henyeyGreensteinSample(g, v));
-  }
-  for (const v of [0.1, -0.7]) {
-    same(functions.rayleigh_phase(v), f.rayleighPhase(v));
-    same(functions.rayleigh_phase_sample(v + 0.8), f.rayleighPhaseSample(v + 0.8));
+  for (const v of [0.3, 0.6]) {
+    same(functions.henyey_greenstein_phase(v - 1, v), f.henyeyGreensteinPhase(v - 1, v));
+    same(functions.henyey_greenstein_sample(v - 1, v), f.henyeyGreensteinSample(v - 1, v));
+    same(functions.rayleigh_phase(v - 0.9), f.rayleighPhase(v - 0.9));
+    same(functions.rayleigh_phase_sample(v), f.rayleighPhaseSample(v));
   }
   assert.throws((): number => functions.henyey_greenstein_sample(0, 1.1), /#NUM!.*u/);
 });
