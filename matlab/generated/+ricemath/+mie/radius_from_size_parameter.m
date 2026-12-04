@@ -1,4 +1,4 @@
-function out = radius_from_size_parameter(x, wavelength, n_medium)
+function varargout = radius_from_size_parameter(x, wavelength, n_medium)
     % RADIUS_FROM_SIZE_PARAMETER Radius from size parameter, wavelength and medium index.
     %   out = ricemath.mie.radius_from_size_parameter(x, wavelength, n_medium)
     %
@@ -10,5 +10,5 @@ function out = radius_from_size_parameter(x, wavelength, n_medium)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('radius_from_size_parameter', x, wavelength, n_medium);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('radius_from_size_parameter', x, wavelength, n_medium);
 end

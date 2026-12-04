@@ -1,4 +1,4 @@
-function out = mean_q_ext(xs, weights, m)
+function varargout = mean_q_ext(xs, weights, m)
     % MEAN_Q_EXT Weighted mean extinction efficiency over the sizes xs.
     %   out = ricemath.mie.mean_q_ext(xs, weights, m)
     %
@@ -10,5 +10,5 @@ function out = mean_q_ext(xs, weights, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('mean_q_ext', xs, weights, m);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('mean_q_ext', xs, weights, m);
 end

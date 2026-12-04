@@ -1,4 +1,4 @@
-function out = amplitude_s2(x, m, mu)
+function varargout = amplitude_s2(x, m, mu)
     % AMPLITUDE_S2 Parallel complex scattering amplitude at cosine mu.
     %   out = ricemath.mie.amplitude_s2(x, m, mu)
     %
@@ -10,5 +10,5 @@ function out = amplitude_s2(x, m, mu)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('amplitude_s2', x, m, mu);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('amplitude_s2', x, m, mu);
 end

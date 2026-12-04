@@ -1,4 +1,4 @@
-function out = work_len(x)
+function varargout = work_len(x)
     % WORK_LEN Length of the work buffer for size parameter x.
     %   out = ricemath.mie.work_len(x)
     %
@@ -8,5 +8,5 @@ function out = work_len(x)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('work_len', x);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('work_len', x);
 end

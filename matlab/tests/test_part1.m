@@ -150,7 +150,7 @@ end
 %! catch err
 %!   message = err.message;
 %! end
-%! assert(~isempty(strfind(message, 'argument radius:')));
+%! assert(~isempty(strfind(message, 'invalid input radius:')));
 %! assert(~isempty(strfind(message, 'must be finite and greater than 0')));
 
 %!test

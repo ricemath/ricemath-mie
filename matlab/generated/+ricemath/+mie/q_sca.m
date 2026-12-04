@@ -1,4 +1,4 @@
-function out = q_sca(x, m)
+function varargout = q_sca(x, m)
     % Q_SCA Scattering efficiency.
     %   out = ricemath.mie.q_sca(x, m)
     %
@@ -9,5 +9,5 @@ function out = q_sca(x, m)
     %   Errors: ricemath:mie:invalid_input, ricemath:mie:no_value; the message names
     %   the argument and the reason.
     %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_mie_call('q_sca', x, m);
+    [varargout{1:max(1, nargout)}] = ricemath_mie_call('q_sca', x, m);
 end
