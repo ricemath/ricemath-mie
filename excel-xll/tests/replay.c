@@ -187,17 +187,10 @@ static int replay(HMODULE module, const char *path) {
 static void scoped_coverage(HMODULE module) {
     /* Independent scope list: deleting a registration row must fail by name. */
     static const char *const names[] = {
-        "terms", "work_len", "coefficients", "internal_coefficients",
-        "forward_amplitude", "back_amplitude", "q_ext_optical_theorem", "asymmetry",
-        "q_pr", "q_back", "lidar_ratio", "q_ext",
-        "q_sca", "q_abs", "single_scattering_albedo", "amplitude_s1",
-        "amplitude_s2", "mueller_s11", "mueller_s12", "mueller_s33",
-        "mueller_s34", "phase_function", "linear_polarization", "mean_q_ext",
-        "mean_q_sca", "mean_q_abs", "anomalous_diffraction_q_ext", "anomalous_diffraction_q_abs",
-        "rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back",
-        "rayleigh_q_ext_second_order", "henyey_greenstein_phase", "henyey_greenstein_sample", "cross_section",
-        "efficiency_from_cross_section", "rayleigh_phase", "rayleigh_phase_sample", "size_parameter",
-        "radius_from_size_parameter", "wavelength_from_size_parameter", "mass_extinction_coefficient", "relative_index",
+        "terms", "work_len", "coefficients", "internal_coefficients", "forward_amplitude", "back_amplitude", "q_ext_optical_theorem", "asymmetry", "q_pr", "q_back", "lidar_ratio", "q_ext", "q_sca", "q_abs", "single_scattering_albedo",
+        "amplitude_s1", "amplitude_s2", "mueller_s11", "mueller_s12", "mueller_s33", "mueller_s34", "phase_function", "linear_polarization", "mean_q_ext", "mean_q_sca", "mean_q_abs", "anomalous_diffraction_q_ext",
+        "anomalous_diffraction_q_abs", "rayleigh_q_sca", "rayleigh_q_abs", "rayleigh_q_ext", "rayleigh_q_back", "rayleigh_q_ext_second_order", "henyey_greenstein_phase", "henyey_greenstein_sample", "cross_section",
+        "efficiency_from_cross_section", "rayleigh_phase", "rayleigh_phase_sample", "size_parameter", "radius_from_size_parameter", "wavelength_from_size_parameter", "mass_extinction_coefficient", "relative_index",
     };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         double a[] = {0.1, 1.5, 0.01, 0.3, 1}; size_t n = 4;
@@ -209,4 +202,15 @@ static void scoped_coverage(HMODULE module) {
         if (failures != before) { fprintf(stderr, "C bits differ: rm_mie_%s\n", names[i]); }
         if (out == NULL) { fprintf(stderr, "Missing C export UDF: rm_mie_%s\n", names[i]); ++failures; }
     }
+}
+static void range_edges(HMODULE module) {
+    XLOPER12 *(*udf)(XLOPER12 *, XLOPER12 *, XLOPER12 *) = NULL; FARPROC proc = symbol(module, "xll_mean_q_ext");
+    memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); if (udf == NULL) { return; }
+    const double a[] = {0.1, 0.2, 0.3, 0.4}; const double w[] = {1, 2, 3, 4}; const double z[] = {1.5, 0.01};
+    XLOPER12 xs = input_array(a, 4, 0); XLOPER12 weights = input_array(w, 4, 4); XLOPER12 m = input_array(z, 2, 8);
+    xs.val.array.rows = 2; xs.val.array.columns = 2; double expected = 0;
+    check(rm_mie_mean_q_ext(a, 4, w, 4, (rm_mie_complex){1.5, 0.01}, replay_work, 20400, &expected, NULL) == 0);
+    check(result_matches(udf(&xs, &weights, &m), &expected, 1, 0));
+    weights.val.array.columns = 3; check(result_matches(udf(&xs, &weights, &m), NULL, 0, RM_MIE_INVALID_INPUT));
+    check(result_matches(udf(NULL, &weights, &m), NULL, 0, RM_MIE_NULL_POINTER));
 }
