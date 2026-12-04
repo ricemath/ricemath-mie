@@ -4,3 +4,4 @@ Write shape and error tests first, regenerate wrappers, and run focused tests an
 Keep fixture sources unchanged; the launcher owns commits.
 The prior attempt already supplies wrappers and test_shapes; generator --check and --list-skipped pass. Validate inherited implementation and add a failing regression for any remaining defect.
 Added coverage that every work-buffer wrapper rejects incompatible broadcast lengths; existing direct-Rust bit comparisons cover all 24 wrappers in both precisions. Full gate is running.
+Focused Octave test_shapes passes 7/7; mh_style, mh_lint, and mh_metric pass. No gateway defect found; inherited source already implements the requested forms. Awaiting full gate completion.
