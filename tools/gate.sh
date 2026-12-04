@@ -309,7 +309,7 @@ if grep -rnP --include='*.m' 'mh:ignore_style(?!.* -- \S)' matlab; then
   echo "mh:ignore_style needs ' -- <reason>'"
   exit 1
 fi
-if grep -rnP --include='*.m' 'pragma Justify(?!\(\w+, "[^"]+", "[^"]+"\))' matlab; then
+if grep -rnP --include='*.m' 'pragma Justify(?!\(mh_metric, "[^"]+", "[^"\s][^"]*"\);)' matlab; then
   echo 'pragma Justify needs a reason'
   exit 1
 fi
