@@ -1,0 +1,82 @@
+/* Console host: registration and bit-for-bit C ABI checks, without Excel. */
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "xll_abi.h"
+#include "ricemath_mie.h"
+static int failures;
+static unsigned registered[4];
+static void check(int ok) { if (!ok) { ++failures; } }
+static int equal_text(const XLOPER12 *value, const char *text) {
+    size_t n = strlen(text);
+    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
+    for (size_t i = 0; i < n; ++i) { if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; } }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
+int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlCoerce) {
+        if (count != 2 || args[0] == NULL || args[0]->xltype != xltypeMulti) { return 1; }
+        *out = *args[0]; return xlretSuccess;
+    }
+    if (fn == xlfRegister && count == 10) {
+        unsigned row = 0;
+#define UDF(func, id, shape, help) \
+        if (equal_text(args[1], "xll_" #func)) { \
+            check(equal_text(args[2], TYPE_##shape) && equal_text(args[3], "MIE." #id)); \
+            check(equal_text(args[6], "ricemath mie") && equal_text(args[9], help)); ++registered[row]; \
+        } \
+        ++row;
+#include "udf_list.h"
+#undef UDF
+        out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
+    }
+    ++failures; return 1;
+}
+static FARPROC symbol(HMODULE module, const char *name) {
+    FARPROC proc = GetProcAddress(module, name); check(proc != NULL); return proc;
+}
+static void test_count(HMODULE module, const char *name, int32_t (*core)(double, size_t *, rm_mie_error_detail *)) {
+    XLOPER12 *(*udf)(double) = NULL; FARPROC proc = symbol(module, name);
+    memcpy(&udf, &proc, sizeof(udf)); if (udf == NULL) { return; }
+    size_t expected = 0; check(core(2, &expected, NULL) == 0);
+    XLOPER12 *out = udf(2); check(out->xltype == xltypeNum && out->val.num == (double)expected);
+    out = udf(-1); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+}
+static void test_coeff(HMODULE module, const char *name, int32_t (*core)(double, rm_mie_complex, rm_mie_complex *, size_t, rm_mie_complex *, size_t, size_t *, rm_mie_error_detail *)) {
+    XLOPER12 *(*udf)(double, XLOPER12 *) = NULL; FARPROC proc = symbol(module, name);
+    memcpy(&udf, &proc, sizeof(udf)); if (udf == NULL) { return; }
+    XLOPER12 cells[2] = {{.val.num = 1.5, .xltype = xltypeNum}, {.val.num = 0.1, .xltype = xltypeNum}};
+    XLOPER12 m = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
+    rm_mie_complex a[32], b[32]; size_t n = 0;
+    check(core(2, (rm_mie_complex){1.5, 0.1}, a, 32, b, 32, &n, NULL) == 0);
+    XLOPER12 *out = udf(2, &m);
+    check(out->xltype == xltypeMulti && out->val.array.rows == (int)n && out->val.array.columns == 4);
+    if (out->xltype == xltypeMulti && n <= 32) {
+        for (size_t i = 0; i < n; ++i) {
+            double expected[4] = {a[i].re, a[i].im, b[i].re, b[i].im};
+            for (size_t j = 0; j < 4; ++j) {
+                const XLOPER12 *cell = &out->val.array.lparray[4 * i + j];
+                check(cell->xltype == xltypeNum && memcmp(&cell->val.num, &expected[j], sizeof(double)) == 0);
+            }
+        }
+    }
+    out = udf(-1, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+    m.val.array.columns = 1; out = udf(2, &m); check(out->xltype == xltypeErr && out->val.err == xlerrNum);
+    out = udf(2, NULL); check(out->xltype == xltypeErr && out->val.err == xlerrValue);
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    HMODULE module = LoadLibraryA(argv[1]); if (module == NULL) { fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 1; }
+    int (WINAPI *open_xll)(void) = NULL; FARPROC proc = symbol(module, "xlAutoOpen");
+    memcpy(&open_xll, &proc, sizeof(open_xll)); if (open_xll == NULL) { return 1; }
+    check(open_xll() == 1);
+    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    test_count(module, "xll_terms", rm_mie_terms); test_count(module, "xll_work_len", rm_mie_work_len);
+    test_coeff(module, "xll_coefficients", rm_mie_coefficients);
+    test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
+    check(FreeLibrary(module) != 0); printf("XLL harness: %d failures\n", failures); return failures != 0;
+}
