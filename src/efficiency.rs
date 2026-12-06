@@ -336,7 +336,7 @@ pub fn mean_q_abs<T: Float>(
 
 /// The van de Hulst function `K(w) = 1/2 + e^-w/w + (e^-w - 1)/w^2`, `Re w >= 0`.
 fn ada_k<T: Float>(w: Complex<T>) -> Complex<T> {
-    if w.norm_sqr() < T::from_f64(0.25) {
+    if w.norm_sqr() <= T::from_f64(0.25) {
         // Series sum_{j>=1} (-1)^(j+1) (j+1) w^j / (j+2)!, to EPSILON.
         let mut term = Complex::new(w.re / T::from_f64(3.0), w.im / T::from_f64(3.0));
         let mut sum = term;
