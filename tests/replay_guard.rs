@@ -84,6 +84,15 @@ fn replay_rejects_an_error_where_there_is_a_value() {
     });
 }
 
+/// The integer part of a finite nonnegative recurrence bound below 2^24.
+fn recurrence_index(value: f64) -> usize {
+    assert!((0.0..16_777_216.0).contains(&value));
+    let bits = value.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff).unwrap();
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    usize::try_from(significand.checked_shr(1075 - exponent).unwrap_or(0)).unwrap()
+}
+
 /// The textbook method with the upward recurrence of `psi_n` loses about
 /// `log10(chi_n / psi_n)` digits above `n = x`: the fixture rows of a small sphere reject it.
 #[test]
@@ -95,7 +104,7 @@ fn replay_rejects_the_upward_recurrence_of_psi() {
         let z = m.scale(x);
         let mut d = Complex::real(0.0);
         let mut dn = Complex::real(0.0);
-        for k in (1..=n + 40 + 2 * z.abs().trunc().to_string().parse::<usize>().unwrap()).rev() {
+        for k in (1..=n + 40 + 2 * recurrence_index(z.abs())).rev() {
             if k == n {
                 dn = d;
             }
