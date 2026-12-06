@@ -7,3 +7,4 @@ Pyright and vulture findings are addressed without extra parameters or a new opt
 All targeted lint checks pass. Independently regenerated 1,200 extension rows in both precisions; each matches the existing TSV exactly. The final full gate is running.
 The exact oracle regeneration passed for all 1,200 extension rows. The final gate passed repository lint and the Rust SVERIF suite; broader binding checks are still running.
 The gate passed Rust/no_std builds, C checks, WebAssembly replay (16,075 matching rows), and Python tests (86 passed); Go and later bindings remain.
+Go race tests/cross builds and all 548 Perl tests passed; MATLAB lint passed and Octave checks are running. No protected source or reference file changed.
