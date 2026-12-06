@@ -11,5 +11,5 @@ fn anomalous_diffraction_at_the_series_limit_uses_the_closed_form() {
     // exact: 4 K(0.5), K(w) = 1/2 + e^-w/w + (e^-w - 1)/w^2
     let exact = 4.0 * (0.5 + libm::exp(-0.5) / 0.5 + (libm::exp(-0.5) - 1.0) / 0.25);
     assert!((q - exact).abs() < 1e-13, "q={q:e} exact={exact:e}");
-    assert_eq!(q.to_bits(), 0_u64, "bits {:#x}", q.to_bits());
+    assert_eq!(q.to_bits(), 0x3fe1_d0c7_aa76_10f0_u64, "bits {:#x}", q.to_bits());
 }
