@@ -5,17 +5,19 @@ import importlib
 import multiprocessing
 import sys
 from pathlib import Path
+from typing import SupportsFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 F, G, mp, np = map(importlib.import_module, ("formulas", "gen_fixtures", "mpmath", "numpy"))
 EXT = {p.stem: importlib.import_module(p.stem) for p in (ROOT / "tools/oracle").glob("gen_*.py")}
-def emit(name: str, args: list, value: object, scale: object, k: int=16, **options: object) -> str:
+def emit(name: str, args: list, value: object, scale: SupportsFloat, k: int=16,
+         *, selection: tuple[int, str]=(0, "-"), cross: object=None) -> str:
     """Format a value with the same bound columns as the fixture reader."""
-    order, part = options.get("selection", (0, "-"))
+    order, part = selection
     G.COMPLEX_FNS.add(name)
     row = G.fmt_row(G.row(name, args, o=value, scale=float(scale), k=k,
-                         n=order, part=part, x=options.get("cross")), is32=False)
+                         n=order, part=part, x=cross), is32=False)
     assert row is not None
     return row
 
@@ -88,7 +90,6 @@ def main() -> None:
     parser.add_argument("--upstream-src", type=Path)
     if parser.parse_args().upstream_src:
         parser.error("SKIPPED: upstream source requires an approved provenance update")
-    mp.mp.dps = 50
     points = [2 ** (-20), 2 ** (-20) * 1.125, 0.000137, 0.0137, 0.137, 0.99, 1.01, 1.99, 2.01, 3.17,
         7.3, 19.3, 33.3, 77.3, 99.9, 100.1, 999.9, 1000.1, 2000, 10000]
     jobs = [(float(np.float32(x)), (float(np.float32(1.473)),
@@ -118,4 +119,5 @@ def main() -> None:
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
