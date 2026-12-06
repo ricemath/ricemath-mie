@@ -1,6 +1,9 @@
 //! Additional release verification; independent references are generated outside Rust.
 mod common;
 use ricemath_mie::*;
+use ricemath_mie::{
+    amplitude::*, backscatter::lidar_ratio, efficiency::*, phase::*, physical::*, rayleigh::*,
+};
 
 #[test]
 fn fresh_points_are_generated() {
@@ -33,9 +36,6 @@ fn call<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T
         phase_function,
         linear_polarization
     );
-    use ricemath_mie::{
-        amplitude::*, backscatter::lidar_ratio, efficiency::*, phase::*, physical::*, rayleigh::*,
-    };
     real!(lidar_ratio, single_scattering_albedo, q_ext_optical_theorem);
     let value = match name {
         "terms" => T::from_f64(f64::from(u32::try_from(terms(x)?).unwrap())),
@@ -57,6 +57,16 @@ fn call<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T
                 b[n - 1]
             });
         }
+        _ => return extra(name, a),
+    };
+    Ok(common::re(value))
+}
+
+fn extra<T: Float>(name: &str, a: &[T]) -> Result<Complex<T>, Error> {
+    let x = a[0];
+    let m = Complex::new(a[1], a.get(2).copied().unwrap_or(T::ZERO));
+    let mut w = common::work(x);
+    let value = match name {
         "rayleigh_q_sca" => rayleigh_q_sca(x, m)?,
         "rayleigh_q_abs" => rayleigh_q_abs(x, m)?,
         "rayleigh_q_ext" => rayleigh_q_ext(x, m)?,
