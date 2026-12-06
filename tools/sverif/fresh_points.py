@@ -5,19 +5,24 @@ import importlib
 import multiprocessing
 import sys
 from pathlib import Path
-from typing import SupportsFloat
+from typing import SupportsFloat, TypedDict, Unpack
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 F, G, mp, np = map(importlib.import_module, ("formulas", "gen_fixtures", "mpmath", "numpy"))
 EXT = {p.stem: importlib.import_module(p.stem) for p in (ROOT / "tools/oracle").glob("gen_*.py")}
+class EmitOptions(TypedDict, total=False):
+    """Optional coefficient selection and route X reference."""
+    selection: tuple[int, str]
+    cross: object
+
 def emit(name: str, args: list, value: object, scale: SupportsFloat, k: int=16,
-         *, selection: tuple[int, str]=(0, "-"), cross: object=None) -> str:
+         **options: Unpack[EmitOptions]) -> str:
     """Format a value with the same bound columns as the fixture reader."""
-    order, part = selection
+    order, part = options.get("selection", (0, "-"))
     G.COMPLEX_FNS.add(name)
     row = G.fmt_row(G.row(name, args, o=value, scale=float(scale), k=k,
-                         n=order, part=part, x=cross), is32=False)
+                         n=order, part=part, x=options.get("cross")), is32=False)
     assert row is not None
     return row
 
