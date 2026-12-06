@@ -9,3 +9,4 @@ Plan: kill 11 mutants via tests/mutants_2_backscatter_efficiency.rs; doc equival
 - 2026-12-06T20:59:39Z launcher: no commit for 61 s; 532 s elapsed. Files changed so far: docs/worker-notes/demand-a3f8d6f72eff47abb7db58cf8dd2cd0c.md.
 - 2026-12-06T21:00:40Z launcher: no commit for 60 s; 593 s elapsed. Files changed so far: docs/worker-notes/demand-a3f8d6f72eff47abb7db58cf8dd2cd0c.md.
 - 2026-12-06T21:04:50Z launcher: no commit for 60 s; 844 s elapsed. Files changed so far: docs/mutants/2-backscatter-efficiency.md, docs/worker-notes/demand-a3f8d6f72eff47abb7db58cf8dd2cd0c.md, tests/mutants_2_backscatter_efficiency.rs.
+- 2026-12-06T21:05:51Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: docs/mutants/2-backscatter-efficiency.md, docs/worker-notes/demand-a3f8d6f72eff47abb7db58cf8dd2cd0c.md, tests/mutants_2_backscatter_efficiency.rs.
