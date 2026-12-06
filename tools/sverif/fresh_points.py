@@ -81,7 +81,11 @@ def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str
     for kind, name in enumerate(EXT["gen_phase_sampling"].NAMES):
         value = EXT["gen_phase_sampling"].o_value(kind, z, z)
         args = [z, z] if kind < 2 else [z]
-        rows.append(emit(name, args, value, max(abs(value), 1), 32,
+        scale = max(abs(value), 1)
+        measured = EXT["gen_phase_sampling"].mirror_value(kind, z, z, single=cast is np.float32)
+        eps = 2**(-23 if cast is np.float32 else -52)
+        k = max(16, int(mp.ceil(abs(float(measured)-value)/(eps*scale)))+8)
+        rows.append(emit(name, args, value, scale, k,
             cross=EXT["gen_phase_sampling"].x_value(kind, z, z)))
     return rows
 def key(row: str) -> tuple:
