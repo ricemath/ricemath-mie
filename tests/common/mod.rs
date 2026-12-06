@@ -13,8 +13,7 @@
 //! `Result<Complex<T>, Error>`; a function with a real value gives it with [`re`]. Example:
 //! `|a, _, _| q_ext(a[0], common::m(a), &mut common::work(a[0])).map(common::re)`.
 //!
-//! Items here are used by some test files and not by others. A test file whose build fires
-//! `dead_code` puts an expect attribute, with a reason, on its `mod common;` line.
+//! Shared helpers also serve the validation report example.
 
 use std::fs;
 use std::path::PathBuf;
@@ -44,11 +43,13 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let text = fs::read_to_string(&path);
+        assert!(text.is_ok(), "{}: {text:?}", path.display());
+        let text = text.unwrap_or_default();
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<String> = lines
-            .next()
-            .unwrap_or_else(|| panic!("{name}: no column line"))
+        let header = lines.next();
+        assert!(header.is_some(), "{name}: no column line");
+        let columns: Vec<String> = header.unwrap_or_default()
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -68,18 +69,17 @@ impl Table {
 
     /// The index of a column.
     pub(crate) fn col(&self, column: &str) -> usize {
-        self.columns
-            .iter()
-            .position(|c| c == column)
-            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+        let index = self.columns.iter().position(|c| c == column);
+        assert!(index.is_some(), "{}: no column {column}", self.name);
+        index.unwrap_or_default()
     }
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
 pub(crate) fn num(field: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    let value = field.parse();
+    assert!(value.is_ok(), "bad number {field:?}: {value:?}");
+    value.unwrap_or_default()
 }
 
 /// An optional number field (`-` is none).
@@ -112,14 +112,16 @@ pub(crate) fn re<T: Float>(v: T) -> Complex<T> {
     Complex::new(v, T::ZERO)
 }
 
-/// The refractive index of a Mie row: `Complex::new(args[1], args[2])`.
+/// The refractive index of a Mie row: `assert!(args.len() >= 3, "index arguments missing");
+    Complex::new(args.get(1).copied().unwrap_or(T::NAN), args.get(2).copied().unwrap_or(T::NAN))`.
 pub(crate) fn m<T: Float>(args: &[T]) -> Complex<T> {
-    Complex::new(args[1], args[2])
+    assert!(args.len() >= 3, "index arguments missing");
+    Complex::new(args.get(1).copied().unwrap_or(T::NAN), args.get(2).copied().unwrap_or(T::NAN))
 }
 
 /// A work slice of `work_len(x)` elements (empty when `x` is not valid: the function must
 /// then return the error of `x` before it looks at the slice).
-pub(crate) fn work<T: Float>(x: T) -> Vec<Complex<T>> {
+pub fn work<T: Float>(x: T) -> Vec<Complex<T>> {
     vec![Complex::default(); ricemath_mie::work_len(x).unwrap_or(0)]
 }
 
@@ -128,7 +130,7 @@ pub(crate) fn work<T: Float>(x: T) -> Vec<Complex<T>> {
 pub(crate) fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
     ["a1", "a2", "a3", "a4"]
         .iter()
-        .filter_map(|c| opt(&r[t.col(c)]).map(T::from_f64))
+        .filter_map(|c| opt(field(r, t.col(c))).map(T::from_f64))
         .collect()
 }
 
@@ -162,16 +164,21 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     let (cxr, cxi) = (t.col("x_re"), t.col("x_im"));
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
+    for r in t.rows.iter().filter(|r| field(r, cf) == function) {
         report.rows += 1;
         let a = args::<T>(&t, r);
-                let n = opt(&r[cn]).map_or(0, |v| v as usize);
+                let order = field(r, cn);
+        let n = if order == "-" { 0 } else {
+            let n = order.parse::<usize>();
+            assert!(n.is_ok(), "bad order {order:?}");
+            n.unwrap_or_default()
+        };
         let at = format!(
             "{} {function} args={:?} n={} part={}",
-            t.name, a, r[cn], r[cp]
+            t.name, a, field(r, cn), field(r, cp)
         );
-        let got = f(&a, n, &r[cp]);
-        let error = r[ce].as_str();
+        let got = f(&a, n, field(r, cp));
+        let error = field(r, ce);
         if error != "-" {
             report.error_rows += 1;
             let want = error.strip_prefix("InvalidInput:").unwrap_or(error);
@@ -180,8 +187,8 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
             }
             continue;
         }
-        let complex = r[cim] != "-";
-        let o = (num(&r[cre]), opt(&r[cim]).unwrap_or(0.0));
+        let complex = field(r, cim) != "-";
+        let o = (num(field(r, cre)), opt(field(r, cim)).unwrap_or(0.0));
         let y = match got {
             Ok(y) => (y.re.to_f64(), if complex { y.im.to_f64() } else { 0.0 }),
             Err(err) => {
@@ -190,8 +197,8 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
             }
         };
         let err = (y.0 - o.0).hypot(y.1 - o.1);
-        let unit = eps::<T>() * num(&r[cs]);
-        let bound = num(&r[ck]) * unit;
+        let unit = eps::<T>() * num(field(r, cs));
+        let bound = num(field(r, ck)) * unit;
         if unit > 0.0 {
             report.worst = report.worst.max(err / unit);
         }
@@ -200,9 +207,9 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
                 "{at}: route O: got {y:?}, oracle {o:?}, error {err:e}, bound {bound:e}"
             ));
         }
-        if let Some(xr) = opt(&r[cxr]) {
+        if let Some(xr) = opt(field(r, cxr)) {
             report.x_rows += 1;
-            let x = (xr, opt(&r[cxi]).unwrap_or(0.0));
+            let x = (xr, opt(field(r, cxi)).unwrap_or(0.0));
             let dxo = (x.0 - o.0).hypot(x.1 - o.1);
             if !within((y.0 - x.0).hypot(y.1 - x.1), bound + dxo) {
                 failures.push(format!("{at}: route X: got {y:?}, scipy {x:?}"));
@@ -211,14 +218,23 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    use std::io::Write;
+    writeln!(std::io::stderr().lock(), "{} {function}: {report:?}", t.name)
+        .unwrap_or_default();
     report
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
-pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
+pub fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
         k * eps::<T>() * b.to_f64().abs(),
     )
+}
+
+/// A checked field lookup for a fixture row.
+fn field(row: &[String], index: usize) -> &str {
+    let value = row.get(index);
+    assert!(value.is_some(), "missing field {index}");
+    value.map_or("", String::as_str)
 }

@@ -19,7 +19,7 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
 }
 
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
-    let as_t = |v: usize| common::re(T::from_f64(v as f64));
+    let as_t = |v: usize| common::re(T::from_f64(f64::from(u32::try_from(v).expect("count fits u32"))));
     [
         counts(common::replay::<T, _>("terms", |a, _, _| {
             terms(a[0]).map(as_t)

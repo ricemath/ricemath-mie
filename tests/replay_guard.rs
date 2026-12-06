@@ -64,7 +64,7 @@ fn replay_rejects_a_missing_input_check() {
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_wrong_error_name() {
     common::replay::<f64, _>("terms", |a, _, _| {
-                let out = terms(a[0]).map(|n| common::re(n as f64));
+                let out = terms(a[0]).map(|n| common::re(f64::from(u32::try_from(n).expect("count fits u32"))));
         out.map_err(|_| Error::InvalidInput {
             name: "m",
             reason: "test",
@@ -95,22 +95,22 @@ fn replay_rejects_the_upward_recurrence_of_psi() {
         let z = m.scale(x);
         let mut d = Complex::real(0.0);
         let mut dn = Complex::real(0.0);
-        for k in (1..=n + 40 + 2 * z.abs() as usize).rev() {
+        for k in (1..=n + 40 + 2 * z.abs().trunc().to_string().parse::<usize>().expect("finite nonnegative modulus fits usize")).rev() {
             if k == n {
                 dn = d;
             }
-            let kz = Complex::real(k as f64) / z;
+            let kz = Complex::real(f64::from(u32::try_from(k).expect("count fits u32"))) / z;
             d = kz - Complex::real(1.0) / (d + kz);
         }
         let (mut p0, mut p1) = (x.sin(), x.sin() / x - x.cos());
         let (mut c0, mut c1) = (x.cos(), x.cos() / x + x.sin());
         for k in 2..=n {
-            let f = (2 * k - 1) as f64 / x;
+            let f = f64::from(u32::try_from(2 * k - 1).expect("order fits u32")) / x;
             (p0, p1) = (p1, f * p1 - p0);
             (c0, c1) = (c1, f * c1 - c0);
         }
         let (xi, xim) = (Complex::new(p1, -c1), Complex::new(p0, -c0));
-        let nx = Complex::real(n as f64 / x);
+        let nx = Complex::real(f64::from(u32::try_from(n).expect("count fits u32")) / x);
         let g = if part == "a" {
             dn / m + nx
         } else {
@@ -219,7 +219,7 @@ fn f32_arguments_are_f32_values() {
         let i = t.col(c);
         for r in &t.rows {
             if let Some(v) = opt(&r[i]) {
-                assert!(v.is_nan() || f64::from(v as f32) == v, "{c} {v}");
+                assert!(v.is_nan() || f32::from_f64(v).to_f64().to_bits() == v.to_bits(), "{c} {v}");
             }
         }
     }
