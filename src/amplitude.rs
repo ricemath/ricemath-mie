@@ -36,11 +36,6 @@
 //! (`T(k)` is `T::from_f64(k as f64)`.) `amplitudes` is crate-internal: the rows of the
 //! Mueller elements and of the phase function call it.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::coefficients::fill_work;
 use crate::complex::Complex;
