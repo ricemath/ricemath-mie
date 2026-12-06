@@ -2,3 +2,4 @@ I will fix the reported typing and unused-attribute findings in the SVERIF gener
 I will preserve the existing verification scope and generated reference values.
 I will run focused checks and the repository gate to verify the correction.
 Replaced untyped keyword options with explicit selection/cross parameters and used SupportsFloat for scales; precision now uses the mpmath context manager.
+Focused Rust tests passed (11 passed, one known ignored F1); the ignored test fails with Ok coefficients containing NaN as documented. Initial lint edits exposed Ruff/vulture constraints; reduced the fix to an explicit tuple cast and float protocol.
