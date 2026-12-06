@@ -8,3 +8,4 @@ Strict Ruff and lint self-test pass; Clippy passes. Differential checks confirm 
 The gate passed Rust/C/Wasm/Python checks, including 16075 bit-identical Wasm fixture rows, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME directed to target/task-cache.
 Verified embedded checker configuration constants are unchanged, as are public API files, all fixture files, and the Rust baseline. The gate rerun uses only a temporary environment cache override; no gate configuration was changed.
 The rerun again passed strict lint, Rust/C replay, no_std, documentation, and Wasm bit checks. Waiting for the remaining language checks with writable caches; no source changes since the focused checks.
+Go race tests and benchmarks passed. Final strict Ruff, lint-baseline, spec checks, and whitespace checks pass; gate is completing cross-language build and replay checks.
