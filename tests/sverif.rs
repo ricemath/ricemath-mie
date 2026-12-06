@@ -129,8 +129,8 @@ fn fresh_f32() {
 #[test]
 fn original_route_helpers() {
     for name in "q_ext q_sca q_abs q_back asymmetry q_pr amplitude_s1 amplitude_s2 mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization terms work_len coefficients rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext size_parameter relative_index cross_section".split_whitespace() {
-        common::replay::<f64>(name, |a, n, p| call(name, a, n, p));
-        common::replay::<f32>(name, |a, n, p| call(name, a, n, p));
+        common::replay::<f64, _>(name, |a, n, p| call(name, a, n, p));
+        common::replay::<f32, _>(name, |a, n, p| call(name, a, n, p));
     }
     assert!(common::close(1.0_f64, 1.0, 16.0));
     assert!(common::m(&[1.0, 1.5, 0.1]).is_finite());
