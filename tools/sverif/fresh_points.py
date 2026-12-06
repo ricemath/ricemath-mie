@@ -60,9 +60,8 @@ def extras(*, single: bool) -> list[str]:
 def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str]:
     """Generate physical and sampling references."""
     rows = []
-    physical = {**vars(G)["_physical_tables"]()[1], **{n: forms[1] for n,
-        forms in EXT["gen_physical_more"].FUNCTIONS.items()}}
-    for name, formula in physical.items():
+    for name, formula in {**vars(G)["_physical_tables"]()[1],
+        **{n: f[1] for n, f in EXT["gen_physical_more"].FUNCTIONS.items()}}.items():
         args = [x, re, im][:2 if name in ("cross_section", "efficiency_from_cross_section") else 3]
         _, value, scale, _, cross = vars(G)["_physical_case"](name, tuple(args),
             formula) if name in G.PHYSICAL else (None, formula(list(map(mp.mpf, args))), 1, None,
@@ -87,8 +86,7 @@ def main() -> None:
     """Write both precisions and reject any old fixture input tuple."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
-    args = parser.parse_args()
-    if args.upstream_src:
+    if parser.parse_args().upstream_src:
         parser.error("SKIPPED: upstream source requires an approved provenance update")
     mp.mp.dps = 50
     points = [2 ** (-20), 2 ** (-20) * 1.125, 0.000137, 0.0137, 0.137, 0.99, 1.01, 1.99, 2.01, 3.17,
