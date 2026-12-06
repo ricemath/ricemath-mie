@@ -1,0 +1,24 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: phase_function_table
+module: phase
+status: proposed
+row: EXPAND-PHASE-FUNCTION-TABLE
+functions: [phase_function_table]
+signatures: |
+  pub fn phase_function_table<T: Float>(x: T, m: Complex<T>, mu: &[T], out: &mut [T], work: &mut [Complex<T>]) -> Result<(), Error>
+summary: "the phase function at many cosines in one coefficient pass, written to the caller's slice"
+fixture: "none new: values.tsv rows of phase_function (six angles per case)"
+formula: "phase_function of the module phase at each mu[i]; the coefficients are made once"
+range_note: "mu[i] finite in [-1, 1]; out.len() == mu.len() (InvalidInput with the name out); work as in amplitude_s1; no allocation"
+citations:
+  - source: "PLAN.md design points C5 and C8 (this repository)"
+    locator: "missing"
+    read: direct
+validation:
+  - route: O
+    what: "existing fixture rows of phase_function"
+    test: tests/phase_table.rs
+  - route: P
+    what: "each out[i] equals phase_function at mu[i]; the integral over mu is 1"
+    test: tests/phase_table.rs
+types: [f32, f64]

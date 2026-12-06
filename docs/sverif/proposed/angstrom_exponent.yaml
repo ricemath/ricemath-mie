@@ -1,0 +1,24 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: angstrom_exponent
+module: physical
+status: proposed
+row: EXPAND-ANGSTROM-EXPONENT
+functions: [angstrom_exponent]
+signatures: |
+  pub fn angstrom_exponent<T: Float>(q1: T, wavelength1: T, q2: T, wavelength2: T) -> Result<T, Error>
+summary: "the Angstrom exponent alpha = -ln(q1/q2) / ln(wavelength1/wavelength2) of two extinction values"
+fixture: "tests/fixtures/values.tsv gains rows from tools/oracle (owner row)"
+formula: "alpha = -ln(q1/q2) / ln(w1/w2); the logarithm of the ratio is taken as ln q1 - ln q2 without overflow"
+range_note: "all four arguments finite and greater than 0; wavelength1 != wavelength2 (InvalidInput with the name of the argument)"
+citations:
+  - source: "Angstrom exponent as defined in aerosol optics textbooks; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.log at 50 digits"
+    test: tests/angstrom_exponent.rs
+  - route: P
+    what: "a power law q = c w^-alpha returns alpha"
+    test: tests/angstrom_exponent.rs
+types: [f32, f64]
