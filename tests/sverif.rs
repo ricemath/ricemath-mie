@@ -99,13 +99,12 @@ fn fresh<T: Float>(kind: &str) {
         }
         if let Some(xr) = common::opt(f[14]) {
             let xi = common::opt(f[15]).unwrap_or(0.0);
-            assert!(
-                common::within(
-                    (got.re.to_f64() - xr).hypot(got.im.to_f64() - xi),
-                    bound + (xr - expected.re).hypot(xi - expected.im)
-                ),
-                "route X {line}"
-            );
+            if !common::within(
+                (got.re.to_f64() - xr).hypot(got.im.to_f64() - xi),
+                bound + (xr - expected.re).hypot(xi - expected.im),
+            ) {
+                failures.push(format!("route X {line}: got {got:?}"));
+            }
         }
     }
     common::finish(kind, &failures);
