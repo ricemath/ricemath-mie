@@ -25,10 +25,10 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D2.12 | SKIPPED | F3: miepython unavailable; no upstream code imported. |
 | D2.13 | yes | Core condition scales include input rounding; extension inputs are rounded before oracle evaluation; common::eps::<f32>() sets the bound. |
 | D2.14 | SKIPPED | F3: Twenty extension tuples each; their endpoint/regime coverage and per-point tolerance calibration remain incomplete. |
-| D3.1 | SKIPPED | F3: Upper/lower x accepted by efficiency check; exhaustive per-function endpoint acceptance not established. |
-| D3.2 | SKIPPED | F3: Existing m-limit fixture tests do not establish acceptance for every function at exactly 1000. |
-| D3.3 | SKIPPED | F3: Original fixtures cover negative parts, but exhaustive extension matrix was not established. |
-| D3.4 | SKIPPED | F3: Existing angle tests cover boundaries; exhaustive one-ulp rejection matrix not independently enumerated. |
+| D3.1 | yes | series_domain_boundaries checks both x ends and just-outside rejection across 23 series APIs. |
+| D3.2 | yes | series_domain_boundaries checks modulus 1000, zero index and an index just above 1000. |
+| D3.3 | yes | Same domain matrix rejects each negative index part. |
+| D3.4 | yes | angle_domain_boundaries checks both endpoints and one-ulp rejection for all eight angle APIs. |
 | D3.5 | yes | fresh_f32/fresh_f64 invalids! checks NaN in each scalar input position of all 44 functions. |
 | D3.6 | yes | Same 44-function, both-precision matrix checks positive and negative infinity in each position. |
 | D3.7 | yes | Existing fixture invalid-x rows via existing module replays; extremes_and_dirty_work. |
