@@ -501,12 +501,6 @@ def check_ruff_baseline(root: Path) -> list[str]:
     return []
 
 
-def ignore_pairs(filename: str, codes: str) -> set[tuple[str, str]]:
-    """Return the nonempty lint codes listed for one file."""
-    parsed = (piece.strip().strip("\"'") for piece in codes.split(","))
-    return {(filename, code) for code in parsed if code}
-
-
 def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
     """Parse the only-two-part baseline, or return a fault message."""
     pairs: set[tuple[str, str]] = set()
@@ -533,19 +527,12 @@ def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
         matched = re.match(r'^"([^"]+)"\s*=\s*\[(.*)\]\s*$', line)
         if matched is None:
             return f"bad ignore line {line}"
-        pairs.update(ignore_pairs(matched.group(1), matched.group(2)))
-    return finish_ruff_baseline(pairs, saw_extend=saw_extend, saw_table=saw_table)
+        filename, codes = matched.groups()
+        parsed = (piece.strip().strip("\"'") for piece in codes.split(","))
+        pairs.update((filename, code) for code in parsed if code)
+    missing = 'extend = "ruff.toml"' if not saw_extend else "[lint.extend-per-file-ignores]"
+    return pairs if saw_extend and saw_table else f"missing {missing}"
 
-
-def finish_ruff_baseline(
-    pairs: set[tuple[str, str]], *, saw_extend: bool, saw_table: bool
-) -> set[tuple[str, str]] | str:
-    """Check the required baseline sections after parsing all lines."""
-    if not saw_extend:
-        return 'missing extend = "ruff.toml"'
-    if not saw_table:
-        return "missing [lint.extend-per-file-ignores]"
-    return pairs
 
 
 def ruff_pairs(root: Path) -> set[tuple[str, str]] | str:
@@ -671,17 +658,16 @@ async def run_command(
     output = asyncio.subprocess.PIPE if capture_output else None
     proc = await asyncio.create_subprocess_exec(*args, cwd=cwd, stdout=output, stderr=output)
     stdout, stderr = await proc.communicate()
-    return await proc.wait(), command_text(stdout), command_text(stderr)
-
-
-def command_text(data: bytes | None) -> str:
-    """Decode captured output with the locale and universal newline handling."""
-    if data is None:
-        return ""
-    with io.TextIOWrapper(
-        io.BytesIO(data), encoding=locale.getpreferredencoding(do_setlocale=False)
-    ) as stream:
-        return stream.read()
+    decoded: list[str] = []
+    for data in (stdout, stderr):
+        if data is None:
+            decoded.append("")
+        else:
+            with io.TextIOWrapper(
+                io.BytesIO(data), encoding=locale.getpreferredencoding(do_setlocale=False)
+            ) as stream:
+                decoded.append(stream.read())
+    return await proc.wait(), *decoded
 
 
 if __name__ == "__main__":
