@@ -12,20 +12,20 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D1.8 | yes | F2 records PLAN Later entries superseded by implemented specs. |
 | D1.9 | SKIPPED | F3: Upstream miepython/MIEV0 unavailable; no network permitted and provenance update outside scope. |
 | D1.10 | yes | tests/sverif.rs generic dispatch: fresh_f32 and fresh_f64 cover all 44 numerical functions. |
-| D2.1 | SKIPPED | F3: Twenty fresh cases generated at one absorbing index; requested full index/nonabsorbing diversity not established. |
-| D2.2 | SKIPPED | F3: Twenty fresh cases include x=2000, but a fresh metal-index case is not yet included. |
+| D2.1 | yes | Fresh replay has twenty initial absorbing cases plus fresh real-index 1.113 and 2.173 cases. |
+| D2.2 | yes | Fresh replay includes x=2000, m=0.23+3.13i, and twenty other cases. |
 | D2.3 | yes | fresh_f32/fresh_f64: route O for asymmetry and q_pr; existing tests/asymmetry.rs identities. |
 | D2.4 | yes | fresh_f32/fresh_f64: twenty cases, six angles including -1,0,1. |
 | D2.5 | yes | Same fresh replay: all four Mueller elements. |
 | D2.6 | yes | Same fresh replay: phase_function and linear_polarization. |
 | D2.7 | yes | Generator all_values/coef_orders selects nine candidate orders (deduplicated and capped by n_max). |
 | D2.8 | yes | Fresh terms/work_len rows from formulas.n_max; integer-valued references. |
-| D2.9 | SKIPPED | F3: Ten fresh Rayleigh tuples per precision, short of the specified twenty. |
-| D2.10 | yes | Ten independent fresh physical-helper tuples per function, both precisions. |
+| D2.9 | yes | Twenty fresh Rayleigh tuples per precision, independent formulas and condition scales. |
+| D2.10 | yes | Twenty independent fresh physical-helper tuples per function, both precisions. |
 | D2.11 | yes | Core fresh table route X uses scipy spherical Bessel functions; same common-helper bound plus |X-O|. |
 | D2.12 | SKIPPED | F3: miepython unavailable; no upstream code imported. |
-| D2.13 | yes | Fresh inputs are rounded before oracle evaluation, then compared using common::eps::<f32>(). |
-| D2.14 | SKIPPED | F3: Ten extension tuples each; broad endpoint/regime coverage and published-coefficient precision audit remain incomplete. |
+| D2.13 | yes | Core condition scales include input rounding; extension inputs are rounded before oracle evaluation; common::eps::<f32>() sets the bound. |
+| D2.14 | SKIPPED | F3: Twenty extension tuples each; broad endpoint/regime coverage and published-coefficient precision audit remain incomplete. |
 | D3.1 | SKIPPED | F3: Upper/lower x accepted by efficiency check; exhaustive per-function endpoint acceptance not established. |
 | D3.2 | SKIPPED | F3: Existing m-limit fixture tests do not establish acceptance for every function at exactly 1000. |
 | D3.3 | SKIPPED | F3: Original fixtures cover negative parts, but exhaustive extension matrix was not established. |
