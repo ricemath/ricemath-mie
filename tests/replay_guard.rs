@@ -241,3 +241,13 @@ fn replay_helpers_check_bounds_and_work_lengths() {
         ricemath_mie::work_len(1.0_f64).unwrap()
     );
 }
+
+#[test]
+fn recurrence_index_truncates_finite_bounds() {
+    for (input, expected) in [(0.0, 0), (0.75, 0), (1.75, 1), (10_000_000.75, 10_000_000)] {
+        assert_eq!(recurrence_index(input), expected);
+    }
+    for invalid in [-1.0, f64::NAN, f64::INFINITY, 16_777_216.0] {
+        assert!(std::panic::catch_unwind(|| recurrence_index(invalid)).is_err());
+    }
+}
