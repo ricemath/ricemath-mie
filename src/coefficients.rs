@@ -192,7 +192,7 @@ pub fn coefficients<T: Float>(
 /// let mut c = [Complex::real(0.0_f64); 12];
 /// let mut d = c;
 /// assert_eq!(internal_coefficients(1.0, Complex::real(1.0), &mut c, &mut d), Ok(12));
-/// assert!(((*d_slot).re - 1.0).abs() < 1e-14);
+/// assert!((d_slot.re - 1.0).abs() < 1e-14);
 /// ```
 ///
 /// # See also
@@ -238,12 +238,12 @@ pub fn internal_coefficients<T: Float>(
             let p2 = if usize::try_from(n).unwrap_or(usize::MAX) <= n_up {
                 k * p1 - p0
             } else {
-                p1 / ((*d_slot).re + nt / x)
+                p1 / (d_slot.re + nt / x)
             };
             (p0, p1) = (p1, p2);
             (h0, h1) = (h1, k * h1 - h0);
         } else if n_up < 1 {
-            p1 = p0 / ((*d_slot).re + T::ONE / x);
+            p1 = p0 / (d_slot.re + T::ONE / x);
         }
         let dn = *c_slot;
         pm = complex_value(pm / (dn + Complex::real(nt) / z))?;
@@ -302,12 +302,12 @@ fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>
             let p2 = if usize::try_from(n).unwrap_or(usize::MAX) <= n_up {
                 k * p1 - p0
             } else {
-                p1 / ((*b_slot).re + nt / x)
+                p1 / (b_slot.re + nt / x)
             };
             (c0, c1) = (c1, c2);
             (p0, p1) = (p1, p2);
         } else if n_up < 1 {
-            p1 = p0 / ((*b_slot).re + T::ONE / x);
+            p1 = p0 / (b_slot.re + T::ONE / x);
         }
         let xi = Complex::new(p1, -c1);
         let xim = Complex::new(p0, -c0);
