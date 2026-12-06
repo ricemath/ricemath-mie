@@ -1,0 +1,25 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: mie_efficiencies
+module: efficiency
+status: proposed
+row: EXPAND-MIE-EFFICIENCIES
+functions: [mie_efficiencies]
+signatures: |
+  pub struct Efficiencies<T> { pub q_ext: T, pub q_sca: T, pub q_abs: T, pub q_back: T, pub g: T, pub q_pr: T }
+  pub fn mie_efficiencies<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<Efficiencies<T>, Error>
+summary: "all efficiencies, asymmetry and radiation pressure of one sphere from one coefficient pass"
+fixture: "none new: values.tsv rows of q_ext, q_sca, q_abs, q_back, asymmetry, q_pr (compare field by field)"
+formula: "the sums of PLAN.md design point C7 in one loop over n = 1..n_max"
+range_note: "same input rules as q_ext (design point C4); the result equals the six single functions bit for bit in the same type"
+citations:
+  - source: "PLAN.md design point C7 (this repository)"
+    locator: "missing"
+    read: direct
+validation:
+  - route: O
+    what: "existing fixture rows of the six single functions; no new generator"
+    test: tests/efficiencies_all.rs
+  - route: P
+    what: "q_ext = q_sca + q_abs; equality with the six single functions"
+    test: tests/efficiencies_all.rs
+types: [f32, f64]
