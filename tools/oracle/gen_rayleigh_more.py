@@ -11,10 +11,11 @@ import importlib
 import importlib.util
 import pathlib
 import platform
-from types import ModuleType
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from types import ModuleType
+
     from formulas import Val
     from mirror import Pair, Real, Scalar
     from mirror import Typ as MirrorTyp
@@ -130,7 +131,8 @@ def main() -> None:
                     scale = max(abs(o), 1e-300)
                     k = max(2, int(err / (eps * scale)) + 4)
                     rows.append(
-                        f"{name}\t{float(xv):.17g}\t{float(mv[0]):.17g}\t{float(mv[1]):.17g}\t-\t{mp.nstr(oracle, 40)}\t{scale:.17g}\t{k}"
+                        f"{name}\t{float(xv):.17g}\t{float(mv[0]):.17g}\t{float(mv[1]):.17g}\t-\t"
+                        f"{mp.nstr(oracle, 40)}\t{scale:.17g}\t{k}"
                     )
                 rows.extend(
                     f"{name}\t0\t1.5\t0\tInvalidInput:x\t-\t-\t-"
