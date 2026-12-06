@@ -1,0 +1,25 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: index_from_permittivity
+module: physical
+status: proposed
+row: EXPAND-INDEX-FROM-PERMITTIVITY
+functions: [index_from_permittivity, permittivity_from_index]
+signatures: |
+  pub fn index_from_permittivity<T: Float>(eps: Complex<T>) -> Result<Complex<T>, Error>
+  pub fn permittivity_from_index<T: Float>(m: Complex<T>) -> Result<Complex<T>, Error>
+summary: "the refractive index m = n + i k from the relative permittivity eps = m^2, and the inverse, with the convention of design point C2"
+fixture: "tests/fixtures/values.tsv gains rows from tools/oracle (owner row; a function row may not change fixtures)"
+formula: "m = sqrt(eps) on the branch with Re m >= 0 and Im m >= 0; eps = m^2; the square root uses |eps| and Re eps without a cancellation"
+range_note: "eps finite; Im eps >= 0 (absorbing medium, time factor exp(-i omega t)); NoValue when |m| > MAX_INDEX_MODULUS"
+citations:
+  - source: "Maxwell relation m^2 = eps (textbook); no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.sqrt at 50 digits"
+    test: tests/index_from_permittivity.rs
+  - route: P
+    what: "round trip m -> eps -> m"
+    test: tests/index_from_permittivity.rs
+types: [f32, f64]

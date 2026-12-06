@@ -1,0 +1,24 @@
+# Draft spec (not checked by tools/check_specs.py; lives outside spec/).
+name: mean_asymmetry
+module: size_distribution
+status: proposed
+row: EXPAND-MEAN-ASYMMETRY
+functions: [mean_asymmetry]
+signatures: |
+  pub fn mean_asymmetry<T: Float>(q_sca: &[T], g: &[T], weights: &[T]) -> Result<T, Error>
+summary: "the scattering-weighted mean asymmetry parameter of a size distribution at caller-supplied quadrature nodes"
+fixture: "tests/data gains rows from tools/oracle (owner row)"
+formula: "g_mean = sum w_i q_sca_i g_i / sum w_i q_sca_i, with w_i the area-weighted node weights of the existing size_distribution functions"
+range_note: "slices of equal length at least 1; weights and q_sca at least 0; sum w_i q_sca_i > 0 (NoValue otherwise)"
+citations:
+  - source: "spec/size_distribution.yaml (this repository)"
+    locator: "missing"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath sums at 50 digits over generator nodes"
+    test: tests/mean_asymmetry.rs
+  - route: P
+    what: "equal g_i gives g; one node gives g_i"
+    test: tests/mean_asymmetry.rs
+types: [f32, f64]
