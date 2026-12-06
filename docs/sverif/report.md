@@ -2,7 +2,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 `yes` is limited to the evidence cited; SKIPPED includes incomplete experiments and ambiguous checklist statements, never a claim of correctness.
 | Statement | Result | Evidence |
 |---|---|---|
-| D1.1 | yes | src/lib.rs re-exports; original_route_helpers instantiates the original 23 APIs for both types. |
+| D1.1 | yes | src/lib.rs re-exports; existing per-module replays instantiate the original 23 APIs for both types. |
 | D1.2 | yes | src/error.rs public constants and non_exhaustive enum; src/float.rs sealed Float. |
 | D1.3 | yes | python3 -I tools/check_specs.py: 18 specs, 44 functions, 44 implemented, all consistent. |
 | D1.4 | yes | Same spec check; extensions are public through existing modules, not root re-exports. |
@@ -32,7 +32,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.4 | SKIPPED | F3: Existing angle tests cover boundaries; exhaustive one-ulp rejection matrix not independently enumerated. |
 | D3.5 | SKIPPED | F3: Original invalid-input replay covers NaN; complete all-function/all-position matrix not established. |
 | D3.6 | SKIPPED | F3: Complete all-input signed-infinity matrix not established. |
-| D3.7 | yes | Existing fixture invalid-x rows via original_route_helpers; extremes_and_dirty_work. |
+| D3.7 | yes | Existing fixture invalid-x rows via existing module replays; extremes_and_dirty_work. |
 | D3.8 | no | F1: public coefficients returns Ok with NaN at a valid subnormal m. |
 | D3.9 | SKIPPED | F3: Complete MAX-value matrix across every helper/extension not established. |
 | D3.10 | yes | extremes_and_dirty_work checks one-short work; existing per-function tests check tails. |

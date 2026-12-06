@@ -14,7 +14,6 @@ G: Any = importlib.import_module("gen_fixtures")
 mp: Any = importlib.import_module("mpmath")
 np: Any = importlib.import_module("numpy")
 EXT = {p.stem: importlib.import_module(p.stem) for p in (ROOT / "tools/oracle").glob("gen_*.py")}
-
 def emit(name: str, args: list, value: object, scale: object, k: int=16, **options: object) -> str:
     """Format a value with the same bound columns as the fixture reader."""
     cross = options.get("cross")
@@ -26,7 +25,6 @@ def emit(name: str, args: list, value: object, scale: object, k: int=16, **optio
         str(float(scale)), str(k), "-" if x is None else format(x.real, ".17g"),
         "-" if x is None else format(x.imag, ".17g")]
     return "\t".join(fields)
-
 def extras(*, single: bool) -> list[str]:
     """Evaluate extension formulas and physical helpers independently of Rust."""
     cast = np.float32 if single else float
@@ -67,7 +65,6 @@ def extras(*, single: bool) -> list[str]:
             rows.append(emit(name, [x, re, im], value, max(abs(value), 1), 256))
         rows += helpers(x, re, im, seed, cast)
     return rows
-
 def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str]:
     """Generate physical and sampling references."""
     rows = []
@@ -87,12 +84,10 @@ def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str
         rows.append(emit(name, args, value, max(abs(value), 1), 32,
             cross=EXT["gen_phase_sampling"].x_value(kind, z, z)))
     return rows
-
 def key(row: str) -> tuple:
     """Compare full input tuples after rounding to binary32, regardless of spelling."""
     fields = row.split("\t")
     return (fields[0], *(None if v == "-" else float(np.float32(v)) for v in fields[1:5]))
-
 def main() -> None:
     """Write both precisions and reject any old fixture input tuple."""
     parser = argparse.ArgumentParser(description=__doc__)
