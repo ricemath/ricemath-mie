@@ -55,7 +55,7 @@ fn small_sphere_matches_mie_series() {
         assert_eq!(coefficients(x, m, &mut a, &mut b), Ok(n));
         let (mut sca, mut ext) = (0.0, 0.0);
         for (i, (a, b)) in a.iter().zip(&b).enumerate() {
-            let c = (2 * (i + 1) + 1) as f64;
+            let c = f64::from(u32::try_from(2 * (i + 1) + 1).expect("order fits u32"));
             sca += c * (a.norm_sqr() + b.norm_sqr());
             ext += c * (*a + *b).re;
         }
