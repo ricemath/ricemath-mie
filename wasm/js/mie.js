@@ -146,8 +146,9 @@ const members = [
  * functionNames: readonly string[], f64: Functions, f32: Functions}>} Both precisions and raw exports.
  */
 export async function load(source) {
-  const instantiated = await WebAssembly.instantiate(source, {});
-  const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;
+  const instance = source instanceof WebAssembly.Module
+    ? await WebAssembly.instantiate(source, {})
+    : (await WebAssembly.instantiate(source, {})).instance;
   const exports = /** @type {ModuleExports} */ (instance.exports);
   const decoder = new TextDecoder();
   /** @param {number} address @param {number} [limit] */
