@@ -49,7 +49,8 @@ impl Table {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let header = lines.next();
         assert!(header.is_some(), "{name}: no column line");
-        let columns: Vec<String> = header.unwrap_or_default()
+        let columns: Vec<String> = header
+            .unwrap_or_default()
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -112,11 +113,13 @@ pub(crate) fn re<T: Float>(v: T) -> Complex<T> {
     Complex::new(v, T::ZERO)
 }
 
-/// The refractive index of a Mie row: `assert!(args.len() >= 3, "index arguments missing");
-    Complex::new(args.get(1).copied().unwrap_or(T::NAN), args.get(2).copied().unwrap_or(T::NAN))`.
+/// The refractive index of a Mie row.
 pub(crate) fn m<T: Float>(args: &[T]) -> Complex<T> {
     assert!(args.len() >= 3, "index arguments missing");
-    Complex::new(args.get(1).copied().unwrap_or(T::NAN), args.get(2).copied().unwrap_or(T::NAN))
+    Complex::new(
+        args.get(1).copied().unwrap_or(T::NAN),
+        args.get(2).copied().unwrap_or(T::NAN),
+    )
 }
 
 /// A work slice of `work_len(x)` elements (empty when `x` is not valid: the function must
@@ -167,15 +170,20 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     for r in t.rows.iter().filter(|r| field(r, cf) == function) {
         report.rows += 1;
         let a = args::<T>(&t, r);
-                let order = field(r, cn);
-        let n = if order == "-" { 0 } else {
+        let order = field(r, cn);
+        let n = if order == "-" {
+            0
+        } else {
             let n = order.parse::<usize>();
             assert!(n.is_ok(), "bad order {order:?}");
             n.unwrap_or_default()
         };
         let at = format!(
             "{} {function} args={:?} n={} part={}",
-            t.name, a, field(r, cn), field(r, cp)
+            t.name,
+            a,
+            field(r, cn),
+            field(r, cp)
         );
         let got = f(&a, n, field(r, cp));
         let error = field(r, ce);
@@ -219,8 +227,12 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
     use std::io::Write;
-    writeln!(std::io::stderr().lock(), "{} {function}: {report:?}", t.name)
-        .unwrap_or_default();
+    writeln!(
+        std::io::stderr().lock(),
+        "{} {function}: {report:?}",
+        t.name
+    )
+    .unwrap_or_default();
     report
 }
 

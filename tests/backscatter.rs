@@ -1,5 +1,5 @@
 //! Fixture replay (routes O and X) and backscattering properties (route P).
-mod common;
+pub mod common;
 
 use ricemath_mie::backscatter::q_back;
 use ricemath_mie::coefficients::{coefficients, terms};
@@ -46,7 +46,9 @@ fn small_sphere<T: Float>() {
     assert_eq!(coefficients(x, m, &mut a, &mut b), Ok(n));
     let mut sum = T::ZERO;
     for k in 1..=n {
-        sum = sum + T::from_f64(f64::from(u32::try_from(2 * k + 1).expect("order fits u32"))) * (a[k - 1].norm_sqr() + b[k - 1].norm_sqr());
+        sum = sum
+            + T::from_f64(f64::from(u32::try_from(2 * k + 1).expect("order fits u32")))
+                * (a[k - 1].norm_sqr() + b[k - 1].norm_sqr());
     }
     let q_sca = (T::TWO / (x * x)) * sum;
     let q = q_back(x, m, &mut common::work(x)).unwrap();

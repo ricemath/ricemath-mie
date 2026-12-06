@@ -1,7 +1,7 @@
 //! Tests of the seed functions `terms`, `work_len` and `coefficients`: the replay of every
 //! fixture row with the routes O and X, and properties of the coefficients (route P).
 
-mod common;
+pub mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms, work_len};
 use ricemath_mie::{Complex, Error, Float};
@@ -19,7 +19,11 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
 }
 
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
-    let as_t = |v: usize| common::re(T::from_f64(f64::from(u32::try_from(v).expect("count fits u32"))));
+    let as_t = |v: usize| {
+        common::re(T::from_f64(f64::from(
+            u32::try_from(v).expect("count fits u32"),
+        )))
+    };
     [
         counts(common::replay::<T, _>("terms", |a, _, _| {
             terms(a[0]).map(as_t)

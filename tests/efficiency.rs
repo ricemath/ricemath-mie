@@ -1,5 +1,5 @@
 //! Efficiency fixture replays (routes O and X) and physical identities (route P).
-mod common;
+pub mod common;
 
 use ricemath_mie::efficiency::{q_abs, q_ext, q_sca};
 use ricemath_mie::{Complex, Error, Float};

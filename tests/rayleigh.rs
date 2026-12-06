@@ -1,6 +1,6 @@
 //! Rayleigh fixture replays (routes O and X) and small-sphere properties (route P).
 
-mod common;
+pub mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms};
 use ricemath_mie::rayleigh::{rayleigh_q_abs, rayleigh_q_ext, rayleigh_q_sca};
