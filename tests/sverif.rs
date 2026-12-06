@@ -127,31 +127,7 @@ fn fresh_f32() {
 }
 #[test]
 fn original_route_helpers() {
-    for name in [
-        "q_ext",
-        "q_sca",
-        "q_abs",
-        "q_back",
-        "asymmetry",
-        "q_pr",
-        "amplitude_s1",
-        "amplitude_s2",
-        "mueller_s11",
-        "mueller_s12",
-        "mueller_s33",
-        "mueller_s34",
-        "phase_function",
-        "linear_polarization",
-        "terms",
-        "work_len",
-        "coefficients",
-        "rayleigh_q_sca",
-        "rayleigh_q_abs",
-        "rayleigh_q_ext",
-        "size_parameter",
-        "relative_index",
-        "cross_section",
-    ] {
+    for name in "q_ext q_sca q_abs q_back asymmetry q_pr amplitude_s1 amplitude_s2 mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization terms work_len coefficients rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext size_parameter relative_index cross_section".split_whitespace() {
         common::replay::<f64>(name, |a, n, p| call(name, a, n, p));
         common::replay::<f32>(name, |a, n, p| call(name, a, n, p));
     }
@@ -197,4 +173,14 @@ fn extremes_and_dirty_work() {
         size_parameter(f32::MAX, 1.0, 1.0),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn subnormal_index_never_returns_nonfinite_ok() {
+    let mut w = common::work(1.0);
+    let result = q_ext(1.0, Complex::real(f64::from_bits(1)), &mut w);
+    assert!(
+        result.is_err() || result.is_ok_and(f64::is_finite),
+        "{result:?}"
+    );
 }
