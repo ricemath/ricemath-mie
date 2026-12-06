@@ -84,10 +84,7 @@ pub trait Float:
 
 macro_rules! impl_float {
     (@from f32, $v:ident) => {{
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "lint standard v1 baseline: refactory clears it"
-        )]
+
         let narrowed = $v as f32;
         narrowed
     }};
@@ -204,10 +201,6 @@ mod tests {
         assert_eq!(Float::abs(-2.5_f32), 2.5);
     }
 
-    #[expect(
-        clippy::float_cmp_const,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);

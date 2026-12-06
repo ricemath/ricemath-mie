@@ -24,13 +24,6 @@
 //!    above `n_up` the ratio `psi_n = psi_(n-1) / (D_n(x) + n/x)` (the upward recurrence
 //!    loses about `log10(chi_n / psi_n)` digits there: at `x = 1e-6` all of them).
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::bessel::{log_derivative, log_derivative_real};
 use crate::complex::Complex;

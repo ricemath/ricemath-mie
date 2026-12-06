@@ -31,11 +31,6 @@
 //! q_back = back.norm_sqr() / (x * x)
 //! ```
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::complex::Complex;
 use crate::error::Error;

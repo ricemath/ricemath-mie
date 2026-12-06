@@ -78,10 +78,7 @@ use crate::float::Float;
 /// - [`linear_polarization`]: the polarization at the same angle.
 /// - [`mueller_s11`](crate::mueller::mueller_s11): the unnormalized intensity.
 /// - [`q_sca`](crate::efficiency::q_sca): the normalization.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+
 pub fn phase_function<T: Float>(
     x: T,
     m: Complex<T>,

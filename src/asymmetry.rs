@@ -37,11 +37,6 @@
 //!
 //! This is `g = (4 / (x^2 q_sca)) * S`, where `S` is that sum, and `q_pr = q_ext - g q_sca`.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::complex::Complex;
 use crate::error::{Error, value};

@@ -159,10 +159,6 @@ mod tests {
     };
     use crate::complex::Complex;
 
-    #[expect(
-        clippy::cognitive_complexity,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     #[test]
     fn checks() {
         assert_eq!(check_x(1.0_f64), Ok(()));

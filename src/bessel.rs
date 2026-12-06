@@ -5,13 +5,6 @@
 //! `max(n_max, |z|)` that the error of the start has decayed below the rounding error when
 //! the recurrence reaches the orders that the series needs.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::complex::Complex;
 use crate::float::Float;
