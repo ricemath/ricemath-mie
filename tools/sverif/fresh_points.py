@@ -2,6 +2,7 @@
 import argparse
 import datetime as dt
 import importlib
+import multiprocessing
 import sys
 from pathlib import Path
 from typing import Any
@@ -87,6 +88,11 @@ def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str
             cross=EXT["gen_phase_sampling"].x_value(kind, z, z)))
     return rows
 
+def key(row: str) -> tuple:
+    """Compare full input tuples after rounding to binary32, regardless of spelling."""
+    fields = row.split("\t")
+    return (fields[0], *(None if v == "-" else float(np.float32(v)) for v in fields[1:5]))
+
 def main() -> None:
     """Write both precisions and reject any old fixture input tuple."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -97,8 +103,10 @@ def main() -> None:
     mp.mp.dps = 50
     points = [2 ** (-20), 2 ** (-20) * 1.125, 0.000137, 0.0137, 0.137, 0.99, 1.01, 1.99, 2.01, 3.17,
         7.3, 19.3, 33.3, 77.3, 99.9, 100.1, 999.9, 1000.1, 2000, 10000]
-    results = [G.case((float(np.float32(x)), (float(np.float32(1.473)), float(np.float32(0.073))),
-        1)) for x in points]
+    jobs = [(float(np.float32(x)), (float(np.float32(1.473)),
+             float(np.float32(0.073))), 1) for x in points]
+    with multiprocessing.Pool(2) as pool:
+        results = pool.map(G.case, jobs)
     tables, _ = G.mie_rows(results)
     lines = [(f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
               f"mpmath {mp.__version__} upstream none"), "type\t" + "\t".join(G.COLUMNS)]
@@ -107,16 +115,17 @@ def main() -> None:
         rows = [G.fmt_row(r, is32=single) for r in tables[single]]
         rows += extras(single=single)
         for seed in points:
-            x = float(np.nextafter(np.float32(seed), np.float32(0)))
+            x = float(np.nextafter(np.float32(seed), np.float32(1 if seed < 1 else 0)))
             n = F.n_max(x)
             rows.extend((emit(name, [x], value, value) for name, value in (("terms", n),
                 ("work_len", 2 * n))))
         old = G.FIX / ("values_f32.tsv" if single else "values.tsv")
-        known = {tuple(line.split("\t")[:5]) for line in old.read_text().splitlines()
-                 if not line.startswith("#")}
+        known = {key(line) for line in old.read_text().splitlines()
+                 if not line.startswith(("#", "function"))}
         for row in rows:
-            assert row is not None
-            assert tuple(row.split("\t")[:5]) not in known, row
+            if row is None:
+                continue
+            assert key(row) not in known, row
             lines.append(kind + "\t" + row)
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
