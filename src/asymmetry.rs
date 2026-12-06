@@ -37,12 +37,6 @@
 //!
 //! This is `g = (4 / (x^2 q_sca)) * S`, where `S` is that sum, and `q_pr = q_ext - g q_sca`.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::complex::Complex;
 use crate::error::{Error, value};
 use crate::float::Float;
@@ -136,19 +130,35 @@ pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T,
 fn sums<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<(T, T, T), Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let (mut s_ext, mut s_sca, mut g) = (T::ZERO, T::ZERO, T::ZERO);
-    for n in 1..=n_max {
-        let a = work[n - 1];
-        let b = work[n_max + n - 1];
-        let c = T::from_f64((2 * n + 1) as f64);
+    for (n, order_index) in (1..=n_max).zip(1_u32..) {
+        let a = *work.get(n - 1).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?;
+        let b = *work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?;
+        let c = T::from_f64(f64::from(2 * order_index + 1));
         s_ext = s_ext + c * (a.re + b.re);
         s_sca = s_sca + c * (a.norm_sqr() + b.norm_sqr());
         if n < n_max {
-            let next_a = work[n];
-            let next_b = work[n_max + n];
-            let w = T::from_f64((n * (n + 2)) as f64 / (n + 1) as f64);
+            let next_a = *work.get(n).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?;
+            let next_b = *work.get(n_max + n).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?;
+            let w = T::from_f64(
+                f64::from(order_index * (order_index + 2)) / f64::from(order_index + 1),
+            );
             g = g + w * (a.re * next_a.re + a.im * next_a.im + b.re * next_b.re + b.im * next_b.im);
         }
-        let w = T::from_f64((2 * n + 1) as f64 / (n * (n + 1)) as f64);
+        let w = T::from_f64(
+            f64::from(2 * order_index + 1) / f64::from(order_index * (order_index + 1)),
+        );
         g = g + w * (a.re * b.re + a.im * b.im);
     }
     Ok((s_ext, s_sca, g))

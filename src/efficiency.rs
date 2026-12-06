@@ -38,12 +38,6 @@
 //!
 //! `sums` is crate-internal: the row of the phase function calls it.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::complex::Complex;
 use crate::error::{Error, check_m, check_positive, value};
 use crate::float::Float;
@@ -51,10 +45,10 @@ use crate::float::Float;
 /// The extinction and scattering sums, in ascending coefficient order.
 pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
     let (mut s_ext, mut s_sca) = (T::ZERO, T::ZERO);
-    for n in 1..=a.len() {
-        let c = T::from_f64((2 * n + 1) as f64);
-        s_ext = s_ext + c * (a[n - 1].re + b[n - 1].re);
-        s_sca = s_sca + c * (a[n - 1].norm_sqr() + b[n - 1].norm_sqr());
+    for (n, (a, b)) in (1_u32..).zip(a.iter().zip(b)) {
+        let c = T::from_f64(f64::from(2 * n + 1));
+        s_ext = s_ext + c * (a.re + b.re);
+        s_sca = s_sca + c * (a.norm_sqr() + b.norm_sqr());
     }
     (s_ext, s_sca)
 }
@@ -95,7 +89,16 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 /// - [`q_pr`](crate::asymmetry::q_pr): radiation pressure.
 pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
-    let (s_ext, _) = sums(&work[..n], &work[n..2 * n]);
+    let (s_ext, _) = sums(
+        work.get(..n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+        work.get(n..2 * n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     value(T::TWO * s_ext / (x * x))
 }
 
@@ -137,7 +140,16 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// - [`asymmetry`](crate::asymmetry::asymmetry): the mean scattering cosine.
 pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
-    let (_, s_sca) = sums(&work[..n], &work[n..2 * n]);
+    let (_, s_sca) = sums(
+        work.get(..n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+        work.get(n..2 * n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     value(T::TWO * s_sca / (x * x))
 }
 
@@ -177,7 +189,16 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// - [`q_sca`]: the scattering efficiency.
 pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
-    let (s_ext, s_sca) = sums(&work[..n], &work[n..2 * n]);
+    let (s_ext, s_sca) = sums(
+        work.get(..n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+        work.get(n..2 * n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     value(T::TWO * (s_ext - s_sca) / (x * x))
 }
 
@@ -199,7 +220,16 @@ pub fn single_scattering_albedo<T: Float>(
     if m.re == T::ONE && m.im == T::ZERO {
         return value(T::NAN);
     }
-    let (ext, sca) = sums(&work[..n], &work[n..2 * n]);
+    let (ext, sca) = sums(
+        work.get(..n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+        work.get(n..2 * n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     value(sca / ext).map(|a| a.max(T::ZERO).min(T::ONE))
 }
 type Efficiency<T> = fn(T, Complex<T>, &mut [Complex<T>]) -> Result<T, Error>;

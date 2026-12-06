@@ -159,12 +159,8 @@ mod tests {
     };
     use crate::complex::Complex;
 
-    #[expect(
-        clippy::cognitive_complexity,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     #[test]
-    fn checks() {
+    fn checks_size_parameter() {
         assert_eq!(check_x(1.0_f64), Ok(()));
         assert_eq!(check_x(1e4_f32), Ok(()));
         assert_eq!(check_x(1e-6_f32), Ok(()));
@@ -174,6 +170,10 @@ mod tests {
                 Err(Error::InvalidInput { name: "x", .. })
             ));
         }
+    }
+
+    #[test]
+    fn checks_index() {
         assert_eq!(check_m(Complex::new(1.5_f64, 0.0)), Ok(()));
         assert_eq!(check_m(Complex::new(0.0_f32, 3.0)), Ok(()));
         for bad in [
@@ -188,6 +188,10 @@ mod tests {
                 Err(Error::InvalidInput { name: "m", .. })
             ));
         }
+    }
+
+    #[test]
+    fn checks_scalars_and_results() {
         assert_eq!(check_mu(-1.0_f64), Ok(()));
         assert!(check_mu(1.0_f32 + f32::EPSILON).is_err());
         assert!(check_mu(f64::NAN).is_err());

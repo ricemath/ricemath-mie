@@ -82,15 +82,54 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+/// Converts the integer part of a nonnegative recurrence bound below `2^24`.
+/// The checked shifts also give zero for bounds below one.
+pub(crate) fn recurrence_index(v: f64) -> usize {
+    let bits = v.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    usize::try_from(significand.checked_shr(1075 - exponent).unwrap_or(0)).unwrap_or(0)
+}
+
+/// Rounds the significand to nearest, with ties to even, using integer bits.
+fn rounded_significand(significand: u64, shift: u32) -> u32 {
+    let whole = significand >> shift;
+    let remainder = significand & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    let increment = remainder > halfway || (remainder == halfway && whole & 1 != 0);
+    u32::try_from(whole + u64::from(increment)).unwrap_or(0)
+}
+
+/// IEEE binary64 to binary32, retaining the sign and rounding once to nearest-even.
+/// This encodes the same narrowing as a float cast, including subnormals and overflow.
+fn narrow_f64(v: f64) -> f32 {
+    let bits = v.to_bits();
+    let sign = u32::try_from(bits >> 63).unwrap_or(0) << 31;
+    let exponent = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0) - 1023;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = if exponent == 1024 {
+        let payload = u32::try_from(fraction >> 29).unwrap_or(0);
+        0x7f80_0000 | payload | if fraction == 0 { 0 } else { 1 << 22 }
+    } else if exponent > 127 {
+        0x7f80_0000
+    } else if exponent < -150 {
+        0
+    } else {
+        let significand = fraction | (1_u64 << 52);
+        if exponent < -126 {
+            rounded_significand(significand, u32::try_from(-exponent - 97).unwrap_or(0))
+        } else {
+            (u32::try_from(exponent + 126).unwrap_or(0) << 23)
+                + rounded_significand(significand, 29)
+        }
+    };
+    f32::from_bits(sign | magnitude)
+}
+
 macro_rules! impl_float {
-    (@from f32, $v:ident) => {{
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "lint standard v1 baseline: refactory clears it"
-        )]
-        let narrowed = $v as f32;
-        narrowed
-    }};
+    (@from f32, $v:ident) => {
+        narrow_f64($v)
+    };
     (@from f64, $v:ident) => {
         $v
     };
@@ -193,6 +232,50 @@ mod tests {
     use super::Float;
 
     #[test]
+    fn recurrence_bounds_truncate_exactly() {
+        for n in [0_u32, 1, 3, 10_000, 10_000_000] {
+            assert_eq!(
+                super::recurrence_index(f64::from(n)),
+                usize::try_from(n).unwrap()
+            );
+            assert_eq!(
+                super::recurrence_index(f64::from(n) + 0.75),
+                usize::try_from(n).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn narrowing_roundtrips_and_ties() {
+        // Exercise both signs, every binary32 exponent, and significand edges.
+        for sign in [0_u32, 1 << 31] {
+            for exponent in 0_u32..255 {
+                for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe] {
+                    let bits = sign | (exponent << 23) | fraction;
+                    let a = f32::from_bits(bits);
+                    let b = f32::from_bits(bits + 1);
+                    assert_eq!(super::narrow_f64(f64::from(a)).to_bits(), bits);
+                    let half_gap = (f64::from(b) - f64::from(a)) * 0.5;
+                    let midpoint = f64::from(a) + half_gap;
+                    let even = if bits & 1 == 0 { bits } else { bits + 1 };
+                    assert_eq!(super::narrow_f64(midpoint).to_bits(), even);
+                }
+            }
+        }
+        assert_eq!(
+            super::narrow_f64(f64::MAX).to_bits(),
+            f32::INFINITY.to_bits()
+        );
+        assert_eq!(
+            super::narrow_f64(-f64::MAX).to_bits(),
+            f32::NEG_INFINITY.to_bits()
+        );
+        assert_eq!(super::narrow_f64(f64::MIN_POSITIVE).to_bits(), 0);
+        assert_eq!(super::narrow_f64(-f64::MIN_POSITIVE).to_bits(), 1 << 31);
+        assert!(super::narrow_f64(f64::NAN).is_nan());
+    }
+
+    #[test]
     fn libm_functions_are_used() {
         assert_eq!(Float::sqrt(4.0_f64), 2.0);
         assert_eq!(Float::cbrt(27.0_f32), 3.0);
@@ -204,10 +287,6 @@ mod tests {
         assert_eq!(Float::abs(-2.5_f32), 2.5);
     }
 
-    #[expect(
-        clippy::float_cmp_const,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     #[test]
     fn conversions_constants_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
@@ -216,9 +295,18 @@ mod tests {
         assert!(Float::is_nan(<f32 as Float>::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::MIN_POSITIVE, f32::MIN_POSITIVE);
-        assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
+        assert_eq!(
+            <f32 as Float>::MIN_POSITIVE.to_bits(),
+            f32::MIN_POSITIVE.to_bits()
+        );
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }
