@@ -184,3 +184,17 @@ fn subnormal_index_never_returns_nonfinite_ok() {
         "{result:?}"
     );
 }
+
+#[test]
+#[ignore = "SVERIF F1: subnormal refractive index produces nonfinite coefficients in Ok"]
+fn subnormal_coefficients_are_finite_or_error() {
+    let mut a = common::work(1.0);
+    let mut b = a.clone();
+    let result = coefficients(1.0, Complex::real(f64::from_bits(1)), &mut a, &mut b);
+    assert!(
+        result.is_err() || a.iter().chain(&b).all(|v| v.is_finite()),
+        "result {result:?}, a1 {:?}, b1 {:?}",
+        a[0],
+        b[0]
+    );
+}
