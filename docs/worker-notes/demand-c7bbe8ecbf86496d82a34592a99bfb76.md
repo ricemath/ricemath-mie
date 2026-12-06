@@ -11,3 +11,4 @@ Gate now passes doctests, equal-bit wasm replay, Python, Go lint and Go race tes
 Gate reached MATLAB: all 16,075 replay rows match, but test_pkg reports 1 of 2 passed and stops the gate. Investigating whether packaging needs another writable environment path; scoped lint/type fixes remain green.
 MATLAB package test intentionally rejects temporary package builds inside the checkout. Rerunning with the dedicated permitted task temporary directory outside the checkout and writable target/ caches.
 Final gate rerun continues with dedicated external temporary storage; Rust, C, wasm and Python checks pass again. Awaiting completion of binding checks.
+All gate stages through Excel passed; final XLL harness hit Wine read-only /run/user/1000. Rerunning the unchanged gate with a private writable XDG_RUNTIME_DIR in the permitted task temporary area.
