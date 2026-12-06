@@ -1,6 +1,5 @@
 //! Rayleigh fixture replays (routes O and X) and small-sphere properties (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms};
@@ -46,10 +45,6 @@ fn real_index_has_zero_absorption() {
 }
 
 #[test]
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn small_sphere_matches_mie_series() {
     let x = 1e-4_f64;
     for (re, im) in [(1.5, 0.0), (1.5, 0.01), (0.2, 3.0)] {
@@ -60,7 +55,7 @@ fn small_sphere_matches_mie_series() {
         assert_eq!(coefficients(x, m, &mut a, &mut b), Ok(n));
         let (mut sca, mut ext) = (0.0, 0.0);
         for (i, (a, b)) in a.iter().zip(&b).enumerate() {
-            let c = (2 * (i + 1) + 1) as f64;
+            let c = f64::from(u32::try_from(2 * (i + 1) + 1).unwrap());
             sca += c * (a.norm_sqr() + b.norm_sqr());
             ext += c * (*a + *b).re;
         }
@@ -113,4 +108,18 @@ fn nonfinite_results_give_no_value() {
     for f in [rayleigh_q_sca, rayleigh_q_abs, rayleigh_q_ext] {
         assert!(matches!(f(f64::MAX, m), Err(Error::NoValue { .. })));
     }
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(1.0_f64).len(),
+        ricemath_mie::work_len(1.0_f64).unwrap()
+    );
 }

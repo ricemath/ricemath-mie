@@ -1,7 +1,6 @@
 //! Tests of the seed functions `terms`, `work_len` and `coefficients`: the replay of every
 //! fixture row with the routes O and X, and properties of the coefficients (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms, work_len};
@@ -19,12 +18,8 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
     Ok(if part == "a" { a[n - 1] } else { b[n - 1] })
 }
 
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
-    let as_t = |v: usize| common::re(T::from_f64(v as f64));
+    let as_t = |v: usize| common::re(T::from_f64(f64::from(u32::try_from(v).unwrap())));
     [
         counts(common::replay::<T, _>("terms", |a, _, _| {
             terms(a[0]).map(as_t)
@@ -144,4 +139,15 @@ fn input_rules() {
         Err(Error::InvalidInput { name: "a", .. })
     ));
     assert_eq!(work_len(1e4_f64), Ok(2 * 10_175));
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(common::work(1.0_f64).len(), work_len(1.0_f64).unwrap());
 }
