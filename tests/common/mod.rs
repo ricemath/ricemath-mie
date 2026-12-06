@@ -16,6 +16,7 @@
 //! Shared helpers also serve the validation report example.
 
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 
 use ricemath_mie::{Complex, Error, Float};
@@ -124,7 +125,7 @@ pub(crate) fn m<T: Float>(args: &[T]) -> Complex<T> {
 
 /// A work slice of `work_len(x)` elements (empty when `x` is not valid: the function must
 /// then return the error of `x` before it looks at the slice).
-pub fn work<T: Float>(x: T) -> Vec<Complex<T>> {
+pub(crate) fn work<T: Float>(x: T) -> Vec<Complex<T>> {
     vec![Complex::default(); ricemath_mie::work_len(x).unwrap_or(0)]
 }
 
@@ -226,7 +227,6 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    use std::io::Write;
     writeln!(
         std::io::stderr().lock(),
         "{} {function}: {report:?}",
@@ -237,7 +237,7 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
-pub fn close<T: Float>(a: T, b: T, k: f64) -> bool {
+pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
         k * eps::<T>() * b.to_f64().abs(),
