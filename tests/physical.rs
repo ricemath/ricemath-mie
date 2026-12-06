@@ -168,3 +168,14 @@ fn overflow_is_no_value() {
         Err(Error::NoValue { .. })
     ));
 }
+
+/// Shared Mie helpers preserve the index and allocate the caller's required workspace.
+#[test]
+fn replay_helpers_preserve_index_and_work_length() {
+    assert_eq!(common::m(&[0.5_f64, 1.5, 0.01]), Complex::new(1.5, 0.01));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(0.5_f64).len(),
+        ricemath_mie::work_len(0.5).unwrap()
+    );
+}

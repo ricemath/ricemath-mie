@@ -124,3 +124,11 @@ fn zero_scattering_has_no_normalized_value() {
         ));
     }
 }
+
+/// The replay bound helper accepts equality and rejects NaN and an exceeded bound.
+#[test]
+fn replay_bound_helper_checks_limits() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+}
