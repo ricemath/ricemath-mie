@@ -25,7 +25,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D2.11 | yes | Core fresh table route X uses scipy spherical Bessel functions; same common-helper bound plus |X-O|. |
 | D2.12 | SKIPPED | F3: miepython unavailable; no upstream code imported. |
 | D2.13 | yes | Core condition scales include input rounding; extension inputs are rounded before oracle evaluation; common::eps::<f32>() sets the bound. |
-| D2.14 | SKIPPED | F3: Twenty extension tuples each; broad endpoint/regime coverage and published-coefficient precision audit remain incomplete. |
+| D2.14 | SKIPPED | F3: Twenty extension tuples each; their endpoint/regime coverage and per-point tolerance calibration remain incomplete. |
 | D3.1 | SKIPPED | F3: Upper/lower x accepted by efficiency check; exhaustive per-function endpoint acceptance not established. |
 | D3.2 | SKIPPED | F3: Existing m-limit fixture tests do not establish acceptance for every function at exactly 1000. |
 | D3.3 | SKIPPED | F3: Original fixtures cover negative parts, but exhaustive extension matrix was not established. |
