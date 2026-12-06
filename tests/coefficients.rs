@@ -1,7 +1,7 @@
 //! Tests of the seed functions `terms`, `work_len` and `coefficients`: the replay of every
 //! fixture row with the routes O and X, and properties of the coefficients (route P).
 
-pub mod common;
+mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms, work_len};
 use ricemath_mie::{Complex, Error, Float};
@@ -143,4 +143,18 @@ fn input_rules() {
         Err(Error::InvalidInput { name: "a", .. })
     ));
     assert_eq!(work_len(1e4_f64), Ok(2 * 10_175));
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(1.0_f64).len(),
+        ricemath_mie::work_len(1.0_f64).unwrap()
+    );
 }

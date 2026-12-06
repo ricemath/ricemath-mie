@@ -1,5 +1,5 @@
 //! Amplitude replay checks (routes O and X) and angular identities (route P).
-pub mod common;
+mod common;
 
 use ricemath_mie::amplitude::{amplitude_s1, amplitude_s2};
 use ricemath_mie::coefficients::{coefficients, terms};
@@ -117,4 +117,18 @@ fn input_error_order() {
             ));
         }
     }
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(1.0_f64).len(),
+        ricemath_mie::work_len(1.0_f64).unwrap()
+    );
 }
