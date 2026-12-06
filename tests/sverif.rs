@@ -69,8 +69,39 @@ fn extra<T: Float>(name: &str, a: &[T]) -> Result<Complex<T>, Error> {
     };
     Ok(common::re(value))
 }
+macro_rules! invalids {
+    ($name:expr,$args:expr,$n:expr,$part:expr) => {{
+        for i in 0..$args.len() {
+            for bad in [f64::NAN, f64::INFINITY, -f64::INFINITY] {
+                let mut args = $args.to_vec();
+                args[i] = T::from_f64(bad);
+                assert!(
+                    matches!(
+                        call($name, &args, $n, $part),
+                        Err(Error::InvalidInput { .. })
+                    ),
+                    "{} argument {i}: {bad}",
+                    $name
+                );
+            }
+            let mut args = $args.to_vec();
+            args[i] = T::from_f64(if T::MANTISSA_DIGITS == 53 {
+                f64::MAX
+            } else {
+                f64::from(f32::MAX)
+            });
+            let got = call($name, &args, $n, $part);
+            assert!(
+                got.is_err() || got.is_ok_and(|z| z.is_finite()),
+                "{} argument {i}: {got:?}",
+                $name
+            );
+        }
+    }};
+}
 fn fresh<T: Float>(kind: &str) {
     let mut failures = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
     for line in std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv")
         .unwrap()
         .lines()
@@ -83,6 +114,9 @@ fn fresh<T: Float>(kind: &str) {
             .map(|s| T::from_f64(common::num(s)))
             .collect();
         let n = f[6].parse().unwrap_or(0);
+        if seen.insert(f[1]) {
+            invalids!(f[1], &a, n, f[7]);
+        }
         let got = call(f[1], &a, n, f[7]).unwrap();
         let expected = Complex::new(common::num(f[9]), common::opt(f[10]).unwrap_or(0.0));
         let error = (got.re.to_f64() - expected.re).hypot(got.im.to_f64() - expected.im);
