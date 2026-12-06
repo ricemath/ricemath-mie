@@ -1,6 +1,5 @@
 //! Rayleigh fixture replays (routes O and X) and small-sphere properties (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms};
@@ -46,10 +45,6 @@ fn real_index_has_zero_absorption() {
 }
 
 #[test]
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn small_sphere_matches_mie_series() {
     let x = 1e-4_f64;
     for (re, im) in [(1.5, 0.0), (1.5, 0.01), (0.2, 3.0)] {

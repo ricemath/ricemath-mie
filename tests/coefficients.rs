@@ -1,7 +1,6 @@
 //! Tests of the seed functions `terms`, `work_len` and `coefficients`: the replay of every
 //! fixture row with the routes O and X, and properties of the coefficients (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::coefficients::{coefficients, terms, work_len};
@@ -19,10 +18,6 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
     Ok(if part == "a" { a[n - 1] } else { b[n - 1] })
 }
 
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
     let as_t = |v: usize| common::re(T::from_f64(v as f64));
     [

@@ -2,18 +2,8 @@
 
 // The replay helper is test code: here it is built as part of an example, so the test
 // exemptions of `tools/lint/clippy.toml` do not apply to it.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::print_stderr,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 mod common;
 
 use std::fs::File;
@@ -35,16 +25,8 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
 }
 
 /// Module declaration order in `src/lib.rs`, then function definition order.
-#[expect(
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn reports<T: Float>() -> [(&'static str, common::Report); 23] {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
-    let as_t = |v: usize| common::re(T::from_f64(v as f64));
+        let as_t = |v: usize| common::re(T::from_f64(v as f64));
     [
         (
             "amplitude_s1",

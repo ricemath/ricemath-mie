@@ -1,5 +1,4 @@
 //! Amplitude replay checks (routes O and X) and angular identities (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::amplitude::{amplitude_s1, amplitude_s2};
