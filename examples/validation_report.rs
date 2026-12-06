@@ -1,7 +1,7 @@
 //! Replay all public functions against the fixtures and write deterministic JSON.
 
 #[path = "../tests/common/mod.rs"]
-pub mod common;
+mod common;
 
 use std::fs::File;
 use std::io::{self, BufWriter, Write};

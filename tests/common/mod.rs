@@ -237,6 +237,7 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
+#[cfg(test)]
 pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
