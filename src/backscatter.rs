@@ -31,7 +31,6 @@
 //! q_back = back.norm_sqr() / (x * x)
 //! ```
 
-
 use crate::complex::Complex;
 use crate::error::Error;
 use crate::float::Float;
@@ -77,10 +76,18 @@ use crate::float::Float;
 pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let mut back = Complex::real(T::ZERO);
-    for n in 1..=n_max {
-        let c = T::from_f64((2 * n + 1) as f64);
+    for (n, order_index) in (1..=n_max).zip(1_u32..) {
+        let c = T::from_f64(f64::from(2 * order_index + 1));
         let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
-        back = back + (work[n - 1] - work[n_max + n - 1]).scale(c * sign);
+        back = back
+            + ((*work.get(n - 1).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?) - (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?))
+            .scale(c * sign);
     }
     crate::error::value(back.norm_sqr() / (x * x))
 }
@@ -118,10 +125,16 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
 pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let (mut s_ext, mut back) = (T::ZERO, Complex::real(T::ZERO));
-    for n in 1..=n_max {
-        let c = T::from_f64((2 * n + 1) as f64);
-        let a = work[n - 1];
-        let b = work[n_max + n - 1];
+    for (n, order_index) in (1..=n_max).zip(1_u32..) {
+        let c = T::from_f64(f64::from(2 * order_index + 1));
+        let a = (*work.get(n - 1).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?);
+        let b = (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?);
         s_ext = s_ext + c * (a.re + b.re);
         let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
         back = back + (a - b).scale(c * sign);

@@ -36,7 +36,6 @@
 //! (`T(k)` is `T::from_f64(k as f64)`.) `amplitudes` is crate-internal: the rows of the
 //! Mueller elements and of the phase function call it.
 
-
 use crate::coefficients::fill_work;
 use crate::complex::Complex;
 use crate::error::{Error, check_m, check_mu, check_x, complex_value};
@@ -75,9 +74,17 @@ pub fn forward_amplitude<T: Float>(
 ) -> Result<Complex<T>, Error> {
     let n_max = fill_work(x, m, work)?;
     let mut sum = Complex::real(T::ZERO);
-    for n in (1..=n_max).rev() {
-        let c = T::from_f64((2 * n + 1) as f64) * T::HALF;
-        sum = sum + (work[n - 1] + work[n_max + n - 1]).scale(c);
+    for (n, order_index) in (1..=n_max).rev() {
+        let c = T::from_f64(f64::from(2 * order_index + 1)) * T::HALF;
+        sum = sum
+            + ((*work.get(n - 1).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?) + (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?))
+            .scale(c);
     }
     complex_value(sum)
 }
@@ -115,11 +122,19 @@ pub fn back_amplitude<T: Float>(
 ) -> Result<Complex<T>, Error> {
     let n_max = fill_work(x, m, work)?;
     let mut sum = Complex::real(T::ZERO);
-    for n in (1..=n_max).rev() {
+    for (n, order_index) in (1..=n_max).rev() {
         // `amplitude_s1` at mu = -1 uses (-1)^(n + 1) for this convention.
         let sign = if n % 2 == 0 { -T::ONE } else { T::ONE };
-        let c = T::from_f64((2 * n + 1) as f64) * T::HALF * sign;
-        sum = sum + (work[n - 1] - work[n_max + n - 1]).scale(c);
+        let c = T::from_f64(f64::from(2 * order_index + 1)) * T::HALF * sign;
+        sum = sum
+            + ((*work.get(n - 1).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?) - (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+                name: "work",
+                reason: "is shorter than the stated rule (see work_len)",
+            })?))
+            .scale(c);
     }
     complex_value(sum)
 }
@@ -270,19 +285,27 @@ pub(crate) fn amplitudes<T: Float>(
     let n_max = fill_work(x, m, work)?;
     let (mut pi_0, mut pi_1) = (T::ZERO, T::ONE);
     let (mut s1, mut s2) = (Complex::real(T::ZERO), Complex::real(T::ZERO));
-    for n in 1..=n_max {
-        let order = T::from_f64(n as f64);
+    for (n, order_index) in (1..=n_max).zip(1_u32..) {
+        let order = T::from_f64(f64::from(order_index));
         if n >= 2 {
             (pi_0, pi_1) = (
                 pi_1,
-                (T::from_f64((2 * n - 1) as f64) * mu * pi_1 - order * pi_0)
-                    / T::from_f64((n - 1) as f64),
+                (T::from_f64(f64::from(2 * order_index - 1)) * mu * pi_1 - order * pi_0)
+                    / T::from_f64(f64::from(order_index - 1)),
             );
         }
-        let tau = order * mu * pi_1 - T::from_f64((n + 1) as f64) * pi_0;
-        let c = T::from_f64((2 * n + 1) as f64 / (n * (n + 1)) as f64);
-        let a = work[n - 1];
-        let b = work[n_max + n - 1];
+        let tau = order * mu * pi_1 - T::from_f64(f64::from(order_index + 1)) * pi_0;
+        let c = T::from_f64(
+            f64::from(2 * order_index + 1) / f64::from(order_index * (order_index + 1)),
+        );
+        let a = (*work.get(n - 1).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?);
+        let b = (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?);
         s1 = s1 + (a.scale(pi_1) + b.scale(tau)).scale(c);
         s2 = s2 + (a.scale(tau) + b.scale(pi_1)).scale(c);
     }

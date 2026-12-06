@@ -82,6 +82,15 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+/// Converts the integer part of a nonnegative recurrence bound below `2^24`.
+/// The checked shifts also give zero for bounds below one.
+pub(crate) fn recurrence_index(v: f64) -> usize {
+    let bits = v.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    usize::try_from(significand.checked_shr(1075 - exponent).unwrap_or(0)).unwrap_or(0)
+}
+
 macro_rules! impl_float {
     (@from f32, $v:ident) => {{
 
@@ -209,9 +218,15 @@ mod tests {
         assert!(Float::is_nan(<f32 as Float>::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::MIN_POSITIVE, f32::MIN_POSITIVE);
+        assert_eq!(
+            <f32 as Float>::MIN_POSITIVE.to_bits(),
+            f32::MIN_POSITIVE.to_bits()
+        );
         assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }
