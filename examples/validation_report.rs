@@ -1,10 +1,7 @@
 //! Replay all public functions against the fixtures and write deterministic JSON.
 
-// The replay helper is test code: here it is built as part of an example, so the test
-// exemptions of `tools/lint/clippy.toml` do not apply to it.
-
 #[path = "../tests/common/mod.rs"]
-mod common;
+pub mod common;
 
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
@@ -16,152 +13,114 @@ use ricemath_mie::{
     size_parameter, terms, work_len,
 };
 
+/// Read a required argument, reporting malformed fixture rows.
+fn argument<T: Float>(args: &[T], index: usize) -> Result<T, Error> {
+    args.get(index).copied().ok_or(Error::InvalidInput {
+        name: "args",
+        reason: "missing fixture argument",
+    })
+}
+
 /// Select the coefficient of a fixture row, as in `tests/coefficients.rs`.
 fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>, Error> {
-    let len = terms(args[0]).unwrap_or(0);
+    let x = argument(args, 0)?;
+    let len = terms(x).unwrap_or(0);
     let (mut a, mut b) = (vec![Complex::default(); len], vec![Complex::default(); len]);
-    coefficients(args[0], common::m(args), &mut a, &mut b)?;
-    Ok(if part == "a" { a[n - 1] } else { b[n - 1] })
+    coefficients(x, common::m(args), &mut a, &mut b)?;
+    let values = if part == "a" { a } else { b };
+    n.checked_sub(1)
+        .and_then(|i| values.get(i))
+        .copied()
+        .ok_or(Error::InvalidInput {
+            name: "n",
+            reason: "missing coefficient order",
+        })
+}
+
+/// Evaluate functions with an angle argument.
+fn angular<T: Float>(name: &str, a: &[T]) -> Result<Complex<T>, Error> {
+    let x = argument(a, 0)?;
+    let mu = argument(a, 3)?;
+    let m = common::m(a);
+    let mut work = common::work(x);
+    match name {
+        "amplitude_s1" => amplitude_s1(x, m, mu, &mut work),
+        "amplitude_s2" => amplitude_s2(x, m, mu, &mut work),
+        "mueller_s11" => mueller_s11(x, m, mu, &mut work).map(common::re),
+        "mueller_s12" => mueller_s12(x, m, mu, &mut work).map(common::re),
+        "mueller_s33" => mueller_s33(x, m, mu, &mut work).map(common::re),
+        "mueller_s34" => mueller_s34(x, m, mu, &mut work).map(common::re),
+        "phase_function" => phase_function(x, m, mu, &mut work).map(common::re),
+        "linear_polarization" => linear_polarization(x, m, mu, &mut work).map(common::re),
+        _ => Err(Error::InvalidInput {
+            name: "function",
+            reason: "unknown angular function",
+        }),
+    }
+}
+
+/// Evaluate one fixture row without changing the arithmetic of the public functions.
+fn evaluate<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T>, Error> {
+    let x = argument(a, 0)?;
+    let as_t = |v: usize| {
+        let count = u32::try_from(v).map_err(|_| Error::NoValue {
+            reason: "count exceeds u32",
+        })?;
+        Ok(common::re(T::from_f64(f64::from(count))))
+    };
+    match name {
+        "terms" => terms(x).and_then(as_t),
+        "work_len" => work_len(x).and_then(as_t),
+        "coefficients" => coefficient(a, n, part),
+        "size_parameter" => size_parameter(x, argument(a, 1)?, argument(a, 2)?).map(common::re),
+        "relative_index" => relative_index(Complex::new(x, argument(a, 1)?), argument(a, 2)?),
+        "cross_section" => cross_section(x, argument(a, 1)?).map(common::re),
+        "asymmetry" => asymmetry(x, common::m(a), &mut common::work(x)).map(common::re),
+        "q_pr" => q_pr(x, common::m(a), &mut common::work(x)).map(common::re),
+        "q_back" => q_back(x, common::m(a), &mut common::work(x)).map(common::re),
+        "q_ext" => q_ext(x, common::m(a), &mut common::work(x)).map(common::re),
+        "q_sca" => q_sca(x, common::m(a), &mut common::work(x)).map(common::re),
+        "q_abs" => q_abs(x, common::m(a), &mut common::work(x)).map(common::re),
+        "rayleigh_q_sca" => rayleigh_q_sca(x, common::m(a)).map(common::re),
+        "rayleigh_q_abs" => rayleigh_q_abs(x, common::m(a)).map(common::re),
+        "rayleigh_q_ext" => rayleigh_q_ext(x, common::m(a)).map(common::re),
+        _ => angular(name, a),
+    }
 }
 
 /// Module declaration order in `src/lib.rs`, then function definition order.
 fn reports<T: Float>() -> [(&'static str, common::Report); 23] {
-        let as_t = |v: usize| common::re(T::from_f64(v as f64));
     [
-        (
-            "amplitude_s1",
-            common::replay::<T, _>("amplitude_s1", |a, _, _| {
-                amplitude_s1(a[0], common::m(a), a[3], &mut common::work(a[0]))
-            }),
-        ),
-        (
-            "amplitude_s2",
-            common::replay::<T, _>("amplitude_s2", |a, _, _| {
-                amplitude_s2(a[0], common::m(a), a[3], &mut common::work(a[0]))
-            }),
-        ),
-        (
-            "asymmetry",
-            common::replay::<T, _>("asymmetry", |a, _, _| {
-                asymmetry(a[0], common::m(a), &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "q_pr",
-            common::replay::<T, _>("q_pr", |a, _, _| {
-                q_pr(a[0], common::m(a), &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "q_back",
-            common::replay::<T, _>("q_back", |a, _, _| {
-                q_back(a[0], common::m(a), &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "terms",
-            common::replay::<T, _>("terms", |a, _, _| terms(a[0]).map(as_t)),
-        ),
-        (
-            "work_len",
-            common::replay::<T, _>("work_len", |a, _, _| work_len(a[0]).map(as_t)),
-        ),
-        (
-            "coefficients",
-            common::replay::<T, _>("coefficients", coefficient),
-        ),
-        (
-            "q_ext",
-            common::replay::<T, _>("q_ext", |a, _, _| {
-                q_ext(a[0], common::m(a), &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "q_sca",
-            common::replay::<T, _>("q_sca", |a, _, _| {
-                q_sca(a[0], common::m(a), &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "q_abs",
-            common::replay::<T, _>("q_abs", |a, _, _| {
-                q_abs(a[0], common::m(a), &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "mueller_s11",
-            common::replay::<T, _>("mueller_s11", |a, _, _| {
-                mueller_s11(a[0], common::m(a), a[3], &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "mueller_s12",
-            common::replay::<T, _>("mueller_s12", |a, _, _| {
-                mueller_s12(a[0], common::m(a), a[3], &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "mueller_s33",
-            common::replay::<T, _>("mueller_s33", |a, _, _| {
-                mueller_s33(a[0], common::m(a), a[3], &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "mueller_s34",
-            common::replay::<T, _>("mueller_s34", |a, _, _| {
-                mueller_s34(a[0], common::m(a), a[3], &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "phase_function",
-            common::replay::<T, _>("phase_function", |a, _, _| {
-                phase_function(a[0], common::m(a), a[3], &mut common::work(a[0])).map(common::re)
-            }),
-        ),
-        (
-            "linear_polarization",
-            common::replay::<T, _>("linear_polarization", |a, _, _| {
-                linear_polarization(a[0], common::m(a), a[3], &mut common::work(a[0]))
-                    .map(common::re)
-            }),
-        ),
-        (
-            "size_parameter",
-            common::replay::<T, _>("size_parameter", |a, _, _| {
-                size_parameter(a[0], a[1], a[2]).map(common::re)
-            }),
-        ),
-        (
-            "relative_index",
-            common::replay::<T, _>("relative_index", |a, _, _| {
-                relative_index(Complex::new(a[0], a[1]), a[2])
-            }),
-        ),
-        (
-            "cross_section",
-            common::replay::<T, _>("cross_section", |a, _, _| {
-                cross_section(a[0], a[1]).map(common::re)
-            }),
-        ),
-        (
-            "rayleigh_q_sca",
-            common::replay::<T, _>("rayleigh_q_sca", |a, _, _| {
-                rayleigh_q_sca(a[0], common::m(a)).map(common::re)
-            }),
-        ),
-        (
-            "rayleigh_q_abs",
-            common::replay::<T, _>("rayleigh_q_abs", |a, _, _| {
-                rayleigh_q_abs(a[0], common::m(a)).map(common::re)
-            }),
-        ),
-        (
-            "rayleigh_q_ext",
-            common::replay::<T, _>("rayleigh_q_ext", |a, _, _| {
-                rayleigh_q_ext(a[0], common::m(a)).map(common::re)
-            }),
-        ),
+        "amplitude_s1",
+        "amplitude_s2",
+        "asymmetry",
+        "q_pr",
+        "q_back",
+        "terms",
+        "work_len",
+        "coefficients",
+        "q_ext",
+        "q_sca",
+        "q_abs",
+        "mueller_s11",
+        "mueller_s12",
+        "mueller_s33",
+        "mueller_s34",
+        "phase_function",
+        "linear_polarization",
+        "size_parameter",
+        "relative_index",
+        "cross_section",
+        "rayleigh_q_sca",
+        "rayleigh_q_abs",
+        "rayleigh_q_ext",
     ]
+    .map(|name| {
+        (
+            name,
+            common::replay::<T, _>(name, |a, n, p| evaluate(name, a, n, p)),
+        )
+    })
 }
 
 fn main() -> io::Result<()> {

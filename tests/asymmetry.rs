@@ -1,5 +1,5 @@
 //! Replay routes O and X and route P properties for asymmetry and radiation pressure.
-mod common;
+pub mod common;
 
 use ricemath_mie::asymmetry::{asymmetry, q_pr};
 use ricemath_mie::coefficients::{coefficients, terms};

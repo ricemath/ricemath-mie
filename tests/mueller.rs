@@ -1,5 +1,5 @@
 //! Mueller replay checks (routes O and X) and sphere identities (route P).
-mod common;
+pub mod common;
 
 use ricemath_mie::mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
 use ricemath_mie::{Complex, Error};
@@ -89,7 +89,7 @@ fn pure_matrix_identity_and_positive_intensity() {
                     (square - sum).abs() <= 1e-12 * square,
                     "x={x} m={m:?} mu={mu}: {square} {sum}"
                 );
-                if mu == 1.0 || mu == -1.0 {
+                if mu.to_bits() == 1.0_f64.to_bits() || mu.to_bits() == (-1.0_f64).to_bits() {
                     assert!(s12.abs() <= 1e-13 * s11, "x={x} m={m:?}: S12={s12}");
                     assert!(s34.abs() <= 1e-13 * s11, "x={x} m={m:?}: S34={s34}");
                 }

@@ -1,5 +1,5 @@
 //! Amplitude replay checks (routes O and X) and angular identities (route P).
-mod common;
+pub mod common;
 
 use ricemath_mie::amplitude::{amplitude_s1, amplitude_s2};
 use ricemath_mie::coefficients::{coefficients, terms};

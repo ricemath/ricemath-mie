@@ -4,7 +4,7 @@
 //! they prove that the bounds of the fixtures hold for exact data, for every function of the
 //! plan.
 
-mod common;
+pub mod common;
 
 use std::collections::HashMap;
 
@@ -64,7 +64,8 @@ fn replay_rejects_a_missing_input_check() {
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_wrong_error_name() {
     common::replay::<f64, _>("terms", |a, _, _| {
-                let out = terms(a[0]).map(|n| common::re(f64::from(u32::try_from(n).expect("count fits u32"))));
+        let out =
+            terms(a[0]).map(|n| common::re(f64::from(u32::try_from(n).expect("count fits u32"))));
         out.map_err(|_| Error::InvalidInput {
             name: "m",
             reason: "test",
@@ -95,7 +96,16 @@ fn replay_rejects_the_upward_recurrence_of_psi() {
         let z = m.scale(x);
         let mut d = Complex::real(0.0);
         let mut dn = Complex::real(0.0);
-        for k in (1..=n + 40 + 2 * z.abs().trunc().to_string().parse::<usize>().expect("finite nonnegative modulus fits usize")).rev() {
+        for k in (1..=n
+            + 40
+            + 2 * z
+                .abs()
+                .trunc()
+                .to_string()
+                .parse::<usize>()
+                .expect("finite nonnegative modulus fits usize"))
+            .rev()
+        {
             if k == n {
                 dn = d;
             }
@@ -219,7 +229,10 @@ fn f32_arguments_are_f32_values() {
         let i = t.col(c);
         for r in &t.rows {
             if let Some(v) = opt(&r[i]) {
-                assert!(v.is_nan() || f32::from_f64(v).to_f64().to_bits() == v.to_bits(), "{c} {v}");
+                assert!(
+                    v.is_nan() || f32::from_f64(v).to_f64().to_bits() == v.to_bits(),
+                    "{c} {v}"
+                );
             }
         }
     }
