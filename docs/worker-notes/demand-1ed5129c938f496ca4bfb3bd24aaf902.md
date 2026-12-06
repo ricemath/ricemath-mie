@@ -4,3 +4,4 @@ Record evidence, skipped checks, grades, and concrete follow-up rows, then run t
 Read the checklist, oracle definitions and binding replay adapters; default and system Python lack oracle packages. Checking local package cache; production paths remain unchanged.
 Found locally cached oracle packages and created an isolated target environment without network access. Started the gate and the initial failing fresh-table test before generating references.
 The first gate reached Rust tests; its only failure was the intentionally absent fresh table. Cached binary packages require Python 3.13; generation now uses that local interpreter. Added generic replay dispatch and dirty-work, buffer-length and extreme-input checks.
+Fresh generation covers twenty core cases with the oracle's original condition scales and mirror-derived multipliers; extension checks use independent formulas. Inspecting subnormal index behavior and documentation precision rules while generation runs.
