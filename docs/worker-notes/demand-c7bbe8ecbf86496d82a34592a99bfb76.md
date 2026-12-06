@@ -8,3 +8,5 @@ Gate passed Rust, C, Python and 16,075 equal-bit wasm fixture rows; staticcheck 
 Verified 108 status/provenance edge cases against the previous implementation and both subprocess output modes. Second gate attempt hit an LLVM linker bus error in doctests after the earlier run passed them; investigating runtime resource constraints.
 Moved temporary build files and caches into target/ for the next gate attempt, avoiding read-only home caches and shared /tmp resource errors. No gate configuration or source outside the three scoped files was changed.
 Gate now passes doctests, equal-bit wasm replay, Python, Go lint and Go race tests using writable temporary/cache directories; remaining binding checks are running.
+Gate reached MATLAB: all 16,075 replay rows match, but test_pkg reports 1 of 2 passed and stops the gate. Investigating whether packaging needs another writable environment path; scoped lint/type fixes remain green.
+MATLAB package test intentionally rejects temporary package builds inside the checkout. Rerunning with the dedicated permitted task temporary directory outside the checkout and writable target/ caches.
