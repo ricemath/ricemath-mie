@@ -26,7 +26,7 @@
 //!
 //! Method (`tools/oracle/mirror.py`, function `angle`), with `i1 = s1.norm_sqr()`,
 //! `i2 = s2.norm_sqr()`, `n = crate::coefficients::terms(x)?` and
-//! `let (_, s_sca) = crate::efficiency::sums(&work[..n], &work[n..2 * n]);`:
+//! `let (_, s_sca) = crate::efficiency::sums(work.get(..n).ok_or(Error::InvalidInput { name: "work", reason: "is shorter than the stated rule (see work_len)" })?, work.get(n..2 * n).ok_or(Error::InvalidInput { name: "work", reason: "is shorter than the stated rule (see work_len)" })?);`:
 //!
 //! ```text
 //! phase_function      = (i1 + i2) / (T::from_f64(4.0) * T::PI * s_sca)
@@ -78,7 +78,6 @@ use crate::float::Float;
 /// - [`linear_polarization`]: the polarization at the same angle.
 /// - [`mueller_s11`](crate::mueller::mueller_s11): the unnormalized intensity.
 /// - [`q_sca`](crate::efficiency::q_sca): the normalization.
-
 pub fn phase_function<T: Float>(
     x: T,
     m: Complex<T>,
@@ -89,7 +88,16 @@ pub fn phase_function<T: Float>(
     let i1 = s1.norm_sqr();
     let i2 = s2.norm_sqr();
     let n = crate::coefficients::terms(x)?;
-    let (_, s_sca) = crate::efficiency::sums(&work[..n], &work[n..2 * n]);
+    let (_, s_sca) = crate::efficiency::sums(
+        work.get(..n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+        work.get(n..2 * n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     value((i1 + i2) / (T::from_f64(4.0) * T::PI * s_sca))
 }
 
