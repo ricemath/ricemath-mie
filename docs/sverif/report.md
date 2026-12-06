@@ -1,5 +1,4 @@
-SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade C (F1).
-`yes` is limited to the evidence cited; SKIPPED includes incomplete experiments and ambiguous checklist statements, never a claim of correctness.
+SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade C (F1). `yes` is limited to the evidence cited; SKIPPED includes incomplete experiments and ambiguous checklist statements, never a claim of correctness.
 | Statement | Result | Evidence |
 |---|---|---|
 | D1.1 | yes | src/lib.rs re-exports; existing per-module replays instantiate the original 23 APIs for both types. |
