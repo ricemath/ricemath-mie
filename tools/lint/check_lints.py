@@ -666,7 +666,7 @@ async def run_command(
                 io.BytesIO(data), encoding=locale.getpreferredencoding(do_setlocale=False)
             ) as stream:
                 decoded.append(stream.read())
-    return await proc.wait(), *decoded
+    return await proc.wait(), decoded[0], decoded[1]
 
 
 if __name__ == "__main__":
