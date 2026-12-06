@@ -19,11 +19,7 @@ fn coefficient<T: Float>(args: &[T], n: usize, part: &str) -> Result<Complex<T>,
 }
 
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
-    let as_t = |v: usize| {
-        common::re(T::from_f64(f64::from(
-            u32::try_from(v).expect("count fits u32"),
-        )))
-    };
+    let as_t = |v: usize| common::re(T::from_f64(f64::from(u32::try_from(v).unwrap())));
     [
         counts(common::replay::<T, _>("terms", |a, _, _| {
             terms(a[0]).map(as_t)
@@ -153,8 +149,5 @@ fn replay_helpers_check_bounds_and_work_lengths() {
     assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
     assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
     assert_eq!(common::work(f64::NAN), []);
-    assert_eq!(
-        common::work(1.0_f64).len(),
-        ricemath_mie::work_len(1.0_f64).unwrap()
-    );
+    assert_eq!(common::work(1.0_f64).len(), work_len(1.0_f64).unwrap());
 }

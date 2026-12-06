@@ -47,7 +47,7 @@ fn small_sphere<T: Float>() {
     let mut sum = T::ZERO;
     for k in 1..=n {
         sum = sum
-            + T::from_f64(f64::from(u32::try_from(2 * k + 1).expect("order fits u32")))
+            + T::from_f64(f64::from(u32::try_from(2 * k + 1).unwrap()))
                 * (a[k - 1].norm_sqr() + b[k - 1].norm_sqr());
     }
     let q_sca = (T::TWO / (x * x)) * sum;
