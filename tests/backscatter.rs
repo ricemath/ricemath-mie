@@ -1,5 +1,4 @@
 //! Fixture replay (routes O and X) and backscattering properties (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::backscatter::q_back;
@@ -39,10 +38,6 @@ fn backscattering_is_nonnegative() {
     nonnegative::<f32>();
 }
 
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn small_sphere<T: Float>() {
     let x = T::from_f64(1e-3);
     let m = Complex::real(T::from_f64(1.5));

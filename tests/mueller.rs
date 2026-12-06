@@ -1,5 +1,4 @@
 //! Mueller replay checks (routes O and X) and sphere identities (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
@@ -69,10 +68,6 @@ fn replay_s34_f32() {
     assert_eq!((r.rows, r.error_rows), (656, 15));
 }
 
-#[expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[test]
 fn pure_matrix_identity_and_positive_intensity() {
     for x in [0.5_f64, 5.0, 50.0] {
