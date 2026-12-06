@@ -256,7 +256,10 @@ mod tests {
             <f32 as Float>::MIN_POSITIVE.to_bits(),
             f32::MIN_POSITIVE.to_bits()
         );
-        assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
         assert_eq!(
             <f64 as Float>::PI.to_bits(),
             core::f64::consts::PI.to_bits()
