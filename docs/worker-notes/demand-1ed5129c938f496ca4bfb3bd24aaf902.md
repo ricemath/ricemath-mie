@@ -4,3 +4,4 @@ I will run focused checks and the repository gate to verify the correction.
 Replaced untyped keyword options with explicit selection/cross parameters and used SupportsFloat for scales; precision now uses the mpmath context manager.
 Focused Rust tests passed (11 passed, one known ignored F1); the ignored test fails with Ok coefficients containing NaN as documented. Initial lint edits exposed Ruff/vulture constraints; reduced the fix to an explicit tuple cast and float protocol.
 Pyright and vulture findings are addressed without extra parameters or a new options class; the local oracle venv is available for an exact regeneration check. Gate attempts caught transient lint errors during editing; rerunning after lint checks pass.
+All targeted lint checks pass. Independently regenerated 1,200 extension rows in both precisions; each matches the existing TSV exactly. The final full gate is running.
