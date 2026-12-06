@@ -14,8 +14,6 @@ import platform
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from types import ModuleType
-
     from formulas import Val
     from mirror import Pair, Real, Scalar
     from mirror import Typ as MirrorTyp
@@ -26,16 +24,16 @@ scipy = importlib.import_module("scipy")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def load_module(name: str) -> ModuleType:
-    """Load an oracle helper from this repository."""
+helpers = []
+for name in ("formulas", "mirror"):
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
+    if spec is None or spec.loader is None:
+        message = f"cannot load oracle helper {name}"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
-
-
-formulas = load_module("formulas")
-mirror = load_module("mirror")
+    helpers.append(module)
+formulas, mirror = helpers
 coefficients_o, coefficients_s, sums = (
     formulas.coefficients_o,
     formulas.coefficients_s,
