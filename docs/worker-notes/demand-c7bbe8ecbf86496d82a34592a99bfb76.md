@@ -11,3 +11,4 @@ The rerun again passed strict lint, Rust/C replay, no_std, documentation, and Wa
 Go race tests and benchmarks passed. Final strict Ruff, lint-baseline, spec checks, and whitespace checks pass; gate is completing cross-language build and replay checks.
 Go cross builds, Perl tests (548 checks), MATLAB replay (16075 rows, zero differences), and Excel tests passed. The gate has reached the final XLL harness under Wine.
 Final XLL harness was blocked by Wine trying to create its server directory under read-only /run/user/1000. Rerunning with both XDG cache and runtime directories inside target; no source or gate edits are needed.
+The full rerun with writable runtime and cache directories has passed all checks through Excel again. Waiting for the final XLL result; code, fixture bytes, and public APIs remain unchanged since validation.
