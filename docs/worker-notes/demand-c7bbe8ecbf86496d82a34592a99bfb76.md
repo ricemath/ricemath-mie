@@ -6,3 +6,4 @@ Reproduced all four Pyright errors; worked around sandbox startup quota by launc
 Ruff and Pyright now pass on all three files; spec, fixture integrity and lint-baseline checks pass. Generator is not listed in MANIFEST, so no hash update is needed. Full gate is running.
 Gate passed Rust, C, Python and 16,075 equal-bit wasm fixture rows; staticcheck stopped on a read-only default cache. Rerunning with XDG_CACHE_HOME inside target/.
 Verified 108 status/provenance edge cases against the previous implementation and both subprocess output modes. Second gate attempt hit an LLVM linker bus error in doctests after the earlier run passed them; investigating runtime resource constraints.
+Moved temporary build files and caches into target/ for the next gate attempt, avoiding read-only home caches and shared /tmp resource errors. No gate configuration or source outside the three scoped files was changed.
