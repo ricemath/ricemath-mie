@@ -4,7 +4,6 @@
 //! they prove that the bounds of the fixtures hold for exact data, for every function of the
 //! plan.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use std::collections::HashMap;
@@ -65,11 +64,7 @@ fn replay_rejects_a_missing_input_check() {
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_a_wrong_error_name() {
     common::replay::<f64, _>("terms", |a, _, _| {
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "lint standard v1 baseline: refactory clears it"
-        )]
-        let out = terms(a[0]).map(|n| common::re(n as f64));
+        let out = terms(a[0]).map(|n| common::re(f64::from(u32::try_from(n).unwrap())));
         out.map_err(|_| Error::InvalidInput {
             name: "m",
             reason: "test",
@@ -89,14 +84,17 @@ fn replay_rejects_an_error_where_there_is_a_value() {
     });
 }
 
+/// The integer part of a finite nonnegative recurrence bound below 2^24.
+fn recurrence_index(value: f64) -> usize {
+    assert!((0.0..16_777_216.0).contains(&value));
+    let bits = value.to_bits();
+    let exponent = u32::try_from((bits >> 52) & 0x7ff).unwrap();
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    usize::try_from(significand.checked_shr(1075 - exponent).unwrap_or(0)).unwrap()
+}
+
 /// The textbook method with the upward recurrence of `psi_n` loses about
 /// `log10(chi_n / psi_n)` digits above `n = x`: the fixture rows of a small sphere reject it.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[test]
 #[should_panic(expected = "failed rows")]
 fn replay_rejects_the_upward_recurrence_of_psi() {
@@ -106,22 +104,22 @@ fn replay_rejects_the_upward_recurrence_of_psi() {
         let z = m.scale(x);
         let mut d = Complex::real(0.0);
         let mut dn = Complex::real(0.0);
-        for k in (1..=n + 40 + 2 * z.abs() as usize).rev() {
+        for k in (1..=n + 40 + 2 * recurrence_index(z.abs())).rev() {
             if k == n {
                 dn = d;
             }
-            let kz = Complex::real(k as f64) / z;
+            let kz = Complex::real(f64::from(u32::try_from(k).unwrap())) / z;
             d = kz - Complex::real(1.0) / (d + kz);
         }
         let (mut p0, mut p1) = (x.sin(), x.sin() / x - x.cos());
         let (mut c0, mut c1) = (x.cos(), x.cos() / x + x.sin());
         for k in 2..=n {
-            let f = (2 * k - 1) as f64 / x;
+            let f = f64::from(u32::try_from(2 * k - 1).unwrap()) / x;
             (p0, p1) = (p1, f * p1 - p0);
             (c0, c1) = (c1, f * c1 - c0);
         }
         let (xi, xim) = (Complex::new(p1, -c1), Complex::new(p0, -c0));
-        let nx = Complex::real(n as f64 / x);
+        let nx = Complex::real(f64::from(u32::try_from(n).unwrap()) / x);
         let g = if part == "a" {
             dn / m + nx
         } else {
@@ -223,11 +221,6 @@ fn helpers_accept_the_f32_oracle() {
 }
 
 /// A row of the f32 file holds f32 values: the arguments round-trip through f32.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[test]
 fn f32_arguments_are_f32_values() {
     let t = Table::read::<f32>();
@@ -235,8 +228,35 @@ fn f32_arguments_are_f32_values() {
         let i = t.col(c);
         for r in &t.rows {
             if let Some(v) = opt(&r[i]) {
-                assert!(v.is_nan() || f64::from(v as f32) == v, "{c} {v}");
+                assert!(
+                    v.is_nan() || f32::from_f64(v).to_f64().to_bits() == v.to_bits(),
+                    "{c} {v}"
+                );
             }
         }
+    }
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(1.0_f64).len(),
+        ricemath_mie::work_len(1.0_f64).unwrap()
+    );
+}
+
+#[test]
+fn recurrence_index_truncates_finite_bounds() {
+    for (input, expected) in [(0.0, 0), (0.75, 0), (1.75, 1), (10_000_000.75, 10_000_000)] {
+        assert_eq!(recurrence_index(input), expected);
+    }
+    for invalid in [-1.0, f64::NAN, f64::INFINITY, 16_777_216.0] {
+        assert!(std::panic::catch_unwind(|| recurrence_index(invalid)).is_err());
     }
 }
