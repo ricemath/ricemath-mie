@@ -9,3 +9,4 @@ The gate passed Rust/C/Wasm/Python checks, including 16075 bit-identical Wasm fi
 Verified embedded checker configuration constants are unchanged, as are public API files, all fixture files, and the Rust baseline. The gate rerun uses only a temporary environment cache override; no gate configuration was changed.
 The rerun again passed strict lint, Rust/C replay, no_std, documentation, and Wasm bit checks. Waiting for the remaining language checks with writable caches; no source changes since the focused checks.
 Go race tests and benchmarks passed. Final strict Ruff, lint-baseline, spec checks, and whitespace checks pass; gate is completing cross-language build and replay checks.
+Go cross builds, Perl tests (548 checks), MATLAB replay (16075 rows, zero differences), and Excel tests passed. The gate has reached the final XLL harness under Wine.
