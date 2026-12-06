@@ -1,7 +1,6 @@
 //! Tests of `size_parameter`, `relative_index` and `cross_section`: replay of every fixture
 //! row with the routes O and X, and properties of the physical helpers (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::physical::{cross_section, relative_index, size_parameter};
