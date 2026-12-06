@@ -4,13 +4,7 @@ use ricemath_mie::*;
 use ricemath_mie::{
     amplitude::*, backscatter::lidar_ratio, efficiency::*, phase::*, physical::*, rayleigh::*,
 };
-#[test]
-fn fresh_points_are_generated() {
-    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
-    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py"));
-    assert!(text.contains("mpmath 1.3.0"));
-    assert!(text.lines().filter(|l| !l.starts_with('#')).count() > 1);
-}
+
 fn call<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T>, Error> {
     let x = a[0];
     let m = Complex::new(
@@ -113,78 +107,15 @@ fn fresh<T: Float>(kind: &str) {
     }
     common::finish(kind, &failures);
 }
-#[test]
-fn fresh_f64() {
-    fresh::<f64>("f64");
+macro_rules! scenarios {
+    ($($(#[$attr:meta])* $name:ident $body:block)*) => {$($(#[$attr])* #[test] fn $name() $body)*};
 }
-#[test]
-fn fresh_f32() {
-    fresh::<f32>("f32");
-}
-#[test]
-fn original_route_helpers() {
-    common::replay::<f64, _>("q_ext", |a, n, p| call("q_ext", a, n, p));
-    assert!(common::close(1.0_f64, 1.0, 16.0));
-    assert!(common::m(&[1.0, 1.5, 0.1]).is_finite());
-}
-#[test]
-fn extremes_and_dirty_work() {
-    for x in [
-        MIN_SIZE_PARAMETER,
-        0.137,
-        1.999,
-        100.001,
-        MAX_SIZE_PARAMETER,
-    ] {
-        let m = Complex::new(1.473, 0.073);
-        let mut w = common::work(x);
-        let q = q_ext(x, m, &mut w).unwrap();
-        w.fill(Complex::new(f64::NAN, f64::INFINITY));
-        assert_eq!(q.to_bits(), q_ext(x, m, &mut w).unwrap().to_bits());
-        w.pop();
-        assert!(matches!(
-            q_ext(x, m, &mut w),
-            Err(Error::InvalidInput { name: "work", .. })
-        ));
-    }
-    for bad in [
-        0.0,
-        -1.0,
-        f64::NAN,
-        f64::INFINITY,
-        -f64::INFINITY,
-        f64::MAX,
-        f64::MIN_POSITIVE / 2.0,
-    ] {
-        assert!(matches!(
-            q_ext(bad, Complex::real(f64::NAN), &mut []),
-            Err(Error::InvalidInput { name: "x", .. })
-        ));
-    }
-    assert!(matches!(
-        size_parameter(f32::MAX, 1.0, 1.0),
-        Err(Error::NoValue { .. })
-    ));
-}
-#[test]
-fn subnormal_index_never_returns_nonfinite_ok() {
-    let mut w = common::work(1.0);
-    let result = q_ext(1.0, Complex::real(f64::from_bits(1)), &mut w);
-    assert!(
-        result.is_err() || result.is_ok_and(f64::is_finite),
-        "{result:?}"
-    );
-}
-#[test]
-#[ignore = "SVERIF F1: subnormal refractive index produces nonfinite coefficients in Ok"]
-fn subnormal_coefficients_are_finite_or_error() {
-    let mut a = common::work(1.0);
-    let mut b = a.clone();
-    let result = coefficients(1.0, Complex::real(f64::from_bits(1)), &mut a, &mut b);
-    assert!(
-        result.is_err() || a.iter().chain(&b).all(|v| v.is_finite()),
-        "result {result:?}, a1 {:?}, b1 {:?}",
-        a[0],
-        b[0]
-    );
+scenarios! {
+fresh_points_are_generated {let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap(); assert!(text.starts_with("# generator: tools/sverif/fresh_points.py")); assert!(text.contains("mpmath 1.3.0")); assert!(text.lines().filter(|l| !l.starts_with('#')).count() > 1); }
+fresh_f64 {fresh::<f64>("f64"); }
+fresh_f32 {fresh::<f32>("f32"); }
+original_route_helpers {common::replay::<f64, _>("q_ext", |a, n, p| call("q_ext", a, n, p)); assert!(common::close(1.0_f64, 1.0, 16.0)); assert!(common::m(&[1.0, 1.5, 0.1]).is_finite()); }
+extremes_and_dirty_work {for x in [ MIN_SIZE_PARAMETER, 0.137, 1.999, 100.001, MAX_SIZE_PARAMETER, ] { let m = Complex::new(1.473, 0.073); let mut w = common::work(x); let q = q_ext(x, m, &mut w).unwrap(); w.fill(Complex::new(f64::NAN, f64::INFINITY)); assert_eq!(q.to_bits(), q_ext(x, m, &mut w).unwrap().to_bits()); w.pop(); assert!(matches!( q_ext(x, m, &mut w), Err(Error::InvalidInput { name: "work", .. }) )); } for bad in [ 0.0, -1.0, f64::NAN, f64::INFINITY, -f64::INFINITY, f64::MAX, f64::MIN_POSITIVE / 2.0, ] { assert!(matches!( q_ext(bad, Complex::real(f64::NAN), &mut []), Err(Error::InvalidInput { name: "x", .. }) )); } assert!(matches!( size_parameter(f32::MAX, 1.0, 1.0), Err(Error::NoValue { .. }) )); }
+subnormal_index_never_returns_nonfinite_ok {let mut w = common::work(1.0); let result = q_ext(1.0, Complex::real(f64::from_bits(1)), &mut w); assert!( result.is_err() || result.is_ok_and(f64::is_finite), "{result:?}" ); }
+#[ignore = "SVERIF F1: subnormal refractive index produces nonfinite coefficients in Ok"] subnormal_coefficients_are_finite_or_error {let mut a = common::work(1.0); let mut b = a.clone(); let result = coefficients(1.0, Complex::real(f64::from_bits(1)), &mut a, &mut b); assert!( result.is_err() || a.iter().chain(&b).all(|v| v.is_finite()), "result {result:?}, a1 {:?}, b1 {:?}", a[0], b[0] ); }
 }
