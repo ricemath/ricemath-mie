@@ -40,7 +40,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.13 | SKIPPED | F3: Stated no-jump-at-roundoff bound ignores physical derivatives; needs a condition-aware criterion. |
 | D3.14 | SKIPPED | F3: Full simultaneous x/index limits were not independently timed/evaluated. |
 | D3.15 | SKIPPED | F3: Criterion incorrectly denies the purely imaginary pole; float sqrt(2) is not an exact pole; needs precise test input. |
-| D3.16 | yes | Original fixtures exercise InvalidInput; extremes_and_dirty_work reaches NoValue through f32 overflow. |
+| D3.16 | SKIPPED | F3: Both variants are reached (fixture InvalidInput and f32 overflow NoValue), but a complete reason-by-reason public-call matrix was not established. |
 | D3.17 | yes | extremes_and_dirty_work: size_parameter(f32::MAX,1,1) returns NoValue. |
 | D3.18 | yes | extremes_and_dirty_work includes x=1e4 absorbing index; gate no_std builds; no alloc in src. |
 | D4.1 | yes | tests/sverif.rs fifty_fresh_physical_properties checks fifty new passive-sphere tuples. |
