@@ -91,11 +91,45 @@ pub(crate) fn recurrence_index(v: f64) -> usize {
     usize::try_from(significand.checked_shr(1075 - exponent).unwrap_or(0)).unwrap_or(0)
 }
 
+/// Rounds the significand to nearest, with ties to even, using integer bits.
+fn rounded_significand(significand: u64, shift: u32) -> u32 {
+    let whole = significand >> shift;
+    let remainder = significand & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    let increment = remainder > halfway || (remainder == halfway && whole & 1 != 0);
+    u32::try_from(whole + u64::from(increment)).unwrap_or(0)
+}
+
+/// IEEE binary64 to binary32, retaining the sign and rounding once to nearest-even.
+/// This encodes the same narrowing as a float cast, including subnormals and overflow.
+fn narrow_f64(v: f64) -> f32 {
+    let bits = v.to_bits();
+    let sign = u32::try_from(bits >> 63).unwrap_or(0) << 31;
+    let exponent = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0) - 1023;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = if exponent == 1024 {
+        let payload = u32::try_from(fraction >> 29).unwrap_or(0);
+        0x7f80_0000 | payload | if fraction == 0 { 0 } else { 1 << 22 }
+    } else if exponent > 127 {
+        0x7f80_0000
+    } else if exponent < -150 {
+        0
+    } else {
+        let significand = fraction | (1_u64 << 52);
+        if exponent < -126 {
+            rounded_significand(significand, u32::try_from(-exponent - 97).unwrap_or(0))
+        } else {
+            (u32::try_from(exponent + 126).unwrap_or(0) << 23)
+                + rounded_significand(significand, 29)
+        }
+    };
+    f32::from_bits(sign | magnitude)
+}
+
 macro_rules! impl_float {
     (@from f32, $v:ident) => {{
 
-        let narrowed = $v as f32;
-        narrowed
+        narrow_f64($v)
     }};
     (@from f64, $v:ident) => {
         $v

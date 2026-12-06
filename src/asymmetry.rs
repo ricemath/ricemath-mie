@@ -131,26 +131,26 @@ fn sums<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<(T, T,
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let (mut s_ext, mut s_sca, mut g) = (T::ZERO, T::ZERO, T::ZERO);
     for (n, order_index) in (1..=n_max).zip(1_u32..) {
-        let a = (*work.get(n - 1).ok_or(Error::InvalidInput {
+        let a = *work.get(n - 1).ok_or(Error::InvalidInput {
             name: "work",
             reason: "is shorter than the stated rule (see work_len)",
-        })?);
-        let b = (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+        })?;
+        let b = *work.get(n_max + n - 1).ok_or(Error::InvalidInput {
             name: "work",
             reason: "is shorter than the stated rule (see work_len)",
-        })?);
+        })?;
         let c = T::from_f64(f64::from(2 * order_index + 1));
         s_ext = s_ext + c * (a.re + b.re);
         s_sca = s_sca + c * (a.norm_sqr() + b.norm_sqr());
         if n < n_max {
-            let next_a = (*work.get(n).ok_or(Error::InvalidInput {
+            let next_a = *work.get(n).ok_or(Error::InvalidInput {
                 name: "work",
                 reason: "is shorter than the stated rule (see work_len)",
-            })?);
-            let next_b = (*work.get(n_max + n).ok_or(Error::InvalidInput {
+            })?;
+            let next_b = *work.get(n_max + n).ok_or(Error::InvalidInput {
                 name: "work",
                 reason: "is shorter than the stated rule (see work_len)",
-            })?);
+            })?;
             let w = T::from_f64(
                 f64::from(order_index * (order_index + 2)) / f64::from(order_index + 1),
             );

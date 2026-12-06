@@ -245,7 +245,7 @@ pub fn internal_coefficients<T: Float>(
         } else if n_up < 1 {
             p1 = p0 / ((*d_slot).re + T::ONE / x);
         }
-        let dn = (*c_slot);
+        let dn = *c_slot;
         pm = complex_value(pm / (dn + Complex::real(nt) / z))?;
         let xi = complex_value(Complex::new(p1, -h1))?;
         let dx = Complex::new(p0, -h0) - xi.scale(nt / x);
@@ -312,7 +312,7 @@ fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>
         let xi = Complex::new(p1, -c1);
         let xim = Complex::new(p0, -c0);
         let nx = Complex::real(nt / x);
-        let dn = (*a_slot);
+        let dn = *a_slot;
         let da = dn / m + nx;
         let db = m * dn + nx;
         let p0c = Complex::real(p0);
