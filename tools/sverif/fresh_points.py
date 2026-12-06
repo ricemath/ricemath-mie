@@ -5,14 +5,13 @@ import importlib
 import multiprocessing
 import sys
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
-F: Any = importlib.import_module("formulas")
-G: Any = importlib.import_module("gen_fixtures")
-mp: Any = importlib.import_module("mpmath")
-np: Any = importlib.import_module("numpy")
+F = importlib.import_module("formulas")
+G = importlib.import_module("gen_fixtures")
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
 EXT = {p.stem: importlib.import_module(p.stem) for p in (ROOT / "tools/oracle").glob("gen_*.py")}
 def emit(name: str, args: list, value: object, scale: object, k: int=16, **options: object) -> str:
     """Format a value with the same bound columns as the fixture reader."""
