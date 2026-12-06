@@ -74,7 +74,10 @@ pub fn forward_amplitude<T: Float>(
 ) -> Result<Complex<T>, Error> {
     let n_max = fill_work(x, m, work)?;
     let mut sum = Complex::real(T::ZERO);
-    for (n, order_index) in (1..=n_max).rev() {
+    for n in (1..=n_max).rev() {
+        let order_index = u32::try_from(n).map_err(|_| Error::NoValue {
+            reason: "series order exceeds u32",
+        })?;
         let c = T::from_f64(f64::from(2 * order_index + 1)) * T::HALF;
         sum = sum
             + ((*work.get(n - 1).ok_or(Error::InvalidInput {
@@ -122,7 +125,10 @@ pub fn back_amplitude<T: Float>(
 ) -> Result<Complex<T>, Error> {
     let n_max = fill_work(x, m, work)?;
     let mut sum = Complex::real(T::ZERO);
-    for (n, order_index) in (1..=n_max).rev() {
+    for n in (1..=n_max).rev() {
+        let order_index = u32::try_from(n).map_err(|_| Error::NoValue {
+            reason: "series order exceeds u32",
+        })?;
         // `amplitude_s1` at mu = -1 uses (-1)^(n + 1) for this convention.
         let sign = if n % 2 == 0 { -T::ONE } else { T::ONE };
         let c = T::from_f64(f64::from(2 * order_index + 1)) * T::HALF * sign;
@@ -298,14 +304,14 @@ pub(crate) fn amplitudes<T: Float>(
         let c = T::from_f64(
             f64::from(2 * order_index + 1) / f64::from(order_index * (order_index + 1)),
         );
-        let a = (*work.get(n - 1).ok_or(Error::InvalidInput {
+        let a = *work.get(n - 1).ok_or(Error::InvalidInput {
             name: "work",
             reason: "is shorter than the stated rule (see work_len)",
-        })?);
-        let b = (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
+        })?;
+        let b = *work.get(n_max + n - 1).ok_or(Error::InvalidInput {
             name: "work",
             reason: "is shorter than the stated rule (see work_len)",
-        })?);
+        })?;
         s1 = s1 + (a.scale(pi_1) + b.scale(tau)).scale(c);
         s2 = s2 + (a.scale(tau) + b.scale(pi_1)).scale(c);
     }
