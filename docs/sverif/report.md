@@ -44,12 +44,12 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.16 | yes | Original fixtures exercise InvalidInput; extremes_and_dirty_work reaches NoValue through f32 overflow. |
 | D3.17 | yes | extremes_and_dirty_work: size_parameter(f32::MAX,1,1) returns NoValue. |
 | D3.18 | yes | extremes_and_dirty_work includes x=1e4 absorbing index; gate no_std builds; no alloc in src. |
-| D4.1 | SKIPPED | F3: Existing physical identities pass; fifty fresh property cases not established. |
+| D4.1 | yes | tests/sverif.rs fifty_fresh_physical_properties checks fifty new passive-sphere tuples. |
 | D4.2 | yes | tests/efficiency.rs nonabsorbing properties and original oracle rows. |
-| D4.3 | SKIPPED | F3: Existing quadrature tests pass; exact ten-fresh-case sampling requirement not established. |
-| D4.4 | SKIPPED | F3: From C8, integral (|S1|²+|S2|²) dmu=x²*q_sca; checklist factor 2 needs correction before certification. |
+| D4.3 | yes | ten_fresh_phase_integrals: Simpson quadrature on ten fresh cases, error below 1e-6. |
+| D4.4 | SKIPPED | F3: From C8, integral (|S1|²+|S2|²) dmu=x²*q_sca; ten_fresh_phase_integrals checks this constant; checklist factor 2 needs correction before certification. |
 | D4.5 | yes | tests/cross_identities.rs angular_identities_from_amplitudes_and_mueller, twenty-plus tuples. |
-| D4.6 | SKIPPED | F3: Existing Mueller identities do not by themselves certify the requested independent purity check. |
+| D4.6 | yes | fifty_fresh_physical_properties checks S11²=S12²+S33²+S34² at fifty new tuples. |
 | D4.7 | yes | Same cross-identity test, plus tests/phase.rs polarization range. |
 | D4.8 | yes | tests/edge_amplitudes.rs optical theorem; fresh edge amplitudes and q_ext_optical_theorem. |
 | D4.9 | yes | tests/cross_identities.rs q_back=4*pi*q_sca*phase(-1); edge-amplitude tests check S1=-S2. |
@@ -57,7 +57,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D4.11 | SKIPPED | F3: Three-decade slope experiment not established. |
 | D4.12 | SKIPPED | F3: The stated two-point absorbing large-x limit not separately established. |
 | D4.13 | yes | Existing tests/coefficients.rs, efficiency.rs and backscatter.rs no-contrast cases. |
-| D4.14 | SKIPPED | F3: Existing asymmetry properties pass; precise fresh sample coverage not established. |
+| D4.14 | yes | Fifty fresh g bounds and q_pr identities; existing asymmetry tests cover the small-x limit. |
 | D4.15 | SKIPPED | F3: Conjugation law is not specified precisely enough to assert an observable result. |
 | D4.16 | SKIPPED | F3: Resonant derivatives preclude a universal relative-continuity bound; needs specified inputs/conditioning. |
 | D4.17 | yes | tests/physical_more.rs inverse helper round trips. |
