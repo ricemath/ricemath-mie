@@ -14,7 +14,7 @@ EXT = {p.stem: importlib.import_module(p.stem) for p in (ROOT / "tools/oracle").
 def emit(name: str, args: list, value: object, scale: SupportsFloat, k: int=16,
          **options: object) -> str:
     """Format a value with the same bound columns as the fixture reader."""
-    order, part = cast(tuple[int, str], options.get("selection", (0, "-")))
+    order, part = cast("tuple[int, str]", options.get("selection", (0, "-")))
     G.COMPLEX_FNS.add(name)
     row = G.fmt_row(G.row(name, args, o=value, scale=float(scale), k=k,
                          n=order, part=part, x=options.get("cross")), is32=False)
