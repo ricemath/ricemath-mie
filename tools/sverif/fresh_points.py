@@ -8,22 +8,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
-F = importlib.import_module("formulas")
-G = importlib.import_module("gen_fixtures")
-mp = importlib.import_module("mpmath")
-np = importlib.import_module("numpy")
+F, G, mp, np = map(importlib.import_module, ("formulas", "gen_fixtures", "mpmath", "numpy"))
 EXT = {p.stem: importlib.import_module(p.stem) for p in (ROOT / "tools/oracle").glob("gen_*.py")}
 def emit(name: str, args: list, value: object, scale: object, k: int=16, **options: object) -> str:
     """Format a value with the same bound columns as the fixture reader."""
-    cross = options.get("cross")
-    selection = options.get("selection", (0, "-"))
-    z = complex(value)
-    x = complex(cross) if cross is not None else None
-    fields = [name, *[format(v, ".17g") for v in args], *["-"] * (4 - len(args)), str(selection[0]),
-        selection[1], "-", format(z.real, ".17g"), format(z.imag, ".17g"), str(value),
-        str(float(scale)), str(k), "-" if x is None else format(x.real, ".17g"),
-        "-" if x is None else format(x.imag, ".17g")]
-    return "\t".join(fields)
+    order, part = options.get("selection", (0, "-"))
+    G.COMPLEX_FNS.add(name)
+    row = G.fmt_row(G.row(name, args, o=value, scale=float(scale), k=k,
+                         n=order, part=part, x=options.get("cross")), is32=False)
+    assert row is not None
+    return row
+
 def extras(*, single: bool) -> list[str]:
     """Evaluate extension formulas and physical helpers independently of Rust."""
     cast = np.float32 if single else float
