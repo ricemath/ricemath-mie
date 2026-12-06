@@ -4,3 +4,4 @@ I will update only the affected lint baseline entries and the generator hash if 
 I will run focused lint and fixture checks, then the declared project gate.
 Confirmed all 66 findings with the strict Ruff configuration; Rust baseline has no entries for these Python files. Starting behavior-preserving refactors and annotation fixes.
 Split spec validation into focused helpers and retained diagnostic ordering. Added generator annotations/docs without changing arithmetic; the generator is absent from MANIFEST, so no hash change is needed. Checking process execution and parser edge cases next.
+Strict Ruff and lint self-test pass; Clippy passes. Differential checks confirm identical generator calculation ASTs and spec output for valid input plus 13 invalid cases; command exit/output/newline handling and malformed Ruff output checks pass. Full gate is running.
