@@ -30,18 +30,15 @@ def extras(*, single: bool) -> list[str]:
         a, b, r = F.coefficients_o(x, m)
         v, _, _, _ = F.sums(x, a, b, r)
         values = {"lidar_ratio": 4 * mp.pi * v["q_ext"] / v["q_back"],
-            "single_scattering_albedo": v["q_sca"] / v["q_ext"]}
+            "single_scattering_albedo": v["q_sca"] / v["q_ext"],
+            **{"mean_"+n: v[n] for n in ("q_ext", "q_sca", "q_abs")},
+            "q_ext_optical_theorem": v["q_ext"]}
         for name, value in values.items():
-            rows.append(emit(name, [x, re, im], value, max(abs(value), 1), 256))
-        for name in ("mean_q_ext", "mean_q_sca", "mean_q_abs"):
-            value = v[name.removeprefix("mean_")]
             rows.append(emit(name, [x, re, im], value, max(abs(value), 1), 256))
         for name, mu in (("forward_amplitude", 1), ("back_amplitude", -1)):
             value = F.angle_values(x, a, b, r, mu, F.sums(x, a, b, r)[2], 0,
                 F.angular_o)[0]["amplitude_s1"]
             rows.append(emit(name, [x, re, im], value, max(abs(value), 1), 256))
-        rows.append(emit("q_ext_optical_theorem", [x, re, im], v["q_ext"], max(abs(v["q_ext"]), 1),
-            256))
         for n in (1, 2):
             for part, value in zip(("c", "d"), EXT["gen_internal_coefficients"].oracle(x,
                 complex(m), n), strict=True):
@@ -66,8 +63,7 @@ def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str
     physical = {**vars(G)["_physical_tables"]()[1], **{n: forms[1] for n,
         forms in EXT["gen_physical_more"].FUNCTIONS.items()}}
     for name, formula in physical.items():
-        args = [x, re] if name in ("cross_section", "efficiency_from_cross_section") else [x, re,
-            im]
+        args = [x, re, im][:2 if name in ("cross_section", "efficiency_from_cross_section") else 3]
         _, value, scale, _, cross = vars(G)["_physical_case"](name, tuple(args),
             formula) if name in G.PHYSICAL else (None, formula(list(map(mp.mpf, args))), 1, None,
             None)

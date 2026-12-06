@@ -22,3 +22,4 @@ Read the binding replay/error tests and named all 21 extension APIs absent from 
 The argument matrix now verifies error field names as well as variants. Mean-efficiency node errors use the core field x; corrected the test's initial xs assumption. The generator and final gate continue independently.
 Added an executable report/follow-up contract check and started five isolated Rayleigh formula mutations against the new tests. Protected production and fixture paths still match the base.
 Five isolated Rayleigh mutations were caught. The first gate's Octave package test rejects temporary output inside the checkout; mapped the prescribed target temporary path to the reserved per-run temporary area, without changing protected code.
+Final regeneration produced 4,405 rows with 44 functions per precision and no rounded input overlap. The report/follow-up contract passes; the latest gate includes all new checks and is progressing through its remaining bindings.
