@@ -4,7 +4,7 @@ use ricemath_mie::*;
 
 #[test]
 fn fresh_points_are_generated() {
-    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py"));
     assert!(text.contains("mpmath 1.3.0"));
     assert!(text.lines().filter(|l| !l.starts_with('#')).count() > 1);
@@ -85,7 +85,8 @@ fn call<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T
 
 fn fresh<T: Float>(kind: &str) {
     let mut failures = Vec::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
+    for line in std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv")
+        .unwrap()
         .lines()
         .filter(|l| l.starts_with(kind))
     {
