@@ -5,11 +5,13 @@ Run from anywhere: python3 -I tools/lint/check_lints.py [--self-test]
 
 from __future__ import annotations
 
+import asyncio
+import io
 import json
+import locale
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -564,11 +566,11 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]] | str:
         "json",
         *files,
     ]
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False, shell=False)
-    if proc.returncode not in (0, 1):
-        detail = proc.stderr.strip() or proc.stdout.strip()
+    returncode, stdout, stderr = asyncio.run(run_command(cmd, root, capture_output=True))
+    if returncode not in (0, 1):
+        detail = stderr.strip() or stdout.strip()
         return f"ruff failed: {detail}"
-    return parse_ruff_pairs(proc.stdout or "[]", root)
+    return parse_ruff_pairs(stdout or "[]", root)
 
 
 def parse_ruff_pairs(output: str, root: Path) -> set[tuple[str, str]] | str:
@@ -656,13 +658,28 @@ def mutate_and_expect_fail(dest: Path, script: Path) -> list[str]:
 
 def run_script(script: Path) -> int:
     """Run a copy of this checker. Non-zero means it reported a fault."""
-    proc = subprocess.run(
-        [sys.executable, "-I", str(script)],
-        cwd=script.parents[2],
-        check=False,
-        shell=False,
+    returncode, _, _ = asyncio.run(
+        run_command([sys.executable, "-I", str(script)], script.parents[2])
     )
-    return proc.returncode
+    return returncode
+
+
+async def run_command(
+    args: list[str], cwd: Path, *, capture_output: bool = False
+) -> tuple[int, str, str]:
+    """Execute an argument vector without a shell and wait for its result."""
+    output = asyncio.subprocess.PIPE if capture_output else None
+    proc = await asyncio.create_subprocess_exec(*args, cwd=cwd, stdout=output, stderr=output)
+    stdout, stderr = await proc.communicate()
+    return await proc.wait(), command_text(stdout), command_text(stderr)
+
+
+def command_text(data: bytes | None) -> str:
+    """Decode captured output with the locale and universal newline handling."""
+    if data is None:
+        return ""
+    with io.TextIOWrapper(io.BytesIO(data), encoding=locale.getpreferredencoding(False)) as stream:
+        return stream.read()
 
 
 if __name__ == "__main__":
