@@ -2,3 +2,4 @@ Verify the release definitions against the existing Rust implementation and pres
 Generate independent fresh reference points and add replay and property tests without changing production code.
 Record evidence, skipped checks, grades, and concrete follow-up rows, then run the project gate.
 Read the checklist, oracle definitions and binding replay adapters; default and system Python lack oracle packages. Checking local package cache; production paths remain unchanged.
+Found locally cached oracle packages and created an isolated target environment without network access. Started the gate and the initial failing fresh-table test before generating references.
