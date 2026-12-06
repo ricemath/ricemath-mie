@@ -55,7 +55,10 @@ fn call<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T
 }
 fn extra<T: Float>(name: &str, a: &[T]) -> Result<Complex<T>, Error> {
     let x = a[0];
-    let m = Complex::new(a[1], a.get(2).copied().unwrap_or(T::ZERO));
+    let m = Complex::new(
+        a.get(1).copied().unwrap_or(T::ONE),
+        a.get(2).copied().unwrap_or(T::ZERO),
+    );
     let mut w = common::work(x);
     macro_rules! plain {
         ($($f:ident),*; $args:tt) => {match name {$(stringify!($f) => return $f$args.map(common::re),)* _ => {}}};
