@@ -1,4 +1,1 @@
 # only shrinks; a new exception adds its line in the same change
-tests/fixtures.rs 1
-tests/phase.rs 1
-tests/physical.rs 1
