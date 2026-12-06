@@ -17,17 +17,10 @@ fn call<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T
         ($($name:ident),*) => { match name { $(stringify!($name) => return $name(x, m, &mut w).map(common::re),)* _ => {} } };
     }
     macro_rules! angle {
-        ($($name:ident),*) => { match name { $(stringify!($name) => return $name(x, m, mu, &mut w).map(common::re),)* _ => {} } };
+        ($($name:ident),*;) => { match name { $(stringify!($name) => return $name(x, m, mu, &mut w).map(common::re),)* _ => {} } };
     }
     real!(q_ext, q_sca, q_abs, q_back, asymmetry, q_pr);
-    angle!(
-        mueller_s11,
-        mueller_s12,
-        mueller_s33,
-        mueller_s34,
-        phase_function,
-        linear_polarization
-    );
+    angle!(mueller_s11, mueller_s12, mueller_s33, mueller_s34, phase_function, linear_polarization;);
     real!(lidar_ratio, single_scattering_albedo, q_ext_optical_theorem);
     let value = match name {
         "terms" => T::from_f64(f64::from(u32::try_from(terms(x)?).unwrap())),
