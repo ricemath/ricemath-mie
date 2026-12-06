@@ -227,12 +227,15 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], usize, &str) -> Result<Complex<T>, Er
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    writeln!(
+    let written = writeln!(
         std::io::stderr().lock(),
         "{} {function}: {report:?}",
         t.name
-    )
-    .unwrap_or_default();
+    );
+    assert!(
+        written.is_ok(),
+        "failed writing replay diagnostics: {written:?}"
+    );
     report
 }
 
