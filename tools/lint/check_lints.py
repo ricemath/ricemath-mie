@@ -678,7 +678,9 @@ def command_text(data: bytes | None) -> str:
     """Decode captured output with the locale and universal newline handling."""
     if data is None:
         return ""
-    with io.TextIOWrapper(io.BytesIO(data), encoding=locale.getpreferredencoding(False)) as stream:
+    with io.TextIOWrapper(
+        io.BytesIO(data), encoding=locale.getpreferredencoding(do_setlocale=False)
+    ) as stream:
         return stream.read()
 
 
