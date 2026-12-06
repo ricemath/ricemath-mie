@@ -1,5 +1,4 @@
 //! Mueller replay checks (routes O and X) and sphere identities (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
@@ -69,10 +68,6 @@ fn replay_s34_f32() {
     assert_eq!((r.rows, r.error_rows), (656, 15));
 }
 
-#[expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[test]
 fn pure_matrix_identity_and_positive_intensity() {
     for x in [0.5_f64, 5.0, 50.0] {
@@ -94,7 +89,7 @@ fn pure_matrix_identity_and_positive_intensity() {
                     (square - sum).abs() <= 1e-12 * square,
                     "x={x} m={m:?} mu={mu}: {square} {sum}"
                 );
-                if mu == 1.0 || mu == -1.0 {
+                if mu.to_bits() == 1.0_f64.to_bits() || mu.to_bits() == (-1.0_f64).to_bits() {
                     assert!(s12.abs() <= 1e-13 * s11, "x={x} m={m:?}: S12={s12}");
                     assert!(s34.abs() <= 1e-13 * s11, "x={x} m={m:?}: S34={s34}");
                 }
@@ -123,4 +118,18 @@ fn input_error_order() {
             ));
         }
     }
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(1.0_f64).len(),
+        ricemath_mie::work_len(1.0_f64).unwrap()
+    );
 }
