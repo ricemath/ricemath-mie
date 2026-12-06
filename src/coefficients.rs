@@ -24,23 +24,15 @@
 //!    above `n_up` the ratio `psi_n = psi_(n-1) / (D_n(x) + n/x)` (the upward recurrence
 //!    loses about `log10(chi_n / psi_n)` digits there: at `x = 1e-6` all of them).
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::bessel::{log_derivative, log_derivative_real};
 use crate::complex::Complex;
 use crate::error::{Error, check_len, check_m, check_x};
-use crate::float::Float;
+use crate::float::{Float, recurrence_index};
 
 /// `floor(x + 8 cbrt(x) + 3)`, computed in `f64` (design point C6).
 fn n_max<T: Float>(x: T) -> usize {
     let v = x.to_f64();
-    libm::floor(v + 8.0 * libm::cbrt(v) + 3.0) as usize
+    recurrence_index(libm::floor(v + 8.0 * libm::cbrt(v) + 3.0))
 }
 
 /// The number of terms `n_max` of the Mie series at the size parameter `x`:
@@ -157,7 +149,18 @@ pub fn coefficients<T: Float>(
     let n = n_max(x);
     check_len("a", a.len(), n)?;
     check_len("b", b.len(), n)?;
-    fill(x, m, &mut a[..n], &mut b[..n]);
+    fill(
+        x,
+        m,
+        a.get_mut(..n).ok_or(Error::InvalidInput {
+            name: "a",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+        b.get_mut(..n).ok_or(Error::InvalidInput {
+            name: "b",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     Ok(n)
 }
 
@@ -209,9 +212,17 @@ pub fn internal_coefficients<T: Float>(
     check_len("c", c.len(), nm)?;
     check_len("d", d.len(), nm)?;
     let z = m.scale(x);
-    log_derivative(z, &mut c[..nm]);
-    let n_up = libm::floor(x.to_f64()) as usize;
-    log_derivative_real(x, n_up, &mut d[..nm]);
+    let c = c.get_mut(..nm).ok_or(Error::InvalidInput {
+        name: "c",
+        reason: "is shorter than the stated rule (see work_len)",
+    })?;
+    let d = d.get_mut(..nm).ok_or(Error::InvalidInput {
+        name: "d",
+        reason: "is shorter than the stated rule (see work_len)",
+    })?;
+    log_derivative(z, c);
+    let n_up = recurrence_index(libm::floor(x.to_f64()));
+    log_derivative_real(x, n_up, d);
     let mut pm = complex_value(Complex::new(
         z.re.sin() * T::from_f64(libm::cosh(z.im.to_f64())),
         z.re.cos() * T::from_f64(libm::sinh(z.im.to_f64())),
@@ -220,28 +231,28 @@ pub fn internal_coefficients<T: Float>(
     let (mut p0, mut h0) = (s, co);
     let (mut p1, mut h1) = (s / x - co, co / x + s);
     let im = Complex::new(-m.im, m.re);
-    for n in 1..=nm {
-        let nt = T::from_f64(n as f64);
+    for (n, (c_slot, d_slot)) in (1_u32..).zip(c.iter_mut().zip(d.iter_mut())) {
+        let nt = T::from_f64(f64::from(n));
         if n >= 2 {
-            let k = T::from_f64((2 * n - 1) as f64) / x;
-            let p2 = if n <= n_up {
+            let k = T::from_f64(f64::from(2 * n - 1)) / x;
+            let p2 = if usize::try_from(n).unwrap_or(usize::MAX) <= n_up {
                 k * p1 - p0
             } else {
-                p1 / (d[n - 1].re + nt / x)
+                p1 / (d_slot.re + nt / x)
             };
             (p0, p1) = (p1, p2);
             (h0, h1) = (h1, k * h1 - h0);
         } else if n_up < 1 {
-            p1 = p0 / (d[0].re + T::ONE / x);
+            p1 = p0 / (d_slot.re + T::ONE / x);
         }
-        let dn = c[n - 1];
+        let dn = *c_slot;
         pm = complex_value(pm / (dn + Complex::real(nt) / z))?;
         let xi = complex_value(Complex::new(p1, -h1))?;
         let dx = Complex::new(p0, -h0) - xi.scale(nt / x);
         let dc = complex_value(pm * (dx - m * dn * xi))?;
         let dd = complex_value(pm * (m * dx - dn * xi))?;
-        c[n - 1] = complex_value(im / dc)?;
-        d[n - 1] = complex_value(im / dd)?;
+        *c_slot = complex_value(im / dc)?;
+        *d_slot = complex_value(im / dd)?;
     }
     Ok(nm)
 }
@@ -259,7 +270,15 @@ pub(crate) fn fill_work<T: Float>(
     let n = n_max(x);
     check_len("work", work.len(), 2 * n)?;
     let (a, b) = work.split_at_mut(n);
-    fill(x, m, a, &mut b[..n]);
+    fill(
+        x,
+        m,
+        a,
+        b.get_mut(..n).ok_or(Error::InvalidInput {
+            name: "work",
+            reason: "is shorter than the stated rule (see work_len)",
+        })?,
+    );
     Ok(n)
 }
 
@@ -267,7 +286,7 @@ pub(crate) fn fill_work<T: Float>(
 fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>]) {
     let n_max = a.len();
     log_derivative(Complex::new(m.re * x, m.im * x), a);
-    let n_up = libm::floor(x.to_f64()) as usize;
+    let n_up = recurrence_index(libm::floor(x.to_f64()));
     if n_up < n_max {
         log_derivative_real(x, n_up, b);
     }
@@ -275,30 +294,30 @@ fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>
     let (mut p0, mut c0) = (s, c);
     let mut p1 = s / x - c;
     let mut c1 = c / x + s;
-    for n in 1..=n_max {
-        let nt = T::from_f64(n as f64);
+    for (n, (a_slot, b_slot)) in (1_u32..).zip(a.iter_mut().zip(b.iter_mut())) {
+        let nt = T::from_f64(f64::from(n));
         if n >= 2 {
-            let k = T::from_f64((2 * n - 1) as f64) / x;
+            let k = T::from_f64(f64::from(2 * n - 1)) / x;
             let c2 = k * c1 - c0;
-            let p2 = if n <= n_up {
+            let p2 = if usize::try_from(n).unwrap_or(usize::MAX) <= n_up {
                 k * p1 - p0
             } else {
-                p1 / (b[n - 1].re + nt / x)
+                p1 / (b_slot.re + nt / x)
             };
             (c0, c1) = (c1, c2);
             (p0, p1) = (p1, p2);
         } else if n_up < 1 {
-            p1 = p0 / (b[0].re + T::ONE / x);
+            p1 = p0 / (b_slot.re + T::ONE / x);
         }
         let xi = Complex::new(p1, -c1);
         let xim = Complex::new(p0, -c0);
         let nx = Complex::real(nt / x);
-        let dn = a[n - 1];
+        let dn = *a_slot;
         let da = dn / m + nx;
         let db = m * dn + nx;
         let p0c = Complex::real(p0);
-        a[n - 1] = (da.scale(p1) - p0c) / (da * xi - xim);
-        b[n - 1] = (db.scale(p1) - p0c) / (db * xi - xim);
+        *a_slot = (da.scale(p1) - p0c) / (da * xi - xim);
+        *b_slot = (db.scale(p1) - p0c) / (db * xi - xim);
     }
 }
 

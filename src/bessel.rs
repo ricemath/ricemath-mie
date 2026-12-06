@@ -5,22 +5,14 @@
 //! `max(n_max, |z|)` that the error of the start has decayed below the rounding error when
 //! the recurrence reaches the orders that the series needs.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::complex::Complex;
-use crate::float::Float;
+use crate::float::{Float, recurrence_index};
 
 /// The start index of the downward recurrence: `max(n_max, ceil(|z|)) + ceil(8 cbrt(|z|)) +
 /// 16`, computed in `f64`.
 pub(crate) fn start_index(n_max: usize, abs_z: f64) -> usize {
-    let ceil_z = libm::ceil(abs_z) as usize;
-    n_max.max(ceil_z) + libm::ceil(8.0 * libm::cbrt(abs_z)) as usize + 16
+    let ceil_z = recurrence_index(libm::ceil(abs_z));
+    n_max.max(ceil_z) + recurrence_index(libm::ceil(8.0 * libm::cbrt(abs_z))) + 16
 }
 
 /// Writes `D_n(z)` to `out[n - 1]` for `n = 1..=out.len()`.
@@ -28,10 +20,10 @@ pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
     let n_max = out.len();
     let mut d = Complex::real(T::ZERO);
     for n in (1..=start_index(n_max, z.abs().to_f64())).rev() {
-        if n <= n_max {
-            out[n - 1] = d;
+        if let Some(slot) = out.get_mut(n - 1) {
+            *slot = d;
         }
-        let nz = Complex::real(T::from_f64(n as f64)) / z;
+        let nz = Complex::real(T::from_f64(f64::from(u32::try_from(n).unwrap_or(u32::MAX)))) / z;
         d = nz - Complex::real(T::ONE) / (d + nz);
     }
 }
@@ -42,10 +34,10 @@ pub(crate) fn log_derivative_real<T: Float>(x: T, n_low: usize, out: &mut [Compl
     let n_max = out.len();
     let mut d = T::ZERO;
     for n in (n_low + 1..=start_index(n_max, x.to_f64())).rev() {
-        if n <= n_max {
-            out[n - 1].re = d;
+        if let Some(slot) = out.get_mut(n - 1) {
+            slot.re = d;
         }
-        let nx = T::from_f64(n as f64) / x;
+        let nx = T::from_f64(f64::from(u32::try_from(n).unwrap_or(u32::MAX))) / x;
         d = nx - T::ONE / (d + nx);
     }
 }
