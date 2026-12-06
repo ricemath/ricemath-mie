@@ -29,7 +29,8 @@ def extras(*, single: bool) -> list[str]:
     """Evaluate extension formulas and physical helpers independently of Rust."""
     cast = np.float32 if single else float
     rows = []
-    for seed in (0.000137, 0.0137, 0.137, 0.737, 1.137, 7.137, 21.137, 73.137, 99.137, 113.137):
+    for seed in (0.000137, 0.0137, 0.137, 0.737, 1.137, 7.137, 21.137, 73.137, 99.137, 113.137,
+                 .00093, .0093, .093, .293, .493, .993, 1.993, 9.93, 49.93, 93.93):
         x, re, im = (float(cast(v)) for v in (seed, 1.473, 0.073))
         m = mp.mpc(re, im)
         a, b, r = F.coefficients_o(x, m)
@@ -104,6 +105,7 @@ def main() -> None:
         7.3, 19.3, 33.3, 77.3, 99.9, 100.1, 999.9, 1000.1, 2000, 10000]
     jobs = [(float(np.float32(x)), (float(np.float32(1.473)),
              float(np.float32(0.073))), 1) for x in points]
+    jobs += [(2.137, (1.113, 0), 1), (13.137, (2.173, 0), 1), (2000, (.23, 3.13), 1)]
     with multiprocessing.Pool(2) as pool:
         results = pool.map(G.case, jobs)
     tables, _ = G.mie_rows(results)
