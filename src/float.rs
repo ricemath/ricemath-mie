@@ -127,10 +127,9 @@ fn narrow_f64(v: f64) -> f32 {
 }
 
 macro_rules! impl_float {
-    (@from f32, $v:ident) => {{
-
+    (@from f32, $v:ident) => {
         narrow_f64($v)
-    }};
+    };
     (@from f64, $v:ident) => {
         $v
     };
@@ -231,6 +230,49 @@ impl_float!(
 #[cfg(test)]
 mod tests {
     use super::Float;
+
+    #[test]
+    fn recurrence_bounds_truncate_exactly() {
+        for n in [0_u32, 1, 3, 10_000, 10_000_000] {
+            assert_eq!(
+                super::recurrence_index(f64::from(n)),
+                usize::try_from(n).unwrap()
+            );
+            assert_eq!(
+                super::recurrence_index(f64::from(n) + 0.75),
+                usize::try_from(n).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn narrowing_roundtrips_and_ties() {
+        // Exercise both signs, every binary32 exponent, and significand edges.
+        for sign in [0_u32, 1 << 31] {
+            for exponent in 0_u32..255 {
+                for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe] {
+                    let bits = sign | (exponent << 23) | fraction;
+                    let a = f32::from_bits(bits);
+                    let b = f32::from_bits(bits + 1);
+                    assert_eq!(super::narrow_f64(f64::from(a)).to_bits(), bits);
+                    let midpoint = (f64::from(a) + f64::from(b)) * 0.5;
+                    let even = if bits & 1 == 0 { bits } else { bits + 1 };
+                    assert_eq!(super::narrow_f64(midpoint).to_bits(), even);
+                }
+            }
+        }
+        assert_eq!(
+            super::narrow_f64(f64::MAX).to_bits(),
+            f32::INFINITY.to_bits()
+        );
+        assert_eq!(
+            super::narrow_f64(-f64::MAX).to_bits(),
+            f32::NEG_INFINITY.to_bits()
+        );
+        assert_eq!(super::narrow_f64(f64::MIN_POSITIVE).to_bits(), 0);
+        assert_eq!(super::narrow_f64(-f64::MIN_POSITIVE).to_bits(), 1 << 31);
+        assert!(super::narrow_f64(f64::NAN).is_nan());
+    }
 
     #[test]
     fn libm_functions_are_used() {

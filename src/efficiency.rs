@@ -27,9 +27,9 @@
 //!
 //! ```text
 //! sums(a, b): s_ext = 0, s_sca = 0; for n in 1..=a.len():
-//!     c = T::from_f64(f64::from(2 * n + 1))
-//!     s_ext = s_ext + c * (a.re + b.re)
-//!     s_sca = s_sca + c * (a.norm_sqr() + b.norm_sqr())
+//!     c = T::from_f64((2 * n + 1) as f64)
+//!     s_ext = s_ext + c * (a[n - 1].re + b[n - 1].re)
+//!     s_sca = s_sca + c * (a[n - 1].norm_sqr() + b[n - 1].norm_sqr())
 //!     returns (s_ext, s_sca)
 //! q_ext = T::TWO * s_ext / (x * x)
 //! q_sca = T::TWO * s_sca / (x * x)

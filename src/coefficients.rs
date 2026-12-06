@@ -103,7 +103,7 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 ///
 /// `x` is the size parameter `2 pi r n_medium / wavelength` and `m` the refractive index of
 /// the sphere relative to the medium (`m.im >= 0` for an absorbing sphere). The function
-/// writes `a_n` to `(*a_slot)` and `b_n` to `(*b_slot)` and returns `n_max = terms(x)`; the
+/// writes `a_n` to `a[n - 1]` and `b_n` to `b[n - 1]` and returns `n_max = terms(x)`; the
 /// elements after `n_max` are not changed. Method: the module doc.
 ///
 /// # Usage
@@ -192,7 +192,7 @@ pub fn coefficients<T: Float>(
 /// let mut c = [Complex::real(0.0_f64); 12];
 /// let mut d = c;
 /// assert_eq!(internal_coefficients(1.0, Complex::real(1.0), &mut c, &mut d), Ok(12));
-/// assert!((d_slot.re - 1.0).abs() < 1e-14);
+/// assert!((d[0].re - 1.0).abs() < 1e-14);
 /// ```
 ///
 /// # See also
@@ -251,8 +251,8 @@ pub fn internal_coefficients<T: Float>(
         let dx = Complex::new(p0, -h0) - xi.scale(nt / x);
         let dc = complex_value(pm * (dx - m * dn * xi))?;
         let dd = complex_value(pm * (m * dx - dn * xi))?;
-        (*c_slot) = complex_value(im / dc)?;
-        (*d_slot) = complex_value(im / dd)?;
+        *c_slot = complex_value(im / dc)?;
+        *d_slot = complex_value(im / dd)?;
     }
     Ok(nm)
 }
@@ -316,8 +316,8 @@ fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>
         let da = dn / m + nx;
         let db = m * dn + nx;
         let p0c = Complex::real(p0);
-        (*a_slot) = (da.scale(p1) - p0c) / (da * xi - xim);
-        (*b_slot) = (db.scale(p1) - p0c) / (db * xi - xim);
+        *a_slot = (da.scale(p1) - p0c) / (da * xi - xim);
+        *b_slot = (db.scale(p1) - p0c) / (db * xi - xim);
     }
 }
 
