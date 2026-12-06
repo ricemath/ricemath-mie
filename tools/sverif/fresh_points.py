@@ -111,9 +111,8 @@ def main() -> None:
         rows += extras(single=single)
         for seed in points:
             x = float(np.nextafter(np.float32(seed), np.float32(1 if seed < 1 else 0)))
-            n = F.n_max(x)
-            rows.extend((emit(name, [x], value, value) for name, value in (("terms", n),
-                ("work_len", 2 * n))))
+            rows += [emit(name, [x], F.n_max(x)*factor, F.n_max(x)*factor)
+                     for name, factor in (("terms", 1), ("work_len", 2))]
         old = G.FIX / ("values_f32.tsv" if single else "values.tsv")
         known = {key(line) for line in old.read_text().splitlines()
                  if not line.startswith(("#", "function"))}
