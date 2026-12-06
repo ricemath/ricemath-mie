@@ -534,7 +534,6 @@ def parse_ruff_baseline(text: str) -> set[tuple[str, str]] | str:
     return pairs if saw_extend and saw_table else f"missing {missing}"
 
 
-
 def ruff_pairs(root: Path) -> set[tuple[str, str]] | str:
     """(file, code) pairs from ruff over tools/ and tests/ Python files."""
     files = sorted(
