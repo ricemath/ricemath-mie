@@ -1,7 +1,6 @@
 //! Checks of the fixture files themselves: both files hold every function of the plan, the
 //! tolerance factors have their floor, and the hard cases of `PLAN.md` have rows.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use common::{Table, num, opt};
@@ -129,4 +128,32 @@ fn the_hard_cases_have_rows() {
         }
         assert!(has("coefficients", 1e-3, (4.0, 0.0), None), "{}", t.name);
     }
+}
+
+/// Replay the term-count fixtures and check the helpers used to interpret Mie rows.
+#[test]
+fn fixture_replay_helpers_preserve_arguments_and_bounds() {
+    for report in [
+        common::replay::<f64, _>("terms", |a, _, _| {
+            ricemath_mie::terms(a[0]).map(|n| common::re(f64::from(u32::try_from(n).unwrap())))
+        }),
+        common::replay::<f32, _>("terms", |a, _, _| {
+            ricemath_mie::terms(a[0]).map(|n| common::re(f32::from(u16::try_from(n).unwrap())))
+        }),
+    ] {
+        assert!(report.rows > report.error_rows);
+        assert!(report.x_rows > 0);
+    }
+    assert_eq!(
+        common::m(&[0.5_f64, 1.5, 0.01]),
+        ricemath_mie::Complex::new(1.5, 0.01)
+    );
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(0.5_f64).len(),
+        ricemath_mie::work_len(0.5).unwrap()
+    );
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
 }

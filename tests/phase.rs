@@ -1,5 +1,4 @@
 //! Phase and polarization replay checks (routes O and X) and properties (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::phase::{linear_polarization, phase_function};
@@ -124,4 +123,12 @@ fn zero_scattering_has_no_normalized_value() {
             Err(Error::NoValue { .. })
         ));
     }
+}
+
+/// The replay bound helper accepts equality and rejects NaN and an exceeded bound.
+#[test]
+fn replay_bound_helper_checks_limits() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
 }

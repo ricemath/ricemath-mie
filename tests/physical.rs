@@ -1,7 +1,6 @@
 //! Tests of `size_parameter`, `relative_index` and `cross_section`: replay of every fixture
 //! row with the routes O and X, and properties of the physical helpers (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::physical::{cross_section, relative_index, size_parameter};
@@ -168,4 +167,15 @@ fn overflow_is_no_value() {
         relative_index(Complex::new(1.0_f32, 0.0), 1e-40),
         Err(Error::NoValue { .. })
     ));
+}
+
+/// Shared Mie helpers preserve the index and allocate the caller's required workspace.
+#[test]
+fn replay_helpers_preserve_index_and_work_length() {
+    assert_eq!(common::m(&[0.5_f64, 1.5, 0.01]), Complex::new(1.5, 0.01));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(0.5_f64).len(),
+        ricemath_mie::work_len(0.5).unwrap()
+    );
 }
