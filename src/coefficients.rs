@@ -20,7 +20,7 @@
 //!    recurrence.
 //! 3. `chi_0 = cos x`, `chi_1 = cos x / x + sin x` and the upward recurrence
 //!    `chi_n = (2n - 1)/x chi_(n-1) - chi_(n-2)` (stable: `chi` grows).
-//! 4. `psi_0 = sin x`; for `usize::try_from(n).unwrap_or(usize::MAX) <= n_up` the upward recurrence from `psi_1 = sin x / x - cos x`;
+//! 4. `psi_0 = sin x`; for `n <= n_up` the upward recurrence from `psi_1 = sin x / x - cos x`;
 //!    above `n_up` the ratio `psi_n = psi_(n-1) / (D_n(x) + n/x)` (the upward recurrence
 //!    loses about `log10(chi_n / psi_n)` digits there: at `x = 1e-6` all of them).
 
