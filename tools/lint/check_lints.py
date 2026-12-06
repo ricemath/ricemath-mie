@@ -70,11 +70,16 @@ line-length = 100
 
 [lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
+ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001",\
+ "INP001", "S101", "T201"]
 """
 
 CLANG_TIDY = """\
-Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,\
+-bugprone-easily-swappable-parameters,-readability-identifier-length,\
+-readability-magic-numbers,-readability-math-missing-parentheses,\
+-readability-uppercase-literal-suffix,-cert-err33-c,\
+-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'capi/'
 CheckOptions:
@@ -199,13 +204,13 @@ def check_workspace_manifests(root: Path) -> list[str]:
 
 
 def skip_path(path: Path, root: Path) -> bool:
-    """True when a path sits under target, .git or node_modules."""
+    """Check whether a path sits under target, .git or node_modules."""
     rel = path.relative_to(root)
     return any(part in SKIP_DIRS for part in rel.parts)
 
 
 def lints_star(text: str) -> bool:
-    """True when a manifest has a `[lints.something]` table."""
+    """Check whether a manifest has a `[lints.something]` table."""
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("[") and stripped.endswith("]"):
@@ -216,7 +221,7 @@ def lints_star(text: str) -> bool:
 
 
 def lints_workspace_true(text: str) -> bool:
-    """True when a `[lints]` table sets `workspace = true`."""
+    """Check whether a `[lints]` table sets `workspace = true`."""
     inside = False
     for line in text.splitlines():
         stripped = line.strip()
@@ -286,8 +291,7 @@ def walk_files(root: Path) -> list[Path]:
     found: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [name for name in dirnames if name not in SKIP_DIRS]
-        for name in filenames:
-            found.append(Path(dirpath) / name)
+        found.extend(Path(dirpath) / name for name in filenames)
     return found
 
 
@@ -497,7 +501,7 @@ def check_ruff_baseline(root: Path) -> list[str]:
 
 def ignore_pairs(filename: str, codes: str) -> set[tuple[str, str]]:
     """Return the nonempty lint codes listed for one file."""
-    parsed = (piece.strip().strip('"\'') for piece in codes.split(","))
+    parsed = (piece.strip().strip("\"'") for piece in codes.split(","))
     return {(filename, code) for code in parsed if code}
 
 
@@ -560,12 +564,17 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]] | str:
         "json",
         *files,
     ]
-    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False, shell=False)
     if proc.returncode not in (0, 1):
         detail = proc.stderr.strip() or proc.stdout.strip()
         return f"ruff failed: {detail}"
+    return parse_ruff_pairs(proc.stdout or "[]", root)
+
+
+def parse_ruff_pairs(output: str, root: Path) -> set[tuple[str, str]] | str:
+    """Parse Ruff diagnostics into repository-relative file and code pairs."""
     try:
-        data = json.loads(proc.stdout or "[]")
+        data = json.loads(output)
     except json.JSONDecodeError as err:
         return f"ruff json: {err}"
     if not isinstance(data, list):
@@ -588,7 +597,7 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]] | str:
 
 
 def self_test() -> int:
-    """A clean copy passes; allow, a weakened pedantic level and an extra expect fail."""
+    """Verify a clean copy passes and three mutations each fail."""
     faults: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "repo"
@@ -651,6 +660,7 @@ def run_script(script: Path) -> int:
         [sys.executable, "-I", str(script)],
         cwd=script.parents[2],
         check=False,
+        shell=False,
     )
     return proc.returncode
 
