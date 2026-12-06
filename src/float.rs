@@ -255,7 +255,8 @@ mod tests {
                     let a = f32::from_bits(bits);
                     let b = f32::from_bits(bits + 1);
                     assert_eq!(super::narrow_f64(f64::from(a)).to_bits(), bits);
-                    let midpoint = (f64::from(a) + f64::from(b)) * 0.5;
+                    let half_gap = (f64::from(b) - f64::from(a)) * 0.5;
+                    let midpoint = f64::from(a) + half_gap;
                     let even = if bits & 1 == 0 { bits } else { bits + 1 };
                     assert_eq!(super::narrow_f64(midpoint).to_bits(), even);
                 }
