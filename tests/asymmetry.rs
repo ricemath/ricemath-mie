@@ -1,5 +1,4 @@
 //! Replay routes O and X and route P properties for asymmetry and radiation pressure.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_mie::asymmetry::{asymmetry, q_pr};
@@ -58,10 +57,6 @@ fn physical_bounds_f32() {
 }
 
 #[test]
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn radiation_pressure_identity() {
     for x in [0.5_f64, 5.0, 50.0] {
         let m = Complex::new(1.5, 0.01);
@@ -70,7 +65,7 @@ fn radiation_pressure_identity() {
         assert_eq!(coefficients(x, m, &mut a, &mut b), Ok(n));
         let (mut s_ext, mut s_sca) = (0.0, 0.0);
         for (i, (a, b)) in a.iter().zip(&b).enumerate() {
-            let c = (2 * (i + 1) + 1) as f64;
+            let c = f64::from(u32::try_from(2 * (i + 1) + 1).unwrap());
             s_ext += c * (a.re + b.re);
             s_sca += c * (a.norm_sqr() + b.norm_sqr());
         }
@@ -101,4 +96,18 @@ fn error_order() {
             Err(Error::InvalidInput { name: "work", .. })
         ));
     }
+}
+
+/// Shared helpers are compiled separately for each integration test target.
+#[test]
+fn replay_helpers_check_bounds_and_work_lengths() {
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(!common::close(f64::NAN, 1.0, 4.0));
+    assert!(!common::close(1.0_f64 + 8.0 * f64::EPSILON, 1.0, 4.0));
+    assert_eq!(common::re(1.0_f64), Complex::new(1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
+    assert_eq!(
+        common::work(1.0_f64).len(),
+        ricemath_mie::work_len(1.0_f64).unwrap()
+    );
 }
