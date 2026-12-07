@@ -349,7 +349,9 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
       ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  # Not a skip: the gate allows only repository-presence skips, and this step must run.
+  echo "gate: the Python modules setuptools and wheel are required for the wheel step; install them (python3 -m pip install setuptools wheel)" >&2
+  exit 1
 fi
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
