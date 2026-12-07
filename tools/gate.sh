@@ -329,6 +329,28 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  test "$(find target/wheels -name 'pyrmmie-0.1.0-py3-none-*.whl' | wc -l)" -eq 1
+  test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
+  WHEEL="$(find target/wheels -name 'pyrmmie-0.1.0-py3-none-*.whl')"
+  case "$WHEEL" in *-any.whl) echo "wheel is not platform specific: $WHEEL"; exit 1 ;; esac
+  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_lib/libricemath_mie_capi\.so'
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_MIE_LIB PYTHONPATH
+    ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmmie; p = pathlib.Path(pyrmmie.__file__).resolve(); sys.exit(0 if "wheel-venv" in p.parts and (p.parent / "_lib").is_dir() else f"pyrmmie imported from {p}")'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
