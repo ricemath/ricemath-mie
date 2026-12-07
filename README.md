@@ -102,6 +102,8 @@ Use an input suffix such as `1.0_f32` to select single precision.
 For `no_std`, add `default-features = false` to the dependency entry.
 The crate allocates nothing; callers can supply fixed arrays instead of the example buffer.
 Transcendental operations use `libm` in both modes.
+Precision rule: for `f32` every operation runs in `f32` (constants rounded once, ascending sums, `f32` `libm` calls); only the term count `terms(x)` is computed in `f64`. Each function states this in its `# Precision` rustdoc section and has a runnable example.
+Implemented extensions and their limits: `internal_coefficients` gives `c_n`, `d_n` for the same range as `coefficients`; `henyey_greenstein_sample` and `rayleigh_phase_sample` are closed-form inverse CDFs (none exists for the Mie phase function); `mean_q_ext`, `mean_q_sca` and `mean_q_abs` sum over nodes and weights that the caller gives (no node generation, no error estimate for the quadrature).
 
 ## Accuracy and validation
 
