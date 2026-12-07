@@ -1,25 +1,9 @@
-KEY_TAIL: SVERIF-FIX-1-FINITE-COEFFICIENTS
-TITLE: Reject nonfinite external coefficient results for valid tiny indices
+KEY_TAIL: SVERIF-FIX-R2-1-REMAINING-SKIPPED
+TITLE: Settle the SKIPPED statements of the SVERIF report
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1. Turn on tests/sverif.rs::subnormal_coefficients_are_finite_or_error. Allowed files: src/coefficients.rs, tests/coefficients.rs, tests/sverif.rs, spec/coefficients.yaml. Preserve the no-allocation and no_std contracts and existing tolerances. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: F3 (SKIPPED statements of docs/sverif/report.md: D1.9, D2.12, D2.14, D3.13 to D3.16, D4.4, D4.10 to D4.12, D4.15, D4.16, D5.3, D5.5, D5.7, D5.9, D5.12, D6.6, D7.2, D7.6). No test is ignored now. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only. Run the oracle in an environment that has mpmath; ambiguous checklist criteria go to the owner before any change. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given x=1 and the smallest positive f64 index, When coefficients runs, Then it returns finite coefficients or documented NoValue; tests/sverif.rs::subnormal_coefficients_are_finite_or_error passes without ignore.
-2. Given f32 subnormal indices and small x, When tests/coefficients.rs exercises both output arrays, Then no successful output contains a nonfinite coefficient and existing normal-input replay still passes.
-KEY_TAIL: SVERIF-FIX-2-DOC-CONTRACTS
-TITLE: State precision rules and reconcile release scope documentation
-SIZE: m
-DEPENDS_ON: none
-TEXT: F2. No ignored tests to turn on. Allowed files: src/*.rs rustdoc only, README.md, PLAN.md, tests/sverif.rs. Add runnable examples and explicit arithmetic precision rules, preserving numerical behavior. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given all 44 numerical functions, When their rustdoc is checked by tests/sverif.rs and doctests run, Then each states its f32 computation rule and has a runnable example.
-2. Given implemented extension specs, When README.md and PLAN.md are read, Then internal coefficients, inverse CDF and quadrature are described as implemented with their limits.
-KEY_TAIL: SVERIF-FIX-3-VERIFY-REMAINDER
-TITLE: Complete independent edge and binding verification
-SIZE: m
-DEPENDS_ON: none
-TEXT: F3. No ignored tests to turn on. Allowed files: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/, docs/sverif/report.md, binding test folders. Limits: tests only. Reconcile ambiguous D3/D4 criteria through owner planning before changing their definitions. Stage incomplete experiments into dependent continuations if writing exceeds 40 minutes; never silently narrow a criterion. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the report's SKIPPED numerical cases, When tests/sverif.rs runs, Then independent fresh tests establish the required counts, metal cases, endpoint/error matrices and calibrated per-point extension bounds within five seconds per test.
-2. Given each binding present on the base, When its replay tests run, Then ten fresh cross-language cases and all supported error kinds are checked, with open binding extensions explicitly excluded.
-3. Given available upstream and coverage tools, When independent comparisons and five-formula mutation checks run, Then the report records results or precise source/tool unavailability, with every checklist id retained.
+1. Given the extension tuples, When tests/sverif.rs runs, Then endpoint and regime cases use per-point bounds, D2.14 and D7.2 are yes, and each test runs under five seconds.
+2. Given the C, wasm, Go and Python bindings, When their replay tests run, Then ten fresh cross-language cases and every error kind are checked (D5.3, D5.5, D5.9, D5.12).
+3. Given a machine with a writable Wine runtime folder, When tools/gate.sh runs, Then it exits 0 with GATE GREEN (D7.6).
