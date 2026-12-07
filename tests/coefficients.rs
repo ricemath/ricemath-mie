@@ -153,7 +153,7 @@ fn replay_helpers_check_bounds_and_work_lengths() {
 }
 
 /// Given tiny valid f32 indices and small sizes, successful results in both arrays
-/// are finite; an unrepresentable computation must return NoValue.
+/// are finite; an unrepresentable computation must return `NoValue`.
 #[test]
 fn subnormal_f32_coefficients_are_finite_or_no_value() {
     let sentinel = Complex::new(7.0_f32, 7.0);
