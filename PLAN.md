@@ -44,10 +44,16 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
    where the fixtures were made, and nothing was downloaded. Route S of the generator (another algorithm for
    the same quantities in mpmath) takes that place; route X uses the spherical Bessel functions of scipy.
 
-Later, not in 0.1: the coated sphere; size distributions (integrals over the radius); the internal field
-coefficients `c_n`, `d_n`; the inverse of the cumulative phase function (sampling of the scattering angle for
-Monte Carlo codes); the Debye series; non-spherical particles (T-matrix); unit types; the Python package (its
-own repository); calculator pages; other languages; a comparison with miepython values (when a
+Implemented after the first plan (specs `status: implemented`): the internal field coefficients `c_n`, `d_n`
+(`coefficients::internal_coefficients`, one pass, caller slices); the inverse of the cumulative phase function for
+the Henyey-Greenstein and Rayleigh phase functions (`henyey_greenstein_sample`, `rayleigh_phase_sample`; closed
+form, one uniform number in, `mu` out; no inverse for the Mie phase function); size-distribution means over
+caller-given quadrature nodes and weights (`mean_q_ext`, `mean_q_sca`, `mean_q_abs`; no node generation, no
+integration error estimate). Precision rule: every operation runs in the type of the input (`f32` or `f64`),
+except the term count, which is computed in `f64`.
+
+Later, not in 0.1: the coated sphere; the Debye series; non-spherical particles (T-matrix); unit types; the Python
+package (its own repository); calculator pages; other languages; a comparison with miepython values (when a
 session with that package makes them); the platform matrix of the owner decision of 2026-11-28 (a row of its
 own after 0.1).
 
