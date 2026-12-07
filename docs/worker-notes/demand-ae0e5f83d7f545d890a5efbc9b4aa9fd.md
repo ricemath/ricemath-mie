@@ -6,3 +6,4 @@ Finish with tools/gate.sh.
 - tests written for narrow_f64 (NaN payload, exponent -150); others judged equivalent; cargo mutants needs approval here, so checking by hand.
 - hand-verified: 3 killed, float:119, coeff:295/319, backscatter:89 survive full suite (equivalent). Doc written. Running gate.
 - 2026-12-07T19:02:04Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, src/backscatter.rs, src/coefficients.rs, src/float.rs, tests/mutants_3_backscatter_float.rs.
+- 2026-12-07T19:03:05Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, src/backscatter.rs, src/coefficients.rs, src/float.rs, tests/mutants_3_backscatter_float.rs.
