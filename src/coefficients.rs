@@ -26,7 +26,7 @@
 
 use crate::bessel::{log_derivative, log_derivative_real};
 use crate::complex::Complex;
-use crate::error::{Error, check_len, check_m, check_x};
+use crate::error::{Error, check_len, check_m, check_x, complex_value};
 use crate::float::{Float, recurrence_index};
 
 /// `floor(x + 8 cbrt(x) + 3)`, computed in `f64` (design point C6).
@@ -118,6 +118,9 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// [`Error::InvalidInput`] `"x"` (not finite or outside `[2^-20, 1e4]`), `"m"` (a part that
 /// is not finite or below 0, a modulus of 0 or above 1000), `"a"` or `"b"` (shorter than
 /// `terms(x)`), in this order.
+/// Returns [`Error::NoValue`] if a computed coefficient is not finite in the
+/// selected float type, including for valid tiny indices. On this error, the first
+/// `terms(x)` elements of both slices may contain partial results or scratch values.
 ///
 /// # Examples
 ///
@@ -160,7 +163,7 @@ pub fn coefficients<T: Float>(
             name: "b",
             reason: "is shorter than the stated rule (see work_len)",
         })?,
-    );
+    )?;
     Ok(n)
 }
 
@@ -205,7 +208,6 @@ pub fn internal_coefficients<T: Float>(
     c: &mut [Complex<T>],
     d: &mut [Complex<T>],
 ) -> Result<usize, Error> {
-    use crate::error::complex_value;
     check_x(x)?;
     check_m(m)?;
     let nm = n_max(x);
@@ -278,12 +280,17 @@ pub(crate) fn fill_work<T: Float>(
             name: "work",
             reason: "is shorter than the stated rule (see work_len)",
         })?,
-    );
+    )?;
     Ok(n)
 }
 
 /// The method of the module doc; `a.len() == b.len() == n_max`.
-fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>]) {
+fn fill<T: Float>(
+    x: T,
+    m: Complex<T>,
+    a: &mut [Complex<T>],
+    b: &mut [Complex<T>],
+) -> Result<(), Error> {
     let n_max = a.len();
     log_derivative(Complex::new(m.re * x, m.im * x), a);
     let n_up = recurrence_index(libm::floor(x.to_f64()));
@@ -316,9 +323,10 @@ fn fill<T: Float>(x: T, m: Complex<T>, a: &mut [Complex<T>], b: &mut [Complex<T>
         let da = dn / m + nx;
         let db = m * dn + nx;
         let p0c = Complex::real(p0);
-        *a_slot = (da.scale(p1) - p0c) / (da * xi - xim);
-        *b_slot = (db.scale(p1) - p0c) / (db * xi - xim);
+        *a_slot = complex_value((da.scale(p1) - p0c) / (da * xi - xim))?;
+        *b_slot = complex_value((db.scale(p1) - p0c) / (db * xi - xim))?;
     }
+    Ok(())
 }
 
 #[cfg(test)]

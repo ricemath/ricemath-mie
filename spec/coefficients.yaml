@@ -9,7 +9,7 @@ signatures: |
 summary: "the Mie coefficients a_n and b_n of a homogeneous sphere, n = 1..n_max, written to the caller's slices"
 fixture: values.tsv coefficients
 formula: "a_n = ((D_n(mx)/m + n/x) psi_n(x) - psi_(n-1)(x)) / ((D_n(mx)/m + n/x) xi_n(x) - xi_(n-1)(x)); b_n the same with m D_n(mx); psi_n = x j_n, chi_n = -x y_n, xi_n = psi_n - i chi_n, D_n = psi_n' / psi_n (design points C2, C5, C6)"
-range_note: "x finite in [2^-20, 1e4] (InvalidInput x); m with both parts finite and >= 0, 0 < |m| <= 1000 (InvalidInput m); a and b at least terms(x) elements (InvalidInput a, b); fixtures: 9 orders per case, 115 cases (x, m)"
+range_note: "x finite in [2^-20, 1e4] (InvalidInput x); m with both parts finite and >= 0, 0 < |m| <= 1000 (InvalidInput m); a and b at least terms(x) elements (InvalidInput a, b); NoValue if a computed coefficient is not finite in the selected type, including for valid tiny indices; on NoValue the first terms(x) elements of both slices may contain partial results or scratch values; fixtures: 9 orders per case, 115 cases (x, m)"
 citations:
   - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
     locator: "missing"
@@ -31,6 +31,6 @@ validation:
     what: "scipy.special spherical Bessel functions and the series in numpy float64, the x_re and x_im columns; check as in the fixture header"
     test: tests/coefficients.rs
   - route: P
-    what: "Re(a_n) = |a_n|^2 for a real index and Re(a_n) >= |a_n|^2 for an absorbing one; the small-sphere limit a_1 = -i (2/3) x^3 (m^2 - 1)/(m^2 + 2); m = 1 gives 0; f32 agrees with f64"
+    what: "Re(a_n) = |a_n|^2 for a real index and Re(a_n) >= |a_n|^2 for an absorbing one; the small-sphere limit a_1 = -i (2/3) x^3 (m^2 - 1)/(m^2 + 2); m = 1 gives 0; f32 agrees with f64; valid subnormal indices return finite coefficients in both arrays or NoValue (subnormal_f32_coefficients_are_finite_or_no_value); smallest positive f64 index at x=1 is covered by tests/sverif.rs::subnormal_coefficients_are_finite_or_error"
     test: tests/coefficients.rs
 types: [f32, f64]
