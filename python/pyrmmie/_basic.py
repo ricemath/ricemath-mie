@@ -48,7 +48,7 @@ def make_function(name: str, description: tuple[str, str, str], suffix: str) -> 
     function.__doc__ = f"Compute {name} through the C library ({'f32' if suffix else 'f64'})."
     function.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
     function.__annotations__["return"] = signature.return_annotation
-    function.__signature__ = signature
+    vars(function)["__signature__"] = signature
     return function
 
 

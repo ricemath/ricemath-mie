@@ -5,10 +5,19 @@ import os
 import sys
 from pathlib import Path
 
-COMPLEX = type("COMPLEX", (ct.Structure,), {"_fields_": [("re", ct.c_double), ("im", ct.c_double)]})
-COMPLEX_F32 = type(
-    "COMPLEX_F32", (ct.Structure,), {"_fields_": [("re", ct.c_float), ("im", ct.c_float)]}
-)
+
+class COMPLEX(ct.Structure):
+    """The f64 complex value of the C interface."""
+
+    _fields_ = (("re", ct.c_double), ("im", ct.c_double))
+
+
+class COMPLEX_F32(ct.Structure):  # noqa: N801 - the C type name
+    """The f32 complex value of the C interface."""
+
+    _fields_ = (("re", ct.c_float), ("im", ct.c_float))
+
+
 ERROR_DETAIL = type(
     "ERROR_DETAIL",
     (ct.Structure,),
