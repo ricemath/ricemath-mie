@@ -292,7 +292,7 @@ pub(crate) fn fill_work<T: Float>(
     check_x(x)?;
     check_m(m)?;
     let n = n_max(x);
-    check_len("work", work.len(), 2 * n)?;
+    check_len("work", work.len(), 2 + n)?;
     let (a, b) = work.split_at_mut(n);
     fill(
         x,
