@@ -180,7 +180,9 @@ def test_fixture_rows_replay(name: str) -> None:
     module = mie if name == "package" else backend(name)
     if name == "pyo3":
         assert module.__name__ == "pyrmmie._native_pyo3"
-        assert Path(module.__file__).suffix in (".so", ".pyd"), "pyo3 module is not compiled"
+        module_file = module.__file__
+        assert module_file is not None, "pyo3 module has no file"
+        assert Path(module_file).suffix in (".so", ".pyd"), "pyo3 module is not compiled"
     differences = []
     errors = (AssertionError, KeyError, ValueError, TypeError, IndexError, module.MieError)
     for row in rows:
