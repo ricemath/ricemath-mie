@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from types import ModuleType
@@ -70,10 +71,18 @@ def test_pyo3_package_is_excluded_from_workspace() -> None:
     """The root workspace excludes python/pyo3, which holds a copy of the root lint tables."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     assert "python/pyo3" in root["workspace"]["exclude"]
-    cargo = shutil.which("cargo")
-    assert cargo is not None
+    assert shutil.which("cargo") is not None
+    # The interpreter starts cargo, so that the argument list holds only fixed values.
     done = subprocess.run(
-        [cargo, "metadata", "--format-version", "1", "--no-deps", "--offline"],
+        [
+            sys.executable,
+            "-c",
+            (
+                "import shutil, subprocess, sys; a = ['metadata', '--format-version', '1', "
+                "'--no-deps', '--offline']; "
+                "sys.exit(subprocess.run([shutil.which('cargo'), *a], check=False).returncode)"
+            ),
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -82,9 +91,7 @@ def test_pyo3_package_is_excluded_from_workspace() -> None:
     )
     metadata = json.loads(done.stdout)
     members = set(metadata["workspace_members"])
-    paths = [
-        Path(p["manifest_path"]) for p in metadata["packages"] if p["id"] in members
-    ]
+    paths = [Path(p["manifest_path"]) for p in metadata["packages"] if p["id"] in members]
     assert paths
     assert all(PACKAGE not in p.parents for p in paths)
     assert all(p["name"] != "pyrmmie-pyo3" for p in metadata["packages"])
@@ -122,14 +129,10 @@ def test_error_classes_match_ctypes() -> None:
         ours = getattr(module, name)
         assert ours.__name__ == theirs.__name__
         assert ours.__module__ == "pyrmmie._native_pyo3"
-        assert [b.__name__ for b in ours.__bases__] == [
-            b.__name__ for b in theirs.__bases__
-        ]
+        assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
         assert ours.__doc__ == theirs.__doc__
         # The status numbers for which each layer raises exactly this class.
-        their_status = {
-            c for c in range(1, 256) if type(ctypes_error(c, "f", "r")) is theirs
-        }
+        their_status = {c for c in range(1, 256) if type(ctypes_error(c, "f", "r")) is theirs}
         our_status = {c for c in range(1, 256) if type(pyo3_error(c, "f", "r")) is ours}
         assert our_status == their_status
         if ours.STATUS is None:
