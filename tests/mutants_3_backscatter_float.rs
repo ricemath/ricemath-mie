@@ -1,7 +1,7 @@
 //! Boundary tests that kill the `narrow_f64` mutants of the float module.
 //!
 //! `<f32 as Float>::from_f64` is the public path to the binary64 to binary32 narrowing.
-//! Expected bits come from the Rust `as f32` cast (round to nearest, ties to even) for
+//! Expected bits come from exact rounding to nearest, ties to even, for
 //! finite values, and from the IEEE 754 rule for NaN: the 23 high bits of the payload are kept
 //! and the quiet bit is set.
 use ricemath_mie::Float;
@@ -28,21 +28,20 @@ fn nan_payload_keeps_its_high_bits_and_gets_the_quiet_bit() {
 /// Values in `[2^-150, 2^-149)` have the binade exponent exactly at the flush limit -150.
 /// Above the half-way point `2^-150` they round up to the smallest subnormal.
 #[test]
-fn values_at_the_flush_limit_round_like_the_cast() {
+fn values_at_the_flush_limit_round_to_nearest_even() {
     let two_m150 = f64::from_bits(u64::from(1023_u32 - 150) << 52);
+    // A value above 2^-150 and below 2^-149 is nearer to 2^-149 (bits 1) than to 0.
     for v in [
-        two_m150,
         f64::from_bits(two_m150.to_bits() + 1),
         two_m150 * 1.5,
         f64::from_bits(two_m150.to_bits() + (1 << 52) - 1),
     ] {
-        let expected = (v as f32).to_bits();
-        assert_eq!(narrow(v), expected, "v={v:e}");
-        assert_eq!(narrow(-v), (-v as f32).to_bits(), "v={v:e}");
+        assert_eq!(narrow(v), 1, "v={v:e}");
+        assert_eq!(narrow(-v), (1 << 31) | 1, "v={v:e}");
     }
     // Exactly half of the smallest subnormal is a tie and goes to the even value 0.
     assert_eq!(narrow(two_m150), 0);
-    assert_eq!(narrow(f64::from_bits(two_m150.to_bits() + 1)), 1);
+    assert_eq!(narrow(-two_m150), 1 << 31);
     // Just below the limit, the value flushes to zero.
     assert_eq!(narrow(f64::from_bits(two_m150.to_bits() - 1)), 0);
 }

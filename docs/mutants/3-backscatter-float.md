@@ -14,7 +14,7 @@ Tests: `tests/mutants_3_backscatter_float.rs`, through the public `<f32 as Float
 |---|---|---|
 | `src/float.rs:111` (`narrow_f64`) | `>>` to `<<` | `nan_payload_keeps_its_high_bits_and_gets_the_quiet_bit` |
 | `src/float.rs:112` (`narrow_f64`) | `\|` to `&` (col 31) | `nan_payload_keeps_its_high_bits_and_gets_the_quiet_bit` |
-| `src/float.rs:115` (`narrow_f64`) | `<` to `<=` | `values_at_the_flush_limit_round_like_the_cast` |
+| `src/float.rs:115` (`narrow_f64`) | `<` to `<=` | `values_at_the_flush_limit_round_to_nearest_even` |
 
 ## Equivalent mutants
 
