@@ -18,3 +18,4 @@ Finish with tools/gate.sh.
 - 2026-12-07T19:10:37Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, tests/mutants_3_backscatter_float.rs.
 - 2026-12-07T19:11:38Z launcher: no commit for 60 s; 844 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, tests/mutants_3_backscatter_float.rs.
 - 2026-12-07T19:12:38Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, tests/mutants_3_backscatter_float.rs.
+- src/ equals base; new tests pass; gate GREEN. Final.
