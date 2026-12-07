@@ -3,7 +3,8 @@
 Usage: python run_wheel_replay.py <repository root> <native results file>. The results file
 is the output of `cargo run --release --locked -p ricemath-mie-wasm --example fixture_results`.
 RICEMATH_MIE_LIB and the PYTHONPATH entries are removed, so the import must find the
-installed package and its bundled _lib/ library.
+installed package and its compiled pyo3 module. The wheel holds no C library, so the ctypes
+backend case of the replay does not run.
 """
 
 import os
@@ -32,7 +33,7 @@ def main() -> int:
     os.environ.pop("PYTHONPATH", None)
     os.environ["RICEMATH_MIE_RESULTS"] = str(results)
     test = root / "python" / "tests" / "test_replay.py"
-    return int(pytest.main(["-q", "-p", "no:cacheprovider", str(test)]))
+    return int(pytest.main(["-q", "-p", "no:cacheprovider", "-k", "not ctypes", str(test)]))
 
 
 if __name__ == "__main__":

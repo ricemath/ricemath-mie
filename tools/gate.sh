@@ -333,34 +333,32 @@ PYO3_PYTHON=python3 cargo build --offline $J --release --manifest-path python/py
 mkdir -p target/pyo3/pyrmmie
 cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/pyrmmie/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+# Not a skip: the gate allows only repository-presence skips, and this step must run.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
+rm -rf target/wheels target/wheel-venv target/wheel-run
+(cd python && maturin build --release --offline --locked --interpreter python3 \
+  --target-dir ../target/pyo3-build --out ../target/wheels)
+test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
+WHEEL="$(find target/wheels -name 'pyrmmie-0.1.0-cp311-abi3-*.whl')"
+test -n "$WHEEL"
+python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_native_pyo3\.abi3\.so'
+python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_native\.py'
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  unset RICEMATH_MIE_LIB PYTHONPATH
+  ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmmie; n = sys.modules.get("pyrmmie._native_pyo3"); p = pathlib.Path(getattr(n, "__file__", "")).resolve(); sys.exit(0 if pyrmmie.BACKEND == "pyo3" and "wheel-venv" in p.parts and p.name.startswith("_native_pyo3.") and p.suffix == ".so" else f"pyrmmie uses {pyrmmie.BACKEND} from {p}")'
+  # The wheel holds no C library, so the ctypes backend case of the replay does not run here.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider -k 'not ctypes' "$OLDPWD/python/tests/test_replay.py"
+)
+step "Python: package tests under pytest (pyo3 module and ctypes layer over the C library)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  rm -rf target/wheels target/wheel-venv target/wheel-run
-  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  test "$(find target/wheels -name 'pyrmmie-0.1.0-py3-none-*.whl' | wc -l)" -eq 1
-  test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
-  WHEEL="$(find target/wheels -name 'pyrmmie-0.1.0-py3-none-*.whl')"
-  case "$WHEEL" in *-any.whl) echo "wheel is not platform specific: $WHEEL"; exit 1 ;; esac
-  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_lib/libricemath_mie_capi\.so'
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
-  mkdir -p target/wheel-run
-  (
-    cd target/wheel-run
-    unset RICEMATH_MIE_LIB PYTHONPATH
-    ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmmie; p = pathlib.Path(pyrmmie.__file__).resolve(); sys.exit(0 if "wheel-venv" in p.parts and (p.parent / "_lib").is_dir() else f"pyrmmie imported from {p}")'
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
-  )
-else
-  # Not a skip: the gate allows only repository-presence skips, and this step must run.
-  echo "gate: the Python modules setuptools and wheel are required for the wheel step; install them (python3 -m pip install setuptools wheel)" >&2
-  exit 1
-fi
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"

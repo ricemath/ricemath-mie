@@ -55,7 +55,8 @@ def test_document_sections_and_public_api() -> None:
     sections = [
         "Status",
         "Install",
-        "Why ctypes",
+        "Backends: pyo3 and ctypes",
+        "Call overhead: ctypes and pyo3",
         "Library search order",
         "Setup from a checkout",
         "API",
