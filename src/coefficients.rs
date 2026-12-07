@@ -52,6 +52,11 @@ fn n_max<T: Float>(x: T) -> usize {
 ///
 /// [`Error::InvalidInput`] `"x"` when `x` is not finite or outside `[2^-20, 1e4]`.
 ///
+/// # Precision
+///
+/// The term count is computed in `f64` for both `f32` and `f64` input (`x` is converted exactly), so
+/// the count is the same for both types. The result is an integer; no `f32` rounding applies.
+///
 /// # Examples
 ///
 /// ```
@@ -81,6 +86,11 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"x"` as [`terms`].
+///
+/// # Precision
+///
+/// The term count is computed in `f64` for both `f32` and `f64` input (`x` is converted exactly), so
+/// the count is the same for both types. The result is an integer; no `f32` rounding applies.
 ///
 /// # Examples
 ///
@@ -121,6 +131,12 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// Returns [`Error::NoValue`] if a computed coefficient is not finite in the
 /// selected float type, including for valid tiny indices. On this error, the first
 /// `terms(x)` elements of both slices may contain partial results or scratch values.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -187,6 +203,12 @@ pub fn coefficients<T: Float>(
 /// Returns [`Error::NoValue`] if an intermediate or result is not finite,
 /// including overflow of `sin(mx)` for large `Im(mx)`. On this error the
 /// first `terms(x)` elements may contain partial results or scratch values.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///

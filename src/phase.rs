@@ -58,6 +58,12 @@ use crate::float::Float;
 /// or `"work"`). [`Error::NoValue`] means a computed amplitude or result is not
 /// finite, including when zero scattering makes the normalization undefined.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// At a right angle, a small nonabsorbing sphere approaches `3 / (16 pi)`.
@@ -122,6 +128,12 @@ pub fn phase_function<T: Float>(
 /// or `"work"`). [`Error::NoValue`] means a computed amplitude or result is not
 /// finite, including when zero intensity makes the polarization undefined.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// At a right angle, a small nonabsorbing sphere approaches full linear polarization.
@@ -169,6 +181,12 @@ pub fn linear_polarization<T: Float>(
 /// Returns [`Error::InvalidInput`] for an invalid `g` or `mu`, or [`Error::NoValue`]
 /// if the computed density is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// With `g = 0` the density is isotropic: `1 / (4 pi)`.
@@ -212,6 +230,12 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `g` or `u`, or [`Error::NoValue`]
 /// if the computed sample is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -271,6 +295,12 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
 /// Returns [`Error::InvalidInput`] for an invalid `mu`, or [`Error::NoValue`] if the
 /// computed density is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// At a right angle (`mu = 0`) the density is `3 / (16 pi)`.
@@ -308,6 +338,12 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `u`, or [`Error::NoValue`] if the
 /// computed sample is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///

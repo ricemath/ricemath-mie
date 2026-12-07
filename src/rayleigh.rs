@@ -53,6 +53,12 @@ use crate::float::Float;
 /// - [`Error::NoValue`] when the result is not finite: a pole of `K` (`m^2 + 2 = 0`) or an
 ///   overflow.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -98,6 +104,12 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 ///   modulus is 0 or above 1000.
 /// - [`Error::NoValue`] when the result is not finite: a pole of `K` (`m^2 + 2 = 0`) or an
 ///   overflow.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -147,6 +159,12 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`Error::NoValue`] when the result is not finite: a pole of `K` (`m^2 + 2 = 0`) or an
 ///   overflow.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -188,6 +206,12 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// Returns [`Error::InvalidInput`] for invalid `x` or `m`, and [`Error::NoValue`] when the
 /// formula has a pole or produces a non-finite result.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -228,6 +252,12 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x` or `m`, and [`Error::NoValue`] when the
 /// formula has a pole or produces a non-finite result.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///

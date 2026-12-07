@@ -55,6 +55,12 @@ use crate::float::Float;
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
@@ -105,6 +111,12 @@ pub fn mueller_s11<T: Float>(
 /// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -157,6 +169,12 @@ pub fn mueller_s12<T: Float>(
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// A small nonabsorbing sphere has an element with absolute value below `1e-16`.
@@ -207,6 +225,12 @@ pub fn mueller_s33<T: Float>(
 /// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if an amplitude or the computed element is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///

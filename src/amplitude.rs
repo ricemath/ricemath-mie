@@ -53,6 +53,12 @@ use crate::float::Float;
 /// Use this angle-free sum for the forward scattering amplitude. The caller supplies at least
 /// [`crate::coefficients::work_len`]`(x)` complex elements; their contents are overwritten.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -103,6 +109,12 @@ pub fn forward_amplitude<T: Float>(
 ///
 /// Use this angle-free sum for the backward amplitude, with the same sign convention as
 /// [`amplitude_s1`] at `mu = -1`.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -157,6 +169,12 @@ pub fn back_amplitude<T: Float>(
 /// Use this as an alternate calculation of the extinction efficiency from the optical theorem.
 /// The work slice must contain at least [`crate::coefficients::work_len`]`(x)` elements.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -200,6 +218,12 @@ pub fn q_ext_optical_theorem<T: Float>(
 /// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if either computed amplitude is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -249,6 +273,12 @@ pub fn amplitude_s1<T: Float>(
 /// (a part not finite or negative, or a modulus outside `(0, 1000]`), `"mu"` (not finite
 /// or outside `[-1, 1]`), then `"work"` (too short), in that order.
 /// [`Error::NoValue`] if either computed amplitude is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
