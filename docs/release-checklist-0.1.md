@@ -98,8 +98,7 @@ does not remove them.
 The `include` key of `Cargo.toml` sets the package files. The gate step `crates.io package: file list
 and size` fails on any other path, on a missing required file, and on a gzip archive above 5,000,000 bytes.
 
-Output line of the gate step: not recorded yet (see "Open in this section" below). Its form is
-`crates.io package: <count> files, gzip archive <bytes> bytes`.
+Output line of the gate step: `crates.io package: 116 files, gzip archive 1151575 bytes`
 
 Extra paths (outside the release files), each read by a test or a build:
 
@@ -132,9 +131,8 @@ Proof, run once (not a gate step):
   each fix added the paths above. The temporary folder was removed. The last captured line (stdout and
   stderr together) was `Doc-tests ricemath_mie`, not the summary line of the doc tests.
 
-Open in this section: the output line of the gate step and the last `test result:` line of the copied
-package run. They were not recorded because the session lost its shell (disk quota of the temporary
-folder).
+Open in this section: the last `test result:` line of the copied package run is not recorded. A second
+run was not made, because its build in the temporary folder filled the disk quota of that folder.
 
 ## Open points
 
