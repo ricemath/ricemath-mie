@@ -1,13 +1,23 @@
-"""Replay native Rust fixture results through the public Python package."""
+"""Replay native Rust fixture results through the public package and each backend.
 
+`test_fixture_rows_replay` runs once for each backend: `pyo3` calls the compiled module
+`pyrmmie._native_pyo3` directly, and `ctypes` calls the ctypes layer over the C library.
+"""
+
+import importlib
 import os
 import struct
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 import pyrmmie as mie
+import pytest
+
+# tools/gate.sh puts a pyo3 build here when pyrmmie is not an installed wheel.
+PYO3_DIR = Path(__file__).resolve().parents[2] / "target" / "pyo3" / "pyrmmie"
 
 
 def _scalars(values: list[float]) -> tuple[float, ...]:
@@ -119,18 +129,35 @@ def _result_parts(
     return (result,)
 
 
-def compare_row(row: Row) -> None:
-    """Check one row's public call, bits and error detail; reusable by thread tests."""
-    function, decode = FUNCTIONS[row.function]
-    if row.precision == "f32":
-        function = getattr(mie, row.function + "_f32")
+def backend(name: str) -> ModuleType | SimpleNamespace:
+    """Return the functions and MieError of one backend: "pyo3" or "ctypes"."""
+    if name == "pyo3":
+        if PYO3_DIR.is_dir() and str(PYO3_DIR) not in mie.__path__:
+            mie.__path__.append(str(PYO3_DIR))
+        return importlib.import_module("pyrmmie._native_pyo3")
+    from pyrmmie import _basic, _errors, _series
+
+    functions = {
+        name + suffix: getattr(module, name + suffix)
+        for module in (_basic, _series)
+        for name in module.FUNCTIONS
+        for suffix in ("", "_f32")
+    }
+    return SimpleNamespace(MieError=_errors.MieError, **functions)
+
+
+def compare_row(row: Row, module: ModuleType | SimpleNamespace = mie) -> None:
+    """Check one row's call, bits and error detail; reusable by thread tests."""
+    _, decode = FUNCTIONS[row.function]
+    suffix = "_f32" if row.precision == "f32" else ""
+    function = getattr(module, row.function + suffix)
     args = decode([_from_bits(value) for value in row.arguments.split(",")])
     expected_code = int(row.code)
     actual_code, actual_field = 0, ""
     result = None
     try:
         result = function(*args)
-    except mie.MieError as error:
+    except module.MieError as error:
         actual_code, actual_field = error.code, error.field
     assert actual_code == expected_code, f"code {actual_code}, expected {expected_code}"
     if expected_code:
@@ -144,14 +171,20 @@ def compare_row(row: Row) -> None:
         assert actual == row.expected, f"bits {actual}, expected {row.expected}"
 
 
-def test_fixture_rows_replay() -> None:
-    """Given native R rows, when replayed, then retain every bit, code and field."""
+@pytest.mark.parametrize("name", ["package", "pyo3", "ctypes"])
+def test_fixture_rows_replay(name: str) -> None:
+    """Given native R rows, when replayed through a backend, then keep every bit, code, field."""
     rows, _ = read_results()
+    module = mie if name == "package" else backend(name)
+    if name == "pyo3":
+        assert module.__name__ == "pyrmmie._native_pyo3"
+        assert Path(module.__file__).suffix in (".so", ".pyd"), "pyo3 module is not compiled"
     differences = []
+    errors = (AssertionError, KeyError, ValueError, TypeError, IndexError, module.MieError)
     for row in rows:
         try:
-            compare_row(row)
-        except (AssertionError, KeyError, ValueError, TypeError, IndexError, mie.MieError) as error:
+            compare_row(row, module)
+        except errors as error:
             differences.append(f"{row.precision} {row.function} {row.location}: {error}")
     assert not differences, f"{len(differences)} fixture differences:\n" + "\n".join(
         differences[:10]

@@ -2,3 +2,4 @@
 - Plan: switch python/pyproject.toml to maturin (pyo3), add pyo3 backend param to test_replay, add test_wheel_pyo3.py, wheels.yml to maturin-action, gate wheel step, docs.
 - switched pyproject to maturin, removed setup.py; next: build wheel
 - 2026-12-07T22:24:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-02be17eaea254ec7a3a0c46cd31f49e8.md, python/pyproject.toml, python/setup.py.
+- test_replay: package/pyo3/ctypes params; next test_wheel_pyo3, gate, workflow, docs
