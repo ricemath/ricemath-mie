@@ -4,3 +4,4 @@
 - 2026-12-07T22:24:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-02be17eaea254ec7a3a0c46cd31f49e8.md, python/pyproject.toml, python/setup.py.
 - test_replay: package/pyo3/ctypes params; next test_wheel_pyo3, gate, workflow, docs
 - wrote test_wheel_pyo3.py and wheels.yml (maturin-action); next gate step + docs
+- docs edited (overhead numbers pending measurement); waiting for prep build

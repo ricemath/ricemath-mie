@@ -4,8 +4,11 @@
 
 Parts 1 to 4 are complete: ctypes bindings, all numerical functions, fixture
 replay with equal bits, thread tests, documentation and a checked example.
-The PyPI package name is `pyrmmie`. Its platform wheels (`py3-none-<platform>`)
-hold the C library of `capi/` in `pyrmmie/_lib/`. Release 0.2 functions
+The PyPI package name is `pyrmmie`. Its platform wheels (`cp311-abi3-<platform>`,
+built by maturin) hold the compiled pyo3 module `pyrmmie._native_pyo3` and the
+ctypes layer. The wheel uses the compiled pyo3 module: after `import pyrmmie`,
+`pyrmmie.BACKEND` is `"pyo3"`. The wheel holds no C library; the ctypes layer is
+used from a checkout, with the C library of `capi/`. Release 0.2 functions
 that the C library does not export are not in this package.
 
 ## Install
@@ -19,20 +22,29 @@ import pyrmmie
 ```
 
 A wheel needs no compiler and no Rust. `.github/workflows/wheels.yml` builds wheels
-for Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and
-Windows AMD64. To build a wheel for this machine from a checkout (needs cargo,
-setuptools and wheel):
+with maturin-action for Linux x86_64 and aarch64 (manylinux and musllinux), macOS
+x86_64 and arm64, and Windows AMD64. It publishes nothing and uses no secret. To
+build a wheel for this machine from a checkout (needs cargo and maturin):
 
 ```sh
-python3 -m pip wheel --no-deps -w target/wheels ./python
+cd python && maturin build --release --locked --out ../target/wheels
 ```
 
-## Why ctypes
+`tools/gate.sh` builds this wheel, installs it in a fresh virtual environment,
+checks that `import pyrmmie` uses `pyrmmie._native_pyo3`, and replays the fixtures
+through it with equal bits for f64 and f32.
 
-`python/pyrmmie` is pure Python over the C library, using only the Python
-standard library. Users need a compatible shared C library, but no compiler
-when that library has already been built. There is no Python extension to compile.
-The binding contains no numerical formulas of its own.
+## Backends: pyo3 and ctypes
+
+`import pyrmmie` uses the compiled pyo3 module `pyrmmie._native_pyo3` when it is
+present (an installed wheel), else the ctypes layer: pure Python over the C
+library, using only the Python standard library. Both backends have the same public
+names, signatures and error classes (`python/tests/test_pyo3_parity.py`), and
+neither contains numerical formulas of its own.
+
+## Call overhead: ctypes and pyo3
+
+CALL_OVERHEAD_TABLE
 
 ## Library search order
 
