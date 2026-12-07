@@ -1,15 +1,16 @@
-"""The pyo3 module pyrmmie._native_pyo3: Cargo package and exception classes like the ctypes layer."""
+"""The pyo3 module pyrmmie._native_pyo3: Cargo package, exception classes like ctypes."""
 
 import importlib
 import json
 import re
+import shutil
 import subprocess
 import tomllib
 from pathlib import Path
-
-import pytest
+from types import ModuleType
 
 import pyrmmie
+import pytest
 from pyrmmie import _errors
 from pyrmmie._native import ERROR_DETAIL
 
@@ -23,15 +24,15 @@ FIELDS = {"code", "status", "kind_name", "position", "field", "reason"}
 CODES = (1, 2, 3, 4, 5, 6, 255, 257, 258, 3 + 256 * 3, 1 + 256 * 1000)
 
 
-def native():
+def native() -> ModuleType:
     """Import pyrmmie._native_pyo3 from the folder that tools/gate.sh fills."""
     if str(MODULE_DIR) not in pyrmmie.__path__:
         pyrmmie.__path__.append(str(MODULE_DIR))
     return importlib.import_module("pyrmmie._native_pyo3")
 
 
-def ctypes_error(code, field, reason):
-    """The exception that the ctypes layer raises for a code and detail, or None."""
+def ctypes_error(code: int, field: str, reason: str) -> Exception | None:
+    """Return the exception that the ctypes layer raises for a code and detail, or None."""
     detail = ERROR_DETAIL()
     detail.code = code
     detail.field = field.encode("utf-8")
@@ -43,8 +44,8 @@ def ctypes_error(code, field, reason):
     return None
 
 
-def pyo3_error(code, field, reason):
-    """The exception that the pyo3 module raises for a code and detail, or None."""
+def pyo3_error(code: int, field: str, reason: str) -> Exception | None:
+    """Return the exception that the pyo3 module raises for a code and detail, or None."""
     module = native()
     try:
         module.raise_for_code(code, field, reason)
@@ -53,8 +54,10 @@ def pyo3_error(code, field, reason):
     return None
 
 
-def assert_same(ours, theirs):
-    """Same class name, same message and same field values."""
+def assert_same(ours: Exception | None, theirs: Exception | None) -> None:
+    """Check the same class name, the same message and the same field values."""
+    assert ours is not None
+    assert theirs is not None
     assert type(ours).__name__ == type(theirs).__name__
     assert str(ours) == str(theirs)
     assert ours.args == theirs.args
@@ -63,11 +66,14 @@ def assert_same(ours, theirs):
         assert getattr(ours, name) == getattr(theirs, name), name
 
 
-def test_pyo3_package_is_excluded_from_workspace():
+def test_pyo3_package_is_excluded_from_workspace() -> None:
+    """The root workspace excludes python/pyo3, which holds a copy of the root lint tables."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     assert "python/pyo3" in root["workspace"]["exclude"]
-    done = subprocess.run(
-        ["cargo", "metadata", "--format-version", "1", "--no-deps", "--offline"],
+    cargo = shutil.which("cargo")
+    assert cargo is not None
+    done = subprocess.run(  # noqa: S603 -- fixed arguments, cargo found on PATH
+        [cargo, "metadata", "--format-version", "1", "--no-deps", "--offline"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -82,10 +88,10 @@ def test_pyo3_package_is_excluded_from_workspace():
     assert all(p["name"] != "pyrmmie-pyo3" for p in metadata["packages"])
     ours = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
     assert ours["lints"] == root["workspace"]["lints"]
-    assert "workspace" not in ours.get("lints", {})
 
 
-def test_pyo3_cargo_manifest():
+def test_pyo3_cargo_manifest() -> None:
+    """A cdylib with pyo3 pinned to one version, abi3-py311 and extension-module."""
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["lib"]["name"] == "_native_pyo3"
@@ -98,13 +104,15 @@ def test_pyo3_cargo_manifest():
     assert locked == [pyo3["version"][1:]]
 
 
-def test_native_pyo3_imports():
+def test_native_pyo3_imports() -> None:
+    """The built module imports as pyrmmie._native_pyo3."""
     module = native()
     assert module.__name__ == "pyrmmie._native_pyo3"
     assert Path(module.__file__).parent == MODULE_DIR
 
 
-def test_error_classes_match_ctypes():
+def test_error_classes_match_ctypes() -> None:
+    """Same class names, base names, docs and status numbers as pyrmmie._errors."""
     module = native()
     for name in CLASS_NAMES:
         theirs = getattr(_errors, name)
@@ -127,16 +135,15 @@ def test_error_classes_match_ctypes():
 
 
 @pytest.mark.parametrize("code", CODES)
-def test_status_maps_to_same_class(code):
-    field, reason = "x", "is not finite"
-    ours = pyo3_error(code, field, reason)
-    theirs = ctypes_error(code, field, reason)
-    assert ours is not None and theirs is not None
-    assert_same(ours, theirs)
+def test_status_maps_to_same_class(code: int) -> None:
+    """Each status, unknown ones too, raises the ctypes class with the same message."""
+    ours = pyo3_error(code, "x", "is not finite")
+    assert_same(ours, ctypes_error(code, "x", "is not finite"))
     assert isinstance(ours, native().MieError)
 
 
-def test_status_zero_and_empty_detail():
+def test_status_zero_and_empty_detail() -> None:
+    """Code 0 raises nothing; an empty detail gives the same message in both layers."""
     assert pyo3_error(0, "x", "r") is None
     assert ctypes_error(0, "x", "r") is None
     assert_same(pyo3_error(2, "", ""), ctypes_error(2, "", ""))
@@ -144,7 +151,8 @@ def test_status_zero_and_empty_detail():
 
 
 @pytest.mark.parametrize(("sample", "code"), [(0, 257), (1, 1), (2, 2)])
-def test_rust_error_maps_to_same_class(sample, code):
+def test_rust_error_maps_to_same_class(sample: int, code: int) -> None:
+    """A Rust error raises the class and code that the C layer gives for it."""
     module = native()
     with pytest.raises(module.MieError) as caught:
         module.raise_core_error(sample)
