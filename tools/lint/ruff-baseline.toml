@@ -1,4 +1,4 @@
+# only shrinks; a new exception adds its line in the same change
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401", "PLR0912"]
