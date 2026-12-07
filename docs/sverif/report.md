@@ -40,6 +40,8 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.13 | SKIPPED | F3: Stated no-jump-at-roundoff bound ignores physical derivatives; needs a condition-aware criterion. |
 | D3.14 | SKIPPED | F3: Full simultaneous x/index limits were not independently timed/evaluated. |
 | D3.15 | SKIPPED | F3: Criterion incorrectly denies the purely imaginary pole; float sqrt(2) is not an exact pole; needs precise test input. |
+
+Note (D3.15 correction): a purely imaginary refractive index is in range; the checklist text that denies it is wrong. The text is kept.
 | D3.16 | SKIPPED | F3: Both variants are reached (fixture InvalidInput and f32 overflow NoValue), but a complete reason-by-reason public-call matrix was not established. | F3 partial: tests/sverif.rs public_error_matrix_by_reason checks InvalidInput names x, m, mu for q_ext, q_sca, q_abs, amplitude_s1; the full per-function matrix stays open.
 | D3.17 | yes | extremes_and_dirty_work: size_parameter(f32::MAX,1,1) returns NoValue. |
 | D3.18 | yes | extremes_and_dirty_work includes x=1e4 absorbing index; gate no_std builds; no alloc in src. |
@@ -47,6 +49,8 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D4.2 | yes | tests/efficiency.rs nonabsorbing properties and original oracle rows. |
 | D4.3 | yes | ten_fresh_phase_integrals: Simpson quadrature on ten fresh cases, error below 1e-6. |
 | D4.4 | SKIPPED | F3: From C8, integral (|S1|²+|S2|²) dmu=x²*q_sca; ten_fresh_phase_integrals checks this constant; checklist factor 2 needs correction before certification. |
+
+Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normalization is integral over mu from -1 to 1 of (|S1|^2+|S2|^2) dmu = x^2 * Q_sca (Bohren and Huffman). The assessment needs a precisely specified representable near-pole input. It stays SKIPPED until the oracle runs with mpmath.
 | D4.5 | yes | tests/cross_identities.rs angular_identities_from_amplitudes_and_mueller, twenty-plus tuples. |
 | D4.6 | yes | fifty_fresh_physical_properties checks S11²=S12²+S33²+S34² at fifty new tuples. |
 | D4.7 | yes | Same cross-identity test, plus tests/phase.rs polarization range. |
