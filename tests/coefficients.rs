@@ -151,3 +151,42 @@ fn replay_helpers_check_bounds_and_work_lengths() {
     assert_eq!(common::work(f64::NAN), []);
     assert_eq!(common::work(1.0_f64).len(), work_len(1.0_f64).unwrap());
 }
+
+/// Given tiny valid f32 indices and small sizes, successful results in both arrays
+/// are finite; an unrepresentable computation must return NoValue.
+#[test]
+fn subnormal_f32_coefficients_are_finite_or_no_value() {
+    let sentinel = Complex::new(7.0_f32, 7.0);
+    for x in [1.0 / 1_048_576.0_f32, 1e-5, 0.1, 1.0] {
+        for tiny in [
+            f32::from_bits(1),
+            f32::from_bits(0x007f_ffff),
+            f32::MIN_POSITIVE,
+        ] {
+            for m in [
+                Complex::real(tiny),
+                Complex::new(0.0, tiny),
+                Complex::new(tiny, tiny),
+                Complex::new(1.5, tiny),
+            ] {
+                let n = terms(x).unwrap();
+                let mut a = vec![sentinel; n + 1];
+                let mut b = a.clone();
+                match coefficients(x, m, &mut a, &mut b) {
+                    Ok(count) => {
+                        assert_eq!(count, n);
+                        for c in a[..n].iter().chain(&b[..n]) {
+                            assert!(c.is_finite(), "x={x} m={m:?}: {c:?}");
+                        }
+                    }
+                    Err(error) => assert!(
+                        matches!(error, Error::NoValue { .. }),
+                        "x={x} m={m:?}: {error:?}"
+                    ),
+                }
+                assert_eq!(a[n], sentinel);
+                assert_eq!(b[n], sentinel);
+            }
+        }
+    }
+}
