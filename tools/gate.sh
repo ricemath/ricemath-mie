@@ -124,6 +124,69 @@ for creator in creators:
         fail(".zenodo.json: creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+LIMIT = 5_000_000
+ROOT_FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+              "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+              "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside the release files that a test reads (Cargo.toml `include`); a folder ends in "/".
+EXTRA = ("docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
+         "docs/sverif/report.md", "docs/sverif/dod.md", "docs/sverif/followups.md",
+         "tools/lint/check_fn_docs.py", "PLAN.md", "spec/", "docs/c-api.md", "docs/excel.md",
+         "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md",
+         "docs/wasm.md", "tools/oracle/gen_fixtures.py")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def fail(message):
+    print(f"gate: ERROR: crates.io package: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+try:
+    done = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                          capture_output=True, text=True, check=False)
+except OSError as exc:
+    fail(f"cargo package --list did not run: {exc}")
+if done.returncode != 0:
+    fail(f"cargo package --list failed (exit {done.returncode}): {done.stderr.strip()}")
+paths = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path is not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file is not in the package: {path}")
+fd, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(fd)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"gzip archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, gzip archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
