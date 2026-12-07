@@ -14,12 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "python" / "pyproject.toml"
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 DOCS = ROOT / "docs" / "python.md"
-# The platforms of the cibuildwheel workflow that maturin-action replaced.
+# The platforms of the cibuildwheel workflow that maturin-action replaced: (runner, target,
+# manylinux value of maturin-action; "auto" is manylinux, musllinux_1_2 is musllinux).
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64", "manylinux"),
-    ("ubuntu-24.04", "x86_64", "musllinux"),
-    ("ubuntu-24.04-arm", "aarch64", "manylinux"),
-    ("ubuntu-24.04-arm", "aarch64", "musllinux"),
+    ("ubuntu-24.04", "x86_64", "auto"),
+    ("ubuntu-24.04", "x86_64", "musllinux_1_2"),
+    ("ubuntu-24.04-arm", "aarch64", "auto"),
+    ("ubuntu-24.04-arm", "aarch64", "musllinux_1_2"),
     ("macos-13", "x86_64", ""),
     ("macos-14", "aarch64", ""),
     ("windows-2022", "x64", ""),
@@ -66,23 +67,6 @@ def test_wheel_contents() -> None:
     assert not any(name.startswith("tests/") for name in names)
 
 
-def _jobs(text: str) -> set[tuple[str, str, str]]:
-    jobs, current = set(), {}
-    for line in text.splitlines():
-        match = re.match(r"\s+(-\s+)?(name|os|target|manylinux):\s*(\S+)", line)
-        if not match:
-            continue
-        if match.group(1) and current:
-            jobs.add(current)
-            current = {}
-        current = {**current, match.group(2): match.group(3)} if isinstance(current, dict) else {}
-        if match.group(1):
-            current = {match.group(2): match.group(3)}
-    if current:
-        jobs.add(current)
-    return jobs
-
-
 def _matrix(text: str) -> set[tuple[str, str, str]]:
     """Return (os, target, manylinux) for each `- name:` entry of the matrix include list."""
     entries: list[dict[str, str]] = []
@@ -95,7 +79,7 @@ def _matrix(text: str) -> set[tuple[str, str, str]]:
         if entries:
             entries[-1][match.group(2)] = match.group(3).strip("\"'")
     return {
-        (entry["os"], entry["target"], entry.get("manylinux", "").replace("musllinux_1_2", "musllinux").replace("auto", "manylinux"))
+        (entry["os"], entry["target"], entry.get("manylinux", ""))
         for entry in entries
         if "os" in entry and "target" in entry
     }
