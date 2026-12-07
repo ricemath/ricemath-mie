@@ -1,1 +1,2 @@
 Plan: add 'Precision' rustdoc rule + runnable example check for pub fns, test in tests/sverif.rs, README/PLAN scope text. No numeric change.
+- 2026-12-07T01:08:44Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: PLAN.md, README.md, docs/worker-notes/demand-377efbf10f4c4cf9934bba8eaa238f12.md, src/amplitude.rs, src/asymmetry.rs, src/backscatter.rs, src/coefficients.rs, src/efficiency.rs, src/mueller.rs, src/phase.rs, src/physical.rs, src/rayleigh.rs.
