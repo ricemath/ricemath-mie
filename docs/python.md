@@ -44,7 +44,19 @@ neither contains numerical formulas of its own.
 
 ## Call overhead: ctypes and pyo3
 
-CALL_OVERHEAD_TABLE
+The pyo3 module converts arguments and results in Rust and calls the core directly;
+the ctypes layer builds C arguments, a work buffer and an error detail struct in
+Python for each call. Measured on one Linux x86_64 machine (CPython 3.14, release
+build, best of five `timeit` runs; the machine was under load, so read the ratio,
+not the absolute values):
+
+| Call | ctypes | pyo3 |
+| --- | --- | --- |
+| `size_parameter(0.5, 0.6328, 1.0)` | 7.95 µs | 0.24 µs |
+| `q_ext(1.0, 1.5+0.01j)` | 18.18 µs | 2.72 µs |
+
+The overhead is per call; for large `x` the series work dominates and the two
+backends take about the same time. Results have equal bits in both backends.
 
 ## Library search order
 
