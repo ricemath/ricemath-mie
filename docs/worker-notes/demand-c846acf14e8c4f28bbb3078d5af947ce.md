@@ -1,1 +1,2 @@
 Plan: read report/followups, un-ignore tests, run sverif tests, update report+followups.
+- 2026-12-07T03:41:27Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c846acf14e8c4f28bbb3078d5af947ce.md.
