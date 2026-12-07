@@ -4,11 +4,11 @@
 // Fixture results: the file named by RICEMATH_MIE_RESULTS, else target/wasm/fixture_results.tsv,
 // else the output of the fixture_results example.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,14 +22,24 @@ let packed;
 /** @type {any} */
 let installed;
 
+/** Cargo from $CARGO, else PATH, else ~/.cargo/bin. */
+function cargo() {
+  const home = join(homedir(), '.cargo/bin/cargo');
+  return process.env.CARGO ?? (spawnSync('cargo', ['--version']).error && existsSync(home) ? home : 'cargo');
+}
+
+/** @type {string[][] | undefined} */
+let rows;
 function fixtureRows() {
+  if (rows) return rows;
   const named = process.env.RICEMATH_MIE_RESULTS;
   const recorded = join(root, 'target/wasm/fixture_results.tsv');
   const text = named ? readFileSync(named, 'utf8')
     : existsSync(recorded) ? readFileSync(recorded, 'utf8')
-      : execFileSync('cargo', ['run', '--offline', '--locked', '--quiet', '-p', 'ricemath-mie-wasm',
+      : execFileSync(cargo(), ['run', '--offline', '--locked', '--quiet', '-p', 'ricemath-mie-wasm',
         '--example', 'fixture_results'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
-  return text.split('\n').filter((line) => line.startsWith('R\t')).map((line) => line.split('\t'));
+  rows = text.split('\n').filter((line) => line.startsWith('R\t')).map((line) => line.split('\t'));
+  return rows;
 }
 
 const view = new DataView(new ArrayBuffer(8));

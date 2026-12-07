@@ -26,10 +26,9 @@ jobs:
       # npm trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11
       - run: bash wasm/build-npm.sh
-      - run: cargo run --locked --quiet -p ricemath-mie-wasm --example fixture_results > fixture_results.tsv
-      - run: node wasm/tests/replay.mjs wasm/js/mie.wasm < fixture_results.tsv
+      - run: mkdir -p target/wasm
+      - run: cargo run --locked --quiet -p ricemath-mie-wasm --example fixture_results > target/wasm/fixture_results.tsv
+      - run: node wasm/tests/replay.mjs wasm/js/mie.wasm < target/wasm/fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
-        env:
-          RICEMATH_MIE_RESULTS: fixture_results.tsv
       - run: npm publish --access public
         working-directory: wasm/js
