@@ -21,7 +21,7 @@ try {
   for (const precision of ['f64', 'f32']) equal(members('Functions'), Object.keys(m[precision]), `Functions versus ${precision}`);
   equal(members('Mie'), Object.keys(m), 'Mie interface versus runtime');
   const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.private, true, 'package private');
+  assert(!Object.hasOwn(pkg, 'private'), 'package is publishable (no "private" key)');
   assert.equal(pkg.name, '@ricemath/mie', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert(!Object.hasOwn(pkg, 'dependencies'), 'package must have no dependencies');

@@ -139,13 +139,35 @@ const members = [
   ["internalCoefficients", "internal_coefficients", ["n", "c"], "internal"],
 ];
 
+/** File name of the module packaged next to this file. */
+const PACKAGED_MODULE = "mie.wasm";
+
+/**
+ * Read the packaged module: node:fs/promises for a file URL (Node), fetch otherwise (browser).
+ * @returns {Promise<BufferSource>} Module bytes.
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_MODULE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Variable specifiers keep the browser build and the type check free of Node module types.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
+    return /** @type {BufferSource} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
 /**
  * Instantiate caller-supplied bytes or a compiled module without imports.
- * @param {BufferSource | WebAssembly.Module} source Module or bytes; no URL fetching.
+ * With no argument, load the module file packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source] Module or bytes; omitted: the packaged mie.wasm.
  * @returns {Promise<{version: string, exports: WebAssembly.Exports,
  * functionNames: readonly string[], f64: Functions, f32: Functions}>} Both precisions and raw exports.
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})
     : (await WebAssembly.instantiate(source, {})).instance;

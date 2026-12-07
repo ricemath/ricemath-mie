@@ -94,7 +94,9 @@ Complex results are `re, im`. All other results are one scalar, except coefficie
 `wasm/js/mie.js` is an ES module for Node 22 and browsers, with declarations in `mie.d.ts`.
 Its exports are `STATUS` (a frozen status-kind object), `MieError`, and async `load(source)`.
 Give `load` an `ArrayBuffer`, typed array, or compiled `WebAssembly.Module`; it instantiates with
-an empty import object and performs no network requests. The package does not include the `.wasm` file.
+an empty import object and performs no network requests. With no argument, `load()` loads the
+`mie.wasm` file packaged next to `mie.js` (Node reads the file; a browser fetches it from the URL of `mie.js`).
+`wasm/build-npm.sh` builds the module and copies it, with the licence files, into `wasm/js/` for `npm pack`.
 The returned object has exactly `version`, raw `exports`, frozen `functionNames`, `f64`, and `f32`.
 Function numbers are discovered from the module's names.
 
@@ -185,7 +187,8 @@ and `bad_call`, and the JavaScript wrapper section for `MieError` fields.
 A Rust panic is a `WebAssembly.RuntimeError`.
 
 Release 0.2 functions that the C library does not have are not in this module.
-The `@ricemath/mie` package in `wasm/js/package.json` is private and not published.
+The `@ricemath/mie` npm package (`wasm/js/`) is published by `.github/workflows/npm.yml` on an `npm-v*` tag,
+with npm trusted publishing.
 A browser example page is not made yet.
 
 ## Tests and proof of equal bits
