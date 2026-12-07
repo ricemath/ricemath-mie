@@ -39,16 +39,13 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, destination / LIBRARY)
 
 
-class PlatformDistribution(Distribution):
-    """Mark the distribution as platform specific: the wheel holds a native library."""
-
-    def has_ext_modules(self) -> bool:
-        """Return True so that the wheel gets a platform tag."""
-        return True
-
-
 class PlatformWheel(bdist_wheel):
     """Tag the wheel py3-none-<platform>: ctypes needs no Python ABI."""
+
+    def finalize_options(self) -> None:
+        """Mark the wheel as platform specific: it holds a native library."""
+        super().finalize_options()
+        self.root_is_pure = False
 
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag; use any Python 3 and no ABI."""
@@ -57,6 +54,5 @@ class PlatformWheel(bdist_wheel):
 
 
 setup(
-    distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
 )
