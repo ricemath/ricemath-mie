@@ -87,16 +87,32 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the explicit environment path or the repository release library."""
+    """Load RICEMATH_MIE_LIB, else the wheel library in _lib/, else the repository library.
+
+    An explicit RICEMATH_MIE_LIB takes precedence: if it is set and cannot be loaded, the
+    other places are not tried.
+    """
     filename = {"darwin": "libricemath_mie_capi.dylib", "win32": "ricemath_mie_capi.dll"}.get(
         sys.platform, "libricemath_mie_capi.so"
     )
-    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target" / "release" / filename
     requested = os.environ.get("RICEMATH_MIE_LIB")
-    try:
-        library = ct.CDLL(str(Path(requested).resolve() if requested else fallback))
-    except OSError as error:
-        message = f"Cannot load RICEMATH_MIE_LIB={requested!r}; repository library: {fallback}"
+    candidates = [Path(requested).resolve()] if requested else [bundled, fallback]
+    library = None
+    error = None
+    for candidate in candidates:
+        try:
+            library = ct.CDLL(str(candidate))
+            break
+        except OSError as failure:
+            error = failure
+    if library is None:
+        message = (
+            f"Cannot load RICEMATH_MIE_LIB={requested!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, (arguments, result) in PROTOTYPES.items():
         function = getattr(library, name)
