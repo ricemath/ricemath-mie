@@ -135,15 +135,17 @@ def backend(name: str) -> ModuleType | SimpleNamespace:
         if PYO3_DIR.is_dir() and str(PYO3_DIR) not in mie.__path__:
             mie.__path__.append(str(PYO3_DIR))
         return importlib.import_module("pyrmmie._native_pyo3")
-    from pyrmmie import _basic, _errors, _series
-
+    # Imported here: the ctypes layer loads the C library, which an installed wheel lacks.
+    basic, errors, series = (
+        importlib.import_module(f"pyrmmie.{part}") for part in ("_basic", "_errors", "_series")
+    )
     functions = {
         name + suffix: getattr(module, name + suffix)
-        for module in (_basic, _series)
+        for module in (basic, series)
         for name in module.FUNCTIONS
         for suffix in ("", "_f32")
     }
-    return SimpleNamespace(MieError=_errors.MieError, **functions)
+    return SimpleNamespace(MieError=errors.MieError, **functions)
 
 
 def compare_row(row: Row, module: ModuleType | SimpleNamespace = mie) -> None:

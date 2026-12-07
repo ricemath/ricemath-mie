@@ -57,9 +57,7 @@ def test_wheel_contents() -> None:
     assert re.search(r"-cp311-abi3-[^-]+\.whl$", wheel.name), wheel.name
     names = set(zipfile.ZipFile(wheel).namelist())
     modules = [
-        name
-        for name in names
-        if re.fullmatch(r"pyrmmie/_native_pyo3\.(abi3\.so|pyd)", name)
+        name for name in names if re.fullmatch(r"pyrmmie/_native_pyo3\.(abi3\.so|pyd)", name)
     ]
     assert len(modules) == 1, f"pyo3 extension module missing: {sorted(names)}"
     for name in ("__init__.py", "__init__.pyi", "_native_pyo3.pyi", "py.typed", *CTYPES_FILES):
