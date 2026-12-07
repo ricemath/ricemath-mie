@@ -86,7 +86,7 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
         let c = T::from_f64(f64::from(2 * order_index + 1));
         let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
         back = back
-            + ((*work.get(n - 1).ok_or(Error::InvalidInput {
+            - ((*work.get(n - 1).ok_or(Error::InvalidInput {
                 name: "work",
                 reason: "is shorter than the stated rule (see work_len)",
             })?) - (*work.get(n_max + n - 1).ok_or(Error::InvalidInput {
