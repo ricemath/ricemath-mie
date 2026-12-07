@@ -239,7 +239,7 @@ macro_rules! define {
         #[pyo3(signature = ($($a),+))]
         fn $n<'py>(py: Python<'py>, $($a: &Bound<'py, PyAny>),+) -> PyResult<Bound<'py, PyAny>> {
             let args = ($($k::<$t>($a)?),+);
-            match py.detach(move || $call(args)) {
+            match py.detach(move || ($call)(args)) {
                 Ok(value) => $out(py, value),
                 Err(e) => Err(to_py_err(py, &e, $names)),
             }
