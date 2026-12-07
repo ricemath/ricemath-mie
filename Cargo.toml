@@ -12,6 +12,15 @@ readme = "README.md"
 keywords = ["mie", "scattering", "optics", "light", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-mie-rust"
+# Files of the crates.io package. A path outside the release files is here only when a test reads it.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/metadata.toml", "/docs/validation-report.json", "/docs/guide/**",
+    "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
+    "/tools/lint/check_fn_docs.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
