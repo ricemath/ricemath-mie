@@ -1,18 +1,47 @@
-"""Mie scattering helpers over the standard-library ctypes C interface."""
+"""Mie scattering helpers: the pyo3 module when it is present, else the ctypes C interface.
+
+`BACKEND` is `"pyo3"` when the public functions and error classes come from
+`pyrmmie._native_pyo3`, and `"ctypes"` when they come from the ctypes layer.
+"""
 
 from collections.abc import Callable
+from types import ModuleType
 from typing import Any
 
-from . import _basic, _series
-from ._errors import InvalidInputError, MieError, NoValueError
-from ._native import LIB, LibraryNotFoundError
+_pyo3: ModuleType | None
+try:
+    from . import _native_pyo3 as _pyo3
+except ImportError:
+    _pyo3 = None
 
-_BINDINGS: dict[str, Callable[..., Any]] = {
-    name + suffix: getattr(module, name + suffix)
-    for module in (_basic, _series)
-    for name in module.FUNCTIONS
-    for suffix in ("", "_f32")
-}
+if _pyo3 is not None:
+    BACKEND = "pyo3"
+    InvalidInputError = _pyo3.InvalidInputError
+    MieError = _pyo3.MieError
+    NoValueError = _pyo3.NoValueError
+    __version__: str = _pyo3.__version__
+
+    class LibraryNotFoundError(OSError):
+        """The requested C library could not be loaded (the ctypes layer only)."""
+
+    _BINDINGS: dict[str, Callable[..., Any]] = {
+        name: getattr(_pyo3, name)
+        for name in dir(_pyo3)
+        if not name.startswith(("_", "raise_")) and callable(getattr(_pyo3, name))
+    }
+else:
+    from . import _basic, _series
+    from ._errors import InvalidInputError, MieError, NoValueError
+    from ._native import LIB, LibraryNotFoundError
+
+    BACKEND = "ctypes"
+    __version__ = LIB.rm_mie_version().decode("utf-8")
+    _BINDINGS = {
+        name + suffix: getattr(module, name + suffix)
+        for module in (_basic, _series)
+        for name in module.FUNCTIONS
+        for suffix in ("", "_f32")
+    }
 
 amplitude_s1 = _BINDINGS["amplitude_s1"]
 amplitude_s1_f32 = _BINDINGS["amplitude_s1_f32"]
@@ -114,4 +143,3 @@ __all__ = [
     "work_len",
     "work_len_f32",
 ]
-__version__: str = LIB.rm_mie_version().decode("utf-8")
