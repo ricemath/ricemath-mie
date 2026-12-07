@@ -5,3 +5,4 @@
 - test_replay: package/pyo3/ctypes params; next test_wheel_pyo3, gate, workflow, docs
 - wrote test_wheel_pyo3.py and wheels.yml (maturin-action); next gate step + docs
 - docs edited (overhead numbers pending measurement); waiting for prep build
+- ruff clean; waiting on prep build for tests
