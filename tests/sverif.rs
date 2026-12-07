@@ -108,6 +108,7 @@ macro_rules! scenarios {
     ($($(#[$attr:meta])* $name:ident $body:block)*) => {$($(#[$attr])* #[test] fn $name() $body)*};
 }
 scenarios! {
+public_error_matrix_by_reason {let m = Complex::new(1.473, 0.073); for (x, mm, arg) in [(f64::NAN, m, "x"), (f64::INFINITY, m, "x"), (-1.0, m, "x"), (1.0, Complex::new(f64::NAN, 0.0), "m"), (1.0, Complex::new(1.5, -0.1), "m")] { let mut w = common::work(1.0); for r in [q_ext(x, mm, &mut w), q_sca(x, mm, &mut w), q_abs(x, mm, &mut w)] { assert!(matches!(r, Err(Error::InvalidInput { name, .. }) if name == arg), "{x} {mm:?} {r:?}"); } } for mu in [f64::NAN, 1.5, -1.5] { let mut w = common::work(1.0); assert!(matches!(amplitude_s1(1.0, m, mu, &mut w), Err(Error::InvalidInput { name: "mu", .. })), "{mu}"); } }
 fresh_points_are_generated {let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap(); assert!(text.starts_with("# generator: tools/sverif/fresh_points.py")); assert!(text.contains("mpmath 1.3.0")); assert!(text.lines().filter(|l| !l.starts_with('#')).count() > 1); }
 fresh_f64 {fresh::<f64>("f64"); }
 fresh_f32 {fresh::<f32>("f32"); }
