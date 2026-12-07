@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_mie as mie
+import pyrmmie as mie
 
 ROOT = Path(__file__).resolve().parents[2]
 

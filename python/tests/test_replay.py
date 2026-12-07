@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-import ricemath_mie as mie
+import pyrmmie as mie
 
 
 def _scalars(values: list[float]) -> tuple[float, ...]:

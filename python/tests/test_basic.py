@@ -3,7 +3,7 @@
 import struct
 
 import pytest
-import ricemath_mie as mie
+import pyrmmie as mie
 
 
 def test_example() -> None:

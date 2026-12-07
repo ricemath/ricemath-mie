@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_mie as mie
+import pyrmmie as mie
 
 radius, wavelength, n_medium = 0.5, 0.55, 1.0
 x = mie.size_parameter(radius, wavelength, n_medium)
