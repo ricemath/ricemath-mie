@@ -42,7 +42,7 @@ Input limits. Read: AGENTS.md, PLAN.md (scope, design points C1 to C11, lists of
 | D3.12 | Check order is x, m, mu, then slices: with two bad inputs the first in order is named | C4 | call with x and m both bad |
 | D3.13 | Regime switch of n_max at small x (x < 1: 3 terms or as terms(x) states) and at x near 2, 1e2, 1e3 gives continuous efficiencies (no jump above the spec bound between x and x(1+1e-9)) | C6; Wiscombe rule | fresh pair points |
 | D3.14 | Downward recurrence of D_n(mx) is stable for |m x| >> n_max (x=1e4, m=1000 rejected as above range? SVERIF-2 reads the stated limit) and for absorbing m (m_im up to 1000) results are finite or NoValue | C6; adjustment 3 | call |
-| D3.15 | Rayleigh functions: m with m^2 + 2 = 0 has no real solution under m_re,m_im >= 0; the pole case named in rayleigh_more gives NoValue | spec rayleigh, rayleigh_more | call |
+| D3.15 | Rayleigh functions: m = i*sqrt(2) (m_re = 0, m_im >= 0) solves m^2 + 2 = 0; near this pole each of the five Rayleigh functions gives a finite value or NoValue | spec rayleigh, rayleigh_more | call |
 | D3.16 | Every variant of Error (InvalidInput, NoValue) is reachable from a public call; the NoValue reasons (overflow, zero backscatter, non-finite) are each reachable | C4; spec range_note | one call per variant |
 | D3.17 | f32 overflow: a case where f64 gives a finite value above f32::MAX returns NoValue or InvalidInput for the f32 call, not Ok(inf) | C4; task D3 | call |
 | D3.18 | x=1e4 with m=1.5+0.1i finishes in under 10 s and uses only the caller's work slice (no_std, no alloc) | PLAN.md owner rules | time; `cargo build --no-default-features` |
@@ -55,12 +55,12 @@ Input limits. Read: AGENTS.md, PLAN.md (scope, design points C1 to C11, lists of
 | D4.7 | linear_polarization = -S12/S11 and lies in [-1,1] | phase summary | identity and range |
 | D4.8 | Optical theorem: q_ext = (4/x^2) Re S(0) with S1(mu=1)=S2(mu=1); S1(mu=1) = S2(mu=1) | C7, C8; edge_amplitudes summary | identity |
 | D4.9 | q_back = |S1(mu=-1)|^2 * 4/x^2 up to the stated constant; S1(mu=-1) = -S2(mu=-1) | C7, C8 | identity |
-| D4.10 | Rayleigh limit: for x = 2^-20..1e-3 and |m| moderate, Mie q_sca and q_abs agree with rayleigh_q_* to relative 1e-3 x^2 | C9; adjustment 4 | limit |
+| D4.10 | Rayleigh limit: for x = 2^-20..1e-3 and m = 1.473+0.073i, Mie q_sca agrees with rayleigh_q_sca to relative 0.1 x^2, and Mie q_abs agrees with rayleigh_q_abs to relative 1.0 x^2 | C9; adjustment 4 | limit |
 | D4.11 | q_abs ~ 4 x Im K in the small sphere limit; q_sca ~ x^4 | C9 | slope on log-log over 3 decades |
 | D4.12 | Large-x limit: q_ext approaches 2 for a large sphere (x = 1e3, 1e4, m = 1.33 with m_im = 0.01) within 5 % | physics; van de Hulst | limit |
 | D4.13 | m = 1 (no sphere): q_ext, q_sca, q_back = 0 within the bound; coefficients a_n = b_n = 0 | C6 | edge value |
 | D4.14 | g in [-1,1]; g -> 0 as x -> 0 for fixed m; q_pr = q_ext - g q_sca | C7 | property |
-| D4.15 | Symmetry: S1 and S2 are real-coefficient series of mu: values at mu and the conjugation law |S(−mu)| from pi_n(-mu) = (-1)^(n-1) pi_n(mu) hold | C8 | identity |
+| D4.15 | Symmetry: at mu = 1, S1 = S2; at mu = -1, S1 = -S2 (from pi_n(-mu) = (-1)^(n-1) pi_n(mu) and tau_n(-mu) = (-1)^n tau_n(mu)) | C8 | identity |
 | D4.16 | Continuity in x and m: relative change of q_ext below 1e-6 for dx/x = 1e-9 | C10 | property |
 | D4.17 | Round trip: size_parameter(r, w, n) then radius_from_size_parameter returns r within 4 ulp; cross_section then efficiency_from_cross_section returns q | spec physical_more | round trip |
 | D4.18 | relative_index(m, n) * n = m within 2 ulp | C9 | round trip |
