@@ -71,6 +71,12 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 /// [`Error::InvalidInput`] names `"x"`, `"m"` or `"work"` when its input rule fails.
 /// [`Error::NoValue`] means that the computed result is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -119,6 +125,12 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 ///
 /// [`Error::InvalidInput`] names `"x"`, `"m"` or `"work"` when its input rule fails.
 /// [`Error::NoValue`] means that the computed result is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -172,6 +184,12 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// [`Error::InvalidInput`] names `"x"`, `"m"` or `"work"` when its input rule fails.
 /// [`Error::NoValue`] means that the computed result is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -207,6 +225,12 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// Inputs and workspace follow [`q_ext`]. Use either supported float type.
 /// # Errors
 /// Input errors follow [`q_ext`]; zero extinction gives [`Error::NoValue`].
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 /// A real refractive index gives albedo one, within rounding.
 /// # See also
@@ -287,6 +311,12 @@ fn mean<T: Float>(
 /// # Errors
 /// Invalid slices name `xs` or `weights`; node, index and work errors follow [`q_ext`].
 /// All-zero weights or a nonfinite result give [`Error::NoValue`].
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 /// A single node returns its sphere efficiency.
 /// # See also
@@ -304,6 +334,12 @@ pub fn mean_q_ext<T: Float>(
 /// Supply number weights and size nodes, using either supported float type.
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 /// A single node returns its sphere efficiency.
 /// # See also
@@ -321,6 +357,12 @@ pub fn mean_q_sca<T: Float>(
 /// Supply number weights and size nodes. Real indices can give small negative roundoff.
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 /// A single node returns its sphere efficiency.
 /// # See also
@@ -371,6 +413,12 @@ fn ada_k<T: Float>(w: Complex<T>) -> Complex<T> {
 /// [`Error::InvalidInput`] `"x"`, then `"m"`, when the input rule fails.
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -405,6 +453,12 @@ pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, E
 ///
 /// [`Error::InvalidInput`] `"x"`, then `"m"`, when the input rule fails.
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///

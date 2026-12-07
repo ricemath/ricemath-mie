@@ -54,6 +54,12 @@ use crate::float::Float;
 ///   argument is not finite or not greater than 0; the first failing one, in this order.
 /// - [`Error::NoValue`] when the result is not finite in the type (overflow).
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -98,6 +104,12 @@ pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result
 /// - [`Error::InvalidInput`] `"m"` when `m_particle` breaks the rule above.
 /// - Then [`Error::InvalidInput`] `"n_medium"` when it is not finite or not greater than 0.
 /// - [`Error::NoValue`] when a part of the result is not finite in the type (overflow).
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -145,6 +157,12 @@ pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<C
 /// - Then [`Error::InvalidInput`] `"radius"` when it is not finite or not greater than 0.
 /// - [`Error::NoValue`] when the result is not finite in the type (overflow).
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -181,6 +199,12 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
 /// Returns `InvalidInput` for the first nonpositive or nonfinite argument, and `NoValue` if the
 /// result is not finite in `T`.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -215,6 +239,12 @@ pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) ->
 ///
 /// Returns `InvalidInput` for the first nonpositive or nonfinite argument, and `NoValue` if the
 /// result is not finite in `T`.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
@@ -251,6 +281,12 @@ pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) ->
 /// Returns `InvalidInput` when `c` is negative or nonfinite, or `radius` is nonpositive or
 /// nonfinite. Returns `NoValue` if the result is not finite in `T`.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -286,6 +322,12 @@ pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Err
 ///
 /// Returns `InvalidInput` when `q_ext` is negative or nonfinite, or `radius` or `density` is
 /// nonpositive or nonfinite. Returns `NoValue` if the result is not finite in `T`.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
