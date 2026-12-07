@@ -25,6 +25,7 @@ def test_package() -> None:
     names.update(
         a.asname or a.name for n in stub.body if isinstance(n, ast.ImportFrom) for a in n.names
     )
+    assert set(mie.__all__) >= set(functions)
     for name in mie.__all__:
         if name in functions:
             function = getattr(mie, name)
