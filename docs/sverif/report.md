@@ -1,4 +1,4 @@
-SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade C (F1). `yes` is limited to the evidence cited; SKIPPED includes incomplete experiments and ambiguous checklist statements, never a claim of correctness.
+SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade B (F3). Recheck 1: F1 and F2 closed. `yes` is limited to the evidence cited; SKIPPED includes incomplete experiments and ambiguous checklist statements, never a claim of correctness.
 | Statement | Result | Evidence |
 |---|---|---|
 | D1.1 | yes | src/lib.rs re-exports; existing per-module replays instantiate the original 23 APIs for both types. |
@@ -8,7 +8,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D1.5 | yes | No todo!/unimplemented! in production sources; the sole panic! is inside capi unit-test code. |
 | D1.6 | yes | All 18 specs are implemented (check_specs.py). |
 | D1.7 | yes | src/lib.rs and spec/size_distribution.yaml; no unqualified coated-sphere/Debye/T-matrix API. |
-| D1.8 | yes | F2 records PLAN Later entries superseded by implemented specs. |
+| D1.8 | yes | Closed: PLAN.md Later list no longer defers the implemented extensions; README.md states implemented extensions and limits. |
 | D1.9 | SKIPPED | F3: Upstream miepython/MIEV0 unavailable; no network permitted and provenance update outside scope. |
 | D1.10 | yes | tests/sverif.rs generic dispatch: fresh_f32 and fresh_f64 cover all 44 numerical functions. |
 | D2.1 | yes | Fresh replay has twenty initial absorbing cases plus fresh real-index 1.113 and 2.173 cases. |
@@ -32,7 +32,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.5 | yes | fresh_f32/fresh_f64 invalids! checks NaN in each scalar input position of all 44 functions. |
 | D3.6 | yes | Same 44-function, both-precision matrix checks positive and negative infinity in each position. |
 | D3.7 | yes | Existing fixture invalid-x rows via existing module replays; extremes_and_dirty_work. |
-| D3.8 | no | F1: public coefficients returns Ok with NaN at a valid subnormal m. |
+| D3.8 | yes | Closed by F1: cargo test --offline --test sverif: subnormal_coefficients_are_finite_or_error and subnormal_index_never_returns_nonfinite_ok pass, 0 ignored. |
 | D3.9 | yes | Same matrix checks MAX inputs never produce nonfinite successful output. |
 | D3.10 | yes | extremes_and_dirty_work checks one-short work; existing per-function tests check tails. |
 | D3.11 | yes | tests/coefficients.rs covers a/b lengths and unchanged tails. |
@@ -78,22 +78,22 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D5.11 | yes | Gate python/tests/test_replay.py checks all 16075 native fixture records, both precisions. |
 | D5.12 | SKIPPED | F3: Existing fixtures compare binding results; ten fresh cross-language tuples were not run. |
 | D5.13 | yes | Present: C, wasm/JS, pure Go, Go cgo, Python ctypes; pyo3 and SIMD absent and excluded. |
-| D6.1 | no | F2: section lint passes (51 public functions), but docs do not state the f32 computation rule for every function. |
-| D6.2 | no | F2: e.g. mean_q_sca/mean_q_abs examples are prose without runnable Rust blocks. |
-| D6.3 | no | F2: q_ext usage says f32 is accepted with lower accuracy; does not specify caller-type arithmetic. |
+| D6.1 | yes | Closed by F2: doc_contract_states_precision_and_runs_examples passes; cargo test --offline --doc: 52 passed. |
+| D6.2 | yes | Closed by F2: runnable doctests, 52 passed, 0 failed. |
+| D6.3 | yes | Closed by F2: doc contract test checks the f32 computation rule in every numerical function. |
 | D6.4 | yes | Spec citation entries preserve read:none and missing locators; no external source added or claimed read. |
 | D6.5 | yes | src/coefficients.rs module conventions and src/lib.rs size/index definitions. |
 | D6.6 | SKIPPED | F3: Production sources checked; exhaustive documents/bindings path scan not certified. |
-| D6.7 | no | F2: PLAN Later list still defers implemented internal coefficients, inverse CDF and quadrature. |
+| D6.7 | yes | Closed by F2: PLAN.md Later list names only coated sphere, Debye, T-matrix, units, other packages and platforms. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py: protected MANIFEST matches; generators unchanged. |
 | D7.2 | SKIPPED | F3: Core fresh bounds are mirror-derived; supplementary extension bounds need per-point mirror calibration. |
 | D7.3 | yes | The sole new ignore has the F1 reason and intentionally fails; existing tests have no unexplained ignore. |
 | D7.4 | yes | Expected values come from mpmath/scipy independently of Rust; binding-vs-core replay is transport evidence only. |
 | D7.5 | yes | Five isolated rayleigh_q_sca/abs/ext/back/ext_second_order body replacements: 5 mutants tested, 5 caught by tests/sverif.rs; no survivors in this spot check. |
 | D7.6 | SKIPPED | F3: Gate exits 1 at the final XLL Wine harness: wineserver cannot create its socket directory in the read-only session runtime area; no GATE GREEN was obtained. Task-local XDG_RUNTIME_DIR did not redirect this Wine build. |
-F1 — C — D3.8. At x=1, m=f64::from_bits(1)+0i, coefficients returns Ok(12), a1=b1=NaN. At 60 digits formulas.coefficients_o gives a1=0.0453512865871591523019900670441+0.208073418273571193498784114750i and b1=0.000296026744465681548458479290587+0.0172028809398961602688738240173i. A finite answer or documented NoValue is required. Ignored test subnormal_coefficients_are_finite_or_error proves it.
-Ignored command: `cargo test --offline --test sverif -- --ignored`: exit 101; `subnormal_coefficients_are_finite_or_error ... FAILED`; `result Ok(12), a1 Complex { re: NaN, im: NaN }, b1 Complex { re: NaN, im: NaN }`; `0 passed; 1 failed` (0.00 s).
-F2 — B — D1.8, D6.1–3, D6.7. Documentation and release scope need reconciliation; section lint is structural evidence only. No source locator was invented.
+F1 — closed — D3.8. subnormal_coefficients_are_finite_or_error passes without ignore (cargo test --offline --test sverif: 14 passed, 0 failed, 0 ignored).
+F2 — closed — D1.8, D6.1-3, D6.7. Doctests 52 passed; doc contract test passes.
 F3 — B — All SKIPPED entries above, including incomplete edge/property/binding experiments. Five-formula mutation command: cargo mutants --no-config --baseline skip --copy-target false -f src/rayleigh.rs -F "replace rayleigh_q_.*with Ok" -j 1 --jobserver-tasks 2 --timeout 60 --cargo-test-arg=--test=sverif: 5 caught, 0 survivors. cargo public-api is absent: used src/lib.rs pub use lines and check_specs instead. cargo llvm-cov exists, but LLVM component setup failed (read-only cache); no coverage result. Upstream miepython/MIEV0 absent; no download attempted under the session network prohibition. Oracle packages mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 were located in local cache and used through a target-only venv. Binding replay scope: C and wasm transport tests and Python/cgo replays use the original 23-function fixtures. Extension C smoke tests exist; the original fixture stream omits forward_amplitude, back_amplitude, q_ext_optical_theorem, lidar_ratio, internal_coefficients, rayleigh_q_back, rayleigh_q_ext_second_order, radius_from_size_parameter, wavelength_from_size_parameter, efficiency_from_cross_section, mass_extinction_coefficient, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample, single_scattering_albedo, mean_q_ext, mean_q_sca, mean_q_abs, anomalous_diffraction_q_ext, anomalous_diffraction_q_abs. Wasm additionally compares forward/back amplitudes, optical-theorem extinction, lidar, albedo, three means, two anomalous-diffraction APIs and internal coefficients against its own raw exports; those comparisons are transport checks. Pure Go has additional internal coefficients but its general fixture replay remains the original surface. InvalidInput is replayed broadly; NoValue is checked by C error-kind tests; Python/wasm/cgo replay streams contain InvalidInput but no exhaustive NoValue matrix. PANIC/UNKNOWN_ERROR are ABI mappings, not core Error variants. Open extension binding work is excluded from grade C findings. Focused verification: 4,405 independent rows, all 44 APIs per precision; 11 passing scenarios and one intentionally failing ignored regression. Independent routes use repository oracle modules only; no upstream implementation was read. Existing cross-identity/physical/phase-sampling/internal-coefficient tests were run. Protected files remain unchanged. The prescribed in-checkout TMPDIR caused Octave package staging to reject its output; the final gate resolves the same task-local target temporary link to its canonical per-run location outside the checkout and tries XDG_RUNTIME_DIR in a task-local directory; this did not redirect Wine socket creation, so the final gate remains blocked. Supplemental extension tolerances are provisional and are not claimed to certify D7.2.
 Post-check validation: fresh_points.py passes Pyright (0 errors), Vulture, Ruff and the repository lint check. Using the local oracle venv, all 1,200 regenerated extension rows match the checked-in TSV exactly. Focused SVERIF tests: 11 passed, one ignored; the ignored F1 test fails as documented. The prescribed task-local TMPDIR/cache gate rerun reaches the final XLL Wine harness, then exits 1 because wineserver cannot create its socket directory in the read-only runtime filesystem; GATE GREEN remains unavailable.
-SVERIF: C 2026-12-06 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8
+Recheck 1: the SKIPPED statements stay SKIPPED. python3 -I has no mpmath here and the sverif venv python was not permitted in this session, so no new oracle digits were made; upstream miepython/MIEV0 stays unavailable. No code was changed.
+SVERIF: B 2026-12-06 944bd226a449317aed658da8bbc69d9d1bc22173
