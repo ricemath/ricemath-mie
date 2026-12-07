@@ -18,7 +18,7 @@ from typing import Any
 
 import pyrmmie
 import pytest
-from pyrmmie import _basic, _series
+from pyrmmie import _basic, _errors, _series
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -89,9 +89,11 @@ def sample_args(name: str) -> list[tuple[object, ...]]:
             row.append(choices[index % len(choices)])
         rows.append(tuple(row))
     base = tuple(values.get(p, default)[1] for p in params)
-    for position, param in enumerate(params):
-        for value in values.get(param, default):
-            rows.append(base[:position] + (value,) + base[position + 1 :])
+    rows.extend(
+        (*base[:position], value, *base[position + 1 :])
+        for position, param in enumerate(params)
+        for value in values.get(param, default)
+    )
     return rows
 
 
@@ -116,7 +118,7 @@ def test_error_classes_match_per_function() -> None:
     for name in NAMES:
         params = list(inspect.signature(ctypes_function(name)).parameters)
         args = tuple(math.nan if p != "m" else complex(math.nan, 0.0) for p in params)
-        with pytest.raises(pyrmmie._errors.MieError) as ctypes_error:
+        with pytest.raises(_errors.MieError) as ctypes_error:
             ctypes_function(name)(*args)
         with pytest.raises(module.MieError) as pyo3_error:
             getattr(module, name)(*args)
@@ -163,7 +165,7 @@ def test_buffer_edge_cases() -> None:
         base = tuple(1.33 + 0.01j if p == "m" else 0.5 for p in params)
         for position in range(len(params)):
             for buffer in buffers:
-                args = base[:position] + (buffer,) + base[position + 1 :]
+                args = (*base[:position], buffer, *base[position + 1 :])
                 expected = outcome(ctypes_function(name), args)
                 assert expected[0] == "error", (name, position)
                 assert outcome(getattr(module, name), args)[1][0][0] == expected[1][0][0]
@@ -184,11 +186,18 @@ def test_no_unsafe_no_numpy() -> None:
 
 
 def run_import(path: Path, check: str) -> str:
-    """Run `import pyrmmie` in a fresh interpreter with `path` first and print `check`."""
-    env = dict(os.environ, PYTHONPATH=str(path), PYTHONDONTWRITEBYTECODE="1")
-    code = f"import pyrmmie\nprint(pyrmmie.BACKEND, {check})"
+    """Run `import pyrmmie` in a fresh interpreter with `path` first; print BACKEND and `check`."""
+    env = dict(os.environ, PYTHONPATH=str(path), PYTHONDONTWRITEBYTECODE="1", CHECK=check)
     result = subprocess.run(
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+        [
+            sys.executable,
+            "-c",
+            "import os, pyrmmie; print(pyrmmie.BACKEND, eval(os.environ['CHECK']))",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return result.stdout.strip()
 
@@ -196,10 +205,12 @@ def run_import(path: Path, check: str) -> str:
 def test_init_selects_backend(tmp_path: Path) -> None:
     """`import pyrmmie` takes the pyo3 module when present, else the ctypes layer."""
     native()
-    check = "all(getattr(pyrmmie, n).__module__ == {!r} for n in pyrmmie.__all__ if n[0].islower())"
-    absent = run_import(ROOT / "python", check.format("pyrmmie._series") + " or True") + " "
-    assert absent.startswith("ctypes "), absent
-    assert run_import(ROOT / "python", "pyrmmie.q_ext is pyrmmie._series.q_ext") == "ctypes True"
+    absent = run_import(
+        ROOT / "python",
+        "pyrmmie.q_ext is pyrmmie._series.q_ext and pyrmmie.terms is pyrmmie._basic.terms"
+        " and pyrmmie.MieError is pyrmmie._errors.MieError",
+    )
+    assert absent == "ctypes True"
     package = tmp_path / "pyrmmie"
     shutil.copytree(SOURCE, package)
     shutil.copy(next(MODULE_DIR.glob("_native_pyo3*")), package)
