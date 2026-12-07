@@ -1,14 +1,14 @@
 package mie
 
-func rayleighFactor[T Float](x T, m Complex[T]) (Complex[T], Complex[T], error) {
+func rayleighFactor[T Float](x T, m Complex[T]) (k, m2 Complex[T], err error) {
 	if err := checkPositive("x", x); err != nil {
 		return Complex[T]{}, Complex[T]{}, err
 	}
 	if err := checkM(m); err != nil {
 		return Complex[T]{}, Complex[T]{}, err
 	}
-	m2 := m.Mul(m)
-	k := NewComplex(m2.Re-1, m2.Im).Div(NewComplex(m2.Re+2, m2.Im))
+	m2 = m.Mul(m)
+	k = NewComplex(m2.Re-1, m2.Im).Div(NewComplex(m2.Re+2, m2.Im))
 	return k, m2, nil
 }
 
