@@ -2,8 +2,8 @@
 
 import struct
 
-import pytest
 import pyrmmie as mie
+import pytest
 
 
 def test_example() -> None:

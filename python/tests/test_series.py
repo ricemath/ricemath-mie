@@ -3,8 +3,8 @@
 import ctypes as ct
 import struct
 
-import pytest
 import pyrmmie as mie
+import pytest
 from pyrmmie import _series
 from pyrmmie._native import COMPLEX, COMPLEX_F32, LIB
 
