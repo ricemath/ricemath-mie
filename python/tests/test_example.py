@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_mie as mie
+import pyrmmie as mie
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -52,7 +52,17 @@ def test_example_matches_python_and_c_documents() -> None:
 def test_document_sections_and_public_api() -> None:
     """Given the document, when inspected, then cover all sections and exports."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    sections = ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"]
+    sections = [
+        "Status",
+        "Install",
+        "Why ctypes",
+        "Library search order",
+        "Setup from a checkout",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    ]
     assert [line for line in document.splitlines() if line.startswith("## ")] == [
         "## " + section for section in sections
     ]

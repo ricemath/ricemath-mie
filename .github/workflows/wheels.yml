@@ -1,0 +1,74 @@
+# Build the pyrmmie platform wheels (C library of capi/ inside) and keep them as an artifact.
+# This workflow publishes nothing and uses no secret: the owner uploads to PyPI by hand.
+# The action commits below were written without network access; check each pin against its
+# tag before the first run.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            archs: x86_64
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            archs: aarch64
+          - name: macos-x86_64
+            os: macos-13
+            archs: x86_64
+          - name: macos-arm64
+            os: macos-14
+            archs: arm64
+          - name: windows-amd64
+            os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        if: runner.os != 'Linux'
+        with:
+          toolchain: 1.100.1
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # The wheel is py3-none-<platform>; one CPython build per platform is enough.
+          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # Linux builds run in manylinux and musllinux containers, which have no Rust.
+          # Before-all also writes the native fixture results that the replay test compares to.
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --default-toolchain 1.100.1 &&
+            $HOME/.cargo/bin/cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-mie-wasm --example fixture_results > {project}/fixture_results.tsv
+          CIBW_BEFORE_ALL_MACOS: >-
+            cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-mie-wasm --example fixture_results > {project}/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-mie-wasm --example fixture_results > {project}/fixture_results.tsv
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: >-
+            python {project}/python/tests/run_wheel_replay.py {project} {project}/fixture_results.tsv
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pyrmmie-wheel-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
