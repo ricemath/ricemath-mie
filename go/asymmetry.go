@@ -19,12 +19,11 @@ func QPr[T Float](x T, m Complex[T], work []Complex[T]) (T, error) {
 	return scalarValue(2 * (ext - T(2*g)) / (x * x))
 }
 
-func asymmetrySums[T Float](x T, m Complex[T], work []Complex[T]) (T, T, T, error) {
+func asymmetrySums[T Float](x T, m Complex[T], work []Complex[T]) (ext, sca, g T, err error) {
 	nMax, err := fillWork(x, m, work)
 	if err != nil {
 		return 0, 0, 0, err
 	}
-	ext, sca, g := T(0), T(0), T(0)
 	for n := 1; n <= nMax; n++ {
 		a, b := work[n-1], work[nMax+n-1]
 		c := T(2*n + 1)
