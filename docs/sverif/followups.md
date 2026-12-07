@@ -7,3 +7,4 @@ CRITERIA:
 1. Given the extension tuples, When tests/sverif.rs runs, Then endpoint and regime cases use per-point bounds, D2.14 and D7.2 are yes, and each test runs under five seconds.
 2. Given the C, wasm, Go and Python bindings, When their replay tests run, Then ten fresh cross-language cases and every error kind are checked (D5.3, D5.5, D5.9, D5.12).
 3. Given a machine with a writable Wine runtime folder, When tools/gate.sh runs, Then it exits 0 with GATE GREEN (D7.6).
+Attempt 2026-12-06 (SVERIF-FIX-R2-1-REMAINING-SKIPPED): python3 here has no mpmath, so no new oracle digits were made and no SKIPPED status changed. Owner answer for D4.4 and the D3.15 correction are recorded as notes in docs/sverif/report.md. Open: per-point bounds (D2.14, D7.2), binding replay and error kinds (D5.3, D5.5, D5.9, D5.12), and a gate run with a writable Wine runtime (D7.6) need an environment with mpmath and a writable runtime folder.
