@@ -72,7 +72,7 @@ def test_pyo3_package_is_excluded_from_workspace() -> None:
     assert "python/pyo3" in root["workspace"]["exclude"]
     cargo = shutil.which("cargo")
     assert cargo is not None
-    done = subprocess.run(  # noqa: S603 -- fixed arguments, cargo found on PATH
+    done = subprocess.run(
         [cargo, "metadata", "--format-version", "1", "--no-deps", "--offline"],
         cwd=ROOT,
         capture_output=True,
@@ -82,12 +82,15 @@ def test_pyo3_package_is_excluded_from_workspace() -> None:
     )
     metadata = json.loads(done.stdout)
     members = set(metadata["workspace_members"])
-    paths = [Path(p["manifest_path"]) for p in metadata["packages"] if p["id"] in members]
+    paths = [
+        Path(p["manifest_path"]) for p in metadata["packages"] if p["id"] in members
+    ]
     assert paths
     assert all(PACKAGE not in p.parents for p in paths)
     assert all(p["name"] != "pyrmmie-pyo3" for p in metadata["packages"])
     ours = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
-    assert ours["lints"] == root["workspace"]["lints"]
+    assert ours["lints"] == {"workspace": True}
+    assert ours["workspace"]["lints"] == root["workspace"]["lints"]
 
 
 def test_pyo3_cargo_manifest() -> None:
@@ -119,10 +122,14 @@ def test_error_classes_match_ctypes() -> None:
         ours = getattr(module, name)
         assert ours.__name__ == theirs.__name__
         assert ours.__module__ == "pyrmmie._native_pyo3"
-        assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
+        assert [b.__name__ for b in ours.__bases__] == [
+            b.__name__ for b in theirs.__bases__
+        ]
         assert ours.__doc__ == theirs.__doc__
         # The status numbers for which each layer raises exactly this class.
-        their_status = {c for c in range(1, 256) if type(ctypes_error(c, "f", "r")) is theirs}
+        their_status = {
+            c for c in range(1, 256) if type(ctypes_error(c, "f", "r")) is theirs
+        }
         our_status = {c for c in range(1, 256) if type(pyo3_error(c, "f", "r")) is ours}
         assert our_status == their_status
         if ours.STATUS is None:
