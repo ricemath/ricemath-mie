@@ -64,6 +64,12 @@ use crate::float::Float;
 /// or `work` (too short), checked in this order. [`Error::NoValue`] when the
 /// result is not finite, including a zero scattering sum.
 ///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
+///
 /// # Examples
 ///
 /// ```
@@ -104,6 +110,12 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// `m` (either part not finite or below zero, or modulus outside `(0, 1000]`),
 /// or `work` (too short), checked in this order. [`Error::NoValue`] when the
 /// result is not finite.
+///
+/// # Precision
+///
+/// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
+/// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
+/// For `f64` the same steps run in `f64`. Results are bit-identical on every platform.
 ///
 /// # Examples
 ///
