@@ -50,13 +50,23 @@ jobs:
           CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
           CIBW_ARCHS: ${{ matrix.archs }}
           # Linux builds run in manylinux and musllinux containers, which have no Rust.
+          # Before-all also writes the native fixture results that the replay test compares to.
           CIBW_BEFORE_ALL_LINUX: >-
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
-            sh -s -- -y --profile minimal --default-toolchain 1.100.1
+            sh -s -- -y --profile minimal --default-toolchain 1.100.1 &&
+            $HOME/.cargo/bin/cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-mie-wasm --example fixture_results > {project}/fixture_results.tsv
+          CIBW_BEFORE_ALL_MACOS: >-
+            cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-mie-wasm --example fixture_results > {project}/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            cargo run --release --locked --manifest-path {project}/Cargo.toml
+            -p ricemath-mie-wasm --example fixture_results > {project}/fixture_results.tsv
           CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
           CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
           CIBW_TEST_REQUIRES: pytest
-          CIBW_TEST_COMMAND: python {project}/python/tests/run_wheel_replay.py {project}
+          CIBW_TEST_COMMAND: >-
+            python {project}/python/tests/run_wheel_replay.py {project} {project}/fixture_results.tsv
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: pyrmmie-wheel-${{ matrix.name }}

@@ -20,8 +20,14 @@ def main() -> int:
     if not results.is_file():
         message = f"native fixture results not found: {results}"
         raise FileNotFoundError(message)
-    extra = {str(Path(entry).resolve()) for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep) if entry}
-    sys.path[:] = [entry for entry in sys.path if not entry or str(Path(entry).resolve()) not in extra]
+    extra = {
+        str(Path(entry).resolve())
+        for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
+        if entry
+    }
+    sys.path[:] = [
+        entry for entry in sys.path if not entry or str(Path(entry).resolve()) not in extra
+    ]
     os.environ.pop("RICEMATH_MIE_LIB", None)
     os.environ.pop("PYTHONPATH", None)
     os.environ["RICEMATH_MIE_RESULTS"] = str(results)
