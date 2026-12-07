@@ -13,3 +13,4 @@ Finish with tools/gate.sh.
 - 2026-12-07T19:07:06Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, src/backscatter.rs, src/coefficients.rs, src/float.rs, tests/mutants_3_backscatter_float.rs.
 - 2026-12-07T19:08:07Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: docs/mutants/3-backscatter-float.md, docs/worker-notes/demand-ae0e5f83d7f545d890a5efbc9b4aa9fd.md, src/backscatter.rs, src/coefficients.rs, src/float.rs, tests/mutants_3_backscatter_float.rs.
 - gate GREEN; 3 killed, 10 equivalent documented; cargo mutants rerun not possible (command needs approval in this session). Done.
+- launcher snapshots had captured hand mutants in src/; restored src/ from base 047b8db, re-running gate.
