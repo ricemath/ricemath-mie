@@ -325,6 +325,14 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 module pyrmmie._native_pyo3 builds; its error tests pass"
+# python/pyo3 is its own Cargo package (not a workspace member). The tests add target/pyo3/pyrmmie
+# to the pyrmmie package path, so `import pyrmmie._native_pyo3` finds the module built here.
+PYO3_PYTHON=python3 cargo build --offline $J --release --manifest-path python/pyo3/Cargo.toml \
+  --target-dir target/pyo3-build
+mkdir -p target/pyo3/pyrmmie
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/pyrmmie/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
