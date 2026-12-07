@@ -4,3 +4,4 @@ Write tests in tests/mutants_3_backscatter_float.rs (public API) or #[cfg(test)]
 Verify each kill by hand-mutating where cargo-mutants is absent; document equivalents in docs/mutants/3-backscatter-float.md.
 Finish with tools/gate.sh.
 - tests written for narrow_f64 (NaN payload, exponent -150); others judged equivalent; cargo mutants needs approval here, so checking by hand.
+- hand-verified: 3 killed, float:119, coeff:295/319, backscatter:89 survive full suite (equivalent). Doc written. Running gate.
