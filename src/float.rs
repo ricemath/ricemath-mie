@@ -116,7 +116,7 @@ fn narrow_f64(v: f64) -> f32 {
         0
     } else {
         let significand = fraction | (1_u64 << 52);
-        if exponent < -126 {
+        if exponent <= -126 {
             rounded_significand(significand, u32::try_from(-exponent - 97).unwrap_or(0))
         } else {
             (u32::try_from(exponent + 126).unwrap_or(0) << 23)
