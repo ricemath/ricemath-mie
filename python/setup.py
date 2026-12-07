@@ -42,17 +42,21 @@ class BuildWithLibrary(build_py):
 class PlatformWheel(bdist_wheel):
     """Tag the wheel py3-none-<platform>: ctypes needs no Python ABI."""
 
-    def finalize_options(self) -> None:
-        """Mark the wheel as platform specific: it holds a native library."""
-        super().finalize_options()
-        self.root_is_pure = False
-
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag; use any Python 3 and no ABI."""
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 
 
+class NativeDistribution(Distribution):
+    """Report a native part so the wheel is platform specific, never -any."""
+
+    def has_ext_modules(self) -> bool:
+        """Return True: the wheel holds the C library."""
+        return True
+
+
 setup(
+    distclass=NativeDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
 )
