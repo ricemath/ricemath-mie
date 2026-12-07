@@ -52,7 +52,7 @@ function run({ missing, target, rustupFails, module, component, workflow, citati
 if [[ "$*" == 'fmt --version' || "$*" == 'clippy --version' ]]; then
   [[ "$1" != '${component ?? ''}' ]]
 elif [[ "$*" == 'package --list --allow-dirty --offline' ]]; then
-  cat '${join(root, 'package-list')}'
+  printf '%s\\n' "$(< '${join(root, 'package-list')}')"
   exit ${cargoExit ?? 0}
 else
   echo 'unexpected cargo invocation' >&2
