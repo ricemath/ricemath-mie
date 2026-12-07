@@ -1,10 +1,10 @@
 package mie
 
 func rayleighFactor[T Float](x T, m Complex[T]) (k, m2 Complex[T], err error) {
-	if err = checkPositive("x", x); err != nil {
+	if err := checkPositive("x", x); err != nil {
 		return Complex[T]{}, Complex[T]{}, err
 	}
-	if err = checkM(m); err != nil {
+	if err := checkM(m); err != nil {
 		return Complex[T]{}, Complex[T]{}, err
 	}
 	m2 = m.Mul(m)
