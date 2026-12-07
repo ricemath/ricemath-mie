@@ -128,50 +128,36 @@ fn raise_core_error(py: Python<'_>, sample: u32) -> PyResult<()> {
     Err(to_py_err(py, &error, &["x", "m"]))
 }
 
-/// A float type of the C interface, made from a Python float as ctypes makes it (`c_double`
-/// or `c_float`: the f64 value, rounded to the type).
-trait Narrow: Float + Default + Send {
-    /// The value of `v` in this type.
-    fn narrow(v: f64) -> Self;
+/// A float type of the C interface, made from a Python object as ctypes makes it (`c_double`
+/// or `c_float`: the value of `PyFloat_AsDouble`, rounded to the type).
+trait Narrow: Float + Default + Send + for<'a, 'py> FromPyObject<'a, 'py> {
     /// The value as a Python float (f64).
     fn widen(self) -> f64;
 }
 
 impl Narrow for f64 {
-    fn narrow(v: f64) -> Self {
-        v
-    }
     fn widen(self) -> f64 {
         self
     }
 }
 
 impl Narrow for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes c_float rounds the f64 value the same way"
-    )]
-    fn narrow(v: f64) -> Self {
-        v as f32
-    }
     fn widen(self) -> f64 {
         f64::from(self)
     }
 }
 
-/// A real argument, converted as `ctypes.c_double(value)` converts it.
+/// A real argument, converted as `ctypes.c_double(value)` or `ctypes.c_float(value)` does.
 fn real<T: Narrow>(value: &Bound<'_, PyAny>) -> PyResult<T> {
-    Ok(T::narrow(value.extract::<f64>()?))
+    value.extract::<T>().map_err(Into::into)
 }
 
 /// A complex argument, converted as the ctypes layer converts it: `complex(value)`.
 fn complex<T: Narrow>(value: &Bound<'_, PyAny>) -> PyResult<Complex<T>> {
     let z = value.py().get_type::<PyComplex>().call1((value,))?;
-    let re: f64 = z.getattr("real")?.extract()?;
-    let im: f64 = z.getattr("imag")?.extract()?;
     Ok(Complex {
-        re: T::narrow(re),
-        im: T::narrow(im),
+        re: real(&z.getattr("real")?)?,
+        im: real(&z.getattr("imag")?)?,
     })
 }
 

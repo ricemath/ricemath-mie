@@ -66,7 +66,7 @@ def outcome(function: Callable[..., Any], args: tuple[object, ...]) -> tuple[str
     """Return ("ok", bits of the result) or ("error", class name and C fields)."""
     try:
         return ("ok", bits(function(*args)))
-    except Exception as error:  # noqa: BLE001 - the class is the compared outcome
+    except (TypeError, ValueError, ArithmeticError) as error:
         fields = tuple(getattr(error, key, None) for key in ("code", "field", "reason"))
         bases = tuple(cls.__name__ for cls in type(error).__mro__)
         return ("error", (bases, fields))
@@ -121,7 +121,9 @@ def test_error_classes_match_per_function() -> None:
         with pytest.raises(module.MieError) as pyo3_error:
             getattr(module, name)(*args)
         assert type(pyo3_error.value).__name__ == type(ctypes_error.value).__name__, name
-        assert issubclass(type(pyo3_error.value), getattr(module, type(ctypes_error.value).__name__))
+        assert issubclass(
+            type(pyo3_error.value), getattr(module, type(ctypes_error.value).__name__)
+        )
         assert outcome(getattr(module, name), args) == outcome(ctypes_function(name), args), name
 
 
@@ -228,7 +230,13 @@ def test_stubs_match_module() -> None:
             assert name in shapes, (stub.name, name)
             signature = inspect.signature(getattr(module, name))
             expected = [
-                (p.name, sum(q.default is not inspect.Parameter.empty for q in signature.parameters.values()))
+                (
+                    p.name,
+                    sum(
+                        q.default is not inspect.Parameter.empty
+                        for q in signature.parameters.values()
+                    ),
+                )
                 for p in signature.parameters.values()
             ]
             assert shapes[name] == expected, (stub.name, name)
