@@ -37,9 +37,9 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.10 | yes | extremes_and_dirty_work checks one-short work; existing per-function tests check tails. |
 | D3.11 | yes | tests/coefficients.rs covers a/b lengths and unchanged tails. |
 | D3.12 | yes | extremes_and_dirty_work: bad x and m and empty slice report x first; existing angle tests check mu order. |
-| D3.13 | SKIPPED | F3: Stated no-jump-at-roundoff bound ignores physical derivatives; needs a condition-aware criterion. |
+| D3.13 | yes | tests/sverif.rs continuity_at_regime_switches: q_ext, q_sca, q_abs change below 1e-6 relative between x and x(1+1e-9) at x = MIN_SIZE_PARAMETER, 0.137, 0.999 to 1.001, 1.999 to 2.001, 7.3, 33.3, 99.99 to 100.01, 999.9 to 1000.1 (m = 1.473+0.073i); measured at most 2.4e-9. The bound is the 1e-6 of D4.16. |
 | D3.14 | SKIPPED | F3: Full simultaneous x/index limits were not independently timed/evaluated. |
-| D3.15 | SKIPPED | F3: Criterion incorrectly denies the purely imaginary pole; float sqrt(2) is not an exact pole; needs precise test input. |
+| D3.15 | SKIPPED | F3: Owner input needed. m = i*sqrt(2) satisfies m_re, m_im >= 0 and m^2+2 = 0, so the criterion text is wrong; the f64 value of sqrt(2) is not an exact pole and rayleigh_q_* give a finite 1.2e28 at x = 0.1. tests/sverif.rs rayleigh_near_pole_is_finite_or_no_value checks finite-or-NoValue for all five Rayleigh functions. |
 
 Note (D3.15 correction): a purely imaginary refractive index is in range; the checklist text that denies it is wrong. The text is kept.
 | D3.16 | SKIPPED | F3: Both variants are reached (fixture InvalidInput and f32 overflow NoValue), but a complete reason-by-reason public-call matrix was not established. | F3 partial: tests/sverif.rs public_error_matrix_by_reason checks InvalidInput names x, m, mu for q_ext, q_sca, q_abs, amplitude_s1; the full per-function matrix stays open.
@@ -56,13 +56,13 @@ Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normaliz
 | D4.7 | yes | Same cross-identity test, plus tests/phase.rs polarization range. |
 | D4.8 | yes | tests/edge_amplitudes.rs optical theorem; fresh edge amplitudes and q_ext_optical_theorem. |
 | D4.9 | yes | tests/cross_identities.rs q_back=4*pi*q_sca*phase(-1); edge-amplitude tests check S1=-S2. |
-| D4.10 | SKIPPED | F3: The requested 1e-3*x² bound is not a general Rayleigh asymptotic bound; needs a justified coefficient. |
-| D4.11 | SKIPPED | F3: Three-decade slope experiment not established. |
-| D4.12 | SKIPPED | F3: The stated two-point absorbing large-x limit not separately established. |
+| D4.10 | SKIPPED | F3: Owner input needed. The stated 1e-3*x^2 bound does not hold: at m = 1.473+0.073i the measured relative difference is about 0.05 x^2 for q_sca and 0.53 x^2 for q_abs (the O(x^2) term of the series). tests/sverif.rs rayleigh_limit_measured_coefficient checks 0.1 x^2 and 1.0 x^2 at x = 2^-20, 1e-4, 1e-3. |
+| D4.11 | yes | tests/sverif.rs small_sphere_slopes_over_three_decades: log-log slopes over 1e-4..1e-1, 1e-5..1e-2 and 2^-20..1000*2^-20 are 4 for q_sca and 1 for q_abs within 1e-3 (measured 4.00006 and 1.0008 at worst), and q_abs/(4 x Im K) = 1 within 1e-3 at the low end. |
+| D4.12 | yes | tests/sverif.rs large_sphere_extinction_paradox: m = 1.33+0.01i, q_ext = 2.0198 at x = 1e3 and 2.0043 at x = 1e4, both within 5 % of 2. |
 | D4.13 | yes | Existing tests/coefficients.rs, efficiency.rs and backscatter.rs no-contrast cases. |
 | D4.14 | yes | Fifty fresh g bounds and q_pr identities; existing asymmetry tests cover the small-x limit. |
-| D4.15 | SKIPPED | F3: Conjugation law is not specified precisely enough to assert an observable result. |
-| D4.16 | SKIPPED | F3: Resonant derivatives preclude a universal relative-continuity bound; needs specified inputs/conditioning. |
+| D4.15 | SKIPPED | F3: Owner input needed: the conjugation law for |S(-mu)| is not exact in the text. tests/sverif.rs forward_and_back_amplitude_symmetry checks the exact parity results S1(1) = S2(1) and S1(-1) = -S2(-1) to 1e-12 at three (x, m) points. |
+| D4.16 | yes | tests/sverif.rs continuity_at_regime_switches (dx/x = 1e-9 at 16 x values) and continuity_in_index (dm_re/m_re = 1e-9 at four (x, m) points away from resonances): relative change of q_ext below 1e-6. Sharp resonances are not in the input set. |
 | D4.17 | yes | tests/physical_more.rs inverse helper round trips. |
 | D4.18 | yes | tests/physical.rs relative-index round trip. |
 | D4.19 | yes | tests/phase_sampling.rs integral, endpoint and monotonicity tests. |
