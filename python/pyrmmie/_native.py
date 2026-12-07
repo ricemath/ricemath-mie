@@ -12,10 +12,13 @@ class COMPLEX(ct.Structure):
     _fields_ = (("re", ct.c_double), ("im", ct.c_double))
 
 
-class COMPLEX_F32(ct.Structure):  # noqa: N801 - the C type name
+class ComplexF32(ct.Structure):
     """The f32 complex value of the C interface."""
 
     _fields_ = (("re", ct.c_float), ("im", ct.c_float))
+
+
+COMPLEX_F32 = ComplexF32
 
 
 ERROR_DETAIL = type(
