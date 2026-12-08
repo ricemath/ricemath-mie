@@ -4,3 +4,4 @@
 - added one-axis fast path in src/bessel.rs log_derivative (bit-identical, unit test compares bits vs complex steps); timing sverif next
 - fast path + dev opt-level=3: host 0.25s, but s390x qemu still fails time assert; investigating
 - removed redundant finite check; qemu: riscv64 1.7s pass, s390x 6.4s, aarch64 11s fail. Bit-exact recurrence of ~2e7 serial divisions is the floor. Running fmt/clippy/tests.
+- 2026-12-08T04:57:33Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-3eae709a0f0c4de2a422b57fdd9c1c3a.md, src/bessel.rs.
