@@ -47,6 +47,10 @@ The test `points_off_the_positive_half_axes_run_the_complex_steps` in the `#[cfg
 | src/float.rs:90 (`recurrence_index`) | `&` to `^` | No practical limit. The flipped fraction bits make the index very large (for example about `2^26` at `v = 1e5`), and the `for n in (1..=start_index(..)).rev()` loops of `src/bessel.rs` and the `n_max` series use this index as their upper end. The range is finite, so the loop stops, but nothing caps it. |
 | src/float.rs:90 (`recurrence_index`) | `&` to `\|` | No practical limit. The exponent bits stay in the significand, so the index grows very large in the same way, and the same loops use it as their upper end without a cap. |
 | src/float.rs:91 (`recurrence_index`) | `-` to `/` | No practical limit. `1075 / exponent` is 1 for every exponent from 538 to 1075, so the index is about `2^51` for `v >= 1`, and the loops have no cap. For `v = 0` (exponent 0), the division by zero panics. |
+| src/bessel.rs:15 (`start_index`) | first `+` to `*` | No practical limit. The start index becomes the product of `max(n_max, ceil(\|z\|))` and `ceil(8 cbrt(\|z\|))` (plus 16), and the downward loops of `src/bessel.rs` run to this index without a cap. |
+
+This last mutant is not in the list of 3 above the 120 second limit; a run with an automatic limit of 20
+seconds reports it as TIMEOUT.
 
 No loop has an iteration limit of its own; each one stops only at the end of its range. This row does not
 change the code (see the answer of the row).
