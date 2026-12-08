@@ -292,7 +292,7 @@ pub(crate) fn fill_work<T: Float>(
     check_x(x)?;
     check_m(m)?;
     let n = n_max(x);
-    check_len("work", work.len(), 2 + n)?;
+    check_len("work", work.len(), 2 * n)?;
     let (a, b) = work.split_at_mut(n);
     fill(
         x,
@@ -316,7 +316,7 @@ fn fill<T: Float>(
     let n_max = a.len();
     log_derivative(Complex::new(m.re * x, m.im * x), a);
     let n_up = recurrence_index(libm::floor(x.to_f64()));
-    if n_up <= n_max {
+    if n_up < n_max {
         log_derivative_real(x, n_up, b);
     }
     let (s, c) = (x.sin(), x.cos());

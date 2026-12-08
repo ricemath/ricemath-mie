@@ -84,7 +84,7 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
     let mut back = Complex::real(T::ZERO);
     for (n, order_index) in (1..=n_max).zip(1_u32..) {
         let c = T::from_f64(f64::from(2 * order_index + 1));
-        let sign = if n % 2 != 0 { T::ONE } else { -T::ONE };
+        let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
         back = back
             + ((*work.get(n - 1).ok_or(Error::InvalidInput {
                 name: "work",
@@ -93,7 +93,7 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
                 name: "work",
                 reason: "is shorter than the stated rule (see work_len)",
             })?))
-            .scale(c / sign);
+            .scale(c * sign);
     }
     crate::error::value(back.norm_sqr() / (x * x))
 }
