@@ -250,6 +250,13 @@ if [ -n "$WASM_JS" ]; then
   tsc -p tools/lint/tsconfig.lint.json
 fi
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so this file does not name it; case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 PY_FILES=$(find tools tests -name '*.py' | sort)
 # shellcheck disable=SC2086
@@ -325,13 +332,13 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: pyo3 module pyrmmie._native_pyo3 builds; its error tests pass"
-# python/pyo3 is its own Cargo package (not a workspace member). The tests add target/pyo3/pyrmmie
-# to the pyrmmie package path, so `import pyrmmie._native_pyo3` finds the module built here.
+step "Python: pyo3 module pyrmathmie._native_pyo3 builds; its error tests pass"
+# python/pyo3 is its own Cargo package (not a workspace member). The tests add target/pyo3/pyrmathmie
+# to the pyrmathmie package path, so `import pyrmathmie._native_pyo3` finds the module built here.
 PYO3_PYTHON=python3 cargo build --offline $J --release --manifest-path python/pyo3/Cargo.toml \
   --target-dir target/pyo3-build
-mkdir -p target/pyo3/pyrmmie
-cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/pyrmmie/_native_pyo3.abi3.so
+mkdir -p target/pyo3/pyrmathmie
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/pyrmathmie/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
 # Not a skip: the gate allows only repository-presence skips, and this step must run.
@@ -342,17 +349,17 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked --interpreter python3 \
   --target-dir ../target/pyo3-build --out ../target/wheels)
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
-WHEEL="$(find target/wheels -name 'pyrmmie-0.1.0-cp311-abi3-*.whl')"
+WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.0-cp311-abi3-*.whl')"
 test -n "$WHEEL"
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_native_pyo3\.abi3\.so'
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_native\.py'
+python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native_pyo3\.abi3\.so'
+python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native\.py'
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
   unset RICEMATH_MIE_LIB PYTHONPATH
-  ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmmie; n = sys.modules.get("pyrmmie._native_pyo3"); p = pathlib.Path(getattr(n, "__file__", "")).resolve(); sys.exit(0 if pyrmmie.BACKEND == "pyo3" and "wheel-venv" in p.parts and p.name.startswith("_native_pyo3.") and p.suffix == ".so" else f"pyrmmie uses {pyrmmie.BACKEND} from {p}")'
+  ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmathmie; n = sys.modules.get("pyrmathmie._native_pyo3"); p = pathlib.Path(getattr(n, "__file__", "")).resolve(); sys.exit(0 if pyrmathmie.BACKEND == "pyo3" and "wheel-venv" in p.parts and p.name.startswith("_native_pyo3.") and p.suffix == ".so" else f"pyrmathmie uses {pyrmathmie.BACKEND} from {p}")'
   # The wheel holds no C library, so the ctypes backend case of the replay does not run here.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider -k 'not ctypes' "$OLDPWD/python/tests/test_replay.py"

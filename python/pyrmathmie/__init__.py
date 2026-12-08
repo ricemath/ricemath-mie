@@ -1,7 +1,7 @@
 """Mie scattering helpers: the pyo3 module when it is present, else the ctypes C interface.
 
 `BACKEND` is `"pyo3"` when the public functions and error classes come from
-`pyrmmie._native_pyo3`, and `"ctypes"` when they come from the ctypes layer.
+`pyrmathmie._native_pyo3`, and `"ctypes"` when they come from the ctypes layer.
 """
 
 from collections.abc import Callable
@@ -10,12 +10,13 @@ from typing import Any
 
 _pyo3: ModuleType | None
 try:
-    from . import _native_pyo3 as _pyo3
+    from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource]
 except ImportError:
     _pyo3 = None
 
-if _pyo3 is not None:
-    BACKEND = "pyo3"
+BACKEND: str = "pyo3" if _pyo3 is not None else "ctypes"
+
+if BACKEND == "pyo3" and _pyo3 is not None:
     InvalidInputError = _pyo3.InvalidInputError
     MieError = _pyo3.MieError
     NoValueError = _pyo3.NoValueError
@@ -32,9 +33,8 @@ if _pyo3 is not None:
 else:
     from . import _basic, _series
     from ._errors import InvalidInputError, MieError, NoValueError
-    from ._native import LIB, LibraryNotFoundError
+    from ._native import LIB, LibraryNotFoundError  # pyright: ignore[reportAssignmentType]
 
-    BACKEND = "ctypes"
     __version__ = LIB.rm_mie_version().decode("utf-8")
     _BINDINGS = {
         name + suffix: getattr(module, name + suffix)

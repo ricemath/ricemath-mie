@@ -1,6 +1,5 @@
-"""The pyo3 module pyrmmie._native_pyo3: Cargo package, exception classes like ctypes."""
+"""The pyo3 module pyrmathmie._native_pyo3: Cargo package, exception classes like ctypes."""
 
-import importlib
 import json
 import re
 import shutil
@@ -8,28 +7,20 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
-from types import ModuleType
 
-import pyrmmie
 import pytest
-from pyrmmie import _errors
-from pyrmmie._native import ERROR_DETAIL
+from pyrmathmie import _errors
+from pyrmathmie._native import ERROR_DETAIL
+from test_pyo3_parity import native  # reuse the parity module helper
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
-MODULE_DIR = ROOT / "target" / "pyo3" / "pyrmmie"
+MODULE_DIR = ROOT / "target" / "pyo3" / "pyrmathmie"
 CLASS_NAMES = ("MieError", "InvalidInputError", "NoValueError")
 FIELDS = {"code", "status", "kind_name", "position", "field", "reason"}
 # Each C status (1 to 5), a status that the C library does not know (6, 255) and codes that
 # carry an argument position (code = status + 256 * (position + 1)).
 CODES = (1, 2, 3, 4, 5, 6, 255, 257, 258, 3 + 256 * 3, 1 + 256 * 1000)
-
-
-def native() -> ModuleType:
-    """Import pyrmmie._native_pyo3 from the folder that tools/gate.sh fills."""
-    if str(MODULE_DIR) not in pyrmmie.__path__:
-        pyrmmie.__path__.append(str(MODULE_DIR))
-    return importlib.import_module("pyrmmie._native_pyo3")
 
 
 def ctypes_error(code: int, field: str, reason: str) -> Exception | None:
@@ -94,7 +85,7 @@ def test_pyo3_package_is_excluded_from_workspace() -> None:
     paths = [Path(p["manifest_path"]) for p in metadata["packages"] if p["id"] in members]
     assert paths
     assert all(PACKAGE not in p.parents for p in paths)
-    assert all(p["name"] != "pyrmmie-pyo3" for p in metadata["packages"])
+    assert all(p["name"] != "pyrmathmie-pyo3" for p in metadata["packages"])
     ours = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
     assert ours["lints"] == {"workspace": True}
     assert ours["workspace"]["lints"] == root["workspace"]["lints"]
@@ -115,20 +106,20 @@ def test_pyo3_cargo_manifest() -> None:
 
 
 def test_native_pyo3_imports() -> None:
-    """The built module imports as pyrmmie._native_pyo3."""
+    """The built module imports as pyrmathmie._native_pyo3."""
     module = native()
-    assert module.__name__ == "pyrmmie._native_pyo3"
+    assert module.__name__ == "pyrmathmie._native_pyo3"
     assert Path(module.__file__).parent == MODULE_DIR
 
 
 def test_error_classes_match_ctypes() -> None:
-    """Same class names, base names, docs and status numbers as pyrmmie._errors."""
+    """Same class names, base names, docs and status numbers as pyrmathmie._errors."""
     module = native()
     for name in CLASS_NAMES:
         theirs = getattr(_errors, name)
         ours = getattr(module, name)
         assert ours.__name__ == theirs.__name__
-        assert ours.__module__ == "pyrmmie._native_pyo3"
+        assert ours.__module__ == "pyrmathmie._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
         assert ours.__doc__ == theirs.__doc__
         # The status numbers for which each layer raises exactly this class.

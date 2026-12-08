@@ -1,7 +1,7 @@
 """Replay native Rust fixture results through the public package and each backend.
 
 `test_fixture_rows_replay` runs once for each backend: `pyo3` calls the compiled module
-`pyrmmie._native_pyo3` directly, and `ctypes` calls the ctypes layer over the C library.
+`pyrmathmie._native_pyo3` directly, and `ctypes` calls the ctypes layer over the C library.
 """
 
 import importlib
@@ -13,11 +13,11 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
-import pyrmmie as mie
+import pyrmathmie as mie
 import pytest
 
-# tools/gate.sh puts a pyo3 build here when pyrmmie is not an installed wheel.
-PYO3_DIR = Path(__file__).resolve().parents[2] / "target" / "pyo3" / "pyrmmie"
+# tools/gate.sh puts a pyo3 build here when pyrmathmie is not an installed wheel.
+PYO3_DIR = Path(__file__).resolve().parents[2] / "target" / "pyo3" / "pyrmathmie"
 
 
 def _scalars(values: list[float]) -> tuple[float, ...]:
@@ -134,10 +134,10 @@ def backend(name: str) -> ModuleType | SimpleNamespace:
     if name == "pyo3":
         if PYO3_DIR.is_dir() and str(PYO3_DIR) not in mie.__path__:
             mie.__path__.append(str(PYO3_DIR))
-        return importlib.import_module("pyrmmie._native_pyo3")
+        return importlib.import_module("pyrmathmie._native_pyo3")
     # Imported here: the ctypes layer loads the C library, which an installed wheel lacks.
     basic, errors, series = (
-        importlib.import_module(f"pyrmmie.{part}") for part in ("_basic", "_errors", "_series")
+        importlib.import_module(f"pyrmathmie.{part}") for part in ("_basic", "_errors", "_series")
     )
     functions = {
         name + suffix: getattr(module, name + suffix)
@@ -179,7 +179,7 @@ def test_fixture_rows_replay(name: str) -> None:
     rows, _ = read_results()
     module = mie if name == "package" else backend(name)
     if name == "pyo3":
-        assert module.__name__ == "pyrmmie._native_pyo3"
+        assert module.__name__ == "pyrmathmie._native_pyo3"
         module_file = module.__file__
         assert module_file is not None, "pyo3 module has no file"
         assert Path(module_file).suffix in (".so", ".pyd"), "pyo3 module is not compiled"
