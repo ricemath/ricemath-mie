@@ -68,7 +68,7 @@ fn exact_f64(n: u32) -> f64 {
     if n == 0 {
         return 0.0;
     }
-    let exp = 31 - n.leading_zeros();
+    let exp = n.ilog2();
     let mantissa = (u64::from(n) << (52 - exp)) & ((1_u64 << 52) - 1);
     f64::from_bits((u64::from(1023 + exp) << 52) | mantissa)
 }
