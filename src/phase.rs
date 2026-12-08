@@ -375,5 +375,5 @@ pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
     let aq = q.abs();
     let w = ((aq * aq * T::from_f64(0.25) + T::ONE).sqrt() + aq * T::HALF).cbrt();
     let mu = aq / (w * w + T::ONE + T::ONE / (w * w));
-    value(if q < T::ZERO { -mu } else { mu })
+    value(if q <= T::ZERO { -mu } else { mu })
 }

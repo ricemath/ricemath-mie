@@ -471,7 +471,7 @@ pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, E
     check_positive("x", x)?;
     check_m(m)?;
     let s = T::TWO * x;
-    let w = Complex::new(s * m.im, -(s * (m.re - T::ONE)));
+    let w = Complex::new(s * m.im, (s * (m.re - T::ONE)));
     value(T::from_f64(4.0) * ada_k(w).re)
 }
 
