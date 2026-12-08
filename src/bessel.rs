@@ -16,7 +16,76 @@ pub(crate) fn start_index(n_max: usize, abs_z: f64) -> usize {
 }
 
 /// Writes `D_n(z)` to `out[n - 1]` for `n = 1..=out.len()`.
+///
+/// For a real `z = (a, +0)` with `a > 0`, and for an imaginary `z = (+0, b)` with `b > 0`,
+/// the complex steps keep `D_n` on the same axis, with the other part `+0`. These steps run
+/// on that one part with the same operations that the complex division (Smith's algorithm)
+/// does there, so the bits are those of the complex steps and the loop over the start index
+/// (up to about `1e7` at `|m x| = 1e7`) is faster. A step whose divisor is zero or not
+/// finite, and every step after it, runs the complex step.
 pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
+    let n_max = out.len();
+    let mut axis = Axis::of(z);
+    let mut d = Complex::real(T::ZERO);
+    for n in (1..=start_index(n_max, z.abs().to_f64())).rev() {
+        if let Some(slot) = out.get_mut(n - 1) {
+            *slot = d;
+        }
+        let nt = T::from_f64(f64::from(u32::try_from(n).unwrap_or(u32::MAX)));
+        match axis {
+            Axis::Real => {
+                // (n, +0) / (a, +0) = (n / a, +0); 1 / (s, +0) = (1 / s, -0 or +0).
+                let nx = nt / z.re;
+                let s = d.re + nx;
+                if s != T::ZERO && s.is_finite() {
+                    d = Complex::new(nx - T::ONE / s, T::ZERO);
+                    continue;
+                }
+            }
+            Axis::Imaginary => {
+                // (n, +0) / (+0, b) = (+0, -n / b); 1 / (+0, t) = (-0 or +0, -1 / t).
+                let ny = -nt / z.im;
+                let t = d.im + ny;
+                if t != T::ZERO && t.is_finite() {
+                    d = Complex::new(T::ZERO, ny - -T::ONE / t);
+                    continue;
+                }
+            }
+            Axis::Complex => {}
+        }
+        axis = Axis::Complex;
+        let nz = Complex::real(nt) / z;
+        d = nz - Complex::real(T::ONE) / (d + nz);
+    }
+}
+
+/// The axis on which the downward recurrence of [`log_derivative`] stays.
+#[derive(Clone, Copy)]
+enum Axis {
+    /// `z = (a, +0)`, `0 < a < inf`.
+    Real,
+    /// `z = (+0, b)`, `0 < b < inf`.
+    Imaginary,
+    /// Any other `z`, or a step after a zero or non-finite divisor.
+    Complex,
+}
+
+impl Axis {
+    fn of<T: Float>(z: Complex<T>) -> Self {
+        let positive_zero = |v: T| v.to_f64().to_bits() == 0;
+        if positive_zero(z.im) && z.re > T::ZERO && z.re.is_finite() {
+            Self::Real
+        } else if positive_zero(z.re) && z.im > T::ZERO && z.im.is_finite() {
+            Self::Imaginary
+        } else {
+            Self::Complex
+        }
+    }
+}
+
+/// The complex steps of [`log_derivative`] only, for the tests.
+#[cfg(test)]
+fn log_derivative_complex<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
     let n_max = out.len();
     let mut d = Complex::real(T::ZERO);
     for n in (1..=start_index(n_max, z.abs().to_f64())).rev() {
@@ -44,7 +113,7 @@ pub(crate) fn log_derivative_real<T: Float>(x: T, n_low: usize, out: &mut [Compl
 
 #[cfg(test)]
 mod tests {
-    use super::{log_derivative, log_derivative_real, start_index};
+    use super::{log_derivative, log_derivative_complex, log_derivative_real, start_index};
     use crate::complex::Complex;
     use crate::float::Float;
 
@@ -77,4 +146,35 @@ mod tests {
         log_derivative(Complex::new(1.0, 200.0), &mut out);
         assert!(Float::abs(out[0].re) < 1e-2 && Float::abs(out[0].im + 1.0) < 1e-2);
     }
+
+    /// The one-axis steps give the bits of the complex steps, also for both signs of zero.
+    #[test]
+    fn axis_steps_keep_the_bits_of_the_complex_steps() {
+        fn same<T: Float + core::fmt::Debug>(z: Complex<T>, n: usize) {
+            let mut fast = vec![Complex::real(T::ZERO); n];
+            let mut slow = fast.clone();
+            log_derivative(z, &mut fast);
+            log_derivative_complex(z, &mut slow);
+            for (k, (f, s)) in fast.iter().zip(&slow).enumerate() {
+                let bits = |c: &Complex<T>| (c.re.to_f64().to_bits(), c.im.to_f64().to_bits());
+                assert_eq!(bits(f), bits(s), "z = {z:?}, n = {}", k + 1);
+            }
+        }
+        for v in [1e-3_f64, 0.137, 1.0, 3.17, 19.3, 77.3, 1473.0, 1.0e5] {
+            for n in [1, 7, 40, 300] {
+                same(Complex::new(v, 0.0), n);
+                same(Complex::new(0.0, v), n);
+                same(Complex::new(v, -0.0), n);
+                same(Complex::new(-0.0, v), n);
+                same(Complex::new(-v, 0.0), n);
+                same(Complex::new(v as f32, 0.0), n);
+                same(Complex::new(0.0, v as f32), n);
+            }
+        }
+        // A zero divisor: z = 1 gives D_0 + 1 / z = 0 at some orders only for special z;
+        // a subnormal z makes n / z overflow, so the complex steps take over.
+        same(Complex::new(f64::MIN_POSITIVE / 1e10, 0.0), 3);
+        same(Complex::new(0.0, f64::MIN_POSITIVE / 1e10), 3);
+    }
 }
+
