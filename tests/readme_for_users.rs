@@ -83,7 +83,10 @@ fn other_languages_follow_the_example_with_one_header_each() {
                 || section.contains("Status: partial."),
             "{heading}: status"
         );
-        assert!(section.contains(&format!("]({document})")), "{heading}: link");
+        assert!(
+            section.contains(&format!("]({document})")),
+            "{heading}: link"
+        );
         previous = start;
     }
 }
