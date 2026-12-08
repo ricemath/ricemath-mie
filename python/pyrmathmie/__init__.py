@@ -16,7 +16,7 @@ except ImportError:
 
 BACKEND: str = "pyo3" if _pyo3 is not None else "ctypes"
 
-if _pyo3 is not None:
+if BACKEND == "pyo3" and _pyo3 is not None:
     InvalidInputError = _pyo3.InvalidInputError
     MieError = _pyo3.MieError
     NoValueError = _pyo3.NoValueError
@@ -91,7 +91,6 @@ work_len = _BINDINGS["work_len"]
 work_len_f32 = _BINDINGS["work_len_f32"]
 
 __all__ = [
-    "BACKEND",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MieError",
