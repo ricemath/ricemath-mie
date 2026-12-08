@@ -8,3 +8,4 @@ Fix the cause without changing fixtures or tolerances; keep tools/gate.sh green.
 - 2026-12-08T05:13:56Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
 - 2026-12-08T05:15:27Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
 - 2026-12-08T05:16:27Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
+- 2026-12-08T05:17:27Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
