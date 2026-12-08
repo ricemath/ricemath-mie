@@ -168,8 +168,8 @@ mod tests {
                 same(Complex::new(v, -0.0), n);
                 same(Complex::new(-0.0, v), n);
                 same(Complex::new(-v, 0.0), n);
-                same(Complex::new(v as f32, 0.0), n);
-                same(Complex::new(0.0, v as f32), n);
+                same(Complex::new(<f32 as Float>::from_f64(v), 0.0), n);
+                same(Complex::new(0.0, <f32 as Float>::from_f64(v)), n);
             }
         }
         // A zero divisor: z = 1 gives D_0 + 1 / z = 0 at some orders only for special z;
@@ -178,4 +178,3 @@ mod tests {
         same(Complex::new(0.0, f64::MIN_POSITIVE / 1e10), 3);
     }
 }
-
