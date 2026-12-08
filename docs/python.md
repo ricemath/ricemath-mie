@@ -21,10 +21,18 @@ pip install pyrmathmie
 import pyrmathmie
 ```
 
-A wheel needs no compiler and no Rust. `.github/workflows/wheels.yml` builds wheels
-with maturin-action for Linux x86_64 and aarch64 (manylinux and musllinux), macOS
-x86_64 and arm64, and Windows AMD64. It publishes nothing and uses no secret. To
-build a wheel for this machine from a checkout (needs cargo and maturin):
+The package needs Python 3.11 or later. A wheel needs no compiler and no Rust.
+A wheel has no runtime dependency. `.github/workflows/wheels.yml` builds wheels
+with maturin-action for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux and musllinux).
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+### Build from source
+
+You need a checkout of the repository, cargo and maturin.
+Run this command from the repository root. It builds a wheel for your machine:
 
 ```sh
 cd python && maturin build --release --locked --out ../target/wheels
