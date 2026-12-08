@@ -1160,3 +1160,452 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 2 tests
 test angular_identities_from_amplitudes_and_mueller ... ok
+test efficiency_and_phase_integral_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-mie/2fd0147023d4ea9e/out/doc_examples-2fd0147023d4ea9e)
+
+running 13 tests
+test mie_scattering_efficiencies_block_1 ... ok
+test mie_coefficients_and_work_slices_block_1 ... ok
+test rayleigh_small_sphere_efficiencies_block_1 ... ok
+test package_and_repository_metadata_fit_discovery_limits ... ok
+test readme_block_1 ... ok
+test size_parameter_relative_index_and_cross_section_block_1 ... ok
+test readme_sections_and_complete_root_function_index ... ok
+test asymmetry_and_radiation_pressure_block_1 ... ok
+test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
+test guide_examples_match_executable_tests ... ok
+test phase_function_and_polarization_block_1 ... ok
+test scattering_amplitudes_block_1 ... ok
+test mueller_matrix_elements_block_1 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/edge_amplitudes.rs (target/debug/build/ricemath-mie/8b6dcfac53d1c9e8/out/edge_amplitudes-8b6dcfac53d1c9e8)
+
+running 3 tests
+test route_p_edge_identities ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/efficiency.rs (target/debug/build/ricemath-mie/dd1283a304218bda/out/efficiency-dd1283a304218bda)
+
+running 9 tests
+test absorbing_index_conserves_energy ... ok
+test small_sphere_scattering_limit ... ok
+test real_index_does_not_absorb ... ok
+test extinction_paradox ... ok
+test invalid_inputs_f64_and_f32 ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+values_f32.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 3.596889424475523 }
+values.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 2.5485083793289522 }
+values_f32.tsv q_sca: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.4309717496709022 }
+test optical_theorem_from_forward_amplitude_fixtures ... ok
+values.tsv q_sca: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.8312427512020066 }
+values_f32.tsv q_abs: Report { rows: 103, error_rows: 12, x_rows: 88, worst: 1.1441100747681974 }
+test replay_f32 ... ok
+values.tsv q_abs: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.4637264182972785 }
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-mie/d470acdeb0fdca34/out/fixtures-d470acdeb0fdca34)
+
+running 4 tests
+values.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+test the_hard_cases_have_rows ... ok
+values_f32.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test fixture_replay_helpers_preserve_arguments_and_bounds ... ok
+test both_files_hold_the_plan ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/internal_coefficients.rs (target/debug/build/ricemath-mie/a003d720de480728/out/internal_coefficients-a003d720de480728)
+
+running 4 tests
+test rayleigh_and_surface_continuity ... ok
+test matched_medium ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lidar_ratio.rs (target/debug/build/ricemath-mie/2319072deb10aa20/out/lidar_ratio-2319072deb10aa20)
+
+running 4 tests
+test generated_routes_f64 ... ok
+test generated_routes_f32 ... ok
+test input_errors_and_zero_backscatter ... ok
+test small_sphere_and_efficiency_identity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_fn_docs.rs (target/debug/build/ricemath-mie/4bff6343dfc0ab55/out/lint_fn_docs-4bff6343dfc0ab55)
+
+running 4 tests
+test passes_on_the_crate ... ok
+test fails_on_a_function_without_sections ... ok
+test needs_errors_only_for_a_result ... ok
+test ignores_a_heading_inside_a_code_block ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/mueller.rs (target/debug/build/ricemath-mie/a679011832c74caf/out/mueller-a679011832c74caf)
+
+running 11 tests
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test pure_matrix_identity_and_positive_intensity ... ok
+test input_error_order ... ok
+values_f32.tsv mueller_s33: Report { rows: 685, error_rows: 15, x_rows: 652, worst: 1.3305057889408582 }
+values.tsv mueller_s12: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.0433338142137532 }
+test replay_s33_f32 ... ok
+test replay_s12_f64 ... ok
+values.tsv mueller_s34: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.45574655985362683 }
+values_f32.tsv mueller_s12: Report { rows: 685, error_rows: 15, x_rows: 652, worst: 1.0191244952308642 }
+test replay_s12_f32 ... ok
+test replay_s34_f64 ... ok
+values_f32.tsv mueller_s11: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 1.33093556350448 }
+values.tsv mueller_s11: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.1013056893594857 }
+values_f32.tsv mueller_s34: Report { rows: 656, error_rows: 15, x_rows: 623, worst: 0.9358061294565649 }
+values.tsv mueller_s33: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.5736305747127115 }
+test replay_s11_f32 ... ok
+test replay_s11_f64 ... ok
+test replay_s34_f32 ... ok
+test replay_s33_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/mutants_1_phase_backscatter.rs (target/debug/build/ricemath-mie/77ce2a32fc51e52f/out/mutants_1_phase_backscatter-77ce2a32fc51e52f)
+
+running 5 tests
+test hg_phase_rejects_bad_g_as_invalid_input ... ok
+test hg_sample_rejects_bad_u_as_invalid_input ... ok
+test mean_q_ext_is_scale_free_in_the_weights ... ok
+test hg_sample_rejects_bad_g_as_invalid_input ... ok
+test hg_sample_is_continuous_at_the_series_limit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_2_backscatter_efficiency.rs (target/debug/build/ricemath-mie/6e91e210828b3bcf/out/mutants_2_backscatter_efficiency-6e91e210828b3bcf)
+
+running 1 test
+test anomalous_diffraction_at_the_series_limit_uses_the_closed_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_backscatter_float.rs (target/debug/build/ricemath-mie/55a2e0e83623fca4/out/mutants_3_backscatter_float-55a2e0e83623fca4)
+
+running 2 tests
+test values_at_the_flush_limit_round_to_nearest_even ... ok
+test nan_payload_keeps_its_high_bits_and_gets_the_quiet_bit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float_backscatter.rs (target/debug/build/ricemath-mie/bf43c5cc445969f4/out/mutants_4_float_backscatter-bf43c5cc445969f4)
+
+running 5 tests
+test narrowing_keeps_the_sign_of_the_largest_magnitudes ... ok
+test anomalous_diffraction_extinction_is_zero_for_a_unit_index ... ok
+test q_back_rejects_every_short_work_slice ... ok
+test rayleigh_phase_sample_is_zero_at_the_centre_and_odd ... ok
+test narrowing_at_the_smallest_normal_matches_the_ieee_cast ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-mie/89fe5751c50f2a05/out/oracle_density-89fe5751c50f2a05)
+
+running 1 test
+test density_grids_and_output_safeguards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/phase.rs (target/debug/build/ricemath-mie/a221cc01c100b1a1/out/phase-a221cc01c100b1a1)
+
+running 10 tests
+test polarization_endpoints_and_bounds ... ok
+test input_error_order ... ok
+test replay_bound_helper_checks_limits ... ok
+test polarization_rayleigh_limit ... ok
+test zero_scattering_has_no_normalized_value ... ok
+test phase_normalizes_over_sphere ... ok
+values.tsv phase_function: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.6506022318077476 }
+values.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.0459422961481215 }
+test replay_phase_function_f64 ... ok
+test replay_linear_polarization_f64 ... ok
+values_f32.tsv phase_function: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.330311276264519 }
+values_f32.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.017762614634032 }
+test replay_phase_function_f32 ... ok
+test replay_linear_polarization_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/phase_sampling.rs (target/debug/build/ricemath-mie/5954bd33db53786d/out/phase_sampling-5954bd33db53786d)
+
+running 4 tests
+test sampling_endpoints_and_errors ... ok
+test normalized_forms_and_monotone_samples ... ok
+test generated_rows_f32 ... ok
+test generated_rows_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/physical.rs (target/debug/build/ricemath-mie/755fe3cdc02857a9/out/physical-755fe3cdc02857a9)
+
+running 8 tests
+test cross_section_of_two_is_twice_the_geometric_cross_section ... ok
+test replay_helpers_preserve_index_and_work_length ... ok
+test relative_index_of_medium_one_is_the_index ... ok
+test size_parameter_scales_with_radius_and_wavelength ... ok
+test errors_follow_argument_order ... ok
+test overflow_is_no_value ... ok
+values.tsv size_parameter: Report { rows: 30, error_rows: 6, x_rows: 24, worst: 0.22084168046861802 }
+values_f32.tsv size_parameter: Report { rows: 30, error_rows: 6, x_rows: 24, worst: 0.2418726527223893 }
+values.tsv relative_index: Report { rows: 14, error_rows: 5, x_rows: 9, worst: 0.0 }
+values_f32.tsv relative_index: Report { rows: 14, error_rows: 5, x_rows: 9, worst: 0.06355889637218848 }
+values_f32.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.15418522034567056 }
+values.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.20894186889852684 }
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/physical_more.rs (target/debug/build/ricemath-mie/c6fe339e2a4662af/out/physical_more-c6fe339e2a4662af)
+
+running 3 tests
+test replay_f32 ... ok
+test route_p_round_trips_and_mass_scaling ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rayleigh.rs (target/debug/build/ricemath-mie/276c0db62a96154c/out/rayleigh-276c0db62a96154c)
+
+running 7 tests
+test closed_forms_accept_positive_sizes_and_check_inputs_in_order ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test real_index_has_zero_absorption ... ok
+test small_sphere_matches_mie_series ... ok
+test nonfinite_results_give_no_value ... ok
+values_f32.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.20575985644513864 }
+values.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.2283299115342871 }
+values_f32.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.1361834582692177 }
+values.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.23798710861769481 }
+values_f32.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.17732794498991816 }
+test replay_f32 ... ok
+values.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.28055996836857017 }
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/rayleigh_more.rs (target/debug/build/ricemath-mie/f16a8f0928b3d038/out/rayleigh_more-f16a8f0928b3d038)
+
+running 6 tests
+test replay_f32_fixtures ... ok
+test second_order_improves_absorbing_extinction ... ok
+test replay_f64_fixtures ... ok
+test checks_inputs_and_nonfinite_values ... ok
+test generic_f32_smoke ... ok
+test backscatter_small_sphere_limit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-mie/141110a24785f6b3/out/readme_for_users-141110a24785f6b3)
+
+running 5 tests
+test first_line_is_the_crate_name ... ok
+test introduction_describes_the_crate ... ok
+test no_repository_work_text ... ok
+test other_languages_follow_the_example_with_one_header_each ... ok
+test install_example_and_citations_come_in_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-mie/157c4c94152a16bd/out/replay_guard-157c4c94152a16bd)
+
+running 12 tests
+test recurrence_index_truncates_finite_bounds ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test replay_rejects_a_conjugate_convention - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_an_error_where_there_is_a_value - should panic ... ok
+test replay_rejects_the_upward_recurrence_of_psi - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+values_f32.tsv amplitude_s1: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 0.1140666308685856 }
+values.tsv amplitude_s1: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv amplitude_s2: Report { rows: 687, error_rows: 15, x_rows: 654, worst: 0.08410001237180366 }
+values.tsv amplitude_s2: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.03434722762970003 }
+values.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values.tsv coefficients: Report { rows: 1542, error_rows: 12, x_rows: 1476, worst: 0.0 }
+values_f32.tsv coefficients: Report { rows: 1275, error_rows: 12, x_rows: 1209, worst: 0.22527109346964921 }
+values.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.0 }
+values_f32.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.08777166383818141 }
+values.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0432030118608891 }
+values.tsv mueller_s11: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv mueller_s11: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 0.06875137569066882 }
+values.tsv mueller_s12: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv mueller_s12: Report { rows: 685, error_rows: 15, x_rows: 652, worst: 0.06642124692316044 }
+values.tsv mueller_s33: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv mueller_s33: Report { rows: 685, error_rows: 15, x_rows: 652, worst: 0.05042309244105261 }
+values.tsv mueller_s34: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values.tsv phase_function: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv mueller_s34: Report { rows: 656, error_rows: 15, x_rows: 623, worst: 0.02889450953402003 }
+values.tsv q_abs: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values_f32.tsv phase_function: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.04946892921686686 }
+values.tsv q_back: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values_f32.tsv q_abs: Report { rows: 103, error_rows: 12, x_rows: 88, worst: 0.07092151126043443 }
+values.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values_f32.tsv q_back: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.07299457583704581 }
+values.tsv q_pr: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values_f32.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.18023406235968692 }
+values.tsv q_sca: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values_f32.tsv q_pr: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.10373084108193047 }
+values_f32.tsv q_sca: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0901000103517776 }
+values.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.0 }
+values_f32.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.08323993312979319 }
+values.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.0 }
+values_f32.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.08138438520737873 }
+values.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.0 }
+values_f32.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.07458863811092155 }
+values.tsv relative_index: Report { rows: 14, error_rows: 5, x_rows: 9, worst: 0.0 }
+values_f32.tsv relative_index: Report { rows: 14, error_rows: 5, x_rows: 9, worst: 0.06355889637218848 }
+values.tsv size_parameter: Report { rows: 30, error_rows: 6, x_rows: 24, worst: 0.0 }
+values_f32.tsv size_parameter: Report { rows: 30, error_rows: 6, x_rows: 24, worst: 0.09245823795423411 }
+values.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv work_len: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values.tsv work_len: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+     Running tests/size_distribution.rs (target/debug/build/ricemath-mie/66452904d36024ef/out/size_distribution-66452904d36024ef)
+
+running 1 test
+test generated_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-mie/39fc79aa416e4681/out/sverif-39fc79aa416e4681)
+
+running 22 tests
+test angle_domain_boundaries ... ok
+test continuity_at_regime_switches ... ok
+test doc_contract_states_precision_and_runs_examples ... ok
+test fifty_fresh_physical_properties ... ok
+test continuity_in_index ... ok
+test extremes_and_dirty_work ... ok
+test forward_and_back_amplitude_symmetry ... ok
+test public_error_matrix_by_reason ... ok
+test rayleigh_near_pole_is_finite_or_no_value ... ok
+test fresh_points_are_generated ... ok
+test rayleigh_limit_measured_coefficient ... ok
+test large_sphere_extinction_paradox ... ok
+test subnormal_coefficients_are_finite_or_error ... ok
+test small_sphere_slopes_over_three_decades ... ok
+test subnormal_index_never_returns_nonfinite_ok ... ok
+test report_and_followup_contract ... ok
+test ten_fresh_phase_integrals ... ok
+test series_domain_boundaries ... ok
+values.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 2.5485083793289522 }
+test original_route_helpers ... ok
+test fresh_f64 ... ok
+test fresh_f32 ... ok
+test index_and_size_corners_are_finite_or_no_value ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+   Doc-tests ricemath_mie
+
+running 52 tests
+test src/amplitude.rs - amplitude::q_ext_optical_theorem (line 180) ... ok
+test src/backscatter.rs - backscatter::lidar_ratio (line 126) ... ok
+test src/backscatter.rs - backscatter::q_back (line 68) ... ok
+test src/asymmetry.rs - asymmetry::q_pr (line 122) ... ok
+test src/amplitude.rs - amplitude::amplitude_s2 (line 287) ... ok
+test src/amplitude.rs - amplitude::amplitude_s1 (line 232) ... ok
+test src/amplitude.rs - amplitude::forward_amplitude (line 64) ... ok
+test src/asymmetry.rs - asymmetry::asymmetry (line 75) ... ok
+test src/coefficients.rs - coefficients::coefficients (line 143) ... ok
+test src/complex.rs - complex::Complex<T>::conj (line 76) ... ok
+test src/complex.rs - complex::Complex<T>::new (line 35) ... ok
+test src/amplitude.rs - amplitude::back_amplitude (line 121) ... ok
+test src/complex.rs - complex::Complex<T>::norm_sqr (line 101) ... ok
+test src/complex.rs - complex::Complex<T>::is_finite (line 166) ... ok
+test src/coefficients.rs - coefficients::work_len (line 97) ... ok
+test src/coefficients.rs - coefficients::internal_coefficients (line 215) ... ok
+test src/complex.rs - complex::Complex<T>::abs (line 121) ... ok
+test src/complex.rs - complex::Complex<T>::scale (line 141) ... ok
+test src/efficiency.rs - efficiency::mean_q_sca (line 361) ... ok
+test src/efficiency.rs - efficiency::anomalous_diffraction_q_abs (line 500) ... ok
+test src/efficiency.rs - efficiency::q_sca (line 137) ... ok
+test src/complex.rs - complex::Complex<T>::real (line 56) ... ok
+test src/efficiency.rs - efficiency::anomalous_diffraction_q_ext (line 459) ... ok
+test src/mueller.rs - mueller::mueller_s11 (line 68) ... ok
+test src/efficiency.rs - efficiency::single_scattering_albedo (line 235) ... ok
+test src/mueller.rs - mueller::mueller_s33 (line 182) ... ok
+test src/coefficients.rs - coefficients::terms (line 62) ... ok
+test src/mueller.rs - mueller::mueller_s34 (line 239) ... ok
+test src/phase.rs - phase::henyey_greenstein_phase (line 194) ... ok
+test src/mueller.rs - mueller::mueller_s12 (line 125) ... ok
+test src/efficiency.rs - efficiency::mean_q_abs (line 393) ... ok
+test src/efficiency.rs - efficiency::q_abs (line 195) ... ok
+test src/efficiency.rs - efficiency::q_ext (line 82) ... ok
+test src/phase.rs - phase::rayleigh_phase_sample (line 352) ... ok
+test src/phase.rs - phase::rayleigh_phase (line 308) ... ok
+test src/physical.rs - physical::mass_extinction_coefficient (line 334) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/phase.rs - phase::phase_function (line 71) ... ok
+test src/phase.rs - phase::linear_polarization (line 141) ... ok
+test src/physical.rs - physical::relative_index (line 116) ... ok
+test src/physical.rs - physical::cross_section (line 168) ... ok
+test src/physical.rs - physical::radius_from_size_parameter (line 210) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_q_abs (line 116) ... ok
+test src/phase.rs - phase::henyey_greenstein_sample (line 244) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_q_ext (line 170) ... ok
+test src/physical.rs - physical::wavelength_from_size_parameter (line 251) ... ok
+test src/physical.rs - physical::size_parameter (line 65) ... ok
+test src/physical.rs - physical::efficiency_from_cross_section (line 292) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_q_ext_second_order (line 264) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_q_back (line 217) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_q_sca (line 64) ... ok
+test src/efficiency.rs - efficiency::mean_q_ext (line 329) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+all doctests ran in 0.99s; merged doctests compilation took 0.84s
+
+== cargo doc, warnings are errors
+    Checking ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
+ Documenting ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
+    Checking ricemath-mie-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi)
+ Documenting ricemath-mie-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi)
+ Documenting ricemath-mie-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.41s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/target/doc/ricemath_mie/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.30s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+152 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
