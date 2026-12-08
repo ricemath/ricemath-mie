@@ -149,7 +149,7 @@ For the validation limits, see [the plan](PLAN.md). For the formulas, see [the s
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmmie`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathmie`).
 Status: partial. See [docs/python.md](docs/python.md).
 
 ### C

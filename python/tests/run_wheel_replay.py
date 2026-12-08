@@ -1,4 +1,4 @@
-"""Run test_replay.py against an installed pyrmmie wheel (wheel workflow test command).
+"""Run test_replay.py against an installed pyrmathmie wheel (wheel workflow test command).
 
 Usage: python run_wheel_replay.py <repository root> <native results file>. The results file
 is the output of `cargo run --release --locked -p ricemath-mie-wasm --example fixture_results`.

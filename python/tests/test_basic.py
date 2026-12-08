@@ -2,7 +2,7 @@
 
 import struct
 
-import pyrmmie as mie
+import pyrmathmie as mie
 import pytest
 
 

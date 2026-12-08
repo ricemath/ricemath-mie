@@ -1,4 +1,4 @@
-"""Parity of the pyo3 module pyrmmie._native_pyo3 with the ctypes layer of pyrmmie."""
+"""Parity of the pyo3 module pyrmathmie._native_pyo3 with the ctypes layer of pyrmathmie."""
 
 import ast
 import importlib
@@ -16,14 +16,14 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-import pyrmmie
+import pyrmathmie
 import pytest
-from pyrmmie import _basic, _errors, _series
+from pyrmathmie import _basic, _errors, _series
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
-SOURCE = ROOT / "python" / "pyrmmie"
-MODULE_DIR = ROOT / "target" / "pyo3" / "pyrmmie"
+SOURCE = ROOT / "python" / "pyrmathmie"
+MODULE_DIR = ROOT / "target" / "pyo3" / "pyrmathmie"
 NAMES = sorted(
     name + suffix
     for module in (_basic, _series)
@@ -33,10 +33,10 @@ NAMES = sorted(
 
 
 def native() -> ModuleType:
-    """Import pyrmmie._native_pyo3 from the folder that tools/gate.sh fills."""
-    if str(MODULE_DIR) not in pyrmmie.__path__:
-        pyrmmie.__path__.append(str(MODULE_DIR))
-    return importlib.import_module("pyrmmie._native_pyo3")
+    """Import pyrmathmie._native_pyo3 from the folder that tools/gate.sh fills."""
+    if str(MODULE_DIR) not in pyrmathmie.__path__:
+        pyrmathmie.__path__.append(str(MODULE_DIR))
+    return importlib.import_module("pyrmathmie._native_pyo3")
 
 
 def ctypes_function(name: str) -> Callable[..., Any]:
@@ -186,13 +186,13 @@ def test_no_unsafe_no_numpy() -> None:
 
 
 def run_import(path: Path, check: str) -> str:
-    """Run `import pyrmmie` in a fresh interpreter with `path` first; print BACKEND and `check`."""
+    """Run `import pyrmathmie` in a fresh interpreter with `path` first; print BACKEND and `check`."""
     env = dict(os.environ, PYTHONPATH=str(path), PYTHONDONTWRITEBYTECODE="1", CHECK=check)
     result = subprocess.run(
         [
             sys.executable,
             "-c",
-            "import os, pyrmmie; print(pyrmmie.BACKEND, eval(os.environ['CHECK']))",
+            "import os, pyrmathmie; print(pyrmathmie.BACKEND, eval(os.environ['CHECK']))",
         ],
         env=env,
         capture_output=True,
@@ -203,21 +203,21 @@ def run_import(path: Path, check: str) -> str:
 
 
 def test_init_selects_backend(tmp_path: Path) -> None:
-    """`import pyrmmie` takes the pyo3 module when present, else the ctypes layer."""
+    """`import pyrmathmie` takes the pyo3 module when present, else the ctypes layer."""
     native()
     absent = run_import(
         ROOT / "python",
-        "pyrmmie.q_ext is pyrmmie._series.q_ext and pyrmmie.terms is pyrmmie._basic.terms"
-        " and pyrmmie.MieError is pyrmmie._errors.MieError",
+        "pyrmathmie.q_ext is pyrmathmie._series.q_ext and pyrmathmie.terms is pyrmathmie._basic.terms"
+        " and pyrmathmie.MieError is pyrmathmie._errors.MieError",
     )
     assert absent == "ctypes True"
-    package = tmp_path / "pyrmmie"
+    package = tmp_path / "pyrmathmie"
     shutil.copytree(SOURCE, package)
     shutil.copy(next(MODULE_DIR.glob("_native_pyo3*")), package)
     present = run_import(
         tmp_path,
-        "all(getattr(pyrmmie, n) is getattr(pyrmmie._native_pyo3, n) for n in pyrmmie.__all__"
-        " if n != 'LibraryNotFoundError') and pyrmmie.q_ext(1.5, 1.5) > 0",
+        "all(getattr(pyrmathmie, n) is getattr(pyrmathmie._native_pyo3, n) for n in pyrmathmie.__all__"
+        " if n != 'LibraryNotFoundError') and pyrmathmie.q_ext(1.5, 1.5) > 0",
     )
     assert present == "pyo3 True"
 

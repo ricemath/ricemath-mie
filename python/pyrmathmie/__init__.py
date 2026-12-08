@@ -1,7 +1,7 @@
 """Mie scattering helpers: the pyo3 module when it is present, else the ctypes C interface.
 
 `BACKEND` is `"pyo3"` when the public functions and error classes come from
-`pyrmmie._native_pyo3`, and `"ctypes"` when they come from the ctypes layer.
+`pyrmathmie._native_pyo3`, and `"ctypes"` when they come from the ctypes layer.
 """
 
 from collections.abc import Callable

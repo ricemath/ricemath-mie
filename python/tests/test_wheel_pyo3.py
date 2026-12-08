@@ -1,7 +1,7 @@
 """The maturin wheel: pyproject settings, wheel contents, wheel workflow and documentation.
 
 `test_wheel_contents` reads the wheel that tools/gate.sh builds into target/wheels/; set
-PYRMMIE_WHEEL to read another wheel file.
+PYRMATHMIE_WHEEL to read another wheel file.
 """
 
 import os
@@ -35,7 +35,7 @@ def test_pyproject_uses_maturin() -> None:
     assert any(item.startswith("maturin") for item in data["build-system"]["requires"])
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmmie._native_pyo3"
+    assert maturin["module-name"] == "pyrmathmie._native_pyo3"
     assert any(feature.startswith("pyo3/abi3") for feature in maturin["features"])
     assert (PYPROJECT.parent / maturin["manifest-path"]).is_file()
     assert "setuptools" not in data.get("tool", {})
@@ -43,10 +43,10 @@ def test_pyproject_uses_maturin() -> None:
 
 
 def _wheel() -> Path:
-    named = os.environ.get("PYRMMIE_WHEEL")
+    named = os.environ.get("PYRMATHMIE_WHEEL")
     if named:
         return Path(named)
-    wheels = sorted((ROOT / "target" / "wheels").glob("pyrmmie-*.whl"))
+    wheels = sorted((ROOT / "target" / "wheels").glob("pyrmathmie-*.whl"))
     assert len(wheels) == 1, f"expected one wheel in target/wheels, found {wheels}"
     return wheels[0]
 
@@ -57,11 +57,11 @@ def test_wheel_contents() -> None:
     assert re.search(r"-cp311-abi3-[^-]+\.whl$", wheel.name), wheel.name
     names = set(zipfile.ZipFile(wheel).namelist())
     modules = [
-        name for name in names if re.fullmatch(r"pyrmmie/_native_pyo3\.(abi3\.so|pyd)", name)
+        name for name in names if re.fullmatch(r"pyrmathmie/_native_pyo3\.(abi3\.so|pyd)", name)
     ]
     assert len(modules) == 1, f"pyo3 extension module missing: {sorted(names)}"
     for name in ("__init__.py", "__init__.pyi", "_native_pyo3.pyi", "py.typed", *CTYPES_FILES):
-        assert f"pyrmmie/{name}" in names, f"pyrmmie/{name} missing"
+        assert f"pyrmathmie/{name}" in names, f"pyrmathmie/{name} missing"
     assert not any(name.startswith("tests/") for name in names)
 
 
@@ -98,7 +98,7 @@ def test_workflow_no_publish_no_secret() -> None:
 def test_docs_mention_pyo3() -> None:
     """Given docs/python.md, when read, then it names the pyo3 module and the overhead note."""
     text = DOCS.read_text(encoding="utf-8")
-    assert "pyrmmie._native_pyo3" in text
+    assert "pyrmathmie._native_pyo3" in text
     assert re.search(r"wheel[^.]*compiled pyo3 module", text)
     assert "## Call overhead: ctypes and pyo3" in text
     assert re.search(r"\d+(\.\d+)? µs", text), "the overhead note has measured numbers"

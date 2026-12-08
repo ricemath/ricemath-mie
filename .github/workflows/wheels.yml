@@ -1,4 +1,4 @@
-# Build the pyrmmie platform wheels with maturin (pyo3 module pyrmmie._native_pyo3 and the
+# Build the pyrmathmie platform wheels with maturin (pyo3 module pyrmathmie._native_pyo3 and the
 # ctypes layer inside, abi3 for CPython 3.11 and later) and keep them as an artifact.
 # This workflow publishes nothing and uses no secret: the owner uploads to PyPI by hand.
 # The owner checked each action pin against its tag with git ls-remote on 2026-12-07.
@@ -66,10 +66,10 @@ jobs:
         run: |
           cargo run --release --locked -p ricemath-mie-wasm --example fixture_results > fixture_results.tsv
           python -m pip install pytest
-          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmmie
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathmie
           python python/tests/run_wheel_replay.py . fixture_results.tsv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmmie-wheel-${{ matrix.name }}
+          name: pyrmathmie-wheel-${{ matrix.name }}
           path: wheelhouse/*.whl
           if-no-files-found: error

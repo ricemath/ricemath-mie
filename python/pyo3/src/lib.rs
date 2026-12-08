@@ -1,10 +1,10 @@
-//! The pyo3 extension module `pyrmmie._native_pyo3` of ricemath-mie.
+//! The pyo3 extension module `pyrmathmie._native_pyo3` of ricemath-mie.
 //!
-//! This module holds the exception classes of `python/pyrmmie/_errors.py` (same names, bases,
+//! This module holds the exception classes of `python/pyrmathmie/_errors.py` (same names, bases,
 //! fields and status numbers) and the one mapping from a Rust [`Error`] to the class that the
 //! ctypes layer raises for the same C status.
 //!
-//! It also holds every public function of the ctypes package `pyrmmie`, grouped by source
+//! It also holds every public function of the ctypes package `pyrmathmie`, grouped by source
 //! module (`_basic`, `_series`), with the same names, parameter names and f64 and f32 forms.
 //! The functions call the Rust core directly, with the argument names of the C interface, so
 //! that an error has the class and code that the ctypes layer gives. The math runs with the
@@ -22,9 +22,9 @@ use ricemath_mie_capi::{
 };
 
 /// The full name of this module.
-const MODULE: &str = "pyrmmie._native_pyo3";
+const MODULE: &str = "pyrmathmie._native_pyo3";
 
-/// The name of the class that the ctypes layer (`pyrmmie._errors.check`) raises for a status.
+/// The name of the class that the ctypes layer (`pyrmathmie._errors.check`) raises for a status.
 fn class_name(status: i32) -> &'static str {
     match status {
         RM_MIE_INVALID_INPUT => "InvalidInputError",
@@ -58,7 +58,7 @@ fn text(chars: &[c_char]) -> String {
 
 /// Builds the exception of a nonzero C return code with the field and reason of its detail.
 ///
-/// The attributes are those of `pyrmmie._errors.MieError`: `code`, `status`, `kind_name`,
+/// The attributes are those of `pyrmathmie._errors.MieError`: `code`, `status`, `kind_name`,
 /// `position`, `field` and `reason`; the message is `"{kind_name}: {field}: {reason}"`.
 ///
 /// # Errors
@@ -96,7 +96,7 @@ pub fn to_py_err(py: Python<'_>, error: &Error, inputs: &[&str]) -> PyErr {
     }
 }
 
-/// Raises the exception of a C return code, as `pyrmmie._errors.check` does; code 0 raises
+/// Raises the exception of a C return code, as `pyrmathmie._errors.check` does; code 0 raises
 /// nothing.
 #[pyfunction]
 fn raise_for_code(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<()> {
@@ -353,7 +353,7 @@ macro_rules! add_public {
     };
 }
 
-/// The module `pyrmmie._native_pyo3`.
+/// The module `pyrmathmie._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
