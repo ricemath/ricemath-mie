@@ -83,8 +83,8 @@ def _matrix(text: str) -> set[tuple[str, str, str]]:
     }
 
 
-def test_workflow_no_publish_no_secret() -> None:
-    """Given wheels.yml, when parsed, then maturin-action builds every platform, publish uses no secret."""
+def test_workflow_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when parsed, then maturin builds all, publish has no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "PyO3/maturin-action@" in text
     assert "cibuildwheel" not in text
