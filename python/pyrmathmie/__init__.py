@@ -91,6 +91,7 @@ work_len = _BINDINGS["work_len"]
 work_len_f32 = _BINDINGS["work_len_f32"]
 
 __all__ = [
+    "BACKEND",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MieError",
