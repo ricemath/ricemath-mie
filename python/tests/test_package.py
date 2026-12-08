@@ -9,15 +9,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_mie as mie
-from ricemath_mie._native import ERROR_DETAIL, LIB
+import pyrmmie as mie
+from pyrmmie._native import ERROR_DETAIL, LIB
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_package() -> None:
     """Given public names, expose matching stubs, annotations, and Cargo version."""
-    stub = ast.parse((ROOT / "python/ricemath_mie/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmmie/__init__.pyi").read_text())
     functions = {
         n.name: [a.arg for a in n.args.args] for n in stub.body if isinstance(n, ast.FunctionDef)
     }
@@ -25,6 +25,7 @@ def test_package() -> None:
     names.update(
         a.asname or a.name for n in stub.body if isinstance(n, ast.ImportFrom) for a in n.names
     )
+    assert set(mie.__all__) >= set(functions)
     for name in mie.__all__:
         if name in functions:
             function = getattr(mie, name)
@@ -45,7 +46,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit missing path, fail import with a useful loader exception."""
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_mie"],
+        [sys.executable, "-c", "import pyrmmie"],
         env={**os.environ, "RICEMATH_MIE_LIB": missing},
         capture_output=True,
         text=True,

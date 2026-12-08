@@ -4,17 +4,71 @@
 
 Parts 1 to 4 are complete: ctypes bindings, all numerical functions, fixture
 replay with equal bits, thread tests, documentation and a checked example.
-The package is not published, and there is no wheel. Release 0.2 functions
+The PyPI package name is `pyrmmie`. Its platform wheels (`cp311-abi3-<platform>`,
+built by maturin) hold the compiled pyo3 module `pyrmmie._native_pyo3` and the
+ctypes layer. The wheel uses the compiled pyo3 module: after `import pyrmmie`,
+`pyrmmie.BACKEND` is `"pyo3"`. The wheel holds no C library; the ctypes layer is
+used from a checkout, with the C library of `capi/`. Release 0.2 functions
 that the C library does not export are not in this package.
 
-## Why ctypes
+## Install
 
-`python/ricemath_mie` is pure Python over the C library, using only the Python
-standard library. Users need a compatible shared C library, but no compiler
-when that library has already been built. There is no Python extension to compile.
-The binding contains no numerical formulas of its own.
+```sh
+pip install pyrmmie
+```
 
-## Setup
+```python
+import pyrmmie
+```
+
+A wheel needs no compiler and no Rust. `.github/workflows/wheels.yml` builds wheels
+with maturin-action for Linux x86_64 and aarch64 (manylinux and musllinux), macOS
+x86_64 and arm64, and Windows AMD64. It publishes nothing and uses no secret. To
+build a wheel for this machine from a checkout (needs cargo and maturin):
+
+```sh
+cd python && maturin build --release --locked --out ../target/wheels
+```
+
+`tools/gate.sh` builds this wheel, installs it in a fresh virtual environment,
+checks that `import pyrmmie` uses `pyrmmie._native_pyo3`, and replays the fixtures
+through it with equal bits for f64 and f32.
+
+## Backends: pyo3 and ctypes
+
+`import pyrmmie` uses the compiled pyo3 module `pyrmmie._native_pyo3` when it is
+present (an installed wheel), else the ctypes layer: pure Python over the C
+library, using only the Python standard library. Both backends have the same public
+names, signatures and error classes (`python/tests/test_pyo3_parity.py`), and
+neither contains numerical formulas of its own.
+
+## Call overhead: ctypes and pyo3
+
+The pyo3 module converts arguments and results in Rust and calls the core directly;
+the ctypes layer builds C arguments, a work buffer and an error detail struct in
+Python for each call. Measured on one Linux x86_64 machine (CPython 3.14, release
+build, best of five `timeit` runs; the machine was under load, so read the ratio,
+not the absolute values):
+
+| Call | ctypes | pyo3 |
+| --- | --- | --- |
+| `size_parameter(0.5, 0.6328, 1.0)` | 7.95 µs | 0.24 µs |
+| `q_ext(1.0, 1.5+0.01j)` | 18.18 µs | 2.72 µs |
+
+The overhead is per call; for large `x` the series work dominates and the two
+backends take about the same time. Results have equal bits in both backends.
+
+## Library search order
+
+`import pyrmmie` loads the first of:
+
+1. the file named by `RICEMATH_MIE_LIB`, when that variable is set (no other place is then tried);
+2. `_lib/<library name>` next to `_native.py`, the copy inside an installed wheel;
+3. `target/release/<library name>` of the checkout.
+
+The `LibraryNotFoundError` message names all three places.
+
+## Setup from a checkout
 
 From the repository root, build the C library:
 
@@ -38,7 +92,7 @@ library; the Python package must still be on the Python import path.
 
 ## API
 
-Import as `import ricemath_mie as mie`. All inputs can be passed by position or
+Import as `import pyrmmie as mie`. All inputs can be passed by position or
 keyword. In the table, `m` accepts `complex | float`; the index is relative to
 the medium except for `relative_index`, whose `m` is the particle index.
 `mu` is the scattering-angle cosine. The f64 functions return Python `float`,

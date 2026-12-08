@@ -1,11 +1,26 @@
 {
   "name": "@ricemath/mie",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-mie WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-mie WebAssembly module: Mie scattering by a homogeneous sphere.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-mie-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./mie.js",
   "types": "./mie.d.ts",
-  "exports": { ".": { "types": "./mie.d.ts", "default": "./mie.js" } }
+  "exports": { ".": { "types": "./mie.d.ts", "default": "./mie.js" } },
+  "files": [
+    "mie.js",
+    "mie.d.ts",
+    "mie.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }

@@ -15,7 +15,19 @@ const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const gate = resolve('tools/gate.sh');
 
-function run({ missing, target, rustupFails, module, component, workflow, citation, zenodo } = {}) {
+let repoList;
+function repositoryList() {
+  if (repoList === undefined) {
+    const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'],
+      { encoding: 'utf8' });
+    assert.equal(listed.status, 0, listed.stderr);
+    repoList = listed.stdout.split('\n').filter((line) => line.trim() !== '');
+  }
+  return repoList;
+}
+
+function run({ missing, target, rustupFails, module, component, workflow, citation, zenodo,
+  packageList, cargoExit } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'mie-gate-'));
   try {
     const bin = join(root, 'bin');
@@ -26,6 +38,7 @@ function run({ missing, target, rustupFails, module, component, workflow, citati
     copyFileSync(resolve('.zenodo.json'), join(root, '.zenodo.json'));
     if (citation !== undefined) writeFileSync(join(root, 'CITATION.cff'), citation);
     if (zenodo !== undefined) writeFileSync(join(root, '.zenodo.json'), zenodo);
+    writeFileSync(join(root, 'package-list'), `${(packageList ?? repositoryList()).join('\n')}\n`);
     if (workflow !== undefined) {
       mkdirSync(join(root, '.github/workflows'), { recursive: true });
       writeFileSync(join(root, '.github/workflows/check.yml'), workflow);
@@ -38,6 +51,9 @@ function run({ missing, target, rustupFails, module, component, workflow, citati
       if (tool === 'cargo') body = `
 if [[ "$*" == 'fmt --version' || "$*" == 'clippy --version' ]]; then
   [[ "$1" != '${component ?? ''}' ]]
+elif [[ "$*" == 'package --list --allow-dirty --offline' ]]; then
+  printf '%s\\n' "$(< '${join(root, 'package-list')}')"
+  exit ${cargoExit ?? 0}
 else
   echo 'unexpected cargo invocation' >&2
   exit 73
@@ -157,4 +173,49 @@ test('filled doi in .zenodo.json fails the release step', () => {
 test('filled doi in CITATION.cff fails the release step', () => {
   const citation = `${readFileSync(resolve('CITATION.cff'), 'utf8').trimEnd()}\ndoi: "filled"\n`;
   failed(run({ citation }), 'CITATION.cff: doi must be absent or empty');
+});
+
+test('crates.io package list of this repository passes', () => {
+  const result = run();
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stdout, /== crates\.io package: file list and size/);
+  assert.match(result.stdout, /crates\.io package: \d+ files, gzip archive \d+ bytes/);
+  assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+
+test('crates.io package with an extra path fails and names it', () => failed(
+  run({ packageList: [...repositoryList(), 'tools/gate.sh'] }),
+  'path is not allowed in the package: tools/gate.sh'));
+
+test('crates.io package without LICENSE-MIT fails', () => failed(
+  run({ packageList: repositoryList().filter((path) => path !== 'LICENSE-MIT') }),
+  'required file is not in the package: LICENSE-MIT'));
+
+test('crates.io package fails when cargo package fails', () => failed(
+  run({ cargoExit: 1 }), 'cargo package --list failed (exit 1)'));
+
+test('release workflow publishes from a v tag with trusted publishing only', () => {
+  const workflow = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
+  assert.equal(workflow.match(/^\s*(pull_request|workflow_dispatch|schedule|release):/gm), null);
+  assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const publish = workflow.indexOf('\n  publish-crate:\n');
+  assert.ok(workflow.indexOf('\n  check:\n') >= 0 && publish >= 0);
+  const job = workflow.slice(publish);
+  assert.equal(workflow.split('id-token: write').length, 2);
+  assert.ok(job.includes('id-token: write'));
+  assert.match(job, /^ {4}needs: check$/m);
+  assert.match(job, /^ {4}environment: crates-io$/m);
+  assert.match(job, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
+  assert.match(job, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(workflow.slice(0, publish), /cargo publish --dry-run --locked/);
+  const uses = workflow.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line));
+  assert.equal(uses.length, 7);
+  for (const line of uses) {
+    assert.match(line, /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
+  }
+  const result = run({ workflow });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
 });

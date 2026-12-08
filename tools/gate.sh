@@ -124,6 +124,69 @@ for creator in creators:
         fail(".zenodo.json: creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+LIMIT = 5_000_000
+ROOT_FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+              "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+              "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside the release files that a test reads (Cargo.toml `include`); a folder ends in "/".
+EXTRA = ("docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
+         "docs/sverif/report.md", "docs/sverif/dod.md", "docs/sverif/followups.md",
+         "tools/lint/check_fn_docs.py", "PLAN.md", "spec/", "docs/c-api.md", "docs/excel.md",
+         "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md",
+         "docs/wasm.md", "tools/oracle/gen_fixtures.py")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def fail(message):
+    print(f"gate: ERROR: crates.io package: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == e or (e.endswith("/") and path.startswith(e)) for e in EXTRA)
+
+
+try:
+    done = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                          capture_output=True, text=True, check=False)
+except OSError as exc:
+    fail(f"cargo package --list did not run: {exc}")
+if done.returncode != 0:
+    fail(f"cargo package --list failed (exit {done.returncode}): {done.stderr.strip()}")
+paths = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path is not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file is not in the package: {path}")
+fd, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(fd)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"gzip archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, gzip archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -262,9 +325,39 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: pyo3 module pyrmmie._native_pyo3 builds; its error tests pass"
+# python/pyo3 is its own Cargo package (not a workspace member). The tests add target/pyo3/pyrmmie
+# to the pyrmmie package path, so `import pyrmmie._native_pyo3` finds the module built here.
+PYO3_PYTHON=python3 cargo build --offline $J --release --manifest-path python/pyo3/Cargo.toml \
+  --target-dir target/pyo3-build
+mkdir -p target/pyo3/pyrmmie
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/pyrmmie/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+# Not a skip: the gate allows only repository-presence skips, and this step must run.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
+rm -rf target/wheels target/wheel-venv target/wheel-run
+(cd python && maturin build --release --offline --locked --interpreter python3 \
+  --target-dir ../target/pyo3-build --out ../target/wheels)
+test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
+WHEEL="$(find target/wheels -name 'pyrmmie-0.1.0-cp311-abi3-*.whl')"
+test -n "$WHEEL"
+python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_native_pyo3\.abi3\.so'
+python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmmie/_native\.py'
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  unset RICEMATH_MIE_LIB PYTHONPATH
+  ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmmie; n = sys.modules.get("pyrmmie._native_pyo3"); p = pathlib.Path(getattr(n, "__file__", "")).resolve(); sys.exit(0 if pyrmmie.BACKEND == "pyo3" and "wheel-venv" in p.parts and p.name.startswith("_native_pyo3.") and p.suffix == ".so" else f"pyrmmie uses {pyrmmie.BACKEND} from {p}")'
+  # The wheel holds no C library, so the ctypes backend case of the replay does not run here.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider -k 'not ctypes' "$OLDPWD/python/tests/test_replay.py"
+)
+step "Python: package tests under pytest (pyo3 module and ctypes layer over the C library)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

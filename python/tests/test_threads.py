@@ -5,10 +5,10 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Barrier
 from time import perf_counter
 
+import pyrmmie as mie
 import pytest
-import ricemath_mie as mie
-from ricemath_mie._errors import check
-from ricemath_mie._native import ERROR_DETAIL, LIB
+from pyrmmie._errors import check
+from pyrmmie._native import ERROR_DETAIL, LIB
 from test_replay import FUNCTIONS, Row, _from_bits, read_results
 
 

@@ -93,6 +93,47 @@ added by cargo inside the package; they are not files of the repository.
 package keeps `tests/fixtures/` and `tools/`. This list shows that both are included today. This checklist
 does not remove them.
 
+## crates.io package
+
+The `include` key of `Cargo.toml` sets the package files. The gate step `crates.io package: file list
+and size` fails on any other path, on a missing required file, and on a gzip archive above 5,000,000 bytes.
+
+Output line of the gate step: `crates.io package: 116 files, gzip archive 1151575 bytes`
+
+Extra paths (outside the release files), each read by a test or a build:
+
+| Path | Read by |
+| --- | --- |
+| `docs/validation-report.json` | `src/lib.rs`, `validation_report_has_all_23_functions_for_both_types` (`include_str!`) |
+| `docs/metadata.toml` | `tests/doc_examples.rs` (`include_str!`) |
+| `docs/guide/` | `tests/doc_examples.rs`, `readme_and_guide_links_resolve_and_index_covers_tasks` |
+| `PLAN.md`, `spec/`, `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md` | `readme_and_guide_links_resolve_and_index_covers_tasks` (link targets of `README.md` and `docs/guide/`) |
+| `docs/sverif/report.md`, `docs/sverif/dod.md`, `docs/sverif/followups.md` | `tests/sverif.rs`, `report_and_followup_contract` |
+| `tools/lint/check_fn_docs.py` | `tests/lint_fn_docs.rs` |
+| `tools/oracle/gen_fixtures.py` | `tests/oracle_density.rs`, `density_grids_and_output_safeguards` |
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: crate `ricemath-mie`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-mie-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. A later version: set `version` in `Cargo.toml`, then push the tag `v<version>`. The job `check` runs
+   the gate and `cargo publish --dry-run --locked`; the job `publish-crate` publishes only when the version
+   is not on crates.io. `publish = false` stays in `Cargo.toml` until the owner removes it.
+
+Proof, run once (not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s``
+- `cargo test --offline` in a copy of `package/ricemath-mie-0.1.0/` of the cargo target folder, in a
+  temporary folder outside the repository: exit 0. The first two runs failed
+  (`readme_and_guide_links_resolve_and_index_covers_tasks`, then `density_grids_and_output_safeguards`);
+  each fix added the paths above. The temporary folder was removed. The last captured line (stdout and
+  stderr together) was `Doc-tests ricemath_mie`, not the summary line of the doc tests.
+
+Open in this section: the last `test result:` line of the copied package run is not recorded. A second
+run was not made, because its build in the temporary folder filled the disk quota of that folder.
+
 ## Open points
 
 From `PLAN.md`, section "Not measured or not done in the seed". The first bullet of that section (stub

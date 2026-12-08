@@ -70,4 +70,5 @@ export interface Mie {
   f64: Functions;
   f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Mie>;
+/** Instantiate the given module or bytes; with no argument, the mie.wasm file packaged next to mie.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Mie>;

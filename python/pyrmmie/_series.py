@@ -59,10 +59,8 @@ def make_function(name: str, description: tuple[str, str], suffix: str) -> Calla
         n = 1 if code else length.value
         work = (pair * n)()
         output = {"s": scalar, "c": pair, "n": ct.c_size_t}[result]()
-        buffers = [work, n]
-        if result == "n":
-            other = (pair * n)()
-            buffers += [other, n]
+        other = (pair * n)()
+        buffers = [work, n, other, n] if result == "n" else [work, n]
         detail = ERROR_DETAIL()
         check(native(*converted, *buffers, ct.byref(output), ct.byref(detail)), detail)
         if result == "n":
@@ -76,7 +74,7 @@ def make_function(name: str, description: tuple[str, str], suffix: str) -> Calla
     function.__doc__ = f"Compute {name} through the C library ({'f32' if suffix else 'f64'})."
     function.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
     function.__annotations__["return"] = signature.return_annotation
-    function.__signature__ = signature
+    vars(function)["__signature__"] = signature
     return function
 
 

@@ -2,8 +2,8 @@
 
 import struct
 
+import pyrmmie as mie
 import pytest
-import ricemath_mie as mie
 
 
 def test_example() -> None:
