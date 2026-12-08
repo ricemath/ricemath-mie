@@ -196,11 +196,11 @@ mod tests {
     #[test]
     fn axis_steps_keep_the_bits_of_the_complex_steps() {
         fn same<T: Float + core::fmt::Debug>(z: Complex<T>, n: usize) {
-            let mut fast = vec![Complex::real(T::ZERO); n];
-            let mut slow = fast.clone();
-            log_derivative(z, &mut fast);
-            log_derivative_complex(z, &mut slow);
-            for (k, (f, s)) in fast.iter().zip(&slow).enumerate() {
+            let mut fast = [Complex::real(T::ZERO); 300];
+            let mut slow = fast;
+            log_derivative(z, &mut fast[..n]);
+            log_derivative_complex(z, &mut slow[..n]);
+            for (k, (f, s)) in fast[..n].iter().zip(&slow[..n]).enumerate() {
                 let bits = |c: &Complex<T>| (c.re.to_f64().to_bits(), c.im.to_f64().to_bits());
                 assert_eq!(bits(f), bits(s), "z = {z:?}, n = {}", k + 1);
             }
