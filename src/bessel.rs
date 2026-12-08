@@ -238,7 +238,10 @@ mod tests {
         }
         for (re, im) in [(0.0_f64, 0.0), (-0.0, 0.0), (0.0, -0.0), (-0.0, -0.0)] {
             same(Complex::new(re, im));
-            same(Complex::new(<f32 as Float>::from_f64(re), <f32 as Float>::from_f64(im)));
+            same(Complex::new(
+                <f32 as Float>::from_f64(re),
+                <f32 as Float>::from_f64(im),
+            ));
         }
         for v in [1e-3_f64, 0.137, 1.0, 3.17, 19.3] {
             same(Complex::new(0.0, -v));
