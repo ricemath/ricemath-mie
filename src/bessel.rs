@@ -32,13 +32,13 @@ pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
         if let Some(slot) = out.get_mut(n - 1) {
             *slot = d;
         }
-        let nt = T::from_f64(f64::from(u32::try_from(n).unwrap_or(u32::MAX)));
+        let nt = T::from_f64(exact_f64(u32::try_from(n).unwrap_or(u32::MAX)));
         match axis {
             Axis::Real => {
                 // (n, +0) / (a, +0) = (n / a, +0); 1 / (s, +0) = (1 / s, -0 or +0).
                 let nx = nt / z.re;
                 let s = d.re + nx;
-                if s != T::ZERO {
+                if is_nonzero(s) {
                     d = Complex::new(nx - T::ONE / s, T::ZERO);
                     continue;
                 }
@@ -47,7 +47,7 @@ pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
                 // (n, +0) / (+0, b) = (+0, -n / b); 1 / (+0, t) = (-0 or +0, -1 / t).
                 let ny = -nt / z.im;
                 let t = d.im + ny;
-                if t != T::ZERO {
+                if is_nonzero(t) {
                     d = Complex::new(T::ZERO, ny - -T::ONE / t);
                     continue;
                 }
@@ -58,6 +58,24 @@ pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
         let nz = Complex::real(nt) / z;
         d = nz - Complex::real(T::ONE) / (d + nz);
     }
+}
+
+/// `f64::from(n)`, built from the bits with integer operations only (the value is exact).
+///
+/// An emulator runs each floating-point operation as a slow call; the integer form keeps the
+/// loop of [`log_derivative`] to its divisions, its sum and its difference.
+fn exact_f64(n: u32) -> f64 {
+    if n == 0 {
+        return 0.0;
+    }
+    let exp = 31 - n.leading_zeros();
+    let mantissa = (u64::from(n) << (52 - exp)) & ((1_u64 << 52) - 1);
+    f64::from_bits((u64::from(1023 + exp) << 52) | mantissa)
+}
+
+/// `v != 0` (true also for NaN), from the bits with integer operations only.
+fn is_nonzero<T: Float>(v: T) -> bool {
+    v.to_f64().to_bits() << 1 != 0
 }
 
 /// The axis on which the downward recurrence of [`log_derivative`] stays.
@@ -146,6 +164,18 @@ mod tests {
         let mut out = [Complex::real(0.0_f32); 2];
         log_derivative(Complex::new(1.0, 200.0), &mut out);
         assert!(Float::abs(out[0].re) < 1e-2 && Float::abs(out[0].im + 1.0) < 1e-2);
+    }
+
+    /// The integer forms give the bits of `f64::from` and of `!= 0`.
+    #[test]
+    fn integer_forms_match_the_float_operations() {
+        for n in (0..=4096_u32).chain([1 << 20, (1 << 24) + 1, 10_001_745, u32::MAX - 1, u32::MAX]) {
+            assert_eq!(super::exact_f64(n).to_bits(), f64::from(n).to_bits(), "{n}");
+        }
+        for v in [0.0_f64, -0.0, 1.0, -1.0, f64::from_bits(1), f64::NAN, f64::INFINITY, -f64::MIN_POSITIVE] {
+            assert_eq!(super::is_nonzero(v), v != 0.0, "{v}");
+            assert_eq!(super::is_nonzero(<f32 as Float>::from_f64(v)), <f32 as Float>::from_f64(v) != 0.0, "{v}");
+        }
     }
 
     /// The one-axis steps give the bits of the complex steps, also for both signs of zero.
