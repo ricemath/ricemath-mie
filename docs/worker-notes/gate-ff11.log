@@ -344,3 +344,37 @@ check_fn_docs: 51 public functions, all sections present
     Checking ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
     Checking ricemath-mie-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi)
     Checking ricemath-mie-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.42s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: ok, 0 baseline exceptions
+check_lints: src/lib.rs: allow( lint attribute
+check_lints: Cargo.toml: [workspace.lints.clippy] differs from lint standard v1
+check_lints: src/lib.rs: 1 exceptions, baseline says 0
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
+   Compiling ricemath-mie-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.40s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi/examples/example.c.
+1693 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi/tests/smoke.c.
+5792 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
+   Compiling ricemath-mie-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/capi)
+   Compiling ricemath-mie-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work/wasm)
