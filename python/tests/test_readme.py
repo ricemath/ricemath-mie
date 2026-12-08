@@ -1,32 +1,32 @@
 """Keep the PyPI page (python/README.md) correct: its example, its links and its metadata."""
 
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
+
+import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 EXAMPLE = re.compile(
-    r"^```python\n(?P<code>.*?)^```\n.*?^```text\n(?P<output>.*?)^```$", re.M | re.S
+    r"^```python\n(?P<code>.*?)^```\n.*?^```text\n(?P<output>.*?)^```$", re.MULTILINE | re.DOTALL
 )
 
 
-def test_example_prints_the_documented_output() -> None:
+def test_example_prints_the_documented_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Given the first python block, when run, then it prints the block after it."""
     match = EXAMPLE.search(README)
     assert match, "missing example or output block"
     assert match.start() == README.index("```python\n")
-    actual = subprocess.run(
-        [sys.executable, "-c", match["code"]],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    assert actual.stdout == match["output"]
-    assert not actual.stderr
+    script = tmp_path / "readme_example.py"
+    script.write_text(match["code"], encoding="utf-8")
+    runpy.run_path(str(script))
+    actual = capsys.readouterr()
+    assert actual.out == match["output"]
+    assert not actual.err
 
 
 def test_sections_are_in_order() -> None:
@@ -57,7 +57,7 @@ def test_pyproject_names_the_readme_and_urls() -> None:
 def test_links_are_absolute_and_no_repository_text() -> None:
     """Given the page, when scanned, then links are absolute and no work text occurs."""
     links = re.findall(r"\]\(\s*([^)\s]*)", README)
-    links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", README, re.M)
+    links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     links += re.findall(r"(?:href|src)=[\"']([^\"']*)", README)
     assert links
     assert [link for link in links if not link.startswith("https://")] == []
