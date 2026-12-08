@@ -14,6 +14,7 @@ import pyrmathmie
 import pytest
 from pyrmathmie import _errors
 from pyrmathmie._native import ERROR_DETAIL
+from test_pyo3_parity import native  # reuse the parity module helper
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -23,13 +24,6 @@ FIELDS = {"code", "status", "kind_name", "position", "field", "reason"}
 # Each C status (1 to 5), a status that the C library does not know (6, 255) and codes that
 # carry an argument position (code = status + 256 * (position + 1)).
 CODES = (1, 2, 3, 4, 5, 6, 255, 257, 258, 3 + 256 * 3, 1 + 256 * 1000)
-
-
-def native() -> ModuleType:
-    """Import pyrmathmie._native_pyo3 from the folder that tools/gate.sh fills."""
-    if str(MODULE_DIR) not in pyrmathmie.__path__:
-        pyrmathmie.__path__.append(str(MODULE_DIR))
-    return importlib.import_module("pyrmathmie._native_pyo3")
 
 
 def ctypes_error(code: int, field: str, reason: str) -> Exception | None:

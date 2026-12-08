@@ -137,10 +137,10 @@ def test_results_equal_bits() -> None:
             expected = outcome(ctypes_function(name), args)
             assert outcome(getattr(module, name), args) == expected, (name, args)
     # Keyword arguments (no defaults exist, so none can be left out) give the same result.
-    assert module.amplitude_s1(x=1.5, m=1.33 + 0.01j, mu=0.3) == _series.amplitude_s1(
+    assert module.amplitude_s1(x=1.5, m=1.33 + 0.01j, mu=0.3) == ctypes_function("amplitude_s1")(
         mu=0.3, m=1.33 + 0.01j, x=1.5
     )
-    for layer in (module.q_ext, _series.q_ext):
+    for layer in (module.q_ext, ctypes_function("q_ext")):
         with pytest.raises(TypeError):
             layer(1.5)
 

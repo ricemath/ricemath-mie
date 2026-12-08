@@ -10,7 +10,7 @@ from typing import Any
 
 _pyo3: ModuleType | None
 try:
-    from . import _native_pyo3 as _pyo3
+    from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource]
 except ImportError:
     _pyo3 = None
 
@@ -32,7 +32,7 @@ if _pyo3 is not None:
 else:
     from . import _basic, _series
     from ._errors import InvalidInputError, MieError, NoValueError
-    from ._native import LIB, LibraryNotFoundError
+    from ._native import LIB, LibraryNotFoundError  # pyright: ignore[reportAssignmentType]
 
     BACKEND = "ctypes"
     __version__ = LIB.rm_mie_version().decode("utf-8")
@@ -91,6 +91,7 @@ work_len = _BINDINGS["work_len"]
 work_len_f32 = _BINDINGS["work_len_f32"]
 
 __all__ = [
+    "BACKEND",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MieError",
