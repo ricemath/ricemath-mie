@@ -8,7 +8,6 @@ import sys
 import tomllib
 from pathlib import Path
 
-import pyrmathmie
 import pytest
 from pyrmathmie import _errors
 from pyrmathmie._native import ERROR_DETAIL
