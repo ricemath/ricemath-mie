@@ -74,3 +74,10 @@ unwrap_used = "deny"
 
 [lints]
 workspace = true
+
+# The tests of this package run its long loops (for example the `D_n` recurrence from about
+# `1e7` at `x = 1e4`, `|m| = 1000`) also under an emulator on other targets; optimized code keeps
+# them under their time limits. Rust does not fuse or reorder floating-point operations at any
+# opt-level, so the results keep their bits.
+[profile.dev.package.ricemath-mie]
+opt-level = 3
