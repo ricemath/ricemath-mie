@@ -20,12 +20,13 @@ fn readme_sections_and_complete_root_function_index() {
     let readme = include_str!("../README.md");
     let mut remainder = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute extinction",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
         "## Accuracy and validation",
-        "## Citations",
+        "## Citations and licence",
     ] {
         let (_, after) = remainder.split_once(heading).unwrap();
         remainder = after;
