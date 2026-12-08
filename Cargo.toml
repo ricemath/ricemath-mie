@@ -4,7 +4,7 @@ exclude = ["python/pyo3"]
 
 [package]
 name = "ricemath-mie"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Mie scattering by homogeneous spheres: coefficients, extinction, scattering, absorption, amplitudes, Mueller matrix, phase function, and Rayleigh limits. f32/f64, no_std, no allocation."
@@ -24,9 +24,6 @@ include = [
     "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md",
     "/docs/wasm.md", "/tools/oracle/gen_fixtures.py",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_mie"
 
@@ -74,3 +71,10 @@ unwrap_used = "deny"
 
 [lints]
 workspace = true
+
+# The tests of this package run its long loops (for example the `D_n` recurrence from about
+# `1e7` at `x = 1e4`, `|m| = 1000`) also under an emulator on other targets; optimized code keeps
+# them under their time limits. Rust does not fuse or reorder floating-point operations at any
+# opt-level, so the results keep their bits.
+[profile.dev.package.ricemath-mie]
+opt-level = 3

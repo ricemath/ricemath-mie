@@ -1,33 +1,36 @@
 # ricemath-mie
 
-Compute Mie scattering by a homogeneous sphere in Rust: dimensionless efficiencies, scattering amplitudes, and Rayleigh limits for engineers and scientists.
+`ricemath-mie` calculates Mie scattering by a homogeneous sphere.
+It gives dimensionless efficiencies, scattering amplitudes, Mueller matrix elements and Rayleigh limits.
+It is for engineers and scientists who use Rust.
+The method is the Mie series with Riccati–Bessel recurrences and a modified Wiscombe-form term rule.
 
-## What you can compute
+- `no_std`: the crate works without the default feature `std`.
+- No allocation: the caller supplies the work buffer.
+- No unsafe code: the crate uses `#![forbid(unsafe_code)]`.
+- `f32` and `f64`: all numerical functions accept the two types.
+- Same bits on every platform: all transcendental operations use `libm`.
 
-- [Compute extinction, scattering, absorption, and backscattering efficiencies](docs/guide/mie-scattering-efficiencies.md).
-- [Compute asymmetry and radiation pressure efficiency](docs/guide/asymmetry-and-radiation-pressure.md).
-- [Compute Mie coefficients and size work slices](docs/guide/mie-coefficients-and-work-slices.md).
-- [Compute amplitude functions S1 and S2 at a scattering angle](docs/guide/scattering-amplitudes.md).
-- [Compute Mueller matrix elements](docs/guide/mueller-matrix-elements.md).
-- [Compute the phase function and linear polarization](docs/guide/phase-function-and-polarization.md).
-- [Compute small-sphere efficiencies in the Rayleigh dipole limit](docs/guide/rayleigh-small-sphere-efficiencies.md).
-- [Convert radius, wavelength, and refractive index to Mie inputs and cross sections](docs/guide/size-parameter-relative-index-and-cross-section.md).
+## Install
 
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a function.
-
-## Install and compute extinction
-
-The package name is `ricemath-mie`; the Rust crate name is `ricemath_mie`.
-Release 0.1.0 is not published on crates.io yet. For a local checkout, add this dependency
-and replace the path with the checkout location:
-
-```toml
-[dependencies]
-ricemath-mie = { path = "../ricemath-mie" }
+```sh
+cargo add ricemath-mie
 ```
 
-Compute extinction efficiency and convert it to a cross section. Both lengths use metres,
-so the cross section is in square metres. The application supplies the work buffer.
+Or add this line to the `[dependencies]` section of Cargo.toml:
+
+```toml
+ricemath-mie = "0.1"
+```
+
+The package name is `ricemath-mie`. The Rust crate name is `ricemath_mie`.
+For `no_std`, add `default-features = false` to the dependency entry.
+
+## Example
+
+This example calculates the extinction efficiency and converts it to a cross section.
+Both lengths are in metres, so the cross section is in square metres.
+The application supplies the work buffer.
 
 ```rust
 use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
@@ -42,14 +45,28 @@ assert!(extinction.is_finite() && area > 0.0);
 println!("Q_ext = {extinction}, extinction cross section = {area} m^2");
 ```
 
+## What you can calculate
+
+- [Extinction, scattering, absorption and backscattering efficiencies](docs/guide/mie-scattering-efficiencies.md).
+- [Asymmetry and radiation pressure efficiency](docs/guide/asymmetry-and-radiation-pressure.md).
+- [Mie coefficients and the size of work slices](docs/guide/mie-coefficients-and-work-slices.md).
+- [Amplitude functions S1 and S2 at a scattering angle](docs/guide/scattering-amplitudes.md).
+- [Mueller matrix elements](docs/guide/mueller-matrix-elements.md).
+- [Phase function and linear polarization](docs/guide/phase-function-and-polarization.md).
+- [Small-sphere efficiencies in the Rayleigh dipole limit](docs/guide/rayleigh-small-sphere-efficiencies.md).
+- [Mie inputs and cross sections from radius, wavelength and refractive index](docs/guide/size-parameter-relative-index-and-cross-section.md).
+
+To choose a function, use the [guide index and the “Which function do I need?” map](docs/guide/index.md).
+
 ## Function index
 
-Every free function re-exported by [the crate root](src/lib.rs) is listed below.
-All functions return `Result<_, Error>`. Except for counts and the stated physical units,
-inputs and outputs are dimensionless. `x` is the size parameter, `m` is the complex relative
-refractive index, and `mu = cos(theta)` is the scattering-angle cosine.
+This table lists every free function that [the crate root](src/lib.rs) re-exports.
+All functions return `Result<_, Error>`.
+Inputs and outputs are dimensionless, except counts and the stated physical units.
+`x` is the size parameter. `m` is the complex relative refractive index.
+`mu = cos(theta)` is the cosine of the scattering angle.
 `work` is a mutable slice of at least `work_len(x)` complex elements.
-The supporting root types are `Complex<T>`, `Float`, and `Error`.
+The supporting root types are `Complex<T>`, `Float` and `Error`.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -79,78 +96,110 @@ The supporting root types are `Complex<T>`, `Float`, and `Error`.
 
 ## Errors and input rules
 
-`Error` is a non-exhaustive enum implementing `Display` and `core::error::Error`.
+`Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
 `Error::InvalidInput { name, reason }` names the first invalid argument.
-`Error::NoValue { reason }` means valid inputs produced a nonfinite intermediate or result.
+`Error::NoValue { reason }` means that valid inputs gave a nonfinite intermediate or result.
 
-- Mie series functions, `terms`, and `work_len` require finite `x` in `[2^-20, 1e4]`.
-  Rayleigh functions instead require finite `x > 0`; use them only where the dipole approximation applies.
+- Mie series functions, `terms` and `work_len` require finite `x` in `[2^-20, 1e4]`.
+- Rayleigh functions require finite `x > 0`. Use them only where the dipole approximation applies.
 - Refractive indices have finite, nonnegative real and imaginary parts and `0 < |m| <= 1000`.
-  The time convention is `exp(-i omega t)`; absorption has a positive imaginary index.
-  `relative_index` checks this rule on `m_particle`; its output must still satisfy the rule
-  when passed to a Mie function.
-- Angular functions require finite `mu` in `[-1, 1]`. Slice errors name `work`, `a`, or `b`.
-  Checks run in argument order: `x`, `m`, `mu` when present, then slices.
-- `size_parameter` requires finite, positive `radius`, `wavelength`, and `n_medium`.
-  `relative_index` checks the particle index (`name: "m"`), then finite, positive `n_medium`.
-  `cross_section` checks finite `q >= 0`, then finite, positive `radius`.
-- Overflow can return `NoValue`. Undefined phase or polarization at zero scattering or intensity
-  also returns `NoValue`; a Rayleigh pole can do the same.
+- The time convention is `exp(-i omega t)`. Absorption has a positive imaginary index.
+- `relative_index` checks this rule on `m_particle`. Its output must also obey the rule when you give it to a Mie function.
+- Angular functions require finite `mu` in `[-1, 1]`.
+- Slice errors name `work`, `a` or `b`.
+- The checks run in argument order: `x`, `m`, `mu` when present, then slices.
+- `size_parameter` requires finite, positive `radius`, `wavelength` and `n_medium`.
+- `relative_index` checks the particle index (`name: "m"`), then finite, positive `n_medium`.
+- `cross_section` checks finite `q >= 0`, then finite, positive `radius`.
+- Overflow can return `NoValue`.
+- Undefined phase or polarization at zero scattering or zero intensity also returns `NoValue`. A Rayleigh pole can do the same.
+
+## Number types
 
 All numerical functions support `f32` and `f64` through the sealed `Float` trait.
-Use an input suffix such as `1.0_f32` to select single precision.
-For `no_std`, add `default-features = false` to the dependency entry.
-The crate allocates nothing; callers can supply fixed arrays instead of the example buffer.
-Transcendental operations use `libm` in both modes.
-Precision rule: for `f32` every operation runs in `f32` (constants rounded once, ascending sums, `f32` `libm` calls); only the term count `terms(x)` is computed in `f64`. Each function states this in its `# Precision` rustdoc section and has a runnable example.
-Implemented extensions and their limits: `internal_coefficients` gives `c_n`, `d_n` for the same range as `coefficients`; `henyey_greenstein_sample` and `rayleigh_phase_sample` are closed-form inverse CDFs (none exists for the Mie phase function); `mean_q_ext`, `mean_q_sca` and `mean_q_abs` sum over nodes and weights that the caller gives (no node generation, no error estimate for the quadrature).
+To select single precision, use an input suffix such as `1.0_f32`.
+The crate allocates nothing. Callers can supply fixed arrays instead of the buffer in the example.
+Transcendental operations use `libm` with and without `std`.
+
+Precision rule for `f32`: every operation runs in `f32`.
+Constants are rounded once, sums are ascending and `libm` calls are `f32` calls.
+Only the term count `terms(x)` is calculated in `f64`.
+Each function states this in its `# Precision` rustdoc section and has a runnable example.
+
+Extensions and their limits:
+
+- `internal_coefficients` gives `c_n` and `d_n` for the same range as `coefficients`.
+- `henyey_greenstein_sample` and `rayleigh_phase_sample` are closed-form inverse CDFs. No closed form exists for the Mie phase function.
+- `mean_q_ext`, `mean_q_sca` and `mean_q_abs` sum over nodes and weights that the caller gives. They do not make nodes and do not estimate the quadrature error.
 
 ## Accuracy and validation
 
 [The validation report](docs/validation-report.json) covers 23 functions in `f64` and `f32`: 46 entries.
-It records 16,075 replay rows, including 522 input-error rows, and 15,121 route X comparisons across both types.
-Route O uses mpmath at 50 digits, cross-checked by route S using another algorithm; route X uses scipy and numpy in float64.
-Route P tests identities and limits, including the optical theorem and phase normalization; its counts are not in the report.
-Worst error is measured in `eps * scale` (machine epsilon times the fixture scale), not relative error; per-row bounds give no universal accuracy guarantee.
-There is no comparison with another Mie package; see [the plan](PLAN.md) for validation limits and [the specs](spec/) for formulas.
+It records 16,075 replay rows, including 522 input-error rows.
+It records 15,121 route X comparisons across the two types.
+Route O uses mpmath at 50 digits. Route S cross-checks route O with another algorithm.
+Route X uses scipy and numpy in float64.
+Route P tests identities and limits, including the optical theorem and phase normalization. The report does not have its counts.
+The worst error is in `eps * scale` (machine epsilon times the fixture scale), not relative error.
+The bounds for each row give no universal accuracy guarantee.
+There is no comparison with another Mie package.
+For the validation limits, see [the plan](PLAN.md). For the formulas, see [the specs](spec/).
 
-## Citations
+## Other languages
 
-The [specifications](spec/), [provenance](PROVENANCE.md), and [NOTICE](NOTICE) record the sources and their use.
-The mathematical citations below have `read: none` and `locator: missing`; no source text or upstream Mie code was read or copied:
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (package `pyrmmie`).
+Status: partial. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a C library (`capi/`) over the crate, with f64 and f32 functions and the same result bits.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module (`wasm/`) with a JavaScript wrapper (`wasm/js/`).
+Status: partial. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`, package `mie`).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Mie`).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office add-in for Excel (`excel/`) over the WebAssembly module.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as a native XLL add-in.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (`matlab/`).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
+
+The [specifications](spec/), [provenance](PROVENANCE.md) and [NOTICE](NOTICE) record the sources and their use.
+The mathematical citations below have `read: none` and `locator: missing`.
+No source text or upstream Mie code was read or copied.
 
 - Bohren, C. F. and Huffman, D. R. (1983), *Absorption and Scattering of Light by Small Particles*: textbook form of the Mie series.
-- Wiscombe, W. J. (1980), *Improved Mie scattering algorithms*: named by the plan; the implemented term rule uses larger constants.
-- miepython (MIT): named by the plan, not installed or used for validation.
-- The Rayleigh dipole limit: no source text read; no locator recorded.
+- Wiscombe, W. J. (1980), *Improved Mie scattering algorithms*: named by the plan. The implemented term rule uses larger constants.
+- miepython (MIT): named by the plan. It was not installed or used for validation.
+- The Rayleigh dipole limit: no source text was read. No locator is recorded.
 
-Reference-value sources are mpmath 1.3.0 (routes O and S), numpy 2.3.5, and scipy 1.16.3 (route X), all BSD-3-Clause.
-Specs mark these value-source citations `read: none`; source code was not read. `libm` is the only library dependency (MIT OR Apache-2.0).
-
-## C library
-
-The C library `capi/` gives every function to C in f64 and f32 with the bits of the Rust result, caller work buffers and no allocation.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It also builds without `std` and is not published; see [docs/c-api.md](docs/c-api.md).
-
-A pure Go port of every function is in `go/` (package `mie`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
-## JavaScript and WebAssembly
-
-The WebAssembly module `wasm/` provides f64 and f32 functions through the JavaScript wrapper `wasm/js/`.
-The wrapper is private and not published; see [docs/wasm.md](docs/wasm.md) for builds and a Node example.
-
-## Python
-
-The PyPI package is `pyrmmie` (`pip install pyrmmie`, `import pyrmmie`): platform wheels with the C library inside.
-The package `pyrmmie` in `python/` binds the C library with ctypes (standard library only).
-Every C numerical function has f64 and f32 bindings, replayed bit for bit against the fixtures.
-The package is not published; see [docs/python.md](docs/python.md).
-The Perl distribution `Math::RiceMath::Mie` in `perl/` binds the C library with FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
-
-- MATLAB/Octave functions in `matlab/` bind the C library; see [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## Licence
+The reference values come from mpmath 1.3.0 (routes O and S), numpy 2.3.5 and scipy 1.16.3 (route X). All three are BSD-3-Clause.
+The specs mark these value-source citations `read: none`. Their source code was not read.
+`libm` is the only library dependency (MIT OR Apache-2.0).
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
