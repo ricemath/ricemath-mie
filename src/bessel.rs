@@ -94,7 +94,7 @@ impl Axis {
         let positive_zero = |v: T| v.to_f64().to_bits() == 0;
         if positive_zero(z.im) && z.re > T::ZERO && z.re.is_finite() {
             Self::Real
-        } else if positive_zero(z.re) && z.im < T::ZERO && z.im.is_finite() {
+        } else if positive_zero(z.re) && z.im > T::ZERO && z.im.is_finite() {
             Self::Imaginary
         } else {
             Self::Complex
