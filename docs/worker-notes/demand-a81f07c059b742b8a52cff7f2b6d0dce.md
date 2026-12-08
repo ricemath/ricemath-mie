@@ -13,3 +13,4 @@ Fix the cause without changing fixtures or tolerances; keep tools/gate.sh green.
 - 2026-12-08T05:19:28Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
 - 2026-12-08T05:20:28Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
 - 2026-12-08T05:21:28Z launcher: no commit for 60 s; 632 s elapsed. Files changed so far: docs/worker-notes/demand-a81f07c059b742b8a52cff7f2b6d0dce.md, src/bessel.rs.
+- last: gate GREEN on host. Cross qemu timing not measurable here (no qemu). Estimate: s390x likely under 5 s, aarch64 likely still over. Stopping.
