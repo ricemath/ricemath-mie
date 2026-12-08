@@ -2,8 +2,9 @@ Not caught before this row: 21. Killed by this row: 5. Listed as equivalent: 16.
 
 # Mutants 5: backscatter, bessel, float, coefficients, amplitude, efficiency
 
-Source of the list: cargo-mutants 27.1.0 at commit ee748ccded. In this row, each mutant was made by hand
-and the tests were run, because the `cargo mutants` command could not run in the session.
+Source of the list: cargo-mutants 27.1.0 at commit ee748ccded. A run of cargo-mutants 27.1.0 with the tests
+of this row tested all 674 mutants of the six files (in parts, with `--iterate`). It reports 16 MISSED
+mutants, which are the 16 of the table "Equivalent", and 4 TIMEOUT mutants, which are in the last table.
 
 ## Killed
 
