@@ -1048,3 +1048,115 @@ values_f32.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, wo
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-mie v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110237-12e03ebf7a7e40218e55d73df5ffef3f/demand-ff11b81ed2514d91b1eeecb0bf2517b9-20261208-154135/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+     Running unittests src/lib.rs (target/debug/build/ricemath-mie/737ca5cc266073dc/out/ricemath_mie-737ca5cc266073dc)
+
+running 20 tests
+test coefficients::tests::errors_in_the_order_of_the_arguments ... ok
+test bessel::tests::start_index_rule ... ok
+test coefficients::tests::terms_and_work_rule ... ok
+test coefficients::tests::lossless_identity ... ok
+test complex::tests::arithmetic ... ok
+test error::tests::checks_index ... ok
+test bessel::tests::integer_forms_match_the_float_operations ... ok
+test error::tests::checks_scalars_and_results ... ok
+test complex::tests::division_both_branches_and_no_overflow ... ok
+test error::tests::checks_size_parameter ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::recurrence_bounds_truncate_exactly ... ok
+test float::tests::narrowing_roundtrips_and_ties ... ok
+test tests::version_is_set ... ok
+test coefficients::tests::work_layout ... ok
+test bessel::tests::first_order_against_the_closed_form ... ok
+test tests::validation_report_has_all_23_functions_for_both_types ... ok
+test bessel::tests::large_imaginary_argument ... ok
+test bessel::tests::axis_steps_keep_the_bits_of_the_complex_steps ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/amplitude.rs (target/debug/build/ricemath-mie/3ee7ea9da15e4efb/out/amplitude-3ee7ea9da15e4efb)
+
+running 9 tests
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test input_error_order ... ok
+test forward_and_back_identities ... ok
+test small_sphere_dipole_limit ... ok
+values.tsv amplitude_s1: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.1000527791618984 }
+values.tsv amplitude_s2: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.5736305747126953 }
+test replay_s1_f64 ... ok
+test replay_s2_f64 ... ok
+test optical_theorem_against_extinction_fixtures ... ok
+values_f32.tsv amplitude_s1: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 1.3343117790444707 }
+values_f32.tsv amplitude_s2: Report { rows: 687, error_rows: 15, x_rows: 654, worst: 1.654546013934931 }
+test replay_s1_f32 ... ok
+test replay_s2_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/anomalous_diffraction.rs (target/debug/build/ricemath-mie/a72f26e80cd8cdbc/out/anomalous_diffraction-a72f26e80cd8cdbc)
+
+running 3 tests
+test limits_and_bounds ... ok
+test real_index_matches_the_non_absorbing_form ... ok
+test generated_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/asymmetry.rs (target/debug/build/ricemath-mie/19a59fec7b125c87/out/asymmetry-19a59fec7b125c87)
+
+running 7 tests
+test error_order ... ok
+test physical_bounds_f32 ... ok
+test physical_bounds_f64 ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test radiation_pressure_identity ... ok
+values.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.5736305747118737 }
+values_f32.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.1662065631835907 }
+values.tsv q_pr: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.2080495557899624 }
+test replay_f64 ... ok
+values_f32.tsv q_pr: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.3682777425119852 }
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/backscatter.rs (target/debug/build/ricemath-mie/c9b17952ef4e8bbb/out/backscatter-c9b17952ef4e8bbb)
+
+running 7 tests
+test small_sphere_backscatter_to_scattering_ratio ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test errors_follow_argument_order ... ok
+test backscattering_is_nonnegative ... ok
+values.tsv q_back: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.705674479411141 }
+values_f32.tsv q_back: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.7653232292836727 }
+test replay_f64 ... ok
+test back_direction_matches_fixture_amplitude ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/coefficients.rs (target/debug/build/ricemath-mie/216302ea327ff596/out/coefficients-216302ea327ff596)
+
+running 9 tests
+test energy_identity_of_each_coefficient ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test f32_agrees_with_f64 ... ok
+test input_rules ... ok
+test subnormal_f32_coefficients_are_finite_or_no_value ... ok
+test index_one_gives_no_scattering ... ok
+test small_sphere_limit_of_a1 ... ok
+values_f32.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv work_len: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values.tsv work_len: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv coefficients: Report { rows: 1275, error_rows: 12, x_rows: 1209, worst: 1.9668272802494344 }
+test replay_f32 ... ok
+values.tsv coefficients: Report { rows: 1542, error_rows: 12, x_rows: 1476, worst: 2.589512263888167 }
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/cross_identities.rs (target/debug/build/ricemath-mie/3f0f3710990b387e/out/cross_identities-3f0f3710990b387e)
+
+running 2 tests
+test angular_identities_from_amplitudes_and_mueller ... ok
