@@ -30,12 +30,6 @@ A value that is too large for f32 becomes infinity, and the input rules reject i
 import pyrmathmie as mie
 
 assert type(mie.q_ext_f32(1.0, 1.5)) is float
-try:
-    mie.cross_section_f32(1e39, 1.0)
-except mie.InvalidInputError:
-    pass
-else:
-    raise AssertionError("expected InvalidInputError")
 ```
 
 ## Sequences and arrays
@@ -43,13 +37,6 @@ else:
 Each function calculates one case. No function takes a list, a tuple, a buffer or an array.
 A `memoryview` or a `bytearray` as an argument raises an error. Use a loop for many cases.
 The package does not need NumPy.
-
-```python
-import pyrmathmie as mie
-
-values = [mie.q_ext(x, 1.5) for x in (0.5, 1.0, 2.0)]
-assert len(values) == 3
-```
 
 `coefficients` is the one function that returns sequences.
 It returns two lists, `a` and `b`. The coefficient of order `n` has the index `n - 1`.
@@ -124,28 +111,12 @@ The compiled module releases the GIL during the calculation.
 The ctypes layer also releases the GIL during the C call.
 Each call makes its own work buffers. No error data stays between calls.
 
-```python
-from concurrent.futures import ThreadPoolExecutor
-
-import pyrmathmie as mie
-
-with ThreadPoolExecutor(max_workers=4) as pool:
-    results = list(pool.map(lambda x: mie.q_ext(x, 1.5), [1.0, 2.0, 3.0, 4.0]))
-assert results == [mie.q_ext(x, 1.5) for x in [1.0, 2.0, 3.0, 4.0]]
-```
-
 ## Compiled module or ctypes layer
 
 The package uses the compiled pyo3 module when it is present. A wheel has this module.
 If the module is absent, the package uses the ctypes layer and a C library.
 `pyrmathmie.BACKEND` shows the choice: `"pyo3"` or `"ctypes"`.
 Both give the same names, signatures, exception classes and result bits.
-
-```python
-import pyrmathmie as mie
-
-assert mie.BACKEND in ("pyo3", "ctypes")
-```
 
 ## Differences from the Rust API
 
@@ -168,9 +139,3 @@ Absorption has a positive imaginary index, because the time convention is `exp(-
 
 `pyrmathmie.__version__` is the version of the calculation library.
 The package has `py.typed` and `.pyi` stubs for type checkers.
-
-```python
-import pyrmathmie as mie
-
-assert isinstance(mie.__version__, str)
-```
