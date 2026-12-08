@@ -21,8 +21,8 @@ PLATFORMS = {
     ("ubuntu-24.04", "x86_64", "musllinux_1_2"),
     ("ubuntu-24.04-arm", "aarch64", "auto"),
     ("ubuntu-24.04-arm", "aarch64", "musllinux_1_2"),
-    ("macos-13", "x86_64", ""),
-    ("macos-14", "aarch64", ""),
+    ("macos-15-intel", "x86_64", ""),
+    ("macos-15", "aarch64", ""),
     ("windows-2022", "x64", ""),
 }
 CTYPES_FILES = ("_basic.py", "_errors.py", "_native.py", "_series.py")
