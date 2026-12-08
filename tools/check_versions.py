@@ -28,9 +28,11 @@ def self_test() -> list[str]:
     errors = []
     if check(cargo, '[project]\nversion = "1.2.3"\n'):
         errors.append("self-test: equal versions were rejected")
-    for bad in ('[project]\nversion = "1.2.4"\n', "[project]\n"):
-        if not check(cargo, bad):
-            errors.append(f"self-test: {bad!r} was not detected")
+    errors.extend(
+        f"self-test: {bad!r} was not detected"
+        for bad in ('[project]\nversion = "1.2.4"\n', "[project]\n")
+        if not check(cargo, bad)
+    )
     return errors
 
 

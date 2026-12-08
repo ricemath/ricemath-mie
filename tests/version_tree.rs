@@ -50,7 +50,8 @@ fn every_lock_file_states_the_crate_version_for_own_packages() {
         let lock = read(path);
         let own: Vec<&str> = lock
             .split("[[package]]")
-            .filter(|entry| entry.contains("\nname = \"ricemath-mie"))
+            .skip(1)
+            .filter(|entry| !entry.contains("\nsource = "))
             .collect();
         assert!(!own.is_empty(), "{path}");
         for entry in own {
