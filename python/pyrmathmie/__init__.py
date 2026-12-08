@@ -14,8 +14,9 @@ try:
 except ImportError:
     _pyo3 = None
 
+BACKEND: str = "pyo3" if _pyo3 is not None else "ctypes"
+
 if _pyo3 is not None:
-    BACKEND = "pyo3"
     InvalidInputError = _pyo3.InvalidInputError
     MieError = _pyo3.MieError
     NoValueError = _pyo3.NoValueError
@@ -34,7 +35,6 @@ else:
     from ._errors import InvalidInputError, MieError, NoValueError
     from ._native import LIB, LibraryNotFoundError  # pyright: ignore[reportAssignmentType]
 
-    BACKEND = "ctypes"
     __version__ = LIB.rm_mie_version().decode("utf-8")
     _BINDINGS = {
         name + suffix: getattr(module, name + suffix)
@@ -91,7 +91,6 @@ work_len = _BINDINGS["work_len"]
 work_len_f32 = _BINDINGS["work_len_f32"]
 
 __all__ = [
-    "BACKEND",
     "InvalidInputError",
     "LibraryNotFoundError",
     "MieError",
