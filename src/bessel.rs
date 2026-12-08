@@ -21,8 +21,9 @@ pub(crate) fn start_index(n_max: usize, abs_z: f64) -> usize {
 /// the complex steps keep `D_n` on the same axis, with the other part `+0`. These steps run
 /// on that one part with the same operations that the complex division (Smith's algorithm)
 /// does there, so the bits are those of the complex steps and the loop over the start index
-/// (up to about `1e7` at `|m x| = 1e7`) is faster. A step whose divisor is zero or not
-/// finite, and every step after it, runs the complex step.
+/// (up to about `1e7` at `|m x| = 1e7`) is faster. An infinite divisor gives the same bits on
+/// both paths, and from `D = 0` the part on the axis is never NaN; a step whose divisor is
+/// zero, and every step after it, runs the complex step.
 pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
     let n_max = out.len();
     let mut axis = Axis::of(z);
@@ -37,7 +38,7 @@ pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
                 // (n, +0) / (a, +0) = (n / a, +0); 1 / (s, +0) = (1 / s, -0 or +0).
                 let nx = nt / z.re;
                 let s = d.re + nx;
-                if s != T::ZERO && s.is_finite() {
+                if s != T::ZERO {
                     d = Complex::new(nx - T::ONE / s, T::ZERO);
                     continue;
                 }
@@ -46,7 +47,7 @@ pub(crate) fn log_derivative<T: Float>(z: Complex<T>, out: &mut [Complex<T>]) {
                 // (n, +0) / (+0, b) = (+0, -n / b); 1 / (+0, t) = (-0 or +0, -1 / t).
                 let ny = -nt / z.im;
                 let t = d.im + ny;
-                if t != T::ZERO && t.is_finite() {
+                if t != T::ZERO {
                     d = Complex::new(T::ZERO, ny - -T::ONE / t);
                     continue;
                 }
@@ -172,7 +173,7 @@ mod tests {
             }
         }
         // A zero divisor: z = 1 gives D_0 + 1 / z = 0 at some orders only for special z;
-        // a subnormal z makes n / z overflow, so the complex steps take over.
+        // a subnormal z makes n / z overflow, so the divisors are infinite.
         same(Complex::new(f64::MIN_POSITIVE / 1e10, 0.0), 3);
         same(Complex::new(0.0, f64::MIN_POSITIVE / 1e10), 3);
     }
