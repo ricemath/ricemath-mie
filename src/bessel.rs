@@ -169,12 +169,26 @@ mod tests {
     /// The integer forms give the bits of `f64::from` and of `!= 0`.
     #[test]
     fn integer_forms_match_the_float_operations() {
-        for n in (0..=4096_u32).chain([1 << 20, (1 << 24) + 1, 10_001_745, u32::MAX - 1, u32::MAX]) {
+        for n in (0..=4096_u32).chain([1 << 20, (1 << 24) + 1, 10_001_745, u32::MAX - 1, u32::MAX])
+        {
             assert_eq!(super::exact_f64(n).to_bits(), f64::from(n).to_bits(), "{n}");
         }
-        for v in [0.0_f64, -0.0, 1.0, -1.0, f64::from_bits(1), f64::NAN, f64::INFINITY, -f64::MIN_POSITIVE] {
+        for v in [
+            0.0_f64,
+            -0.0,
+            1.0,
+            -1.0,
+            f64::from_bits(1),
+            f64::NAN,
+            f64::INFINITY,
+            -f64::MIN_POSITIVE,
+        ] {
             assert_eq!(super::is_nonzero(v), v != 0.0, "{v}");
-            assert_eq!(super::is_nonzero(<f32 as Float>::from_f64(v)), <f32 as Float>::from_f64(v) != 0.0, "{v}");
+            assert_eq!(
+                super::is_nonzero(<f32 as Float>::from_f64(v)),
+                <f32 as Float>::from_f64(v) != 0.0,
+                "{v}"
+            );
         }
     }
 
