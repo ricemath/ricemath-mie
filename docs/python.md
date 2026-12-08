@@ -4,39 +4,47 @@
 
 Parts 1 to 4 are complete: ctypes bindings, all numerical functions, fixture
 replay with equal bits, thread tests, documentation and a checked example.
-The PyPI package name is `pyrmmie`. Its platform wheels (`cp311-abi3-<platform>`,
-built by maturin) hold the compiled pyo3 module `pyrmmie._native_pyo3` and the
-ctypes layer. The wheel uses the compiled pyo3 module: after `import pyrmmie`,
-`pyrmmie.BACKEND` is `"pyo3"`. The wheel holds no C library; the ctypes layer is
+The PyPI package name is `pyrmathmie`. Its platform wheels (`cp311-abi3-<platform>`,
+built by maturin) hold the compiled pyo3 module `pyrmathmie._native_pyo3` and the
+ctypes layer. The wheel uses the compiled pyo3 module: after `import pyrmathmie`,
+`pyrmathmie.BACKEND` is `"pyo3"`. The wheel holds no C library; the ctypes layer is
 used from a checkout, with the C library of `capi/`. Release 0.2 functions
 that the C library does not export are not in this package.
 
 ## Install
 
 ```sh
-pip install pyrmmie
+pip install pyrmathmie
 ```
 
 ```python
-import pyrmmie
+import pyrmathmie
 ```
 
-A wheel needs no compiler and no Rust. `.github/workflows/wheels.yml` builds wheels
-with maturin-action for Linux x86_64 and aarch64 (manylinux and musllinux), macOS
-x86_64 and arm64, and Windows AMD64. It publishes nothing and uses no secret. To
-build a wheel for this machine from a checkout (needs cargo and maturin):
+The package needs Python 3.11 or later. A wheel needs no compiler and no Rust.
+A wheel has no runtime dependency. `.github/workflows/wheels.yml` builds wheels
+with maturin-action for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux and musllinux).
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+### Build from source
+
+You need a checkout of the repository, cargo and maturin.
+Run this command from the repository root. It builds a wheel for your machine:
 
 ```sh
 cd python && maturin build --release --locked --out ../target/wheels
 ```
 
 `tools/gate.sh` builds this wheel, installs it in a fresh virtual environment,
-checks that `import pyrmmie` uses `pyrmmie._native_pyo3`, and replays the fixtures
+checks that `import pyrmathmie` uses `pyrmathmie._native_pyo3`, and replays the fixtures
 through it with equal bits for f64 and f32.
 
 ## Backends: pyo3 and ctypes
 
-`import pyrmmie` uses the compiled pyo3 module `pyrmmie._native_pyo3` when it is
+`import pyrmathmie` uses the compiled pyo3 module `pyrmathmie._native_pyo3` when it is
 present (an installed wheel), else the ctypes layer: pure Python over the C
 library, using only the Python standard library. Both backends have the same public
 names, signatures and error classes (`python/tests/test_pyo3_parity.py`), and
@@ -60,7 +68,7 @@ backends take about the same time. Results have equal bits in both backends.
 
 ## Library search order
 
-`import pyrmmie` loads the first of:
+`import pyrmathmie` loads the first of:
 
 1. the file named by `RICEMATH_MIE_LIB`, when that variable is set (no other place is then tried);
 2. `_lib/<library name>` next to `_native.py`, the copy inside an installed wheel;
@@ -92,7 +100,7 @@ library; the Python package must still be on the Python import path.
 
 ## API
 
-Import as `import pyrmmie as mie`. All inputs can be passed by position or
+Import as `import pyrmathmie as mie`. All inputs can be passed by position or
 keyword. In the table, `m` accepts `complex | float`; the index is relative to
 the medium except for `relative_index`, whose `m` is the particle index.
 `mu` is the scattering-angle cosine. The f64 functions return Python `float`,

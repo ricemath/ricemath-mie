@@ -3,10 +3,10 @@
 import ctypes as ct
 import struct
 
-import pyrmmie as mie
+import pyrmathmie as mie
 import pytest
-from pyrmmie import _series
-from pyrmmie._native import COMPLEX, COMPLEX_F32, LIB
+from pyrmathmie import _series
+from pyrmathmie._native import COMPLEX, COMPLEX_F32, LIB
 
 
 def test_example() -> None:
