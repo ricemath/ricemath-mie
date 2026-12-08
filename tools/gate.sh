@@ -54,6 +54,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels.yml: py-v tag trigger, publish job with trusted publishing (standard-library check)"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
