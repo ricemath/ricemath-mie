@@ -83,14 +83,16 @@ def _matrix(text: str) -> set[tuple[str, str, str]]:
     }
 
 
-def test_workflow_no_publish_no_secret() -> None:
-    """Given wheels.yml, when parsed, then maturin-action builds every platform, no publish."""
+def test_workflow_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when parsed, then maturin builds all, publish has no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "PyO3/maturin-action@" in text
     assert "cibuildwheel" not in text
     assert "secrets" not in text.lower()
-    for word in ("publish", "upload-pypi", "twine", "pypa/gh-action-pypi", "id-token"):
-        assert word not in text.lower().replace("publishes nothing", ""), word
+    assert "upload-pypi" not in text.lower()
+    assert "twine" not in text.lower()
+    assert text.count("id-token: write") == 1
+    assert "environment:\n      name: pypi" in text
     assert re.search(r"command:\s*build\b", text)
     assert _matrix(text) == PLATFORMS
 

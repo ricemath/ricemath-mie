@@ -19,6 +19,7 @@ Wheels are built for these platforms:
 - Windows AMD64.
 
 A wheel needs no compiler and no Rust. A wheel has no runtime dependency.
+Read the [install guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-notes.md).
 
 ## Example
 

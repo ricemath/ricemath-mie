@@ -1,12 +1,14 @@
 # Build the pyrmathmie platform wheels with maturin (pyo3 module pyrmathmie._native_pyo3 and the
-# ctypes layer inside, abi3 for CPython 3.11 and later) and keep them as an artifact.
-# This workflow publishes nothing and uses no secret: the owner uploads to PyPI by hand.
+# ctypes layer inside, abi3 for CPython 3.11 and later) and keep them as artifacts.
+# This workflow builds the wheels and publishes them on a py-v* tag, with PyPI trusted publishing
+# (no token and no secret). A push of a v* tag does not start it.
 # The owner checked each action pin against its tag with git ls-remote on 2026-12-07.
+
 name: wheels
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 
 permissions:
@@ -70,6 +72,52 @@ jobs:
           python python/tests/run_wheel_replay.py . fixture_results.tsv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmathmie-wheel-${{ matrix.name }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
           if-no-files-found: error
+
+  publish:
+    name: publish to PyPI
+    needs: [wheels]
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathmie
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Check that the version of python/pyproject.toml is the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
+          if [ "$version" != "$tag" ]; then
+            echo "pyproject version $version does not match tag py-v$tag" >&2
+            exit 1
+          fi
+      - name: Check that every file in dist is a pyrmathmie file
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "dist is empty" >&2
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            case "$(basename "$f")" in
+              pyrmathmie-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
