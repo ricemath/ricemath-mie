@@ -101,9 +101,26 @@ def check(text: str) -> list[str]:
     return faults
 
 
+RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9-])")
+WORKFLOWS = ROOT / ".github" / "workflows"
+
+
+def retired_runner_faults(name: str, text: str) -> list[str]:
+    """Return a fault for each line that names the retired runners macos-13 or macos-14."""
+    return [
+        f"{name}: retired runner macos-13 or macos-14 on line {number}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if RETIRED_RUNNER.search(line)
+    ]
+
+
 def self_test(text: str) -> list[str]:
     """Return the faults of the self-test: the real file passes, each broken copy fails."""
     errors = [f"real workflow: {f}" for f in check(text)]
+    if retired_runner_faults("sample.yml", "runs-on: macos-15\n"):
+        errors.append("self-test: macos-15 was flagged as retired")
+    if not retired_runner_faults("sample.yml", "os: macos-14\n"):
+        errors.append("self-test: retired runner macos-14 was not detected")
     start = text.index("\n  publish:")
     broken = {
         "missing publish job": text[:start] + "\n",
@@ -129,6 +146,8 @@ def main() -> int:
     """Run the check, or the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
     faults = self_test(text) if "--self-test" in sys.argv else check(text)
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        faults.extend(retired_runner_faults(path.name, path.read_text(encoding="utf-8")))
     for fault in faults:
         print(f"gate: ERROR: wheels.yml: {fault}", file=sys.stderr)
     if not faults:
