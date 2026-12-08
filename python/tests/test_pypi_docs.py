@@ -56,7 +56,8 @@ def test_required_content() -> None:
     wheels = (DOCS / "python-wheels.md").read_text(encoding="utf-8")
     workflow = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     rows = [line for line in wheels.splitlines() if "`cp311-abi3` |" in line]
-    assert len(rows) == len(re.findall(r"^ +- name: (?:linux|macos|windows)-", workflow, re.MULTILINE))
+    platforms = re.findall(r"^ +- name: (?:linux|macos|windows)-", workflow, re.MULTILINE)
+    assert len(rows) == len(platforms)
 
 
 @pytest.mark.parametrize("code", BLOCKS)
