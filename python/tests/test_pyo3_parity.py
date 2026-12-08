@@ -186,7 +186,10 @@ def test_no_unsafe_no_numpy() -> None:
 
 
 def run_import(path: Path, check: str) -> str:
-    """Run `import pyrmathmie` in a fresh interpreter with `path` first; print BACKEND and `check`."""
+    """Run `import pyrmathmie` in a fresh interpreter with `path` first.
+
+    Print BACKEND and `check`.
+    """
     env = dict(os.environ, PYTHONPATH=str(path), PYTHONDONTWRITEBYTECODE="1", CHECK=check)
     result = subprocess.run(
         [
@@ -207,7 +210,8 @@ def test_init_selects_backend(tmp_path: Path) -> None:
     native()
     absent = run_import(
         ROOT / "python",
-        "pyrmathmie.q_ext is pyrmathmie._series.q_ext and pyrmathmie.terms is pyrmathmie._basic.terms"
+        "pyrmathmie.q_ext is pyrmathmie._series.q_ext"
+        " and pyrmathmie.terms is pyrmathmie._basic.terms"
         " and pyrmathmie.MieError is pyrmathmie._errors.MieError",
     )
     assert absent == "ctypes True"
@@ -216,7 +220,8 @@ def test_init_selects_backend(tmp_path: Path) -> None:
     shutil.copy(next(MODULE_DIR.glob("_native_pyo3*")), package)
     present = run_import(
         tmp_path,
-        "all(getattr(pyrmathmie, n) is getattr(pyrmathmie._native_pyo3, n) for n in pyrmathmie.__all__"
+        "all(getattr(pyrmathmie, n) is getattr(pyrmathmie._native_pyo3, n)"
+        " for n in pyrmathmie.__all__"
         " if n != 'LibraryNotFoundError') and pyrmathmie.q_ext(1.5, 1.5) > 0",
     )
     assert present == "pyo3 True"
