@@ -1,6 +1,5 @@
 """The pyo3 module pyrmathmie._native_pyo3: Cargo package, exception classes like ctypes."""
 
-import importlib
 import json
 import re
 import shutil
@@ -8,7 +7,6 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
-from types import ModuleType
 
 import pyrmathmie
 import pytest
