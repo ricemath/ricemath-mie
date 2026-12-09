@@ -86,6 +86,27 @@ test('package.json is publishable', () => {
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
 });
 
+// Repository fields must name the current repository (decision D60) and match the root Cargo.toml.
+test('package.json repository, homepage, bugs and version match Cargo.toml', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository\s*=\s*"([^"]+)"/m)[1];
+  const version = cargo.match(/^version\s*=\s*"([^"]+)"/m)[1];
+  assert.equal(manifest.repository.url, `git+${repository}.git`,
+    `field repository.url must be "git+" + ${repository} + ".git"`);
+  assert.equal(manifest.repository.directory, 'wasm/js', 'field repository.directory must be "wasm/js"');
+  assert.ok(manifest.homepage?.startsWith(repository), `field homepage must start with ${repository}`);
+  assert.ok(manifest.bugs?.url?.startsWith(repository), `field bugs.url must start with ${repository}`);
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, 'field keywords must be a list');
+  assert.equal(manifest.version, version, `field version must equal the root Cargo.toml version ${version}`);
+});
+
+test('no file of the packed tarball contains ricemath-mie-rust', () => {
+  for (const file of packed.files) {
+    const bytes = readFileSync(join(work, 'install/node_modules/@ricemath/mie', file.path));
+    assert.ok(!bytes.includes('ricemath-mie-rust'), `field files: ${file.path} names ricemath-mie-rust`);
+  }
+});
+
 test('tarball lists the .wasm file and no file outside "files"', () => {
   const paths = packed.files.map((file) => file.path).sort();
   assert.ok(paths.includes('mie.wasm'), `no mie.wasm in ${paths}`);
