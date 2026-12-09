@@ -55,44 +55,69 @@ def job_spans(lines: list[str]) -> dict[str, tuple[int, int]]:
     return {name: (s, e) for (name, s), e in zip(starts, ends, strict=True)}
 
 
-def check(text: str) -> list[tuple[int, str]]:
-    """Return (line number, message) for each fault of the workflow text."""
-    lines = text.splitlines()
-    faults: list[tuple[int, str]] = []
+TRIGGER_MESSAGES = (
+    (lambda t: TAG_PATTERN.search(t) is None, 'tag pattern must be tags: ["npm-v*"]'),
+    (lambda t: re.search(r"(?<![\w-])v\*", t) is not None,
+     "a v* tag trigger is present; only npm-v* is allowed"),
+    (lambda t: re.search(r"^  workflow_dispatch:", t, re.MULTILINE) is None,
+     "workflow_dispatch trigger is missing"),
+)
+
+
+def trigger_faults(lines: list[str]) -> list[tuple[int, str]]:
+    """Return faults of the on: section."""
     trigger = trigger_text(lines)
-    if TAG_PATTERN.search(trigger) is None:
-        faults.append((1, 'tag pattern must be tags: ["npm-v*"]'))
-    if re.search(r"(?<![\w-])v\*", trigger) is not None:
-        faults.append((1, "a v* tag trigger is present; only npm-v* is allowed"))
-    if re.search(r"^  workflow_dispatch:", trigger, re.MULTILINE) is None:
-        faults.append((1, "workflow_dispatch trigger is missing"))
+    return [(1, message) for bad, message in TRIGGER_MESSAGES if bad(trigger)]
+
+
+def text_faults(text: str) -> list[tuple[int, str]]:
+    """Return faults that are checked on the whole text."""
+    faults: list[tuple[int, str]] = []
     if TAG_CHECK.search(text) is None:
-        faults.append((1, "tag/version check is missing: the tag must equal npm-v plus the package.json version"))
+        faults.append((1, ("tag/version check is missing: the tag must equal npm-v plus "
+                           "the package.json version")))
     if DRY_RUN not in text:
         faults.append((1, f"manual run must run `{DRY_RUN}`"))
     if NPM_VERSION.search(text) is None:
         faults.append((1, "npm must be installed as an exact 11.x.y version"))
-    for i, line in enumerate(lines):
-        if USES.match(line) and PIN.match(line) is None:
-            faults.append((i + 1, "action is not pinned by a 40-character commit sha with a version comment"))
+    return faults
+
+
+def pin_faults(lines: list[str]) -> list[tuple[int, str]]:
+    """Return faults of action pins."""
+    return [(i + 1, "action is not pinned by a 40-character commit sha with a version comment")
+            for i, line in enumerate(lines) if USES.match(line) and PIN.match(line) is None]
+
+
+def publish_faults(lines: list[str]) -> list[tuple[int, str]]:
+    """Return faults of each npm publish line that is not a dry run."""
+    faults: list[tuple[int, str]] = []
     spans = job_spans(lines)
     for i, line in enumerate(lines):
         if not PUBLISH.search(line) or "--dry-run" in line:
             continue
-        job = next((s, e) for s, e in spans.values() if s <= i < e)
-        job_lines = lines[job[0]:job[1]]
-        job_text = "\n".join(job_lines)
+        start, end = next((s, e) for s, e in spans.values() if s <= i < e)
+        job_lines = lines[start:end]
         if_line = next((x for x in job_lines if x.startswith("    if:")), "")
-        step_start = max(k for k in range(job[0], i + 1) if lines[k].startswith("      - "))
+        step_start = max(k for k in range(start, i + 1) if lines[k].startswith("      - "))
         guard = if_line + "\n" + "\n".join(lines[step_start:i])
         if "github.ref_type == 'tag'" not in guard or "npm-v" not in guard:
-            faults.append((i + 1, "npm publish without --dry-run can run on workflow_dispatch; it needs a tag npm-v* guard"))
-        if ENV_NPM.search(job_text) is None:
+            faults.append((i + 1, ("npm publish without --dry-run can run on workflow_dispatch; "
+                                   "it needs a tag npm-v* guard")))
+        if ENV_NPM.search("\n".join(job_lines)) is None:
             faults.append((i + 1, "npm publish has no environment: npm in its job"))
     return faults
 
 
+def check(text: str) -> list[tuple[int, str]]:
+    """Return (line number, message) for each fault of the workflow text."""
+    lines = text.splitlines()
+    return (trigger_faults(lines) + text_faults(text) + pin_faults(lines)
+            + publish_faults(lines))
+
+
 def report(path: Path, text: str) -> int:
+    """Print each fault with its file and line; return the exit status."""
     faults = check(text)
     for number, message in faults:
         print(f"{path}:{number}: npm workflow: {message}", file=sys.stderr)
@@ -143,6 +168,7 @@ jobs:
 
 
 def self_test() -> int:
+    """Check one good text and one bad text per rule; return the exit status."""
     cases = {
         "dispatch publish without dry run": (
             GOOD.replace("npm publish --dry-run --access public", "npm publish --access public"),
@@ -183,6 +209,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test, or check the workflow file named by argv (default npm.yml)."""
     if argv == ["--self-test"]:
         return self_test()
     path = Path(argv[0]) if argv else WORKFLOW
