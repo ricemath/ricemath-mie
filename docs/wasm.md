@@ -11,6 +11,17 @@ The module allocates its argument, result and work lists; each thread has one in
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
+## Install from npm
+
+Install the package from npm:
+
+```sh
+npm install @ricemath/mie
+```
+
+The package needs Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/mie.
+The source is at https://github.com/ricemath/ricemath-mie.
+
 ## Build
 
 The owner installs the Rust target once; the gate does not install it:
