@@ -1,0 +1,2 @@
+- Plan: npm.yml already has tag/dry-run/environment; add tools/check_npm_workflow.py with --self-test; fix ruff baseline mismatch.
+- Gate currently fails at lint standard v1 (ruff baseline pairs differ).
