@@ -67,7 +67,7 @@ await test("Given valid or broken manifest resources, when checked, then only th
     source.replace('DefaultValue="MIE"', 'DefaultValue="WRONG"'),
     source.replace("excel/src/functions.html", "missing.html"),
     source.replace("</OfficeApp>", "</Wrong>"),
-    source.replace("0.1.0.0", "0.2.0.0"),
+    source.replace("0.1.1.0", "0.2.0.0"),
     source.replace("https://localhost:3000/excel/src/functions.html", "https://example.invalid/a"),
     source.replace("bd33caca", "invalid"),
   ]) {

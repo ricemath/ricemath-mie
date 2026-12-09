@@ -8,7 +8,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Mie::Error;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my $ERROR = 'Math::RiceMath::Mie::Error';
 my $PFX   = 'Math::RiceMath::Mie::FFI::';

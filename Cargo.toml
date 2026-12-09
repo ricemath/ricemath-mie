@@ -4,7 +4,7 @@ exclude = ["python/pyo3"]
 
 [package]
 name = "ricemath-mie"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Mie scattering by homogeneous spheres: coefficients, extinction, scattering, absorption, amplitudes, Mueller matrix, phase function, and Rayleigh limits. f32/f64, no_std, no allocation."

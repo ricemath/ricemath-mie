@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathmie-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-mie",
@@ -118,14 +118,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-mie"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ricemath-mie-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-mie",
 ]
