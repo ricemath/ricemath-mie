@@ -363,8 +363,11 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
 WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.1-cp311-abi3-*.whl')"
 test -n "$WHEEL"
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native_pyo3\.abi3\.so'
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native\.py'
+# Capture the listing first: "zipfile -l | grep -q" lets grep exit early, so zipfile can write into a
+# closed pipe (BrokenPipeError in printdir), and pipefail then fails the step.
+WHEEL_LISTING="$(python3 -m zipfile -l "$WHEEL")"
+grep -q 'pyrmathmie/_native_pyo3\.abi3\.so' <<< "$WHEEL_LISTING"
+grep -q 'pyrmathmie/_native\.py' <<< "$WHEEL_LISTING"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run
