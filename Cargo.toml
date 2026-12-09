@@ -24,6 +24,9 @@ include = [
     "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md",
     "/docs/wasm.md", "/tools/oracle/gen_fixtures.py",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_mie"
 

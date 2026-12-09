@@ -58,6 +58,10 @@ step "wheels.yml: py-v tag trigger, publish job with trusted publishing (standar
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "Python package version equals the crate version (standard-library check)"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -353,7 +357,7 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked --interpreter python3 \
   --target-dir ../target/pyo3-build --out ../target/wheels)
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
-WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.0-cp311-abi3-*.whl')"
+WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.1-cp311-abi3-*.whl')"
 test -n "$WHEEL"
 python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native_pyo3\.abi3\.so'
 python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native\.py'

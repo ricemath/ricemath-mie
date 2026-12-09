@@ -4,7 +4,8 @@ Run: python3 -I tools/check_wheels_workflow.py [--self-test]
 The workflow must start on a tag py-v* (and workflow_dispatch), never on a tag v*. The job
 publish needs every build job, runs only on a py-v tag, uses the environment pypi with the
 pyrmathmie url, checks the version against the tag, and is the only job with id-token. Every
-uses: line is pinned to a 40-hex commit with a version comment.
+uses: line is pinned to a 40-hex commit with a version comment. No file under
+.github/workflows/ may name a retired macOS runner (macos-13 or macos-14).
 """
 
 import re
@@ -13,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
+WORKFLOW_DIR = ROOT / ".github" / "workflows"
+RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9])")
 PIN = re.compile(r"^[ \t]*(- )?uses: [^\s@]+@[0-9a-f]{40} # \S")
 JOB = re.compile(r"^  [A-Za-z0-9_-]+:\s*$")
 NEEDS = re.compile(r"^    needs:\s*\[(.*)\]\s*$", re.MULTILINE)
@@ -101,6 +104,15 @@ def check(text: str) -> list[str]:
     return faults
 
 
+def runner_faults(name: str, text: str) -> list[str]:
+    """Return one fault for each line of a workflow file that names a retired macOS runner."""
+    return [
+        f"{name}: line {number}: GitHub retired this macOS runner: {match.group(0)}"
+        for number, line in enumerate(text.splitlines(), 1)
+        for match in RETIRED_RUNNER.finditer(line)
+    ]
+
+
 def self_test(text: str) -> list[str]:
     """Return the faults of the self-test: the real file passes, each broken copy fails."""
     errors = [f"real workflow: {f}" for f in check(text)]
@@ -122,6 +134,13 @@ def self_test(text: str) -> list[str]:
     errors.extend(
         f"self-test: {name} was not detected" for name, bad in broken.items() if not check(bad)
     )
+    for current, retired in (("macos-15-intel", "macos-13"), ("macos-15", "macos-14")):
+        old = f"os: {current}\n"
+        if old not in text:
+            errors.append(f"self-test: runner {current} not found in the workflow")
+        elif not runner_faults("wheels.yml", text.replace(old, f"os: {retired}\n", 1)):
+            errors.append(f"self-test: retired runner {retired} was not detected")
+    errors.extend(f"real workflow: {f}" for f in runner_faults("wheels.yml", text))
     return errors
 
 
@@ -129,10 +148,13 @@ def main() -> int:
     """Run the check, or the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
     faults = self_test(text) if "--self-test" in sys.argv else check(text)
+    if "--self-test" not in sys.argv:
+        for path in sorted(WORKFLOW_DIR.glob("*.y*ml")):
+            faults.extend(runner_faults(path.name, path.read_text(encoding="utf-8")))
     for fault in faults:
         print(f"gate: ERROR: wheels.yml: {fault}", file=sys.stderr)
     if not faults:
-        print("wheels.yml: publish job on py-v tags, trusted publishing, pinned actions")
+        print("wheels.yml: publish job, py-v tags, trusted publishing, pins, existing runners")
     return 1 if faults else 0
 
 
