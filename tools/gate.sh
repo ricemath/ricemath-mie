@@ -54,6 +54,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "action pins: no known-bad publish pin, every uses sha is 40 lowercase hex (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "wheels.yml: py-v tag trigger, publish job with trusted publishing (standard-library check)"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
