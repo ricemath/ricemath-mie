@@ -3,9 +3,12 @@
   "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-mie WebAssembly module: Mie scattering by a homogeneous sphere.",
   "license": "MIT OR Apache-2.0",
+  "keywords": ["mie", "scattering", "optics", "light", "no-std", "webassembly", "wasm"],
+  "homepage": "https://github.com/ricemath/ricemath-mie/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-mie/issues" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-mie-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-mie.git",
     "directory": "wasm/js"
   },
   "type": "module",
