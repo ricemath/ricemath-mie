@@ -4,3 +4,4 @@ Early read: q == 0 returns before the sign test, so the mutant looks equivalent.
 cargo mutants run was refused (needs approval); made the mutation by hand: cargo test --offline all passed; undone.
 Wrote docs/mutants/6-phase.md (1 equivalent, no test). Next: gate.
 - 2026-12-09T02:24:44Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/mutants/6-phase.md, docs/worker-notes/demand-7cd2632ecd4c4ce98352b47c99e71dab.md.
+- 2026-12-09T02:25:44Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/mutants/6-phase.md, docs/worker-notes/demand-7cd2632ecd4c4ce98352b47c99e71dab.md.
