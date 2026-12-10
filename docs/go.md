@@ -1,6 +1,6 @@
 # Pure Go package
 
-`go/` ports all 44 public numerical functions to package `mie`, using only the Go standard library. It is not published.
+`go/` ports all 44 public numerical functions to package `mie`, using only the Go standard library.
 
 ## Status
 
@@ -19,16 +19,14 @@
 ## Use
 
 Use Go 1.24 or newer. The module is `ricemath.com/mie`, package `mie`.
-Use a clone until publication; add a local `replace` to your application's `go.mod`:
+Install it from the module proxy:
 
-```go.mod
-module example.com/scattering
-go 1.24
-require ricemath.com/mie v0.0.0
-replace ricemath.com/mie => ../ricemath-mie-rust/go
+```sh
+go get ricemath.com/mie@latest
 ```
 
-Import `"ricemath.com/mie"`; adjust the replacement path to your clone.
+See [go/README.md](../go/README.md) for the install steps and a first example.
+Import `"ricemath.com/mie"`.
 Call `WorkLen(x)`, check the error, then allocate `make([]mie.Complex[float64], n)` for series calls.
 Reuse scratch between calls; concurrent calls need separate slices. Counts are `int`.
 `Coefficients` takes `a`, `b`; `InternalCoefficients` takes `c`, `d`, each at least `Terms(x)` elements.
