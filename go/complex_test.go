@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
+	"ricemath.com/mie/internal/fixture"
 )
 
 func TestComplexArithmetic(t *testing.T) {
@@ -130,7 +130,7 @@ func fixtureNumber(t *testing.T, field string) float64 {
 
 func replayComplex[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

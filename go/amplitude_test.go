@@ -61,7 +61,7 @@ func replayObservables[T Float](t *testing.T, s1, s2 int) {
 
 func replaySupplement[T Float](t *testing.T, name string, lidar bool) {
 	t.Helper()
-	root := must(os.OpenRoot("../tests/data"))
+	root := must(os.OpenRoot(repoPath(t, "tests/data")))
 	defer func() { _ = root.Close() }()
 	file := must(root.Open(name))
 	defer func() { _ = file.Close() }()

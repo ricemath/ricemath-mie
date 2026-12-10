@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package miecgo
 
@@ -52,7 +52,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	mie "github.com/ricemath/ricemath-mie-rust/go"
+	mie "ricemath.com/mie"
 )
 
 // call borrows pointer-free complex slices; C never retains their pointers.

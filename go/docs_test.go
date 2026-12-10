@@ -81,7 +81,7 @@ func docsCompareOutput(document string, expected []string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := docsRead("../docs/go.md")
+	document := string(repoFile(t, "docs/go.md"))
 	docsExampleOutput(t, docsRead("example_test.go"), document)
 	t.Run("changed output names the line", func(t *testing.T) {
 		text := "<!-- expected output of go/example_test.go -->\n```text\nwrong\n```"
@@ -93,7 +93,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := docsRead("../docs/go.md")
+	document := string(repoFile(t, "docs/go.md"))
 	source := docsRead("rayleigh_test.go")
 	pattern := `(?s)func TestEveryRustFunctionHasAGoFunction\(.*?ports := map\[string\]any\{(.*?)\n\t}`
 	match := regexp.MustCompile(pattern).FindStringSubmatch(source)

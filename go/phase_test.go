@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
+	"ricemath.com/mie/internal/fixture"
 )
 
 func TestPhaseFunctionLinearPolarization(t *testing.T) {
@@ -71,7 +71,7 @@ func TestHenyeyGreensteinPhaseHenyeyGreensteinSampleRayleighPhaseRayleighPhaseSa
 
 func replayPhaseSampling[T Float](t *testing.T, name string) {
 	t.Helper()
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+name)))
 	r := report{}
 	functions := sampleFunctions[T]()
 	for _, row := range append([][]string{table.Columns}, table.Rows...) {

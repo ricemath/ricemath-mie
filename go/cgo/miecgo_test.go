@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package miecgo
 
@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	mie "github.com/ricemath/ricemath-mie-rust/go"
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
+	mie "ricemath.com/mie"
+	"ricemath.com/mie/internal/fixture"
 )
 
 // invoke adapts public signatures to fixture arguments without duplicating adapters.
@@ -80,7 +80,7 @@ func number(t testing.TB, s string) float64 {
 }
 
 func readTable(t testing.TB, name string) *fixture.Table {
-	table, err := fixture.Read("../../tests/fixtures/" + name)
+	table, err := fixture.Read("../testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

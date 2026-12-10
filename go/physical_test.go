@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
+	"ricemath.com/mie/internal/fixture"
 )
 
 func physicalFunctions[T Float]() map[string]func([]T) (Complex[T], error) {
@@ -34,7 +34,7 @@ func replayFunctions[T Float](t *testing.T, functions map[string]func([]T) (Comp
 		file += "_f32"
 	}
 	file += ".tsv"
-	table := must(fixture.Read("../tests/data/" + file))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+file)))
 	rows := table.Rows
 	if headerless {
 		rows = append([][]string{table.Columns}, rows...)
