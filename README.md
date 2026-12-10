@@ -161,6 +161,11 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly module (`wasm/`) with a JavaScript wrapper (`wasm/js/`).
 Status: partial. See [docs/wasm.md](docs/wasm.md).
+To use it from JavaScript, install the package from npm:
+
+```sh
+npm install @ricemath/mie
+```
 
 ### Go
 

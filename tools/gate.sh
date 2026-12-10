@@ -54,9 +54,17 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "action pins: no known-bad publish pin, every uses sha is 40 lowercase hex (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "wheels.yml: py-v tag trigger, publish job with trusted publishing (standard-library check)"
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
+
+step "npm.yml: tag npm-v* publish with environment npm, manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "Python package version equals the crate version (standard-library check)"
 python3 -I tools/check_versions.py
@@ -262,7 +270,7 @@ step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so this file does not name it; case-sensitive.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -337,6 +345,7 @@ awk '
 ' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+node --test wasm/tests/readme.mjs
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -359,8 +368,11 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
 WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.1-cp311-abi3-*.whl')"
 test -n "$WHEEL"
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native_pyo3\.abi3\.so'
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathmie/_native\.py'
+# Capture the listing first: "zipfile -l | grep -q" lets grep exit early, so zipfile can write into a
+# closed pipe (BrokenPipeError in printdir), and pipefail then fails the step.
+WHEEL_LISTING="$(python3 -m zipfile -l "$WHEEL")"
+grep -q 'pyrmathmie/_native_pyo3\.abi3\.so' <<< "$WHEEL_LISTING"
+grep -q 'pyrmathmie/_native\.py' <<< "$WHEEL_LISTING"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run

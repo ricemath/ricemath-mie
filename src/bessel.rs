@@ -221,4 +221,32 @@ mod tests {
         same(Complex::new(f64::MIN_POSITIVE / 1e10, 0.0), 3);
         same(Complex::new(0.0, f64::MIN_POSITIVE / 1e10), 3);
     }
+
+    /// A `z` off both positive half axes (a zero, a signed zero, a negative imaginary part)
+    /// runs the complex steps from the first order, so the bits are those of the complex steps.
+    #[test]
+    fn points_off_the_positive_half_axes_run_the_complex_steps() {
+        fn same<T: Float + core::fmt::Debug>(z: Complex<T>) {
+            let mut fast = [Complex::real(T::ZERO); 5];
+            let mut slow = fast;
+            log_derivative(z, &mut fast);
+            log_derivative_complex(z, &mut slow);
+            let bits = |c: &Complex<T>| (c.re.to_f64().to_bits(), c.im.to_f64().to_bits());
+            for (k, (f, s)) in fast.iter().zip(&slow).enumerate() {
+                assert_eq!(bits(f), bits(s), "z = {z:?}, n = {}", k + 1);
+            }
+        }
+        for (re, im) in [(0.0_f64, 0.0), (-0.0, 0.0), (0.0, -0.0), (-0.0, -0.0)] {
+            same(Complex::new(re, im));
+            same(Complex::new(
+                <f32 as Float>::from_f64(re),
+                <f32 as Float>::from_f64(im),
+            ));
+        }
+        for v in [1e-3_f64, 0.137, 1.0, 3.17, 19.3] {
+            same(Complex::new(0.0, -v));
+            same(Complex::new(-0.0, -v));
+            same(Complex::new(0.0, <f32 as Float>::from_f64(-v)));
+        }
+    }
 }
