@@ -136,8 +136,10 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 
 func docsReadmeSections(t *testing.T, text string) {
 	t.Helper()
-	want := []string{"# mie", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy",
-		"## Versions", "## Documentation", "## Licence"}
+	want := []string{
+		"# mie", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy",
+		"## Versions", "## Documentation", "## Licence",
+	}
 	pos := 0
 	for _, heading := range want {
 		i := strings.Index(text[pos:], "\n"+heading+"\n")
