@@ -170,7 +170,7 @@ npm install @ricemath/mie
 ### Go
 
 The repository of this crate also contains a complete port for Go (`go/`, package `mie`).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/mie@latest`. Package page: https://pkg.go.dev/ricemath.com/mie. See [docs/go.md](docs/go.md).
 
 ### Perl
 

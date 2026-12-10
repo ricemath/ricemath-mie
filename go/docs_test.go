@@ -112,3 +112,157 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		}
 	}
 }
+
+func docsFirstExample(t *testing.T) (code string, output []string) {
+	t.Helper()
+	source := docsRead("example_test.go")
+	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	for _, example := range examples {
+		body := example[2]
+		start, end := strings.Index(body, "// docs:start\n"), strings.Index(body, "// docs:end")
+		if start < 0 || end <= start {
+			continue
+		}
+		code = strings.ReplaceAll(strings.Trim(body[start+len("// docs:start\n"):end], "\n\t"), "\n\t", "\n")
+		_, after, _ := strings.Cut(body[end:], "// Output:\n")
+		for _, line := range regexp.MustCompile(`(?m)^\t// ?(.*)$`).FindAllStringSubmatch(after, -1) {
+			output = append(output, line[1])
+		}
+		return code, output
+	}
+	t.Fatal("no marked example")
+	return "", nil
+}
+
+func docsReadmeSections(t *testing.T, text string) {
+	t.Helper()
+	want := []string{"# mie", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy",
+		"## Versions", "## Documentation", "## Licence"}
+	pos := 0
+	for _, heading := range want {
+		i := strings.Index(text[pos:], "\n"+heading+"\n")
+		if i < 0 && pos == 0 && strings.HasPrefix(text, heading+"\n") {
+			i = -1
+		} else if i < 0 {
+			t.Fatalf("README.md: missing or misplaced section %q", heading)
+		}
+		pos += i + 1 + len(heading)
+	}
+	if !strings.Contains(text, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/mie.svg)](https://pkg.go.dev/ricemath.com/mie)") {
+		t.Error("README.md: missing Go Reference badge")
+	}
+}
+
+func docsReadmeExample(text string, code string, output []string) error {
+	_, after, ok := strings.Cut(text, "```go\n")
+	if !ok {
+		return fmt.Errorf("README.md: missing go block")
+	}
+	block, rest, ok := strings.Cut(after, "\n```")
+	if !ok {
+		return fmt.Errorf("README.md: unclosed go block")
+	}
+	var kept []string
+	for _, line := range strings.Split(block, "\n") {
+		if line == "package main" || line == "func main() {" {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	body := strings.Join(kept, "\n")
+	if !strings.Contains(body, code) && !strings.Contains(strings.ReplaceAll(body, "\n\t", "\n"), code) {
+		return fmt.Errorf("README.md: go block does not hold the first marked example")
+	}
+	_, after, ok = strings.Cut(rest, "```text\n")
+	if !ok {
+		return fmt.Errorf("README.md: missing text block")
+	}
+	out, _, ok := strings.Cut(after, "\n```")
+	if !ok {
+		return fmt.Errorf("README.md: unclosed text block")
+	}
+	first := strings.Count(text[:strings.Index(text, "```text\n")], "\n") + 2
+	actual := strings.Split(out, "\n")
+	for i := 0; i < max(len(actual), len(output)); i++ {
+		got, want := "<missing>", "<missing>"
+		if i < len(actual) {
+			got = actual[i]
+		}
+		if i < len(output) {
+			want = output[i]
+		}
+		if got != want {
+			return fmt.Errorf("README.md:%d: got %q, want %q", first+i, got, want)
+		}
+	}
+	return nil
+}
+
+func TestDocsReadmeSectionsAndExample(t *testing.T) {
+	text := docsRead("README.md")
+	docsReadmeSections(t, text)
+	code, output := docsFirstExample(t)
+	if err := docsReadmeExample(text, code, output); err != nil {
+		t.Error(err)
+	}
+	t.Run("changed output names the line", func(t *testing.T) {
+		bad := "```go\n" + code + "\n```\n\n```text\nwrong\n```"
+		err := docsReadmeExample(bad, code, output)
+		if err == nil || !strings.Contains(err.Error(), "README.md:") || !strings.Contains(err.Error(), "wrong") {
+			t.Fatalf("got %v, want a mismatch with a line number", err)
+		}
+	})
+}
+
+func TestDocsLinksResolve(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, match := range link.FindAllStringSubmatch(docsRead(name), -1) {
+			target := match[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			path, _, _ := strings.Cut(target, "#")
+			if strings.Contains(path, ":") || filepath.IsAbs(path) || strings.HasPrefix(path, "..") {
+				t.Errorf("%s: link %q is not relative to a file in go/ or https", name, target)
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(".", filepath.Clean(path))); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+func TestDocsChangelogTopVersion(t *testing.T) {
+	text := docsRead("CHANGELOG.md")
+	match := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	if match == nil {
+		t.Fatal("CHANGELOG.md: no version heading")
+	}
+	if match[1] != Version {
+		t.Errorf("CHANGELOG.md: top version %q, want %q", match[1], Version)
+	}
+	if !strings.Contains(text, "`go/v<version>`") {
+		t.Error("CHANGELOG.md: missing tag form go/v<version>")
+	}
+}
+
+func TestDocsNoReplaceLine(t *testing.T) {
+	replace := regexp.MustCompile(`replace\s+ricemath\.com/mie`)
+	old := "github.com/ricemath/" + "ricemath-mie-rust/go"
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod") {
+			continue
+		}
+		text := docsRead(name)
+		if replace.MatchString(text) || strings.Contains(text, old) {
+			t.Errorf("%s: names a replace line or the old module path", name)
+		}
+	}
+}
