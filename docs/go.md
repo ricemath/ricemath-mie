@@ -18,17 +18,17 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module is `github.com/ricemath/ricemath-mie-rust/go`, package `mie`.
+Use Go 1.24 or newer. The module is `ricemath.com/mie`, package `mie`.
 Use a clone until publication; add a local `replace` to your application's `go.mod`:
 
 ```go.mod
 module example.com/scattering
 go 1.24
-require github.com/ricemath/ricemath-mie-rust/go v0.0.0
-replace github.com/ricemath/ricemath-mie-rust/go => ../ricemath-mie-rust/go
+require ricemath.com/mie v0.0.0
+replace ricemath.com/mie => ../ricemath-mie-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-mie-rust/go"`; adjust the replacement path to your clone.
+Import `"ricemath.com/mie"`; adjust the replacement path to your clone.
 Call `WorkLen(x)`, check the error, then allocate `make([]mie.Complex[float64], n)` for series calls.
 Reuse scratch between calls; concurrent calls need separate slices. Counts are `int`.
 `Coefficients` takes `a`, `b`; `InternalCoefficients` takes `c`, `d`, each at least `Terms(x)` elements.
@@ -156,7 +156,7 @@ The cross builds include big-endian linux/s390x. Focused checks: `cd go && go te
 ## Example
 
 Marked bodies from [go/example_test.go](../go/example_test.go); place each inside a function with imports
-`fmt`, `errors` and `"github.com/ricemath/ricemath-mie-rust/go"` as needed.
+`fmt`, `errors` and `"ricemath.com/mie"` as needed.
 `ExampleTerms` uses the first good `terms` row of `values.tsv`; `Example_errors` uses its first error row
 (`terms`, `InvalidInput:x`). `ExampleQExt` and `ExampleMuellerS11` use their first good rows.
 There is no `forward_amplitude` row: `ExampleForwardAmplitude` uses the first `amplitude_s1` row at `mu = 1`.
@@ -191,7 +191,7 @@ error = invalid input x: must be finite and between 2^-20 and 1e4
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-mie-rust/go/cgo` as `miecgo`; first run `cargo build --release -p ricemath-mie-capi`. It gives Rust results through the C library for 23 numerical functions in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
+Import `ricemath.com/mie/cgo` as `miecgo`; first run `cargo build --release -p ricemath-mie-capi`. It gives Rust results through the C library for 23 numerical functions in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
 Choose pure Go for simple builds and short calls; choose cgo for Rust results with a native toolchain. One run from `go/`, first good fixture arguments, `go test -run '^$' -bench . -benchtime 100ms ./cgo/`, Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | Go ns/op | cgo ns/op |

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
+	"ricemath.com/mie/internal/fixture"
 )
 
 type report struct {
@@ -73,7 +73,7 @@ func finish(t replayLog, file string, failures []string) {
 
 func replay[T Float](t replayLog, function string, f func([]T, int, string) (Complex[T], error)) report {
 	name := map[bool]string{false: "values.tsv", true: "values_f32.tsv"}[is32[T]()]
-	table := must(fixture.Read("../tests/fixtures/" + name))
+	table := must(fixture.Read("testdata/fixtures/" + name))
 	r := report{}
 	for _, row := range table.Rows {
 		field := func(col string) string { return row[table.Col(col)] }
@@ -100,7 +100,7 @@ func replay[T Float](t replayLog, function string, f func([]T, int, string) (Com
 }
 
 func replayInternal[T Float](t *testing.T, name string, count int) {
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+name)))
 	rows := append([][]string{table.Columns}, table.Rows...)
 	r := report{}
 	for _, row := range rows {

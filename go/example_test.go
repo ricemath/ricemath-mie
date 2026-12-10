@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	mie "github.com/ricemath/ricemath-mie-rust/go"
+	mie "ricemath.com/mie"
 )
 
 func ExampleTerms() {
