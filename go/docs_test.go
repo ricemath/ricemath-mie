@@ -183,7 +183,8 @@ func docsReadmeExample(text string, code string, output []string) error {
 	if !ok {
 		return fmt.Errorf("README.md: unclosed text block")
 	}
-	first := strings.Count(text[:strings.Index(text, "```text\n")], "\n") + 2
+	textStart := strings.Index(text, "```text\n")
+	first := strings.Count(text[:textStart], "\n") + 2
 	actual := strings.Split(out, "\n")
 	for i := 0; i < max(len(actual), len(output)); i++ {
 		got, want := "<missing>", "<missing>"
@@ -259,7 +260,7 @@ func TestDocsNoReplaceLine(t *testing.T) {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if entry.IsDir() || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".go") || name == "go.mod") {
+		if entry.IsDir() || (!strings.HasSuffix(name, ".md") && !strings.HasSuffix(name, ".go") && name != "go.mod") {
 			continue
 		}
 		text := docsRead(name)
