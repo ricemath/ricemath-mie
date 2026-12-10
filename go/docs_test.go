@@ -22,7 +22,7 @@ func docsExampleOutput(t *testing.T, source, document string) {
 	t.Helper()
 	var output []string
 	marked := 0
-	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?\n)\}`).FindAllStringSubmatch(source, -1)
 	for _, example := range examples {
 		name, body := example[1], example[2]
 		start, end := strings.Index(body, "// docs:start\n"), strings.Index(body, "// docs:end")
@@ -116,7 +116,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 func docsFirstExample(t *testing.T) (code string, output []string) {
 	t.Helper()
 	source := docsRead("example_test.go")
-	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	examples := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?\n)\}`).FindAllStringSubmatch(source, -1)
 	for _, example := range examples {
 		body := example[2]
 		start, end := strings.Index(body, "// docs:start\n"), strings.Index(body, "// docs:end")
@@ -155,7 +155,7 @@ func docsReadmeSections(t *testing.T, text string) {
 	}
 }
 
-func docsReadmeExample(text string, code string, output []string) error {
+func docsReadmeExample(text, code string, output []string) error {
 	_, after, ok := strings.Cut(text, "```go\n")
 	if !ok {
 		return fmt.Errorf("README.md: missing go block")
