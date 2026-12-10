@@ -3,7 +3,6 @@ package mie
 import (
 	"io"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -98,8 +97,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"rayleigh_q_sca": RayleighQSca[float64], "rayleigh_q_abs": RayleighQAbs[float64], "rayleigh_q_ext": RayleighQExt[float64],
 		"rayleigh_q_back": RayleighQBack[float64], "rayleigh_q_ext_second_order": RayleighQExtSecondOrder[float64],
 	}
-	root := must(os.OpenRoot("../src"))
-	defer func() { checkObservable(t, root.Close() == nil, "close ../src") }()
+	root := repoDir(t, "src")
 	rust := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, file := range []string{"amplitude", "asymmetry", "backscatter", "coefficients", "efficiency", "mueller", "phase", "physical", "rayleigh"} {

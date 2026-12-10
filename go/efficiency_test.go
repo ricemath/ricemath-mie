@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-mie-rust/go/internal/fixture"
+	"ricemath.com/mie/internal/fixture"
 )
 
 func replayEfficiencies[T Float](t *testing.T) {
@@ -37,7 +37,7 @@ func TestQExtQScaQAbsReplay(t *testing.T) {
 func efficiencyData[T Float](t *testing.T, family string, count int) {
 	t.Helper()
 	name := family + map[bool]string{false: ".tsv", true: "_f32.tsv"}[is32[T]()]
-	table := must(fixture.Read("../tests/data/" + name))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+name)))
 	r := report{}
 	for _, row := range append([][]string{table.Columns}, table.Rows...) {
 		r.Rows++
@@ -163,7 +163,7 @@ func invalidEfficiencies[T Float](t *testing.T) {
 }
 
 func TestQExtOpticalTheoremFromForwardAmplitudeFixtures(t *testing.T) {
-	table := must(fixture.Read("../tests/fixtures/values.tsv"))
+	table := must(fixture.Read("testdata/fixtures/values.tsv"))
 	checked := 0
 	for _, row := range table.Rows {
 		field := func(col string) string { return row[table.Col(col)] }
