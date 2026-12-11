@@ -11,6 +11,9 @@ fn anomalous_diffraction_real_index_matches_closed_form() {
         let rho = 2.0 * x * (re - 1.0);
         let exact = 2.0 - 4.0 * libm::sin(rho) / rho + 4.0 * (1.0 - libm::cos(rho)) / (rho * rho);
         let got = anomalous_diffraction_q_ext(x, Complex::new(re, 0.0)).unwrap();
-        assert!((got - exact).abs() <= 1e-12 * exact.abs().max(1.0), "x={x} re={re}");
+        assert!(
+            (got - exact).abs() <= 1e-12 * exact.abs().max(1.0),
+            "x={x} re={re}"
+        );
     }
 }
