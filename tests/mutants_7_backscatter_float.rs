@@ -2,8 +2,8 @@
 //! All 16 listed mutants are equivalent; this test pins the anomalous diffraction limit to its
 //! closed form for a real index (van de Hulst), which reaches the changed line of `efficiency.rs`.
 
-use ricemath_mie::efficiency::anomalous_diffraction_q_ext;
 use ricemath_mie::Complex;
+use ricemath_mie::efficiency::anomalous_diffraction_q_ext;
 
 #[test]
 fn anomalous_diffraction_real_index_matches_closed_form() {
