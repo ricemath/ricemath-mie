@@ -21,20 +21,76 @@ fn first_line_is_the_crate_name() {
 }
 
 #[test]
-fn install_example_and_citations_come_in_order() {
-    // Given the README, when headings are found, then Install, Example and Citations come in order.
+fn sections_come_in_order() {
+    // Given the README, when headings are found, then they come in the page order.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut previous = 0;
+    for heading in order {
+        let at = position(heading);
+        assert!(previous <= at, "{heading} is out of order");
+        previous = at;
+    }
     let install = position("## Install");
-    let example = position("## Example");
-    let citations = position("## Citations and licence");
-    assert!(install < example && example < citations);
-    assert!(README[install..example].contains("cargo add ricemath-mie"));
+    let quick = position("## Quick start");
+    assert!(README[install..quick].contains("cargo add ricemath-mie"));
+    assert!(!README.lines().any(|line| line == "## Other languages"));
 }
 
 #[test]
-fn introduction_describes_the_crate() {
-    // Given the README, when the text before Install is read, then it says what the crate calculates.
+fn start_has_the_languages_line_and_the_plain_description() {
+    // Given the README, when the text before Install is read, then the Languages line comes
+    // first and a plain description of the library follows it.
     let intro = &README[..position("## Install")];
-    assert!(intro.contains("calculates Mie scattering"));
+    assert!(intro.contains("\n**Languages:** "));
+    assert!(intro.find("**Languages:**") < intro.find("This library calculates"));
+    assert!(intro.contains("calculates what happens when light meets a round particle"));
+}
+
+#[test]
+fn release_notes_have_dates_and_the_footer_is_present() {
+    // Given the README, when it is searched, then it has dated release notes and the footer.
+    let notes = &README[position("## Release notes")..];
+    assert!(notes.contains("Rust 0.1.1 (2026-12-08)"));
+    assert!(notes.find("Rust 0.1.1") < notes.find("Rust 0.1.0"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice. Licensed under"));
+    assert!(README.contains("<!-- user-page -->"));
+    assert!(!README.contains("| Progress |") && !README.contains("not yet published"));
+}
+
+#[test]
+fn every_function_section_has_its_fields() {
+    // Given the README, when each function section is read, then it has every field.
+    let functions = README.split("\n### `").skip(1);
+    let mut count = 0;
+    for section in functions {
+        let name = section.split('`').next().unwrap();
+        let end = section.find("\n## ").unwrap_or(section.len());
+        let section = &section[..end];
+        for label in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(label), "{name}: {label}");
+        }
+        count += 1;
+    }
+    assert!(count >= 60, "{count} sections");
 }
 
 #[test]
@@ -52,41 +108,5 @@ fn no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
-    }
-}
-
-#[test]
-fn other_languages_follow_the_example_with_one_header_each() {
-    // Given the README, when Other languages exists, then it follows Example and has each language.
-    if !README.lines().any(|line| line == "## Other languages") {
-        return;
-    }
-    let other = position("## Other languages");
-    assert!(position("## Example") < other);
-    let mut previous = other;
-    for (heading, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let start = position(heading);
-        assert!(previous < start, "{heading} is out of order");
-        let rest = &README[start + heading.len()..];
-        let section = &rest[..rest.find("\n#").unwrap_or(rest.len())];
-        assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "{heading}: status"
-        );
-        assert!(
-            section.contains(&format!("]({document})")),
-            "{heading}: link"
-        );
-        previous = start;
     }
 }

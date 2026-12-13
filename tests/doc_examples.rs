@@ -21,12 +21,14 @@ fn readme_sections_and_complete_root_function_index() {
     let mut remainder = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, after) = remainder.split_once(heading).unwrap();
         remainder = after;
@@ -42,7 +44,8 @@ fn readme_sections_and_complete_root_function_index() {
             .split(['{', '}', ',', ';', ' '])
             .filter(|name| !name.is_empty())
         {
-            assert_eq!(readme.matches(&format!("| `{name}` |")).count(), 1);
+            assert_eq!(readme.matches(&format!("| [`{name}`](#")).count(), 1);
+            assert_eq!(readme.matches(&format!("### `{name}`\n")).count(), 1);
         }
     }
 }
@@ -193,19 +196,33 @@ fn scattering_amplitudes_block_1() {
 
 #[test]
 fn readme_and_guide_links_resolve_and_index_covers_tasks() {
-    // Given README task links, when checked, then each has a page and an index entry.
+    // Given README guide links, when checked, then each has a page and an index entry.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("## Which function do I need?"));
-    for tail in readme.split("](docs/guide/").skip(1) {
+    let base = "https://github.com/ricemath/ricemath-mie/blob/main/";
+    for tail in readme.split(&format!("]({base}docs/guide/")).skip(1) {
         let (page, _) = tail.split_once(')').unwrap();
         if page != "index.md" {
             assert!(index.contains(&format!("]({page})")), "{page}");
         }
     }
+    // Given the README, when following links, then each is a `#` link to a heading or an
+    // absolute link to a file of the repository that exists.
+    for tail in readme.split("](").skip(1) {
+        let (link, _) = tail.split_once(')').unwrap();
+        if let Some(anchor) = link.strip_prefix('#') {
+            assert!(!anchor.is_empty());
+        } else if let Some(path) = link.strip_prefix(base) {
+            assert!(root.join(path.split('#').next().unwrap()).exists(), "{link}");
+        } else {
+            assert!(link.starts_with("https://"), "{link}");
+        }
+    }
+    // Given every guide, when following links, then targets stay in the repo and exist.
     // Given README and every guide, when following links, then targets stay in the repo and exist.
-    let mut pages = vec![root.join("README.md")];
+    let mut pages = Vec::new();
     pages.extend(
         std::fs::read_dir(root.join("docs/guide"))
             .unwrap()
@@ -284,6 +301,67 @@ fn size_parameter_relative_index_and_cross_section_block_1() {
     let area = cross_section(efficiency, radius).unwrap();
     assert!(area > 0.0 && area.is_finite());
     println!("x={x}, m={m:?}, extinction cross section={area} m^2");
+}
+
+#[test]
+fn readme_examples_run_and_give_the_printed_result() {
+    // Given each README example, when its tested copy runs, then the code is the same as the
+    // README block and the output is the block after it. Results are never typed by hand.
+    let readme = include_str!("../README.md");
+    let this_file = include_str!("doc_examples.rs");
+    for (heading, index, run) in EXAMPLES {
+        let start = readme.find(&format!("\n{heading}\n")).unwrap_or_else(|| panic!("{heading}"));
+        let rest = &readme[start + 1..];
+        let end = rest[heading.len()..]
+            .find("\n#")
+            .map_or(rest.len(), |at| at + heading.len());
+        let section = &rest[..end];
+        let blocks = fenced_blocks(section);
+        // The printed result is the text block; its example is the block before it.
+        let at_text = blocks
+            .iter()
+            .enumerate()
+            .filter(|(_, (lang, _))| lang == "text")
+            .nth(*index)
+            .unwrap()
+            .0;
+        let (code_lang, code) = &blocks[at_text - 1];
+        let (out_lang, printed) = &blocks[at_text];
+        assert_eq!((code_lang.as_str(), out_lang.as_str()), ("rust", "text"), "{heading}");
+        let mut lines: Vec<String> = code.lines().map(str::to_string).collect();
+        let last = lines.pop().unwrap();
+        let call = last.strip_prefix("println!(").unwrap().strip_suffix(");").unwrap();
+        lines.push(format!("format!({call})"));
+        // Find the tested copy in this file and compare it line by line.
+        let first = lines[0].as_str();
+        let at = this_file.find(&format!("\n    {first}\n")).unwrap_or_else(|| panic!("{heading}"));
+        let copy: Vec<&str> = this_file[at + 1..]
+            .lines()
+            .take(lines.len())
+            .map(|line| line.strip_prefix("    ").unwrap_or(line))
+            .collect();
+        assert_eq!(copy, lines.iter().map(String::as_str).collect::<Vec<_>>(), "{heading}");
+        assert_eq!(run(), printed.trim_end(), "{heading}");
+    }
+}
+
+/// Reads the fenced blocks of a section: (language, text), with a list indent of two removed.
+fn fenced_blocks(section: &str) -> Vec<(String, String)> {
+    let mut blocks = Vec::new();
+    let mut open: Option<(String, Vec<&str>)> = None;
+    for line in section.lines() {
+        let trimmed = line.trim_start();
+        if let Some(info) = trimmed.strip_prefix("```") {
+            match open.take() {
+                Some((lang, text)) => blocks.push((lang, text.join("\n"))),
+                None => open = Some((info.to_string(), Vec::new())),
+            }
+        } else if let Some((_, text)) = open.as_mut() {
+            text.push(line.strip_prefix("  ").unwrap_or(line));
+        }
+    }
+    blocks.retain(|(lang, _)| lang == "rust" || lang == "text");
+    blocks
 }
 
 // BEGIN GENERATED EXAMPLES (tested copies of the README examples; the README prints their output)
