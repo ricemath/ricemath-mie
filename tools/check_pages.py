@@ -22,17 +22,20 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb")))
-FOOTER = """---
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->"""
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]"
+    "(https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the "
+    "[Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), "
+    "at your option.\n\n<!-- user-page -->"
+)
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
           "fixture", "route O", "route X", "not yet published", "names no overlap")
 
 
-def public_names(root):
+def public_names(root: Path) -> list[str]:
     """Read exposed modules and the two public numeric types, excluding private helpers."""
     source = (root / "src/lib.rs").read_text(encoding="utf-8")
     names = []
@@ -46,23 +49,25 @@ def public_names(root):
     return names
 
 
-def sections(text):
+def sections(text: str) -> list[tuple[str, str]]:
     """Retain each level-three heading and its text, including duplicate headings."""
     return re.findall(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL)
 
 
-def paragraph(body):
+def paragraph(body: str) -> str:
     """Read the single plain-words paragraph, with either inline or next-line text."""
     match = re.search(r"\*\*In plain words:\*\*[ \t]*\n?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
     return match[1].strip() if match else ""
 
 
-def key(name, go=False):
+def key(name: str, *, go: bool = False) -> str:
+    """Compare Rust and language spellings without case or underscores."""
     value = name.strip("` ").replace("_", "").lower()
     return value.removeprefix("new") if go else value
 
 
-def reference_errors(text, names):
+def reference_errors(text: str, names: list[str]) -> list[str]:
+    """Require exactly one complete reference section per public item."""
     parts = sections(text)
     errors = []
     for name in names:
@@ -77,7 +82,8 @@ def reference_errors(text, names):
     return errors
 
 
-def page_errors(path, text, canonical):
+def page_errors(path: str, text: str, canonical: dict[str, str]) -> list[str]:
+    """Check marked user pages against the shared words and required structure."""
     if "<!-- user-page -->" not in text.splitlines():
         return []
     errors = []
@@ -94,21 +100,22 @@ def page_errors(path, text, canonical):
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in public.lower())
     if exempt:
         return errors
-    go = path == "go/README.md" or path == "docs/go.md"
-    documented = {key(h, go): paragraph(b) for h, b in sections(public)}
-    omitted = {key(n, go) for line in public.splitlines() if line.startswith("Not in this language: ")
+    go = path in {"go/README.md", "docs/go.md"}
+    documented = {key(h, go=go): paragraph(b) for h, b in sections(public)}
+    omitted = {key(n, go=go) for line in public.splitlines() if line.startswith("Not in this language: ")
                for n in re.split(r"[,\s]+", line.split(": ", 1)[1]) if n}
     for name, words in canonical.items():
         normalized = key(name)
-        if normalized in documented:
-            if documented[normalized] != words:
-                errors.append(f"{name}: changed or missing In plain words paragraph")
+        if normalized in documented and documented[normalized] != words:
+            errors.append(f"{name}: changed or missing In plain words paragraph")
+        elif normalized in documented:
+            continue
         elif normalized not in omitted:
             errors.append(f"{name}: missing function section (or Not in this language line)")
     return errors
 
 
-def self_test():
+def self_test() -> None:
     """Given valid pages, when each required part changes, then the check names the fault."""
     canonical = {"q_ext": "Tells you how much light leaves the beam."}
     body = "### QExt\n\n**In plain words:** " + canonical["q_ext"] + "\n\n"
@@ -134,7 +141,8 @@ def self_test():
     print("check_pages self-test: OK")
 
 
-def main():
+def main() -> int:
+    """Check the repository pages, or exercise malformed pages in memory."""
     if sys.argv[1:] == ["--self-test"]:
         self_test()
         return 0
