@@ -14,3 +14,10 @@ the exact median's positive-zero result in both types.
 `tests/mutants_10_phase.rs::rayleigh_neighbors_straddle_the_median` checks the
 signs at the immediately adjacent representable inputs in both types.
 These tests support the boundary argument; they do not kill the equivalent mutant.
+
+Validation: the two new tests and the existing phase sampling and float/backscatter
+regressions passed (11 tests total); formatting checks and the workspace test
+run also passed. The full 165-candidate mutation sweep and the gate did not
+finish within the session budget. Initial attempts exhausted temporary storage;
+retries used `TMPDIR` under `target/`. No complete mutation result or
+`GATE GREEN` result is claimed.
