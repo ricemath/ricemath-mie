@@ -95,22 +95,30 @@ def page_errors(path: str, text: str, canonical: dict[str, str]) -> list[str]:
     if not exempt and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes")
     public = text.split("\n## Technical notes\n", 1)[0]
-    if public != text and re.search(r"^## ", text.split("\n## Technical notes\n", 1)[1], re.MULTILINE):
+    tail = text.partition("\n## Technical notes\n")[2]
+    if re.search(r"^## ", tail, re.MULTILINE):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in public.lower())
     if exempt:
         return errors
     go = path in {"go/README.md", "docs/go.md"}
     documented = {key(h, go=go): paragraph(b) for h, b in sections(public)}
-    omitted = {key(n, go=go) for line in public.splitlines() if line.startswith("Not in this language: ")
+    omitted = {key(n, go=go) for line in public.splitlines()
+               if line.startswith("Not in this language: ")
                for n in re.split(r"[,\s]+", line.split(": ", 1)[1]) if n}
+    errors.extend(function_errors(documented, omitted, canonical))
+    return errors
+
+
+def function_errors(documented: dict[str, str], omitted: set[str],
+                    canonical: dict[str, str]) -> list[str]:
+    """Require the shared paragraph or an explicit language omission for each function."""
+    errors = []
     for name, words in canonical.items():
         normalized = key(name)
         if normalized in documented and documented[normalized] != words:
             errors.append(f"{name}: changed or missing In plain words paragraph")
-        elif normalized in documented:
-            continue
-        elif normalized not in omitted:
+        elif normalized not in documented and normalized not in omitted:
             errors.append(f"{name}: missing function section (or Not in this language line)")
     return errors
 
@@ -128,7 +136,8 @@ def self_test() -> None:
                            (good.replace("## Release notes", "## News"), "Release notes")):
         assert any(fault in e for e in page_errors("README.md", changed, canonical)), fault
     for word in BANNED:
-        assert any("banned text" in e for e in page_errors("README.md", word + "\n" + good, canonical))
+        faults = page_errors("README.md", word + "\n" + good, canonical)
+        assert any("banned text" in e for e in faults)
         technical = good.removesuffix(FOOTER + "\n") + "## Technical notes\n" + word + "\n" + FOOTER
         assert not page_errors("README.md", technical, canonical)
     omitted = good.replace(body, "Not in this language: q_ext\n")
@@ -150,11 +159,13 @@ def main() -> int:
     text = reference.read_text(encoding="utf-8")
     errors = [f"docs/pages/functions.md: {e}" for e in reference_errors(text, public_names(ROOT))]
     canonical = {h.strip("` "): paragraph(b) for h, b in sections(text)}
-    paths = [ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    paths = [ROOT / p for p in
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
-        errors.extend(f"{path.relative_to(ROOT)}: {e}" for e in
-                      page_errors(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"), canonical))
+        relative = path.relative_to(ROOT).as_posix()
+        faults = page_errors(relative, path.read_text(encoding="utf-8"), canonical)
+        errors.extend(f"{relative}: {e}" for e in faults)
     print("\n".join(errors) if errors else "check_pages: OK")
     return int(bool(errors))
 
