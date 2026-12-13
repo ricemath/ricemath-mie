@@ -332,15 +332,9 @@ fn readme_examples_run_and_give_the_printed_result() {
         let last = lines.pop().unwrap();
         let call = last.strip_prefix("println!(").unwrap().strip_suffix(");").unwrap();
         lines.push(format!("format!({call})"));
-        // Find the tested copy in this file and compare it line by line.
-        let first = lines[0].as_str();
-        let at = this_file.find(&format!("\n    {first}\n")).unwrap_or_else(|| panic!("{heading}"));
-        let copy: Vec<&str> = this_file[at + 1..]
-            .lines()
-            .take(lines.len())
-            .map(|line| line.strip_prefix("    ").unwrap_or(line))
-            .collect();
-        assert_eq!(copy, lines.iter().map(String::as_str).collect::<Vec<_>>(), "{heading}");
+        // The tested copy in this file has the same lines, with a four-space indent.
+        let copy: String = lines.iter().map(|line| format!("    {line}\n")).collect();
+        assert!(this_file.contains(&copy), "{heading}: no tested copy of the example");
         assert_eq!(run(), printed.trim_end(), "{heading}");
     }
 }
