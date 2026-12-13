@@ -57,7 +57,7 @@ def sections(text: str) -> list[tuple[str, str]]:
 def paragraph(body: str) -> str:
     """Read the single plain-words paragraph, with either inline or next-line text."""
     match = re.search(r"\*\*In plain words:\*\*[ \t]*\n?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
-    return match[1].strip() if match else ""
+    return match[1].strip() if match and not match[1].lstrip().startswith("**") else ""
 
 
 def key(name: str, *, go: bool = False) -> str:
@@ -103,6 +103,8 @@ def page_errors(path: str, text: str, canonical: dict[str, str]) -> list[str]:
         return errors
     go = path in {"go/README.md", "docs/go.md"}
     documented = {key(h, go=go): paragraph(b) for h, b in sections(public)}
+    if len(documented) != len(sections(public)):
+        errors.append("duplicate function section")
     omitted = {key(n, go=go) for line in public.splitlines()
                if line.startswith("Not in this language: ")
                for n in re.split(r"[,\s]+", line.split(": ", 1)[1]) if n}
@@ -144,6 +146,9 @@ def self_test() -> None:
     assert not page_errors("README.md", omitted, canonical)
     assert not page_errors("go/README.md", good.replace("QExt", "NewQExt"), canonical)
     assert page_errors("README.md", good.replace("QExt", "NewQExt"), canonical)
+    assert page_errors("README.md", good.replace(body, body + body), canonical)
+    assert page_errors("README.md", good.replace("## Release notes", "## Technical notes"), canonical)
+    assert not paragraph("**In plain words:**\n**Inputs:** missing words")
     assert reference_errors("", ["q_ext"])
     assert reference_errors("### q_ext\n\n**Inputs:** none\n", ["q_ext"])
     assert reference_errors("### q_ext\n\n**In plain words:** Test.\n", ["q_ext"])

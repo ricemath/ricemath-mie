@@ -25,6 +25,7 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - **Relative index:** the particle index divided by the medium index.
 - **Complex number:** a number with real and imaginary parts that can describe wave strength and timing.
 - **Imaginary part:** the second part of a complex number, which describes absorption in a refractive index.
+- **Conjugate:** a complex number with the same real part and the opposite imaginary part.
 - **Modulus:** the nonnegative size of a real or complex number.
 - **Size parameter:** a number that compares the particle radius with the wavelength in the medium.
 - **Dimensionless:** a value with no physical unit.
@@ -32,12 +33,15 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - **Cross section:** an effective area that measures how strongly a particle affects light.
 - **Efficiency:** a cross section divided by the area of the particle's circular outline.
 - **Backscattering:** light returns toward its source.
+- **Intensity:** the amount of light power per area.
 - **Amplitude:** a complex number that describes the strength and timing of a wave.
 - **Polarization:** the direction and pattern of the light wave's electric vibration.
 - **Scattering plane:** the plane through the incoming and outgoing directions.
 - **Mueller matrix:** a table that describes how scattering changes intensity and polarization.
 - **Phase function:** a measure of how likely scattered light is to travel in each direction.
 - **Steradian (sr):** a unit of solid angle, which measures how much of the view a direction covers.
+- **Radian:** an angle unit, with two pi radians in a full turn.
+- **Azimuth:** the angle around the incoming direction.
 - **Cosine:** a number that describes an angle, with 1 forward, 0 sideways, and -1 backward here.
 - **Asymmetry parameter:** the mean cosine of the scattering angle, which measures the forward bias.
 - **Coefficient:** a number that gives the contribution of one part of a calculation.
@@ -260,7 +264,7 @@ The `Complex` and `Float` methods below return values directly and do not return
 
 **Inputs:**
 
-- `xs`: nonempty slice of dimensionless size parameters; each must meet the `x` limit of [2^-20, 1e4].
+- `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
 - `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
@@ -277,7 +281,7 @@ The `Complex` and `Float` methods below return values directly and do not return
 
 **Inputs:**
 
-- `xs`: nonempty slice of dimensionless size parameters; each must meet the `x` limit of [2^-20, 1e4].
+- `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
 - `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
@@ -294,7 +298,7 @@ The `Complex` and `Float` methods below return values directly and do not return
 
 **Inputs:**
 
-- `xs`: nonempty slice of dimensionless size parameters; each must meet the `x` limit of [2^-20, 1e4].
+- `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
 - `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
