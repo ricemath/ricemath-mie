@@ -312,7 +312,8 @@ fn example_coefficients() -> String {
 }
 
 fn example_internal_coefficients() -> String {
-    use ricemath_mie::{Complex, internal_coefficients, terms};
+    use ricemath_mie::{Complex, terms};
+    use ricemath_mie::coefficients::internal_coefficients;
     let x = 1.0_f64; // size parameter
     let m = Complex::new(1.5, 0.0);
     let n = terms(x).unwrap();
@@ -371,7 +372,8 @@ fn example_asymmetry() -> String {
 }
 
 fn example_lidar_ratio() -> String {
-    use ricemath_mie::{Complex, lidar_ratio, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::backscatter::lidar_ratio;
     let x = 1.0_f64; // size parameter, dimensionless
     let m = Complex::new(1.5, 0.01); // relative refractive index
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
@@ -379,7 +381,8 @@ fn example_lidar_ratio() -> String {
 }
 
 fn example_single_scattering_albedo() -> String {
-    use ricemath_mie::{Complex, single_scattering_albedo, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::efficiency::single_scattering_albedo;
     let x = 1.0_f64; // size parameter, dimensionless
     let m = Complex::new(1.5, 0.01); // relative refractive index
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
@@ -387,7 +390,8 @@ fn example_single_scattering_albedo() -> String {
 }
 
 fn example_mean_q_ext() -> String {
-    use ricemath_mie::{Complex, mean_q_ext, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::efficiency::mean_q_ext;
     let xs = [0.5_f64, 1.0, 1.5]; // size parameters
     let weights = [1.0, 2.0, 1.0]; // relative weights
     let m = Complex::new(1.5, 0.01);
@@ -396,7 +400,8 @@ fn example_mean_q_ext() -> String {
 }
 
 fn example_mean_q_sca() -> String {
-    use ricemath_mie::{Complex, mean_q_sca, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::efficiency::mean_q_sca;
     let xs = [0.5_f64, 1.0, 1.5]; // size parameters
     let weights = [1.0, 2.0, 1.0]; // relative weights
     let m = Complex::new(1.5, 0.01);
@@ -405,7 +410,8 @@ fn example_mean_q_sca() -> String {
 }
 
 fn example_mean_q_abs() -> String {
-    use ricemath_mie::{Complex, mean_q_abs, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::efficiency::mean_q_abs;
     let xs = [0.5_f64, 1.0, 1.5]; // size parameters
     let weights = [1.0, 2.0, 1.0]; // relative weights
     let m = Complex::new(1.5, 0.01);
@@ -432,7 +438,8 @@ fn example_amplitude_s2() -> String {
 }
 
 fn example_forward_amplitude() -> String {
-    use ricemath_mie::{Complex, forward_amplitude, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::amplitude::forward_amplitude;
     let x = 1.0_f64; // size parameter, dimensionless
     let m = Complex::new(1.5, 0.01); // relative refractive index
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
@@ -440,7 +447,8 @@ fn example_forward_amplitude() -> String {
 }
 
 fn example_back_amplitude() -> String {
-    use ricemath_mie::{Complex, back_amplitude, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::amplitude::back_amplitude;
     let x = 1.0_f64; // size parameter, dimensionless
     let m = Complex::new(1.5, 0.01); // relative refractive index
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
@@ -448,7 +456,8 @@ fn example_back_amplitude() -> String {
 }
 
 fn example_q_ext_optical_theorem() -> String {
-    use ricemath_mie::{Complex, q_ext_optical_theorem, work_len};
+    use ricemath_mie::{Complex, work_len};
+    use ricemath_mie::amplitude::q_ext_optical_theorem;
     let x = 1.0_f64; // size parameter, dimensionless
     let m = Complex::new(1.5, 0.01); // relative refractive index
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
@@ -510,27 +519,27 @@ fn example_linear_polarization() -> String {
 }
 
 fn example_henyey_greenstein_phase() -> String {
-    use ricemath_mie::{henyey_greenstein_phase};
+    use ricemath_mie::phase::henyey_greenstein_phase;
     let g = 0.5_f64; // mean cosine of the scattering angle
     let mu = 1.0; // forward direction
     format!("phase = {}", henyey_greenstein_phase(g, mu).unwrap())
 }
 
 fn example_henyey_greenstein_sample() -> String {
-    use ricemath_mie::{henyey_greenstein_sample};
+    use ricemath_mie::phase::henyey_greenstein_sample;
     let g = 0.5_f64;
     let u = 0.25; // uniform number in [0, 1]
     format!("mu = {}", henyey_greenstein_sample(g, u).unwrap())
 }
 
 fn example_rayleigh_phase() -> String {
-    use ricemath_mie::{rayleigh_phase};
+    use ricemath_mie::phase::rayleigh_phase;
     let mu = 0.0_f64; // cosine of the scattering angle
     format!("phase = {}", rayleigh_phase(mu).unwrap())
 }
 
 fn example_rayleigh_phase_sample() -> String {
-    use ricemath_mie::{rayleigh_phase_sample};
+    use ricemath_mie::phase::rayleigh_phase_sample;
     let u = 0.25_f64; // uniform number in [0, 1]
     format!("mu = {}", rayleigh_phase_sample(u).unwrap())
 }
@@ -557,28 +566,32 @@ fn example_rayleigh_q_ext() -> String {
 }
 
 fn example_rayleigh_q_back() -> String {
-    use ricemath_mie::{Complex, rayleigh_q_back};
+    use ricemath_mie::{Complex};
+    use ricemath_mie::rayleigh::rayleigh_q_back;
     let x = 0.01_f64; // size parameter
     let m = Complex::new(1.5, 0.01); // relative refractive index
     format!("rayleigh_q_back = {}", rayleigh_q_back(x, m).unwrap())
 }
 
 fn example_rayleigh_q_ext_second_order() -> String {
-    use ricemath_mie::{Complex, rayleigh_q_ext_second_order};
+    use ricemath_mie::{Complex};
+    use ricemath_mie::rayleigh::rayleigh_q_ext_second_order;
     let x = 0.01_f64; // size parameter
     let m = Complex::new(1.5, 0.01); // relative refractive index
     format!("rayleigh_q_ext_second_order = {}", rayleigh_q_ext_second_order(x, m).unwrap())
 }
 
 fn example_anomalous_diffraction_q_ext() -> String {
-    use ricemath_mie::{Complex, anomalous_diffraction_q_ext};
+    use ricemath_mie::{Complex};
+    use ricemath_mie::efficiency::anomalous_diffraction_q_ext;
     let x = 20.0_f64; // size parameter
     let m = Complex::new(1.05, 0.01); // relative refractive index
     format!("anomalous_diffraction_q_ext = {}", anomalous_diffraction_q_ext(x, m).unwrap())
 }
 
 fn example_anomalous_diffraction_q_abs() -> String {
-    use ricemath_mie::{Complex, anomalous_diffraction_q_abs};
+    use ricemath_mie::{Complex};
+    use ricemath_mie::efficiency::anomalous_diffraction_q_abs;
     let x = 20.0_f64; // size parameter
     let m = Complex::new(1.05, 0.01); // relative refractive index
     format!("anomalous_diffraction_q_abs = {}", anomalous_diffraction_q_abs(x, m).unwrap())
@@ -606,28 +619,28 @@ fn example_cross_section() -> String {
 }
 
 fn example_radius_from_size_parameter() -> String {
-    use ricemath_mie::{radius_from_size_parameter};
+    use ricemath_mie::physical::radius_from_size_parameter;
     let x = 1.14_f64;
     let wavelength = 550e-9; // metres
     format!("radius = {} m", radius_from_size_parameter(x, wavelength, 1.0).unwrap())
 }
 
 fn example_wavelength_from_size_parameter() -> String {
-    use ricemath_mie::{wavelength_from_size_parameter};
+    use ricemath_mie::physical::wavelength_from_size_parameter;
     let x = 1.14_f64;
     let radius = 100e-9; // metres
     format!("wavelength = {} m", wavelength_from_size_parameter(x, radius, 1.0).unwrap())
 }
 
 fn example_efficiency_from_cross_section() -> String {
-    use ricemath_mie::{efficiency_from_cross_section};
+    use ricemath_mie::physical::efficiency_from_cross_section;
     let area = 6.28e-14_f64; // square metres
     let radius = 100e-9; // metres
     format!("q = {}", efficiency_from_cross_section(area, radius).unwrap())
 }
 
 fn example_mass_extinction_coefficient() -> String {
-    use ricemath_mie::{mass_extinction_coefficient};
+    use ricemath_mie::physical::mass_extinction_coefficient;
     let q = 2.0_f64;
     let radius = 100e-9; // metres
     let density = 2000.0; // kg per cubic metre
@@ -837,13 +850,5 @@ const EXAMPLES: &[(&str, usize, fn() -> String)] = &[
     ("## Quick start", 0, example_quick_result),
     ("## Quick start", 1, example_quick_error),
 ];
-
-#[test]
-#[ignore]
-fn dump_examples() {
-    for (heading, index, run) in EXAMPLES {
-        println!("@@{heading}@@{index}@@\n{}\n@@END@@", run());
-    }
-}
 
 // END GENERATED EXAMPLES
