@@ -9,3 +9,4 @@ All 50 JavaScript examples match captured module output. Fixed the C extractor s
 All 99 new examples pass (50 JavaScript and 49 C). The full gate is running; I also clarified pointer ownership, result types, and the flat argument order for mean calls.
 Focused tests pass in under five seconds. Added checks that every program has an output block and that both pages keep the required section order; the full gate continues.
 The page and completeness checks remain green after the final wording pass. The gate is still compiling the existing workspace test suite; no binding or core code changed.
+The workspace Rust tests passed. The gate has moved to documentation tests and the remaining platform and language checks; all task examples and page checks are green.
