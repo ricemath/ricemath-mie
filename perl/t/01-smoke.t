@@ -8,18 +8,14 @@ use Math::RiceMath::Mie::FFI ();
 
 my $url = 'https://github.com/ricemath/ricemath-mie/releases';
 
-is( [ Math::RiceMath::Mie::FFI::library_names('MSWin32') ],
-    [ 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' ],
-    'Windows file names'
+my %names = (
+    MSWin32 => [ 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' ],
+    darwin  => ['libricemath_mie_capi.dylib'],
+    linux   => ['libricemath_mie_capi.so'],
 );
-is( [ Math::RiceMath::Mie::FFI::library_names('darwin') ],
-    ['libricemath_mie_capi.dylib'],
-    'macOS file name'
-);
-is( [ Math::RiceMath::Mie::FFI::library_names('linux') ],
-    ['libricemath_mie_capi.so'],
-    'Linux file name'
-);
+for my $os ( sort keys %names ) {
+    is( [ Math::RiceMath::Mie::FFI::library_names($os) ], $names{$os}, "File names for $os" );
+}
 
 {
     local $ENV{RICEMATH_MIE_LIB} = '/nonexistent/libricemath_mie_capi.so';
@@ -33,7 +29,7 @@ is( [ Math::RiceMath::Mie::FFI::library_names('linux') ],
     like( "$err", qr/\Q$url\E/xms,         'The message names the release URL' );
 }
 
-my $lib = eval { Math::RiceMath::Mie::FFI::library_path() };
+my $lib = eval { require FFI::Platypus; Math::RiceMath::Mie::FFI::library_path() };
 if ( !defined $lib ) {
     diag 'No native library found: skip the live calls';
 }

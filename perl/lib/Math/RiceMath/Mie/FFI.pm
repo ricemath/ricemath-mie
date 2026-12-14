@@ -34,21 +34,9 @@ sub _first_in {
     return;
 }
 
-sub _alien_path {
-    my $found = eval {
-        require Alien::RiceMath;
-        my @dirs = Alien::RiceMath->dynamic_libs;
-        $dirs[0];
-    };
-    return defined $found && -f $found ? $found : undef;
-}
-
-sub _checklib_path {
-    my ($names) = @_;
-    my $found = eval {
-        require FFI::CheckLib;
-        FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' );
-    };
+sub _optional {
+    my ($code) = @_;
+    my $found = eval { $code->() };
     return defined $found && -f $found ? $found : undef;
 }
 
@@ -76,7 +64,9 @@ sub library_path {
     my $here  = dirname( File::Spec->rel2abs(__FILE__) );
     my $root  = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) } @INC;
-    my $found = _alien_path() // _first_in( \@share, \@names ) // _checklib_path( \@names )
+    my $found = _optional( sub { require Alien::RiceMath; ( Alien::RiceMath->dynamic_libs )[0] } )
+        // _first_in( \@share, \@names )
+        // _optional( sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' ) } )
         // _first_in( [ _search_dirs() ], \@names )
         // (
         defined $root
