@@ -66,7 +66,8 @@ func TestReadmeExamplesPrintTheShownResults(t *testing.T) {
 		}
 	}
 	tool := readmeGoTool(t)
-	readmeRun(t, tool, dir, "build", "-o", filepath.Join(dir, "bin")+string(filepath.Separator), "./...")
+	// Temporary examples have no repository metadata to stamp into their binaries.
+	readmeRun(t, tool, dir, "build", "-p", "2", "-buildvcs=false", "-o", filepath.Join(dir, "bin")+string(filepath.Separator), "./...")
 	for i, pair := range pairs {
 		got := strings.TrimRight(readmeRun(t, filepath.Join(dir, "bin", fmt.Sprintf("e%d", i)), dir), "\n")
 		if got != pair[2] {

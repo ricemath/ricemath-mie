@@ -20,8 +20,8 @@ The package is not released yet, so `go get` does not work today. Build it from 
 
 ```sh
 git clone https://github.com/ricemath/ricemath-mie
-cd your-module
-go mod edit -require=ricemath.com/mie@v0.0.0 -replace=ricemath.com/mie=../ricemath-mie/go
+cd ricemath-mie/go
+go build ./...
 ```
 
 - Use Go 1.24 or a newer version. The `go` line of [go.mod](https://github.com/ricemath/ricemath-mie/blob/main/go/go.mod) names the version.
@@ -29,6 +29,9 @@ go mod edit -require=ricemath.com/mie@v0.0.0 -replace=ricemath.com/mie=../ricema
 - Import it with `import mie "ricemath.com/mie"`.
 
 ## Quick start
+
+Save a complete program below as `example/main.go` in the checkout's `go/` folder.
+Run it from that folder with `go run ./example`.
 
 This program gets one result. `Terms` tells you how many series terms a calculation needs for a given size parameter.
 

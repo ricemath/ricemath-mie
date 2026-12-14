@@ -24,13 +24,13 @@ sub slurp {
     return $text;
 }
 
-my $text  = slurp($doc);
-my $fence    = q{```};
-my $perl_rx  = qr/${fence}perl\n(.*?)\n${fence}\n\n/xms;
-my $note_rx  = qr/(?:<!--[^\n]*-->\n)?/xms;
-my $text_rx  = qr/${fence}text\n(.*?)\n${fence}/xms;
-my @pairs    = $text =~ m/$perl_rx$note_rx$text_rx/gxms;
-my $count = @pairs / 2;
+my $text    = slurp($doc);
+my $fence   = q{```};
+my $perl_rx = qr/${fence}perl\n(.*?)\n${fence}\n\n/xms;
+my $note_rx = qr/(?:<!--[^\n]*-->\n)?/xms;
+my $text_rx = qr/${fence}text\n(.*?)\n${fence}/xms;
+my @pairs   = $text =~ m/$perl_rx$note_rx$text_rx/gxms;
+my $count   = @pairs / 2;
 ok( $count >= 46, "The page has $count example pairs (2 in Quick start and 44 functions)" );
 
 my $dir = tempdir( CLEANUP => 1 );
