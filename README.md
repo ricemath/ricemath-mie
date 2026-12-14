@@ -673,7 +673,7 @@ pub fn mean_q_ext<T: Float>(
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `xs` | `&[T]` | dimensionless | nonempty slice of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `&[T]` | none | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `weights` | `&[T]` | any one unit, the same for all | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
 | `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 | `work` | `&mut [Complex<T>]` | dimensionless | writable complex temporary values | at least `work_len(max(xs))` elements. |
 
@@ -719,7 +719,7 @@ pub fn mean_q_sca<T: Float>(
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `xs` | `&[T]` | dimensionless | nonempty slice of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `&[T]` | none | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `weights` | `&[T]` | any one unit, the same for all | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
 | `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 | `work` | `&mut [Complex<T>]` | dimensionless | writable complex temporary values | at least `work_len(max(xs))` elements. |
 
@@ -765,7 +765,7 @@ pub fn mean_q_abs<T: Float>(
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `xs` | `&[T]` | dimensionless | nonempty slice of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `&[T]` | none | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `weights` | `&[T]` | any one unit, the same for all | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
 | `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 | `work` | `&mut [Complex<T>]` | dimensionless | writable complex temporary values | at least `work_len(max(xs))` elements. |
 
