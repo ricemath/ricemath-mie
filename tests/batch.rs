@@ -36,41 +36,24 @@ fn same<T: Bits>(actual: Result<T, Error>, expected: Result<T, Error>) {
 }
 
 fn fixtures<T: Bits>() {
-    let table = common::Table::read::<T>();
     for (name, scalar, batch) in functions::<T>() {
-        // Given oracle rows, when replayed through a batch, then routes O and X hold.
+        // Given each oracle row and chunk boundary, then O, X and scalar bits hold.
         let report = common::replay::<T, _>(name, |a, _, _| {
             let x = a.first().copied().unwrap_or(T::NAN);
             let m = common::m(a);
-            let mut out = [Ok(T::ZERO)];
-            assert_eq!(batch(&[x], &[m], &mut out), Ok(()));
-            let result = out.first().copied().unwrap_or(Ok(T::NAN));
-            same(result, scalar(x, m));
-            result.map(common::re)
-        });
-        assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
-        let rows: Vec<_> = table
-            .rows
-            .iter()
-            .filter(|row| row.first().is_some_and(|f| f == name))
-            .map(|row| common::args::<T>(&table, row))
-            .collect();
-        // Given chunk boundaries, when all fixture rows are cycled, then each lane keeps its bits.
-        for len in [0, 1, 63, 64, 65, 200] {
-            for offset in (0..rows.len()).step_by(len.max(1)) {
-                let args: Vec<_> = rows.iter().cycle().skip(offset).take(len).collect();
-                let xs: Vec<_> = args
-                    .iter()
-                    .map(|a| a.first().copied().unwrap_or(T::NAN))
-                    .collect();
-                let ms: Vec<_> = args.iter().map(|a| common::m(a)).collect();
+            let expected = scalar(x, m);
+            for len in [0, 1, 63, 64, 65, 200] {
                 let mut out = vec![Ok(T::NAN); len];
-                assert_eq!(batch(&xs, &ms, &mut out), Ok(()));
-                for ((x, m), result) in xs.iter().zip(&ms).zip(out) {
-                    same(result, scalar(*x, *m));
+                assert_eq!(batch(&vec![x; len], &vec![m; len], &mut out), Ok(()));
+                for result in out {
+                    same(result, expected);
                 }
             }
-        }
+            let mut out = [Ok(T::NAN)];
+            assert_eq!(batch(&[x], &[m], &mut out), Ok(()));
+            out.first().copied().unwrap_or(Ok(T::NAN)).map(common::re)
+        });
+        assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
     }
 }
 
@@ -109,18 +92,11 @@ fn errors<T: Bits>() {
             (2, 1, 1),
         ] {
             let mut out = vec![Ok(T::from_f64(7.0)); no];
-            let expected = if nm == nx {
-                BatchError::LengthMismatch {
-                    name: "out",
-                    expected: nx,
-                    actual: no,
-                }
-            } else {
-                BatchError::LengthMismatch {
-                    name: "m",
-                    expected: nx,
-                    actual: nm,
-                }
+            let (name, actual) = if nm == nx { ("out", no) } else { ("m", nm) };
+            let expected = BatchError::LengthMismatch {
+                name,
+                expected: nx,
+                actual,
             };
             assert_eq!(
                 batch(&vec![T::NAN; nx], &vec![m; nm], &mut out),

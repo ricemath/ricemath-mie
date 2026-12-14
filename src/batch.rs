@@ -62,7 +62,9 @@ fn run<T: Float>(
 
 /// Name of the batch kernel in use.
 /// # Usage
-/// Returns `"scalar"`, independent of precision (f32 or f64).
+/// Identifies the backend.
+/// # Precision
+/// Returns `"scalar"` for f32 and f64.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
@@ -76,17 +78,15 @@ pub fn batch_kernel() -> &'static str {
 
 /// Batch scattering efficiency in the Rayleigh limit.
 /// # Usage
-/// Evaluate [`rayleigh_q_sca`] per lane; see the [module contract](self).
+/// Evaluate [`rayleigh_q_sca`] per lane with equal length slices.
 /// # Errors
-/// [`BatchError`] means unequal lengths; no output is written.
-/// Each lane stores its scalar value or [`Error`], independently of other lanes.
+/// [`BatchError`] leaves outputs unchanged. Each lane stores its scalar value or [`Error`].
 /// # Precision
 /// Scalar bits and operation order, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_sca_batch};
-/// let mut out = [Ok(0.0_f64)];
-/// rayleigh_q_sca_batch(&[0.01], &[Complex::real(1.5)], &mut out)?;
+/// rayleigh_q_sca_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)])?;
 /// # Ok::<(), ricemath_mie::BatchError>(())
 /// ```
 /// # See also
@@ -101,17 +101,15 @@ pub fn rayleigh_q_sca_batch<T: Float>(
 
 /// Batch absorption efficiency in the Rayleigh limit.
 /// # Usage
-/// Evaluate [`rayleigh_q_abs`] per lane; see the [module contract](self).
+/// Evaluate [`rayleigh_q_abs`] per lane with equal length slices.
 /// # Errors
-/// [`BatchError`] means unequal lengths; no output is written.
-/// Each lane stores its scalar value or [`Error`], independently of other lanes.
+/// [`BatchError`] leaves outputs unchanged. Each lane stores its scalar value or [`Error`].
 /// # Precision
 /// Scalar bits and operation order, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_abs_batch};
-/// let mut out = [Ok(0.0_f64)];
-/// rayleigh_q_abs_batch(&[0.01], &[Complex::real(1.5)], &mut out)?;
+/// rayleigh_q_abs_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)])?;
 /// # Ok::<(), ricemath_mie::BatchError>(())
 /// ```
 /// # See also
@@ -126,17 +124,15 @@ pub fn rayleigh_q_abs_batch<T: Float>(
 
 /// Batch extinction efficiency in the Rayleigh limit.
 /// # Usage
-/// Evaluate [`rayleigh_q_ext`] per lane; see the [module contract](self).
+/// Evaluate [`rayleigh_q_ext`] per lane with equal length slices.
 /// # Errors
-/// [`BatchError`] means unequal lengths; no output is written.
-/// Each lane stores its scalar value or [`Error`], independently of other lanes.
+/// [`BatchError`] leaves outputs unchanged. Each lane stores its scalar value or [`Error`].
 /// # Precision
 /// Scalar bits and operation order, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_ext_batch};
-/// let mut out = [Ok(0.0_f64)];
-/// rayleigh_q_ext_batch(&[0.01], &[Complex::real(1.5)], &mut out)?;
+/// rayleigh_q_ext_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)])?;
 /// # Ok::<(), ricemath_mie::BatchError>(())
 /// ```
 /// # See also

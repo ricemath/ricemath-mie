@@ -1,4 +1,3 @@
-# Batch wrappers reuse the independent scalar oracle rows without new fixture data.
 name: batch
 module: batch
 status: implemented
@@ -19,12 +18,12 @@ citations:
     read: none
 validation:
   - route: O
+    test: tests/batch.rs
     what: "Existing mpmath scalar rows replayed through one-lane batches, in both precisions. Backend metadata has no numerical oracle."
-    test: tests/batch.rs
   - route: X
+    test: tests/batch.rs
     what: "Existing numpy scalar rows and bounds through tests/common replay"
-    test: tests/batch.rs
   - route: P
-    what: "Scalar bit parity at 0, 1, 63, 64, 65 and 200 lanes; isolated lane errors; every slice length mismatch preserves outputs; backend is scalar"
     test: tests/batch.rs
+    what: "Scalar bit parity at 0, 1, 63, 64, 65 and 200 lanes; isolated lane errors; every slice length mismatch preserves outputs; backend is scalar"
 types: [f32, f64]

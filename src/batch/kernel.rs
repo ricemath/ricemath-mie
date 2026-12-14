@@ -12,8 +12,7 @@ pub(super) fn scalar<T: Float>(
         for ((x, m), value) in xs.iter().zip(ms).zip(&mut values) {
             *value = lane(*x, *m);
         }
-        for (dst, value) in out.iter_mut().zip(values) {
-            *dst = value;
-        }
+        let (values, _) = values.split_at(out.len());
+        out.copy_from_slice(values);
     }
 }
