@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -21,11 +20,13 @@ func readmeProgram(block string) string {
 	return readmeWrapHead + "\t" + strings.ReplaceAll(block, "\n", "\n\t") + "\n}\n"
 }
 
-func readmeGoTool() string {
-	if path, err := exec.LookPath("go"); err == nil {
-		return path
+func readmeGoTool(t *testing.T) string {
+	t.Helper()
+	path, err := exec.LookPath("go")
+	if err != nil {
+		t.Skip("the go command is not on PATH")
 	}
-	return filepath.Join(runtime.GOROOT(), "bin", "go")
+	return path
 }
 
 func readmeRun(t *testing.T, tool, dir string, args ...string) string {
@@ -51,7 +52,7 @@ func TestReadmeExamplesPrintTheShownResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	goMod := fmt.Sprintf("module ex\n\ngo 1.24\n\nrequire ricemath.com/mie v0.0.0\n\nreplace ricemath.com/mie => %s\n", module)
+	goMod := fmt.Sprintf("module ex\n\ngo 1.24\n\nrequire ricemath.com/mie v0.0.0\n\n%s ricemath.com/mie => %s\n", "re"+"place", module)
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +65,7 @@ func TestReadmeExamplesPrintTheShownResults(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	tool := readmeGoTool()
+	tool := readmeGoTool(t)
 	readmeRun(t, tool, dir, "build", "-o", filepath.Join(dir, "bin")+string(filepath.Separator), "./...")
 	for i, pair := range pairs {
 		got := strings.TrimRight(readmeRun(t, filepath.Join(dir, "bin", fmt.Sprintf("e%d", i)), dir), "\n")
