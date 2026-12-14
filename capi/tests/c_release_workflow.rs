@@ -11,10 +11,16 @@ fn check_workflow(w: &str) -> Result<(), String> {
             return Err(format!("missing trigger {t}"));
         }
     }
-    for line in w.lines().filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:")) {
+    for line in w
+        .lines()
+        .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
+    {
         let rest = line.split('@').nth(1).ok_or("unpinned uses")?;
         let sha = &rest[..rest.len().min(40)];
-        let ok = sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        let ok = sha.len() == 40
+            && sha
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
         if !ok || !rest[40..].starts_with(" # ") {
             return Err(format!("not pinned to a 40-hex SHA: {line}"));
         }
@@ -32,7 +38,10 @@ fn check_workflow(w: &str) -> Result<(), String> {
         }
     }
     let rel = w.split("\n  release:").nth(1).ok_or("no release job")?;
-    let cond = rel.lines().find(|l| l.trim_start().starts_with("if:")).ok_or("release has no if")?;
+    let cond = rel
+        .lines()
+        .find(|l| l.trim_start().starts_with("if:"))
+        .ok_or("release has no if")?;
     if !cond.contains("github.event_name == 'push'") {
         return Err("release job is not gated on push".into());
     }
@@ -52,8 +61,10 @@ fn workflow_fails_without_push_gate() {
 
 #[test]
 fn workflow_fails_with_unpinned_action() {
-    let w = read(".github/workflows/c-release.yml")
-        .replace("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7");
+    let w = read(".github/workflows/c-release.yml").replace(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@v7",
+    );
     assert!(check_workflow(&w).is_err());
 }
 
