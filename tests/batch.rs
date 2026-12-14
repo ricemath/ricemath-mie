@@ -17,14 +17,25 @@ fn functions<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 3] {
     ]
 }
 
-fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
-    assert_eq!(
-        actual.map(|v| v.to_f64().to_bits()),
-        expected.map(|v| v.to_f64().to_bits())
-    );
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
 }
 
-fn fixtures<T: Float>() {
+fn same<T: Bits>(actual: Result<T, Error>, expected: Result<T, Error>) {
+    assert_eq!(actual.map(Bits::bits), expected.map(Bits::bits));
+}
+
+fn fixtures<T: Bits>() {
     let table = common::Table::read::<T>();
     for (name, scalar, batch) in functions::<T>() {
         // Given oracle rows, when replayed through a batch, then routes O and X hold.
@@ -63,7 +74,7 @@ fn fixtures<T: Float>() {
     }
 }
 
-fn errors<T: Float>() {
+fn errors<T: Bits>() {
     for (_, scalar, batch) in functions::<T>() {
         let m = Complex::real(T::from_f64(1.5));
         // Given one bad lane, when evaluated, then later lanes still run.
@@ -71,7 +82,11 @@ fn errors<T: Float>() {
             T::NAN,
             T::from_f64(f64::INFINITY),
             -T::ONE,
-            T::from_f64(f64::MAX),
+            T::from_f64(if T::MANTISSA_DIGITS == 24 {
+                f64::from(f32::MAX)
+            } else {
+                f64::MAX
+            }),
         ] {
             let mut xs = [T::ONE; 65];
             if let Some(x) = xs.get_mut(32) {
