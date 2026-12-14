@@ -107,7 +107,7 @@ def inputs_table(name: str, body: str) -> str:
         main, limits = main.strip(), limits.strip() or "none stated"
         for n in re.findall(r"`([^`]+)`", names_part):
             t = types.get(n, "")
-            rows.append(f"| `{n}` | `{t}` | {unit_of(main)} | {main} | {limits} |")
+            rows.append(f"| `{n}` | `{t}` | {unit_of(text)} | {main} | {limits} |")
     return "\n".join(rows)
 
 
