@@ -67,8 +67,7 @@ fn run<T: Float>(
 /// # Usage
 /// Use this to identify the arithmetic backend. It returns `"scalar"`.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in the input precision.
-/// The backend name is exact.
+/// The backend name is exact and does not depend on f32 or f64.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
@@ -89,8 +88,7 @@ pub fn batch_kernel() -> &'static str {
 /// Returns [`BatchError`] for a wrong length, before writing any output.
 /// Each output stores the scalar value or [`Error`]; other lanes still run.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in the input precision.
-/// The backend name is exact.
+/// Each lane keeps the scalar operation order and bits, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_sca_batch};
@@ -118,8 +116,7 @@ pub fn rayleigh_q_sca_batch<T: Float>(
 /// Returns [`BatchError`] for a wrong length, before writing any output.
 /// Each output stores the scalar value or [`Error`]; other lanes still run.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in the input precision.
-/// The backend name is exact.
+/// Each lane keeps the scalar operation order and bits, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_abs_batch};
@@ -147,8 +144,7 @@ pub fn rayleigh_q_abs_batch<T: Float>(
 /// Returns [`BatchError`] for a wrong length, before writing any output.
 /// Each output stores the scalar value or [`Error`]; other lanes still run.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in the input precision.
-/// The backend name is exact.
+/// Each lane keeps the scalar operation order and bits, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_ext_batch};
