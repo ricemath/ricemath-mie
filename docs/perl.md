@@ -14,7 +14,17 @@ The Perl module is `Math::RiceMath::Mie`. It calls the C library of this project
 
 ## Install
 
-The module is not on CPAN. Build it from a checkout:
+Install `FFI::Platypus` version 2.00 or later. The module needs no C compiler and no XS code.
+
+Install a prebuilt C library from the [release downloads](https://github.com/ricemath/ricemath-mie/releases). Set `RICEMATH_MIE_LIB` to its file path. You can also install the C library on your system and configure the library search path.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Mie):
+
+```sh
+cpanm Math::RiceMath::Mie
+```
+
+To build the C library from source, use a checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-mie
@@ -23,9 +33,7 @@ cargo build --release -p ricemath-mie-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-- Install `FFI::Platypus` version 2.00 or later. The module needs no C compiler and no XS code.
-- You need a Rust toolchain to build the C library. The module loads `target/release/libricemath_mie_capi.so` (`.dylib` on macOS) relative to the checkout. It runs on Linux and macOS.
-- Set the environment variable `RICEMATH_MIE_LIB` to use another library file. A missing library dies with `Math::RiceMath::Mie::Error::LibraryNotFound`.
+The module loads `target/release/libricemath_mie_capi.so` (`.dylib` on macOS) relative to the checkout. It runs on Linux and macOS. A missing library dies with `Math::RiceMath::Mie::Error::LibraryNotFound`.
 - Import names with `use Math::RiceMath::Mie qw(q_ext terms);`. All names in `@EXPORT_OK` can be imported.
 
 ## Quick start
