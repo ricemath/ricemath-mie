@@ -74,15 +74,12 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
 
 #[test]
 fn fixture_bits_f64() {
+    assert_eq!(batch_kernel(), "scalar");
+    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert_eq!(common::work(f64::NAN), []);
     fixtures::<f64>(f64::to_bits);
 }
 #[test]
 fn fixture_bits_f32() {
     fixtures::<f32>(|v| u64::from(v.to_bits()));
-}
-#[test]
-fn scalar_backend_and_helpers() {
-    assert_eq!(batch_kernel(), "scalar");
-    assert!(common::close(1.0_f64, 1.0, 0.0));
-    assert_eq!(common::work(f64::NAN), []);
 }

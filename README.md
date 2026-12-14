@@ -2663,7 +2663,7 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 
 **In plain words:** Tells you which batch calculation method is in use.
 
-The [batch functions](docs/pages/functions.md#batch-functions) are in the Rust library only.
+The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/functions.md#batch-functions) are in the Rust library only.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
