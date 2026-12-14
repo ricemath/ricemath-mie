@@ -66,6 +66,7 @@ fn find_rlibs(dir: &std::path::Path, prefix: &str, found: &mut Vec<std::path::Pa
 #[test]
 fn readme_examples_print_the_shown_result() {
     // Given each README example, when it is compiled and run, then it prints the block after it.
+    use std::fmt::Write as _;
     let readme = include_str!("../README.md");
     let mut blocks: Vec<(&str, &str)> = Vec::new();
     for tail in readme.split("\n```rust\n").skip(1) {
@@ -85,10 +86,10 @@ fn readme_examples_print_the_shown_result() {
         } else {
             format!("pub fn run() {{\n{code}\n}}")
         };
-        source += &format!("mod e{index} {{\n{function}\n}}\n");
-        calls += &format!("    println!(\"@@{index}\");\n    e{index}::run();\n");
+        writeln!(source, "mod e{index} {{\n{function}\n}}").unwrap();
+        writeln!(calls, "    println!(\"@@{index}\");\n    e{index}::run();").unwrap();
     }
-    source += &format!("fn main() {{\n{calls}}}\n");
+    writeln!(source, "fn main() {{\n{calls}}}").unwrap();
 
     // Find the crate library and its dependency in the target folder.
     let exe = std::env::current_exe().unwrap();
