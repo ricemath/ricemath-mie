@@ -12,9 +12,9 @@ import (
 
 func docsRead(path string) string {
 	root := must(os.OpenRoot(filepath.Dir(path)))
-	defer func() { _ = root.Close() }()
+	defer func() { must(struct{}{}, root.Close()) }()
 	file := must(root.Open(filepath.Base(path)))
-	defer func() { _ = file.Close() }()
+	defer func() { must(struct{}{}, file.Close()) }()
 	return string(must(io.ReadAll(file)))
 }
 
@@ -138,7 +138,7 @@ func docsReadmeSections(t *testing.T, text string) {
 	t.Helper()
 	want := []string{
 		"# mie", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy",
-		"## Versions", "## Documentation", "## Licence",
+		"## Versions", "## Documentation", "## License",
 	}
 	pos := 0
 	for _, heading := range want {
