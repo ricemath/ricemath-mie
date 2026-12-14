@@ -1,9 +1,16 @@
 # pyrmathmie
 
-`pyrmathmie` calculates Mie scattering by a homogeneous sphere.
-It gives efficiencies, scattering amplitudes, Mueller matrix elements and Rayleigh limits.
-It is for engineers and scientists who use Python.
-The method is the Mie series with Riccati–Bessel recurrences and a modified Wiscombe-form term rule.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates what happens when light meets a round particle.
+It tells you how much light changes direction and how much the particle takes in.
+It also tells you which directions the light travels after it meets the particle.
+Scientists and engineers use these results to study drops, dust, and small beads.
+For example, you can estimate how a glass bead changes the light in a sensor.
+The model treats each particle as a sphere made of one material.
+The light arrives as a flat wave in a surrounding material that does not take in light.
+
+`pyrmathmie` brings these calculations to Python. It is for engineers and scientists who write Python. You need no knowledge of Rust.
 
 ## Install
 
@@ -11,19 +18,24 @@ The method is the Mie series with Riccati–Bessel recurrences and a modified Wi
 pip install pyrmathmie
 ```
 
-The package needs Python 3.11 or later (`requires-python = ">=3.11"`).
-Wheels are built for these platforms:
+The package needs Python 3.11 or later. It has no runtime dependency.
+A wheel (a ready-made package) needs no compiler and no Rust. Wheels exist for these platforms:
 
 - Linux x86_64 and aarch64 (manylinux and musllinux).
 - macOS x86_64 and arm64.
 - Windows AMD64.
 
-A wheel needs no compiler and no Rust. A wheel has no runtime dependency.
-Read the [install guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-notes.md).
+The import line is:
 
-## Example
+```python
+import pyrmathmie as mie
+```
 
-This example calculates the extinction efficiency and cross section of a water droplet.
+Read the [install guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-mie/blob/main/docs/python-notes.md) for more help. [The Python guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/python.md) explains how the package is built and how it finds its library.
+
+## Quick start
+
+This program calculates the extinction efficiency and the cross section of a water droplet.
 The radius and the vacuum wavelength are in micrometres.
 
 ```python
@@ -45,63 +57,909 @@ q_ext = 3.926392
 cross_section = 3.083781 um^2
 ```
 
-## What you can calculate
+This program gives an error. The size parameter 0 is outside the allowed range.
 
-`x` is the size parameter. `m` is the complex relative refractive index.
-`mu` is the cosine of the scattering angle.
-Each function also has a single-precision twin with the suffix `_f32`.
+```python
+import pyrmathmie as mie
 
-- Efficiencies: `q_ext` (extinction), `q_sca` (scattering), `q_abs` (absorption), `q_back` (backscattering).
-- Momentum: `asymmetry` (mean cosine of the angle), `q_pr` (radiation pressure).
-- Angles: `amplitude_s1` and `amplitude_s2` (complex amplitudes), `phase_function` (in `sr^-1`).
-- Polarization: `mueller_s11`, `mueller_s12`, `mueller_s33`, `mueller_s34` (Mueller elements), `linear_polarization`.
-- Small spheres: `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext` (Rayleigh dipole limit).
-- Inputs and units: `size_parameter`, `relative_index`, `cross_section` (input length unit squared).
-- Series data: `coefficients` (lists `a_n` and `b_n`), `terms` (term count), `work_len` (work element count).
+try:
+    mie.q_ext(0.0, 1.33 + 0j)
+except mie.InvalidInputError as error:
+    print(type(error).__name__, error.field)
+    print(error.reason)
+```
 
-[The Python guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/python.md) gives the arguments and result types.
+The output is:
 
-## Errors and number types
+```text
+InvalidInputError x
+must be finite and between 2^-20 and 1e4
+```
+
+## Functions
+
+`x` is the size parameter. `m` is the complex relative refractive index. `mu` is the cosine of the scattering angle.
+Each function also has a single-precision form with the suffix `_f32`. It has the same inputs and result.
+The table below is the index. Click a name to go to its section.
+
+| Group | Functions |
+| --- | --- |
+| Size and memory | [`terms`](#terms), [`work_len`](#work_len) |
+| Convert measured values | [`size_parameter`](#size_parameter), [`relative_index`](#relative_index), [`cross_section`](#cross_section) |
+| Light removed, redirected or absorbed | [`q_ext`](#q_ext), [`q_sca`](#q_sca), [`q_abs`](#q_abs), [`q_back`](#q_back), [`q_pr`](#q_pr), [`asymmetry`](#asymmetry) |
+| Direction, intensity and polarization | [`amplitude_s1`](#amplitude_s1), [`amplitude_s2`](#amplitude_s2), [`mueller_s11`](#mueller_s11), [`mueller_s12`](#mueller_s12), [`mueller_s33`](#mueller_s33), [`mueller_s34`](#mueller_s34), [`phase_function`](#phase_function), [`linear_polarization`](#linear_polarization) |
+| Small spheres | [`rayleigh_q_sca`](#rayleigh_q_sca), [`rayleigh_q_abs`](#rayleigh_q_abs), [`rayleigh_q_ext`](#rayleigh_q_ext) |
+| Wave contributions | [`coefficients`](#coefficients) |
+
+Some functions of the Rust library are not in Python. Their names are in the next line.
+
+Not in this language: internal_coefficients, lidar_ratio, single_scattering_albedo, mean_q_ext, mean_q_sca, mean_q_abs, forward_amplitude, back_amplitude, q_ext_optical_theorem, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample, rayleigh_q_back, rayleigh_q_ext_second_order, anomalous_diffraction_q_ext, anomalous_diffraction_q_abs, radius_from_size_parameter, wavelength_from_size_parameter, efficiency_from_cross_section, mass_extinction_coefficient, Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite
+
+### `terms`
+
+- **In plain words:** Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients.
+
+- **Call:** `terms(x: float) -> int`. The single-precision form is `terms_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+
+- **Result:** `int`. Unit: count. How many wave contributions (terms) the series needs for this `x`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+print(mie.terms(5.711987))
+```
+
+The output is:
+
+```text
+23
+```
+
+- **Method:** Rounds down `x + 8 cbrt(x) + 3`, calculated in `f64`.
+
+### `work_len`
+
+- **In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
+
+- **Call:** `work_len(x: float) -> int`. The single-precision form is `work_len_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+
+- **Result:** `int`. Unit: count of complex values. How many temporary values a full calculation needs. It is twice `terms(x)`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+print(mie.work_len(5.711987))
+```
+
+The output is:
+
+```text
+46
+```
+
+- **Method:** Doubles the term count.
+
+### `size_parameter`
+
+- **In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
+
+- **Call:** `size_parameter(radius: float, wavelength: float, n_medium: float) -> float`. The single-precision form is `size_parameter_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `radius` | `float` | your length unit | Radius of the sphere. | finite and greater than 0 |
+  | `wavelength` | `float` | same length unit as radius | Wavelength in vacuum. | finite and greater than 0 |
+  | `n_medium` | `float` | none | Real refractive index of the surrounding medium. | finite and greater than 0 |
+
+- **Result:** `float`. Unit: none. The size parameter. It has no Mie range limit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.size_parameter(0.5, 0.55, 1.0)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+5.711987
+```
+
+- **Method:** Multiplies radius by two pi and medium index, then divides by vacuum wavelength.
+
+### `relative_index`
+
+- **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
+
+- **Call:** `relative_index(m: complex, n_medium: float) -> complex`. The single-precision form is `relative_index_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `m` | `complex` | none | Refractive index of the sphere. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `n_medium` | `float` | none | Real refractive index of the surrounding medium. | finite and greater than 0 |
+
+- **Result:** `complex`. Unit: none. The relative index. Its size is not capped, so check it before a Mie call.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.relative_index(1.5 + 0.01j, 1.33)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+1.127820+0.007519j
+```
+
+- **Method:** Divides each particle-index part by the real medium index.
+
+### `cross_section`
+
+- **In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
+
+- **Call:** `cross_section(q: float, radius: float) -> float`. The single-precision form is `cross_section_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q` | `float` | none | An efficiency, for example from `q_ext`. | finite and at least 0 |
+  | `radius` | `float` | your length unit | Radius of the sphere. | finite and greater than 0 |
+
+- **Result:** `float`. Unit: your length unit squared. The effective area.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.cross_section(3.926392, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+3.083781
+```
+
+- **Method:** Multiplies efficiency by the circular outline area.
+
+### `q_ext`
+
+- **In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
+
+- **Call:** `q_ext(x: float, m: complex | float) -> float`. The single-precision form is `q_ext_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Extinction efficiency.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.q_ext(5.711987, 1.33 + 0j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+3.926392
+```
+
+- **Method:** Sums the real parts of the Mie coefficients.
+
+### `q_sca`
+
+- **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
+
+- **Call:** `q_sca(x: float, m: complex | float) -> float`. The single-precision form is `q_sca_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Scattering efficiency.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.q_sca(5.711987, 1.33 + 0j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+3.926392
+```
+
+- **Method:** Sums squared moduli of the Mie coefficients.
+
+### `q_abs`
+
+- **In plain words:** Tells you how much light energy the particle takes in. Use it to estimate heating by light.
+
+- **Call:** `q_abs(x: float, m: complex | float) -> float`. The single-precision form is `q_abs_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Absorption efficiency. Rounding can give a very small negative value for a sphere that does not absorb.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.q_abs(5.711987, 1.33 + 0j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.000000
+```
+
+- **Method:** Subtracts the scattering sum from the extinction sum.
+
+### `q_back`
+
+- **In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
+
+- **Call:** `q_back(x: float, m: complex | float) -> float`. The single-precision form is `q_back_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Backscattering efficiency: four pi times the backward cross section per steradian, divided by the area of the circular outline.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.q_back(5.711987, 1.33 + 0j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.505199
+```
+
+- **Method:** Sums alternating Mie coefficient differences and takes the squared modulus.
+
+### `q_pr`
+
+- **In plain words:** Tells you how strongly light pushes the particle along the incoming beam. Use it to estimate force from light.
+
+- **Call:** `q_pr(x: float, m: complex | float) -> float`. The single-precision form is `q_pr_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Radiation pressure efficiency.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.q_pr(5.711987, 1.33 + 0j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.567092
+```
+
+- **Method:** Combines extinction with the direction-weighted scattering sum.
+
+### `asymmetry`
+
+- **In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
+
+- **Call:** `asymmetry(x: float, m: complex | float) -> float`. The single-precision form is `asymmetry_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Mean cosine of the scattering angle.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. The scattering can be zero. Then the mean has no value. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.asymmetry(5.711987, 1.33 + 0j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.855569
+```
+
+- **Method:** Divides the direction-weighted scattering sum by the scattering sum.
+
+### `amplitude_s1`
+
+- **In plain words:** Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Use it at the direction you want to observe.
+
+- **Call:** `amplitude_s1(x: float, m: complex | float, mu: float) -> complex`. The single-precision form is `amplitude_s1_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `complex`. Unit: none. Complex amplitude S1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.amplitude_s1(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+-2.914897+0.018024j
+```
+
+- **Method:** Sums the angular Mie series with angular recurrences.
+
+### `amplitude_s2`
+
+- **In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
+
+- **Call:** `amplitude_s2(x: float, m: complex | float, mu: float) -> complex`. The single-precision form is `amplitude_s2_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `complex`. Unit: none. Complex amplitude S2.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.amplitude_s2(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+-3.249064-0.820412j
+```
+
+- **Method:** Sums the angular Mie series with angular recurrences.
+
+### `mueller_s11`
+
+- **In plain words:** Tells you the scattered intensity factor for light with no preferred polarization. Use it to compare brightness at different angles.
+
+- **Call:** `mueller_s11(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s11_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `float`. Unit: none. Mueller element S11 (intensity).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.mueller_s11(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+9.863220
+```
+
+- **Method:** Averages the two squared amplitude moduli.
+
+### `mueller_s12`
+
+- **In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
+
+- **Call:** `mueller_s12(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s12_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `float`. Unit: none. Mueller element S12. It is half of the S2 intensity minus the S1 intensity.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.mueller_s12(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+1.366272
+```
+
+- **Method:** Takes half the difference of the squared amplitude moduli.
+
+### `mueller_s33`
+
+- **In plain words:** Tells you how scattering keeps part of the relation between two polarization directions. Use it as the S33 part of a Mueller matrix.
+
+- **Call:** `mueller_s33(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s33_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `float`. Unit: none. Mueller element S33.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.mueller_s33(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+9.455899
+```
+
+- **Method:** Takes the real part of S2 times the conjugate of S1.
+
+### `mueller_s34`
+
+- **In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
+
+- **Call:** `mueller_s34(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s34_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `float`. Unit: none. Mueller element S34, for time factor `exp(-i omega t)` and a positive imaginary index for absorption.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.mueller_s34(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+2.449976
+```
+
+- **Method:** Takes the imaginary part of S2 times the conjugate of S1.
+
+### `phase_function`
+
+- **In plain words:** Tells you which directions scattered light is likely to take. Use it to compare directions without changing the total scattered power.
+
+- **Call:** `phase_function(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `phase_function_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `float`. Unit: sr^-1. Phase function. Its integral over all directions is 1 for unpolarized light.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. The scattering can be zero. Then the function has no value. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.phase_function(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.024508
+```
+
+- **Method:** Divides angular intensity by the total scattering normalization.
+
+### `linear_polarization`
+
+- **In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
+
+- **Call:** `linear_polarization(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `linear_polarization_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+  | `mu` | `float` | none | Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward. | finite, from -1 to 1 |
+
+- **Result:** `float`. Unit: none. Degree of linear polarization. A positive value means a preference for the direction perpendicular to the scattering plane.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. The intensity can be zero. Then the degree of polarization has no value. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.linear_polarization(5.711987, 1.33 + 0j, 0.5)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+-0.138522
+```
+
+- **Method:** Divides the difference of the S1 and S2 intensities by their sum.
+
+### `rayleigh_q_sca`
+
+- **In plain words:** Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength.
+
+- **Call:** `rayleigh_q_sca(x: float, m: complex) -> float`. The single-precision form is `rayleigh_q_sca_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter of the sphere. | finite and greater than 0, no upper limit |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Scattering efficiency. The function does not check that the sphere is small.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. A zero denominator in the small-sphere response also gives no value. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.rayleigh_q_sca(0.1, 1.5 + 0.01j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.000023
+```
+
+- **Method:** Uses the Rayleigh dipole expression.
+
+### `rayleigh_q_abs`
+
+- **In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
+
+- **Call:** `rayleigh_q_abs(x: float, m: complex) -> float`. The single-precision form is `rayleigh_q_abs_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter of the sphere. | finite and greater than 0, no upper limit |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Absorption efficiency. The function does not check that the sphere is small.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. A zero denominator in the small-sphere response also gives no value. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.rayleigh_q_abs(0.1, 1.5 + 0.01j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.001993
+```
+
+- **Method:** Uses the imaginary part of the Rayleigh dipole response.
+
+### `rayleigh_q_ext`
+
+- **In plain words:** Estimates how much light a very small sphere removes from a beam. Use it when a small-sphere estimate is sufficient.
+
+- **Call:** `rayleigh_q_ext(x: float, m: complex) -> float`. The single-precision form is `rayleigh_q_ext_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter of the sphere. | finite and greater than 0, no upper limit |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `float`. Unit: none. Extinction efficiency. The function does not check that the sphere is small.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. A zero denominator in the small-sphere response also gives no value. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+result = mie.rayleigh_q_ext(0.1, 1.5 + 0.01j)
+print(f"{result:.6f}")
+```
+
+The output is:
+
+```text
+0.002016
+```
+
+- **Method:** Adds the Rayleigh scattering and absorption expressions.
+
+### `coefficients`
+
+- **In plain words:** Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation.
+
+- **Call:** `coefficients(x: float, m: complex | float) -> tuple[list[complex], list[complex]]`. The single-precision form is `coefficients_f32`. It has the same signature.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | none | Size parameter: a number that compares the sphere radius with the wavelength in the medium. | finite, from `2^-20` to `1e4` |
+  | `m` | `complex or float` | none | Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption. | real and imaginary parts finite and not negative, `0 < abs(m) <= 1000` |
+
+- **Result:** `tuple[list[complex], list[complex]]`. Unit: none. The Mie coefficients `a_n` and `b_n`. Each list has `terms(x)` values. Order 1 is at index 0. Each value is a Python `complex`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits above. Correct the value.
+  - `NoValueError` (also an `ArithmeticError`): the inputs are valid but the result is not finite. Change the inputs.
+  - `TypeError`: an argument has a wrong type, for example a string. Pass numbers.
+- **Example:**
+
+```python
+import pyrmathmie as mie
+
+a, b = mie.coefficients(5.711987, 1.33 + 0j)
+print(len(a), len(b))
+print(f"a_1 = {a[0]:.6f}")
+print(f"b_1 = {b[0]:.6f}")
+```
+
+The output is:
+
+```text
+23 23
+a_1 = 0.946780+0.224473j
+b_1 = 0.910390+0.285622j
+```
+
+- **Method:** Uses downward and upward recurrences for the Mie coefficients.
+
+## Errors
 
 The package has these exception classes:
 
-- `MieError`: the base class of the calculation errors.
+- `MieError`: the base class of the calculation errors. Its base class is `Exception`.
 - `InvalidInputError`: an argument breaks an input rule. It is also a `ValueError`.
 - `NoValueError`: valid inputs have no finite result. It is also an `ArithmeticError`.
-- `LibraryNotFoundError`: the C library did not load at import. It is an `OSError`.
+- `LibraryNotFoundError`: the package could not load its library at import. It is an `OSError`.
 
-`MieError` and its subclasses have `code`, `status`, `kind_name`, `position`, `field` and `reason`.
+`MieError` and its subclasses have these attributes:
+
+- `code`: the number of the error.
+- `status`: the kind of error as a number.
+- `kind_name`: the kind of error as text.
+- `position`: the position of the bad argument (the first is 0), or `None`.
+- `field`: the name of the bad input.
+- `reason`: a short text that says what is wrong.
+
+```python
+import pyrmathmie as mie
+
+try:
+    mie.phase_function(5.711987, 1.33 + 0j, 2.0)
+except mie.InvalidInputError as error:
+    print("bad input:", error.field, "| position:", error.position)
+    print("kind:", error.kind_name, "| reason:", error.reason)
+except mie.NoValueError as error:
+    print("no value:", error.reason)
+except mie.MieError as error:
+    print("other error:", error)
+```
+
+The output is:
+
+```text
+bad input: mu | position: 2
+kind: invalid_input | reason: must be finite and between -1 and 1
+```
+
 An argument of a wrong type, for example a string, raises `TypeError`.
 
-Real arguments accept `float` and `int`. The index `m` also accepts `complex`.
-Functions return `float`, `complex` or `int` values.
-`coefficients` returns two lists of `complex` values.
-Each `_f32` function rounds its inputs to f32 and calculates in f32.
-It then returns the results as Python numbers. Counts stay integers.
+## Number types
 
-The input rules are:
-
-- Mie series functions, `terms` and `work_len` need finite `x` in `[2^-20, 1e4]`.
-- Rayleigh functions need finite `x > 0`. Use them only where the dipole approximation applies.
-- A refractive index has finite, nonnegative real and imaginary parts, and `0 < |m| <= 1000`.
+- Real arguments accept `float` and `int`. The index `m` also accepts `complex`.
+- Functions return `float`, `complex` or `int` values. `coefficients` returns two lists of `complex` values.
+- Each `_f32` function rounds its inputs to single precision (32 bits) and calculates in single precision. It then returns Python numbers. Counts stay integers.
 - The time convention is `exp(-i omega t)`. Absorption has a positive imaginary index.
-- Angle functions need finite `mu` in `[-1, 1]`.
+- Rayleigh functions need finite `x > 0`. Use them only where the small-sphere approximation applies.
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json)
-covers 23 functions of the Rust core in f64 and f32.
-It records 16,075 replay rows, which include 522 input-error rows.
-Its worst errors are in units of `eps * scale` (machine epsilon times the reference scale).
-These are not relative errors.
-The reference values come from mpmath, scipy and numpy.
+The [validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) compares the library with reference values from mpmath, scipy and numpy.
+The report covers 23 functions in double and single precision. It has 16,075 test rows, and 522 of them check input errors.
+Each error is in units of `eps * scale`. Here `eps` is the machine epsilon (the smallest step of the number format) and `scale` is the size of the reference value. These are not relative errors.
+The largest error in double precision is 2.59 (`coefficients`). The largest error in single precision is 3.597 (`q_ext`).
 The bounds apply to the tested rows. They give no accuracy guarantee for all inputs.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate [`ricemath-mie`](https://crates.io/crates/ricemath-mie).
-The package holds no numerical formulas of its own.
+**Python 0.1.1 (2026-12-11)**
 
-## Licence
+- First release of `pyrmathmie` on PyPI. Install it with `pip install pyrmathmie`.
+- It gives the sphere-scattering calculations of this page, in double and single precision.
+- It returns the same result bits as the Rust core.
 
-`MIT OR Apache-2.0`
+The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+
+## Help
+
+If you find an error or need help, open an issue on the [issues page](https://github.com/ricemath/ricemath-mie/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

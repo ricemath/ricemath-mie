@@ -1862,7 +1862,11 @@ The Rust validation report covers 46 entries (functions in `f64` and `f32`) and 
 - Version v0 makes no promise that the interface stays the same.
 - For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
 
+<<<<<<< HEAD
 ## Help
+=======
+## License
+>>>>>>> 5b96c494fec3de68578825bb2afb175b36df1ed1
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-mie/issues).
 
