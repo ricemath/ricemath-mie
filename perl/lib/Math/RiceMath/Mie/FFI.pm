@@ -66,12 +66,13 @@ sub library_path {
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) } @INC;
     my $found = _optional( sub { require Alien::RiceMath; ( Alien::RiceMath->dynamic_libs )[0] } )
         // _first_in( \@share, \@names )
-        // _optional( sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' ) } )
-        // _first_in( [ _search_dirs() ], \@names )
-        // (
+        // _optional(
+        sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' ) } )
+        // _first_in( [ _search_dirs() ], \@names ) // (
         defined $root
         ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names )
-        : undef );
+        : undef
+        );
     return $found if defined $found;
     return "${ERROR}::LibraryNotFound"->throw(
         kind_name => 'library_not_found',
