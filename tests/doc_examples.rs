@@ -60,7 +60,8 @@ fn find_rlibs(dir: &std::path::Path, prefix: &str, found: &mut Vec<std::path::Pa
         } else if name.starts_with(prefix)
             && path
                 .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib")) {
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+        {
             found.push(path);
         }
     }
