@@ -82,7 +82,8 @@ def reference_errors(text: str, names: list[str]) -> list[str]:
     return errors
 
 
-def page_errors(path: str, text: str, canonical: dict[str, str]) -> list[str]:
+def page_errors(path: str, text: str, canonical: dict[str, str],
+                rust_only: set[str] | None = None) -> list[str]:
     """Check marked user pages against the shared words and required structure."""
     if "<!-- user-page -->" not in text.splitlines():
         return []
@@ -108,6 +109,8 @@ def page_errors(path: str, text: str, canonical: dict[str, str]) -> list[str]:
     omitted = {key(n, go=go) for line in public.splitlines()
                if line.startswith("Not in this language: ")
                for n in re.split(r"[,\s]+", line.split(": ", 1)[1]) if n}
+    if path != "README.md":
+        omitted.update(key(n) for n in (rust_only or set()))
     errors.extend(function_errors(documented, omitted, canonical))
     return errors
 
@@ -144,6 +147,8 @@ def self_test() -> None:
         assert not page_errors("README.md", technical, canonical)
     omitted = good.replace(body, "Not in this language: q_ext\n")
     assert not page_errors("README.md", omitted, canonical)
+    assert not page_errors("go/README.md", good.replace(body, ""), canonical, {"q_ext"})
+    assert page_errors("README.md", good.replace(body, ""), canonical, {"q_ext"})
     assert not page_errors("go/README.md", good.replace("QExt", "NewQExt"), canonical)
     assert page_errors("README.md", good.replace("QExt", "NewQExt"), canonical)
     assert page_errors("README.md", good.replace(body, body + body), canonical)
@@ -165,12 +170,13 @@ def main() -> int:
     text = reference.read_text(encoding="utf-8")
     errors = [f"docs/pages/functions.md: {e}" for e in reference_errors(text, public_names(ROOT))]
     canonical = {h.strip("` "): paragraph(b) for h, b in sections(text)}
+    rust_only = {h.strip("` ") for h, b in sections(text) if "**Languages:** Rust only." in b}
     paths = [ROOT / p for p in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()
-        faults = page_errors(relative, path.read_text(encoding="utf-8"), canonical)
+        faults = page_errors(relative, path.read_text(encoding="utf-8"), canonical, rust_only)
         errors.extend(f"{relative}: {e}" for e in faults)
     print("\n".join(errors) if errors else "check_pages: OK")
     return int(bool(errors))

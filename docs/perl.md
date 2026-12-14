@@ -1528,6 +1528,8 @@ Every result comes from the C library, which runs the Rust code. The Perl module
 
 The Rust validation report covers 46 entries (functions in `f64` and `f32`) and 16,075 rows. The references come from mpmath, scipy and numpy. The largest error is 3.597 in units of `eps * scale` (machine epsilon times the reference scale). The bound applies to the tested rows only. It is no promise for all inputs.
 
+The batch functions are available in the Rust library only.
+
 ## Release notes
 
 - **Unreleased:** the Perl module `Math::RiceMath::Mie` has all numerical functions in double and single precision. It is not on CPAN and has no release. Build it from a checkout, as the Install section shows.

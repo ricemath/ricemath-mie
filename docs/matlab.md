@@ -1778,6 +1778,8 @@ The binding adds no calculation. It passes numbers to the Rust core, so each res
 The Rust core was compared with a 50-digit reference (mpmath) and with scipy and numpy. The comparison covered 23 functions in double and single precision and 16,075 test rows, 522 of them input-error rows.
 The largest error is 3.6 times machine epsilon times a scale set by the test row (the value `eps * scale`). It is not a relative error. There is no guarantee of accuracy beyond the compared rows, and there was no comparison with another Mie package. Read [the validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) for each function.
 
+The batch functions are available in the Rust library only.
+
 ## Release notes
 
 Newest first. This list holds only what a user of this language can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).

@@ -943,6 +943,8 @@ Each error is in units of `eps * scale`. Here `eps` is the machine epsilon (the 
 The largest error in double precision is 2.59 (`coefficients`). The largest error in single precision is 3.597 (`q_ext`).
 The bounds apply to the tested rows. They give no accuracy guarantee for all inputs.
 
+The batch functions are available in the Rust library only.
+
 ## Release notes
 
 **Python 0.1.1 (2026-12-11)**

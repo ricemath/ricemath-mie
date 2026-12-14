@@ -94,17 +94,17 @@ fn errors<T: Float>() {
             (2, 1, 1),
         ] {
             let mut out = vec![Ok(T::from_f64(7.0)); no];
-            let expected = if nm != nx {
-                BatchError::LengthMismatch {
-                    name: "m",
-                    expected: nx,
-                    actual: nm,
-                }
-            } else {
+            let expected = if nm == nx {
                 BatchError::LengthMismatch {
                     name: "out",
                     expected: nx,
                     actual: no,
+                }
+            } else {
+                BatchError::LengthMismatch {
+                    name: "m",
+                    expected: nx,
+                    actual: nm,
                 }
             };
             assert_eq!(

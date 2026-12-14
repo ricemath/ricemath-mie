@@ -83,7 +83,7 @@ mod tests {
     }
 
     #[test]
-    fn validation_report_has_all_23_functions_for_both_types() {
+    fn validation_report_has_all_26_functions_for_both_types() {
         let report = include_str!("../docs/validation-report.json");
         let names = [
             "q_ext",
@@ -103,6 +103,9 @@ mod tests {
             "rayleigh_q_sca",
             "rayleigh_q_abs",
             "rayleigh_q_ext",
+            "rayleigh_q_sca_batch",
+            "rayleigh_q_abs_batch",
+            "rayleigh_q_ext_batch",
             "size_parameter",
             "relative_index",
             "cross_section",
@@ -115,7 +118,7 @@ mod tests {
                 .lines()
                 .filter(|line| line.starts_with("  {"))
                 .count(),
-            46
+            52
         );
         for name in names {
             for kind in ["\"type\":\"f64\"", "\"type\":\"f32\""] {

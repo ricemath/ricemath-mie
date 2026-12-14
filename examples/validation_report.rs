@@ -88,8 +88,22 @@ fn evaluate<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Compl
     }
 }
 
+/// Replay a batch lane using the scalar reference key and independent oracle bounds.
+fn batch_report<T: Float>(name: &str) -> common::Report {
+    common::replay::<T, _>(name, |a, _, _| {
+        let mut out = [Ok(T::ZERO)];
+        let batch = match name {
+            "rayleigh_q_sca" => ricemath_mie::rayleigh_q_sca_batch,
+            "rayleigh_q_abs" => ricemath_mie::rayleigh_q_abs_batch,
+            _ => ricemath_mie::rayleigh_q_ext_batch,
+        };
+        assert_eq!(batch(&[argument(a, 0)?], &[common::m(a)], &mut out), Ok(()));
+        out.first().copied().unwrap_or(Ok(T::NAN)).map(common::re)
+    })
+}
+
 /// Module declaration order in `src/lib.rs`, then function definition order.
-fn reports<T: Float>() -> [(&'static str, common::Report); 23] {
+fn reports<T: Float>() -> [(&'static str, common::Report); 26] {
     [
         "amplitude_s1",
         "amplitude_s2",
@@ -114,11 +128,18 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 23] {
         "rayleigh_q_sca",
         "rayleigh_q_abs",
         "rayleigh_q_ext",
+        "rayleigh_q_sca_batch",
+        "rayleigh_q_abs_batch",
+        "rayleigh_q_ext_batch",
     ]
     .map(|name| {
         (
             name,
-            common::replay::<T, _>(name, |a, n, p| evaluate(name, a, n, p)),
+            if let Some(scalar) = name.strip_suffix("_batch") {
+                batch_report::<T>(scalar)
+            } else {
+                common::replay::<T, _>(name, |a, n, p| evaluate(name, a, n, p))
+            },
         )
     })
 }
@@ -137,7 +158,11 @@ fn main() -> io::Result<()> {
     for (i, ((name, r64), (name32, r32))) in f64_reports.iter().zip(&f32_reports).enumerate() {
         assert_eq!(name, name32);
         for (kind, r) in [("f64", r64), ("f32", r32)] {
-            let comma = if i == 22 && kind == "f32" { "" } else { "," };
+            let comma = if i == f64_reports.len() - 1 && kind == "f32" {
+                ""
+            } else {
+                ","
+            };
             writeln!(
                 out,
                 "  {{\"name\":\"{name}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}{comma}",
