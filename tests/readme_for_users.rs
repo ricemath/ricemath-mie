@@ -48,10 +48,10 @@ fn languages_line_and_description_come_before_install() {
     // Given the README, when the text before Install is read, then it has the Languages line
     // and the plain description, in that order.
     let intro = &README[..position("## Install")];
-    let languages = intro.find("**Languages:** ").expect("Languages line");
+    let languages = intro.find("**Languages:** ").unwrap();
     let plain = intro
         .find("calculates what happens when light meets a round particle")
-        .expect("plain description");
+        .unwrap();
     assert!(languages < plain);
     assert!(intro.contains("calculates Mie scattering"));
 }

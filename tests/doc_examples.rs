@@ -75,9 +75,7 @@ fn readme_examples_print_the_shown_result() {
     let mut blocks: Vec<(&str, &str)> = Vec::new();
     for tail in readme.split("\n```rust\n").skip(1) {
         let (code, rest) = tail.split_once("\n```\n").unwrap();
-        let rest = rest
-            .strip_prefix("\n```text\n")
-            .expect("output block after example");
+        let rest = rest.strip_prefix("\n```text\n").unwrap();
         let (shown, _) = rest.split_once("\n```").unwrap();
         blocks.push((code, shown));
     }
@@ -108,7 +106,7 @@ fn readme_examples_print_the_shown_result() {
     find_rlibs(&target, "libricemath_mie", &mut crates);
     find_rlibs(&target, "liblibm-", &mut libm);
     crates.sort_by_key(|path| std::fs::metadata(path).and_then(|m| m.modified()).ok());
-    let library = crates.last().expect("crate library in the target folder");
+    let library = crates.last().unwrap();
 
     let work = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
     std::fs::create_dir_all(&work).unwrap();
