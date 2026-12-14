@@ -234,8 +234,8 @@ const provider = {
   ruff: 'ruff==', rustup: null, staticcheck: 'staticcheck@v', tsc: 'typescript@5.9.3',
   wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
 };
-const toolNames = [...gateSource.match(/for tool in ([^;]*?); do/s)[1].split(/\s+/).filter(Boolean),
-  'maturin'];
+const toolNames = [...gateSource.match(/for tool in ([^;]*?); do/s)[1].split(/\s+/)
+  .filter((word) => word !== '' && word !== '\\'), 'maturin'];
 function missingFromSetup(source, tool) {
   assert.ok(tool in provider, `tool ${tool} has no entry in the setup map`);
   return provider[tool] !== null && !source.includes(provider[tool]);
