@@ -41,25 +41,6 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-fn run<T: Float>(
-    xs: &[T],
-    m: &[Complex<T>],
-    out: &mut [Result<T, Error>],
-    lane: fn(T, Complex<T>) -> Result<T, Error>,
-) -> Result<(), BatchError> {
-    for (name, actual) in [("m", m.len()), ("out", out.len())] {
-        if actual != xs.len() {
-            return Err(BatchError::LengthMismatch {
-                name,
-                expected: xs.len(),
-                actual,
-            });
-        }
-    }
-    kernel::scalar(xs, m, out, lane);
-    Ok(())
-}
-
 /// Name of the batch kernel in use.
 /// # Usage
 /// Identifies the backend.
@@ -96,7 +77,7 @@ pub fn rayleigh_q_sca_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(xs, m, out, rayleigh_q_sca)
+    kernel::scalar(xs, m, out, rayleigh_q_sca)
 }
 
 /// Batch absorption efficiency in the Rayleigh limit.
@@ -119,7 +100,7 @@ pub fn rayleigh_q_abs_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(xs, m, out, rayleigh_q_abs)
+    kernel::scalar(xs, m, out, rayleigh_q_abs)
 }
 
 /// Batch extinction efficiency in the Rayleigh limit.
@@ -142,5 +123,5 @@ pub fn rayleigh_q_ext_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(xs, m, out, rayleigh_q_ext)
+    kernel::scalar(xs, m, out, rayleigh_q_ext)
 }
