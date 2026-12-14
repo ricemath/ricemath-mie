@@ -69,21 +69,24 @@ sub library_path {
         return $env if -f $env;
         return "${ERROR}::LibraryNotFound"->throw(
             kind_name => 'library_not_found',
-            reason    => "library not found: RICEMATH_MIE_LIB is set to a missing file ($env); get a prebuilt archive from $url",
+            reason    =>
+                "library not found: RICEMATH_MIE_LIB is set to a missing file ($env); get a prebuilt archive from $url",
         );
     }
     my $here  = dirname( File::Spec->rel2abs(__FILE__) );
     my $root  = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) } @INC;
-    my $found = _alien_path()
-        // _first_in( \@share, \@names )
-        // _checklib_path( \@names )
+    my $found = _alien_path() // _first_in( \@share, \@names ) // _checklib_path( \@names )
         // _first_in( [ _search_dirs() ], \@names )
-        // ( defined $root ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names ) : undef );
+        // (
+        defined $root
+        ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names )
+        : undef );
     return $found if defined $found;
     return "${ERROR}::LibraryNotFound"->throw(
         kind_name => 'library_not_found',
-        reason    => 'library not found: set RICEMATH_MIE_LIB to the path of ' . $names[0]
+        reason    => 'library not found: set RICEMATH_MIE_LIB to the path of '
+            . $names[0]
             . " or get a prebuilt archive from $url",
     );
 }
