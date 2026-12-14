@@ -66,6 +66,10 @@ step "npm.yml: tag npm-v* publish with environment npm, manual run is a dry run 
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "user pages: shared plain words and page structure"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "Python package version equals the crate version (standard-library check)"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
