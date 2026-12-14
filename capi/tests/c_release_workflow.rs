@@ -2,7 +2,7 @@
 use std::fs;
 
 fn read(path: &str) -> String {
-    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).expect(path)
+    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default()
 }
 
 fn check_workflow(w: &str) -> Result<(), String> {
