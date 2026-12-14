@@ -309,9 +309,9 @@ int32_t rm_mie_internal_coefficients_f32(float x, rm_mie_complex_f32 m, rm_mie_c
 |---|---|---|---|
 | `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
 | `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `a` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_rm_mie_terms(x)` elements; receives c_n. |
+| `a` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_terms(x)` elements; receives c_n. |
 | `a_len` | `size_t` | 1 (no unit) | Number of elements available at `a`. Must meet its array limit. |
-| `b` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_rm_mie_terms(x)` elements; receives d_n. |
+| `b` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_terms(x)` elements; receives d_n. |
 | `b_len` | `size_t` | 1 (no unit) | Number of elements available at `b`. Must meet its array limit. |
 | `out` | `size_t *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
 | `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |

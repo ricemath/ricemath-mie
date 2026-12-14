@@ -13,7 +13,7 @@ const work = mkdtempSync(join(tmpdir(), 'ricemath-mie-c-page-'));
 after(() => rm(work, { recursive: true, force: true }));
 
 test('Given C examples, when compiled and run, then every following output block agrees', () => {
-  const blocks = [...page.matchAll(/```c\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  const blocks = [...page.matchAll(/```c\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
   assert.ok(blocks.length >= 49, 'each function and quick start needs an executable example');
   // Compile once to keep the document replay below a minute.
   const source = blocks.map(([, code], i) => code.replace('int main(void)', `int example_${i}(void)`));

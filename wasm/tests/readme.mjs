@@ -22,7 +22,7 @@ test('Given JavaScript examples, when run, then every following output block agr
   mkdirSync(pkg, { recursive: true });
   for (const file of ['mie.js', 'mie.d.ts', 'package.json']) copyFileSync(join(root, 'wasm/js', file), join(pkg, file));
   copyFileSync(wasm, join(pkg, 'mie.wasm'));
-  const blocks = [...page.matchAll(/```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  const blocks = [...page.matchAll(/```js\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
   assert.ok(blocks.length >= 48, 'each function and quick start needs an executable example');
   const scripts = blocks.map(([, source], i) => {
     // Replay browser fetch with the packaged bytes; all binding and output code runs unchanged.
