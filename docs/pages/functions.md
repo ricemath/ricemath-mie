@@ -1057,17 +1057,14 @@ The `Complex` and `Float` methods below return values directly and do not return
 
 **In plain words:** Calculates small-sphere scattering for a list of particles.
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_sca`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
-
 ### rayleigh_q_abs_batch
 
 **In plain words:** Calculates small-sphere absorption for a list of particles.
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_abs`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
-
 ### rayleigh_q_ext_batch
 
 **In plain words:** Calculates small-sphere extinction for a list of particles.
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_ext`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
-
 ### batch_kernel
 
 **In plain words:** Tells you which batch calculation method is in use.
