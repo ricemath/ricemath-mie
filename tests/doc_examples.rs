@@ -57,7 +57,10 @@ fn find_rlibs(dir: &std::path::Path, prefix: &str, found: &mut Vec<std::path::Pa
             if name != "incremental" && name != ".fingerprint" {
                 find_rlibs(&path, prefix, found);
             }
-        } else if name.starts_with(prefix) && name.ends_with(".rlib") {
+        } else if name.starts_with(prefix)
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib")) {
             found.push(path);
         }
     }
@@ -66,7 +69,7 @@ fn find_rlibs(dir: &std::path::Path, prefix: &str, found: &mut Vec<std::path::Pa
 #[test]
 fn readme_examples_print_the_shown_result() {
     // Given each README example, when it is compiled and run, then it prints the block after it.
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let readme = include_str!("../README.md");
     let mut blocks: Vec<(&str, &str)> = Vec::new();
     for tail in readme.split("\n```rust\n").skip(1) {
