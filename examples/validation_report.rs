@@ -62,6 +62,16 @@ fn angular<T: Float>(name: &str, a: &[T]) -> Result<Complex<T>, Error> {
 /// Evaluate one fixture row without changing the arithmetic of the public functions.
 fn evaluate<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T>, Error> {
     let x = argument(a, 0)?;
+    if name.ends_with("_batch") {
+        let mut out = [Ok(T::ZERO)];
+        let batch = match name {
+            "rayleigh_q_sca_batch" => ricemath_mie::rayleigh_q_sca_batch,
+            "rayleigh_q_abs_batch" => ricemath_mie::rayleigh_q_abs_batch,
+            _ => ricemath_mie::rayleigh_q_ext_batch,
+        };
+        assert_eq!(batch(&[x], &[common::m(a)], &mut out), Ok(()));
+        return out.first().copied().unwrap_or(Ok(T::NAN)).map(common::re);
+    }
     let as_t = |v: usize| {
         let count = u32::try_from(v).map_err(|_| Error::NoValue {
             reason: "count exceeds u32",
@@ -86,20 +96,6 @@ fn evaluate<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Compl
         "rayleigh_q_ext" => rayleigh_q_ext(x, common::m(a)).map(common::re),
         _ => angular(name, a),
     }
-}
-
-/// Replay a batch lane using the scalar reference key and independent oracle bounds.
-fn batch_report<T: Float>(name: &str) -> common::Report {
-    common::replay::<T, _>(name, |a, _, _| {
-        let mut out = [Ok(T::ZERO)];
-        let batch = match name {
-            "rayleigh_q_sca" => ricemath_mie::rayleigh_q_sca_batch,
-            "rayleigh_q_abs" => ricemath_mie::rayleigh_q_abs_batch,
-            _ => ricemath_mie::rayleigh_q_ext_batch,
-        };
-        assert_eq!(batch(&[argument(a, 0)?], &[common::m(a)], &mut out), Ok(()));
-        out.first().copied().unwrap_or(Ok(T::NAN)).map(common::re)
-    })
 }
 
 /// Module declaration order in `src/lib.rs`, then function definition order.
@@ -135,11 +131,9 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 26] {
     .map(|name| {
         (
             name,
-            if let Some(scalar) = name.strip_suffix("_batch") {
-                batch_report::<T>(scalar)
-            } else {
-                common::replay::<T, _>(name, |a, n, p| evaluate(name, a, n, p))
-            },
+            common::replay::<T, _>(name.trim_end_matches("_batch"), |a, n, p| {
+                evaluate(name, a, n, p)
+            }),
         )
     })
 }

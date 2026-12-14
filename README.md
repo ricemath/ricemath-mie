@@ -2649,23 +2649,22 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 
 ## Batch functions
 
+The [batch reference](docs/pages/functions.md#batch-functions) gives the Rust slice contract.
+
 ### rayleigh_q_sca_batch
 
 **In plain words:** Calculates small-sphere scattering for a list of particles.
 
-See the [Rust batch contract](docs/pages/functions.md#rayleigh_q_sca_batch).
 
 ### rayleigh_q_abs_batch
 
 **In plain words:** Calculates small-sphere absorption for a list of particles.
 
-See the [Rust batch contract](docs/pages/functions.md#rayleigh_q_abs_batch).
 
 ### rayleigh_q_ext_batch
 
 **In plain words:** Calculates small-sphere extinction for a list of particles.
 
-See the [Rust batch contract](docs/pages/functions.md#rayleigh_q_ext_batch).
 
 ### batch_kernel
 

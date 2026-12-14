@@ -8,7 +8,6 @@ signatures: |
   pub fn rayleigh_q_abs_batch<T: Float>(xs: &[T], m: &[Complex<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn rayleigh_q_ext_batch<T: Float>(xs: &[T], m: &[Complex<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn batch_kernel() -> &'static str
-summary: "leading Rayleigh efficiencies over equal length slices; scalar lane results"
 fixture: values.tsv all
 formula: "out[i] = scalar(xs[i], m[i]); scalar operations and checks unchanged; batch_kernel() = scalar"
 range_note: "Lengths equal xs.len(), including zero; check m then out before writes. BatchError::LengthMismatch names the slice and gives expected and actual lengths. Each lane stores its scalar Result, even when another lane fails. Stack chunks hold at most 64 results. No allocation. The scalar input domain and errors apply to each lane."
@@ -26,4 +25,3 @@ validation:
   - route: P
     test: tests/batch.rs
     what: "Scalar bit parity at 0, 1, 63, 64, 65 and 200 lanes; isolated lane errors; every slice length mismatch preserves outputs; backend is scalar"
-types: [f32, f64]
