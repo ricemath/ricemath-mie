@@ -195,14 +195,28 @@ for f in ("mean_q_ext", "mean_q_sca", "mean_q_abs"):
                    f"let value = {f}(&xs, &weights, m, &mut work).unwrap();\nprintln!(\"{{value:?}}\");")
 
 ROOT_FUNCS = sorted(n for n in SIGS if "::" not in n)
+_LIB = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
+REEXPORTED = {n for line in _LIB.split("Root-level re-exports", 1)[1].splitlines()
+              if line.startswith("pub use ")
+              for n in re.findall(r"\w+", line.split("::", 1)[1])}
+MODULE = {}
+for _path in (ROOT / "src").glob("*.rs"):
+    for _n in re.findall(r"^pub fn (\w+)", _path.read_text(encoding="utf-8"), re.MULTILINE):
+        MODULE[_n] = _path.stem
 
 
 def with_imports(body: str) -> str:
     names = [n for n in ROOT_FUNCS if re.search(rf"\b{n}\(", body)]
+    lines = []
+    for n in list(names):
+        if n not in REEXPORTED:
+            names.remove(n)
+            lines.append(f"use ricemath_mie::{MODULE[n]}::{n};\n")
     for t in ("Complex", "Float"):
         if re.search(rf"\b{t}\b", body):
             names.append(t)
-    return "use ricemath_mie::{" + ", ".join(sorted(set(names))) + "};\n" + body
+    root = "use ricemath_mie::{" + ", ".join(sorted(set(names))) + "};\n" if names else ""
+    return root + "".join(sorted(lines)) + body
 
 
 QUICK_RESULT = '''use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
@@ -232,11 +246,10 @@ fn main() {
 
 
 def find_rlib() -> tuple[Path, Path]:
-    deps = ROOT / "target/debug/deps"
-    rlibs = sorted(deps.glob("libricemath_mie-*.rlib"), key=lambda p: p.stat().st_mtime)
-    if not rlibs:
-        return ROOT / "target/debug/libricemath_mie.rlib", deps
-    return rlibs[-1], deps
+    target = ROOT / "target"
+    rlibs = sorted(target.rglob("libricemath_mie*.rlib"), key=lambda p: p.stat().st_mtime)
+    libm_dirs = sorted({str(p.parent) for p in target.rglob("liblibm-*.rlib")})
+    return rlibs[-1], libm_dirs
 
 
 def run_blocks(blocks: list[str]) -> list[str]:
@@ -250,8 +263,9 @@ def run_blocks(blocks: list[str]) -> list[str]:
     with tempfile.TemporaryDirectory() as tmp:
         src, exe = Path(tmp) / "all.rs", Path(tmp) / "all"
         src.write_text(source, encoding="utf-8")
+        links = [a for d in deps for a in ("-L", f"dependency={d}")]
         subprocess.run(["rustc", "--edition", "2024", "-A", "warnings", "--extern",
-                        f"ricemath_mie={rlib}", "-L", f"dependency={deps}", "-o", str(exe), str(src)],
+                        f"ricemath_mie={rlib}", *links, "-o", str(exe), str(src)],
                        check=True)
         done = subprocess.run([str(exe)], check=True, capture_output=True, text=True)
     outputs: list[str] = []
