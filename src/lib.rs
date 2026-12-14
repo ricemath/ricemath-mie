@@ -46,6 +46,7 @@ mod float;
 pub mod amplitude;
 pub mod asymmetry;
 pub mod backscatter;
+pub mod batch;
 pub mod coefficients;
 pub mod efficiency;
 pub mod mueller;
@@ -61,6 +62,9 @@ pub use float::Float;
 pub use amplitude::{amplitude_s1, amplitude_s2};
 pub use asymmetry::{asymmetry, q_pr};
 pub use backscatter::q_back;
+pub use batch::{
+    BatchError, batch_kernel, rayleigh_q_abs_batch, rayleigh_q_ext_batch, rayleigh_q_sca_batch,
+};
 pub use coefficients::{coefficients, terms, work_len};
 pub use efficiency::{q_abs, q_ext, q_sca};
 pub use mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
@@ -79,7 +83,7 @@ mod tests {
     }
 
     #[test]
-    fn validation_report_has_all_23_functions_for_both_types() {
+    fn validation_report_has_all_26_functions_for_both_types() {
         let report = include_str!("../docs/validation-report.json");
         let names = [
             "q_ext",
@@ -99,6 +103,9 @@ mod tests {
             "rayleigh_q_sca",
             "rayleigh_q_abs",
             "rayleigh_q_ext",
+            "rayleigh_q_sca_batch",
+            "rayleigh_q_abs_batch",
+            "rayleigh_q_ext_batch",
             "size_parameter",
             "relative_index",
             "cross_section",
@@ -111,7 +118,7 @@ mod tests {
                 .lines()
                 .filter(|line| line.starts_with("  {"))
                 .count(),
-            46
+            52
         );
         for name in names {
             for kind in ["\"type\":\"f64\"", "\"type\":\"f32\""] {

@@ -2647,6 +2647,24 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob
 
 To ask a question or report a fault, open an issue on the [issues page](https://github.com/ricemath/ricemath-mie/issues).
 
+### rayleigh_q_sca_batch
+
+**In plain words:** Calculates small-sphere scattering for a list of particles.
+
+### rayleigh_q_abs_batch
+
+**In plain words:** Calculates small-sphere absorption for a list of particles.
+
+### rayleigh_q_ext_batch
+
+**In plain words:** Calculates small-sphere extinction for a list of particles.
+
+### batch_kernel
+
+**In plain words:** Tells you which batch calculation method is in use.
+
+The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/functions.md#batch-functions) are in the Rust library only.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
