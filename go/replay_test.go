@@ -49,7 +49,13 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 func re[T Float](v T) Complex[T]     { return ComplexReal(v) }
 func m[T Float](a []T) Complex[T]    { return NewComplex(a[1], a[2]) }
-func work[T Float](x T) []Complex[T] { n, _ := WorkLen(x); return make([]Complex[T], n) }
+func work[T Float](x T) []Complex[T] {
+	n, err := WorkLen(x)
+	if err != nil {
+		n = 0
+	}
+	return make([]Complex[T], n)
+}
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 4)
 	for _, col := range []string{"a1", "a2", "a3", "a4"} {
@@ -119,7 +125,10 @@ func replayInternal[T Float](t *testing.T, name string, count int) {
 			r.check(errorMatches(err, row[5]), "%v: error %v", row[:6], err)
 			continue
 		}
-		want, _ := Terms(x)
+		want, termsErr := Terms(x)
+		if termsErr != nil {
+			want = 0
+		}
 		r.check(err == nil && n == want, "%v: count %d error %v", row[:6], n, err)
 		if err == nil && n == want {
 			internalValues(row, c, d, &r)
