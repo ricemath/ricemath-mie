@@ -23,3 +23,4 @@ The rerun passed Python checks and reached Go static analysis with the writable 
 The writable-cache rerun passed Go analysis and race tests, but the standalone-module gate step failed because tar received invalid archive data. Investigating the gate invocation without changing project files.
 The provided Git wrapper returned only 12288 bytes for git archive, while the system Git produced a valid archive. Rerunning the gate with shell Git calls routed to /usr/bin/git and the writable caches; no Git writes are used.
 The system-Git gate rerun is progressing normally and has passed the page, Rust, C, and WebAssembly checks again. The only failures so far were the read-only cache and truncated archive from the supplied environment.
+All task-specific checks continue to pass in the final gate rerun. The Python wheel has rebuilt; waiting for the remaining Go, Perl, MATLAB, and Excel steps.
