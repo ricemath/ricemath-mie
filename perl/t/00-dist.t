@@ -11,6 +11,7 @@ use File::Find qw(find);
 use File::Spec;
 use FindBin;
 use Math::RiceMath::Mie ();
+use version             ();
 
 my $dist = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
 
@@ -23,12 +24,15 @@ sub read_lines {
     return @lines;
 }
 
-my @manifest = read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest = grep { !m{\A(?:META|MYMETA)[.](?:yml|json)\b}xms }
+    read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            return if $File::Find::name =~ m{/(?:META|MYMETA)[.](?:yml|json)\z}xms;
+            return if $File::Find::name =~ m{/(?:Makefile|pm_to_blib|MANIFEST[.]bak)\z}xms;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
         },
     },
@@ -40,10 +44,14 @@ for my $file (@manifest) {
     ok( -f File::Spec->catfile( $dist, $file ), "Manifest entry exists: $file" );
 }
 
-my @cargo = read_lines( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
-my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } @cargo;
-is( $Math::RiceMath::Mie::VERSION,          $version, 'Perl and Cargo versions agree' );
-is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88,       'The binding exports both precisions' );
+ok( version::is_strict($Math::RiceMath::Mie::VERSION), 'The version is a strict CPAN version' );
+my $cargo_file = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
+if ( -f $cargo_file ) {
+    my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } read_lines($cargo_file);
+    ( my $perl_version = $Math::RiceMath::Mie::VERSION ) =~ s/\Av//xms;
+    is( $perl_version, $version, 'Perl and Cargo versions agree' );
+}
+is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88, 'The binding exports both precisions' );
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
 done_testing();
