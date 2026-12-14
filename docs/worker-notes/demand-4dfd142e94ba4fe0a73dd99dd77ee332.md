@@ -12,3 +12,4 @@ The page and completeness checks remain green after the final wording pass. The 
 The workspace Rust tests passed. The gate has moved to documentation tests and the remaining platform and language checks; all task examples and page checks are green.
 Final page replay still passes after the wording corrections, and whitespace checks pass. The full gate passed workspace tests and documentation tests and is now testing the no_std build.
 No further page or test changes are needed. Waiting for the required gate to finish its no_std and cross-language checks; the new replay completes in about five seconds.
+The no_std tests, generated documentation, microcontroller build, C smoke tests, and static/shared C example checks all passed. The gate reached the WebAssembly type and bit-replay checks.
