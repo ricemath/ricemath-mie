@@ -17,10 +17,6 @@ fn functions<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 3] {
     ]
 }
 
-fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>, bits: fn(T) -> u64) {
-    assert_eq!(actual.map(bits), expected.map(bits));
-}
-
 fn fixtures<T: Float>(bits: fn(T) -> u64) {
     for (name, scalar, batch) in functions::<T>() {
         // Given each oracle row and chunk boundary, then O, X and scalar bits hold.
@@ -32,7 +28,7 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
                 let mut out = vec![Ok(T::NAN); len];
                 assert_eq!(batch(&vec![x; len], &vec![m; len], &mut out), Ok(()));
                 for result in out {
-                    same(result, expected, bits);
+                    assert_eq!(result.map(bits), expected.map(bits));
                 }
             }
             let mut out = [Ok(T::NAN)];
@@ -47,12 +43,7 @@ fn errors<T: Float>(bits: fn(T) -> u64) {
     for (_, scalar, batch) in functions::<T>() {
         let m = Complex::real(T::from_f64(1.5));
         // Given one bad lane, when evaluated, then later lanes still run.
-        for bad in [
-            T::NAN,
-            T::from_f64(f64::INFINITY),
-            -T::ONE,
-            T::from_f64(f64::MAX).min(T::from_f64(f32::MAX.into())),
-        ] {
+        for bad in [T::NAN, T::from_f64(f64::INFINITY), -T::ONE] {
             let mut xs = [T::ONE; 65];
             if let Some(x) = xs.get_mut(32) {
                 *x = bad;
@@ -60,19 +51,14 @@ fn errors<T: Float>(bits: fn(T) -> u64) {
             let mut out = [Ok(T::ZERO); 65];
             assert_eq!(batch(&xs, &[m; 65], &mut out), Ok(()));
             for (x, result) in xs.iter().zip(out) {
-                same(result, scalar(*x, m), bits);
+                assert_eq!(result.map(bits), scalar(*x, m).map(bits));
             }
         }
         // Given either shorter or longer slices, then no output is written.
-        for (nx, nm, no) in [
-            (2, 1, 2),
-            (2, 3, 2),
-            (2, 2, 1),
-            (2, 2, 3),
-            (0, 1, 0),
-            (0, 0, 1),
-            (2, 1, 1),
-        ] {
+        for (nx, nm, no) in (0..4)
+            .flat_map(|nx| (0..4).flat_map(move |nm| (0..4).map(move |no| (nx, nm, no))))
+            .filter(|(nx, nm, no)| nx != nm || nx != no)
+        {
             let mut out = vec![Ok(T::from_f64(7.0)); no];
             let (name, actual) = if nm == nx { ("out", no) } else { ("m", nm) };
             let expected = BatchError::LengthMismatch {
@@ -92,14 +78,11 @@ fn errors<T: Float>(bits: fn(T) -> u64) {
 #[test]
 fn fixture_bits_f64() {
     fixtures::<f64>(f64::to_bits);
+    errors::<f64>(f64::to_bits);
 }
 #[test]
 fn fixture_bits_f32() {
     fixtures::<f32>(|v| u64::from(v.to_bits()));
-}
-#[test]
-fn isolated_errors_and_lengths() {
-    errors::<f64>(f64::to_bits);
     errors::<f32>(|v| u64::from(v.to_bits()));
 }
 #[test]

@@ -25,3 +25,5 @@ validation:
   - route: P
     test: tests/batch.rs
     what: "Scalar bit parity at 0, 1, 63, 64, 65 and 200 lanes; isolated lane errors; every slice length mismatch preserves outputs; backend is scalar"
+summary: "Rayleigh efficiencies over equal length slices; scalar lane results"
+types: [f32, f64]
