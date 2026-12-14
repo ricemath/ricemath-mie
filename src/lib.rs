@@ -46,6 +46,7 @@ mod float;
 pub mod amplitude;
 pub mod asymmetry;
 pub mod backscatter;
+pub mod batch;
 pub mod coefficients;
 pub mod efficiency;
 pub mod mueller;
@@ -61,6 +62,9 @@ pub use float::Float;
 pub use amplitude::{amplitude_s1, amplitude_s2};
 pub use asymmetry::{asymmetry, q_pr};
 pub use backscatter::q_back;
+pub use batch::{
+    BatchError, batch_kernel, rayleigh_q_abs_batch, rayleigh_q_ext_batch, rayleigh_q_sca_batch,
+};
 pub use coefficients::{coefficients, terms, work_len};
 pub use efficiency::{q_abs, q_ext, q_sca};
 pub use mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};

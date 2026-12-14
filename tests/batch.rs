@@ -18,7 +18,10 @@ fn functions<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 3] {
 }
 
 fn same<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
-    assert_eq!(actual.map(Float::to_bits), expected.map(Float::to_bits));
+    assert_eq!(
+        actual.map(|v| v.to_f64().to_bits()),
+        expected.map(|v| v.to_f64().to_bits())
+    );
 }
 
 fn fixtures<T: Float>() {
@@ -35,14 +38,20 @@ fn fixtures<T: Float>() {
             result.map(common::re)
         });
         assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
-        let rows: Vec<_> = table.rows.iter()
+        let rows: Vec<_> = table
+            .rows
+            .iter()
             .filter(|row| row.first().is_some_and(|f| f == name))
-            .map(|row| common::args::<T>(&table, row)).collect();
+            .map(|row| common::args::<T>(&table, row))
+            .collect();
         // Given chunk boundaries, when all fixture rows are cycled, then each lane keeps its bits.
         for len in [0, 1, 63, 64, 65, 200] {
             for offset in (0..rows.len()).step_by(len.max(1)) {
                 let args: Vec<_> = rows.iter().cycle().skip(offset).take(len).collect();
-                let xs: Vec<_> = args.iter().map(|a| a.first().copied().unwrap_or(T::NAN)).collect();
+                let xs: Vec<_> = args
+                    .iter()
+                    .map(|a| a.first().copied().unwrap_or(T::NAN))
+                    .collect();
                 let ms: Vec<_> = args.iter().map(|a| common::m(a)).collect();
                 let mut out = vec![Ok(T::NAN); len];
                 assert_eq!(batch(&xs, &ms, &mut out), Ok(()));
@@ -58,33 +67,68 @@ fn errors<T: Float>() {
     for (_, scalar, batch) in functions::<T>() {
         let m = Complex::real(T::from_f64(1.5));
         // Given one bad lane, when evaluated, then later lanes still run.
-        for bad in [T::NAN, T::from_f64(f64::INFINITY), -T::ONE, T::from_f64(f64::MAX)] {
+        for bad in [
+            T::NAN,
+            T::from_f64(f64::INFINITY),
+            -T::ONE,
+            T::from_f64(f64::MAX),
+        ] {
             let mut xs = [T::ONE; 65];
-            if let Some(x) = xs.get_mut(32) { *x = bad; }
+            if let Some(x) = xs.get_mut(32) {
+                *x = bad;
+            }
             let mut out = [Ok(T::ZERO); 65];
             assert_eq!(batch(&xs, &[m; 65], &mut out), Ok(()));
-            for (x, result) in xs.iter().zip(out) { same(result, scalar(*x, m)); }
+            for (x, result) in xs.iter().zip(out) {
+                same(result, scalar(*x, m));
+            }
         }
         // Given either shorter or longer slices, then no output is written.
-        for (nx, nm, no) in [(2, 1, 2), (2, 3, 2), (2, 2, 1), (2, 2, 3), (0, 1, 0), (0, 0, 1), (2, 1, 1)] {
+        for (nx, nm, no) in [
+            (2, 1, 2),
+            (2, 3, 2),
+            (2, 2, 1),
+            (2, 2, 3),
+            (0, 1, 0),
+            (0, 0, 1),
+            (2, 1, 1),
+        ] {
             let mut out = vec![Ok(T::from_f64(7.0)); no];
             let expected = if nm != nx {
-                BatchError::LengthMismatch { name: "m", expected: nx, actual: nm }
+                BatchError::LengthMismatch {
+                    name: "m",
+                    expected: nx,
+                    actual: nm,
+                }
             } else {
-                BatchError::LengthMismatch { name: "out", expected: nx, actual: no }
+                BatchError::LengthMismatch {
+                    name: "out",
+                    expected: nx,
+                    actual: no,
+                }
             };
-            assert_eq!(batch(&vec![T::NAN; nx], &vec![m; nm], &mut out), Err(expected));
+            assert_eq!(
+                batch(&vec![T::NAN; nx], &vec![m; nm], &mut out),
+                Err(expected)
+            );
             assert_eq!(out, vec![Ok(T::from_f64(7.0)); no]);
         }
     }
 }
 
 #[test]
-fn fixture_bits_f64() { fixtures::<f64>(); }
+fn fixture_bits_f64() {
+    fixtures::<f64>();
+}
 #[test]
-fn fixture_bits_f32() { fixtures::<f32>(); }
+fn fixture_bits_f32() {
+    fixtures::<f32>();
+}
 #[test]
-fn isolated_errors_and_lengths() { errors::<f64>(); errors::<f32>(); }
+fn isolated_errors_and_lengths() {
+    errors::<f64>();
+    errors::<f32>();
+}
 #[test]
 fn scalar_backend_and_helpers() {
     assert_eq!(batch_kernel(), "scalar");
