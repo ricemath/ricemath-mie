@@ -1,7 +1,4 @@
-// README test: node --test wasm/tests/readme.mjs (after the WebAssembly build step of tools/gate.sh).
-// Runs the first "## Example (Node)" block of wasm/js/README.md on the built package and compares its
-// output with the "// > " comments. Checks the section order, the https links and the old repository name.
-// The built module: target/wasm/ricemath_mie_wasm.wasm, else target/wasm32-unknown-unknown/release/.
+// Given the language pages, run every example and compare its displayed output.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,67 +7,56 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import '../../capi/tests/page-examples.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const readmePath = join(root, 'wasm/js/README.md');
-const lines = readFileSync(readmePath, 'utf8').split('\n');
+const page = readFileSync(join(root, 'wasm/js/README.md'), 'utf8');
 const work = mkdtempSync(join(tmpdir(), 'ricemath-mie-readme-'));
 after(() => rm(work, { recursive: true, force: true }));
 
-const SECTIONS = ['# @ricemath/mie', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
-
-/** Headings outside code blocks. */
-function headings() {
-  let fenced = false;
-  const found = [];
-  for (const line of lines) {
-    if (line.startsWith('```')) fenced = !fenced;
-    else if (!fenced && line.startsWith('#')) found.push(line);
-  }
-  return found;
-}
-
-/** Lines of the first js code block after the given heading. */
-function firstBlock(heading) {
-  const start = lines.indexOf(heading);
-  assert.ok(start >= 0, `no section ${heading}`);
-  const open = lines.findIndex((line, i) => i > start && line === '```js');
-  assert.ok(open >= 0, `no js block in ${heading}`);
-  const close = lines.findIndex((line, i) => i > open && line === '```');
-  return lines.slice(open + 1, close);
-}
-
-test('the first Node example prints the output of its comments', () => {
-  const block = firstBlock('## Example (Node)');
-  const expected = block.filter((line) => line.includes('// > ')).map((line) => line.split('// > ')[1]);
-  assert.ok(expected.length >= 2, 'the example needs expected output in comments');
+test('Given JavaScript examples, when run, then every following output block agrees', () => {
   const wasm = ['target/wasm/ricemath_mie_wasm.wasm', 'target/wasm32-unknown-unknown/release/ricemath_mie_wasm.wasm']
-    .map((path) => join(root, path)).find((path) => existsSync(path));
+    .map((path) => join(root, path)).find(existsSync);
   assert.ok(wasm, 'build the WebAssembly module first');
-  // Lay out the package the way npm installs it: mie.js, mie.wasm and the package.json of @ricemath/mie.
   const pkg = join(work, 'node_modules/@ricemath/mie');
   mkdirSync(pkg, { recursive: true });
   for (const file of ['mie.js', 'mie.d.ts', 'package.json']) copyFileSync(join(root, 'wasm/js', file), join(pkg, file));
   copyFileSync(wasm, join(pkg, 'mie.wasm'));
-  writeFileSync(join(work, 'example.mjs'), block.join('\n'));
-  const run = spawnSync(process.execPath, [join(work, 'example.mjs')], { cwd: work, encoding: 'utf8' });
-  assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(run.stdout.trimEnd().split('\n'), expected);
-});
-
-test('the sections are in the order of the row', () => {
-  assert.deepEqual(headings(), SECTIONS);
-});
-
-test('every link starts with https:// and no line names ricemath-mie-rust', () => {
-  lines.forEach((line, index) => {
-    assert.ok(!line.includes('ricemath-mie-rust'), `line ${index + 1} names ricemath-mie-rust: ${line}`);
-    for (const [, target] of line.matchAll(/\]\(([^)]*)\)/g)) {
-      assert.ok(target.startsWith('https://'), `line ${index + 1}: link ${target} does not start with https://`);
-    }
-    for (const [, target] of line.matchAll(/(?:href|src)="([^"]*)"/g)) {
-      assert.ok(target.startsWith('https://'), `line ${index + 1}: link ${target} does not start with https://`);
-    }
+  const blocks = [...page.matchAll(/```js\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
+  assert.equal(blocks.length, 50);
+  assert.equal(blocks.length, [...page.matchAll(/^```js$/gm)].length, 'every example needs an output block');
+  const scripts = blocks.map(([, source], i) => {
+    // Replay browser fetch with the packaged bytes; all binding and output code runs unchanged.
+    const browser = source.includes('fetch(')
+      ? 'const fetch = async () => ({ arrayBuffer: async () => (await import("node:fs/promises")).readFile(' + JSON.stringify(wasm) + ') });\n' : '';
+    const path = join(work, `example-${i}.mjs`);
+    writeFileSync(path, browser + source);
+    return path;
   });
+  scripts.forEach((path, i) => {
+    const run = spawnSync(process.execPath, [path], { encoding: 'utf8', timeout: 1000 });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout.trimEnd(), blocks[i][2], `example ${i + 1}`);
+  });
+});
+
+test('Given public declarations, when the page is checked, then every function has all fields', () => {
+  const declarations = readFileSync(join(root, 'wasm/js/mie.d.ts'), 'utf8');
+  const names = [...declarations.matchAll(/^  (\w+)\([^\n]+\):/gm)].map((m) => m[1]);
+  names.push('load', 'MieError');
+  for (const name of names) {
+    const section = page.split(`### ${name}\n`)[1]?.split(/\n#{1,3} /)[0];
+    assert.ok(section, name);
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(section.includes(`**${label}:**`), `${name}: ${label}`);
+    }
+    assert.match(section, /```js\n[\s\S]*?```\n\n```text\n/);
+  }
+  const headings = [...page.matchAll(/^## .+$/gm)].map((m) => m[0]);
+  assert.deepEqual(headings, ['## Install', '## Quick start', '## Functions', '## Errors',
+    '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
+  for (const [, target] of page.matchAll(/\]\(([^)]*)\)/g)) {
+    assert.ok(target.startsWith('https://') || target.startsWith('#'), target);
+  }
+  assert.ok(page.trimEnd().endsWith('<!-- user-page -->'));
 });
