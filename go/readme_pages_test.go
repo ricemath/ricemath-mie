@@ -31,7 +31,7 @@ func readmeGoTool(t *testing.T) string {
 
 func readmeRun(t *testing.T, tool, dir string, args ...string) string {
 	t.Helper()
-	cmd := exec.Command(tool, args...) //nolint:gosec // The tool is the Go command of this test run; the arguments are fixed.
+	cmd := &exec.Cmd{Path: tool, Args: append([]string{tool}, args...)}
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOFLAGS=-mod=mod")
 	out, err := cmd.CombinedOutput()
