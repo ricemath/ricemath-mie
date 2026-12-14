@@ -36,3 +36,4 @@ Confirmed the Wine harness is an environment limitation: every attempted runtime
 The final rerun again passed the page tests and is finishing the existing language suites. No further source changes are needed; the remaining XLL Wine execution requires a writable system runtime directory.
 - 2026-12-14T00:35:07Z launcher: no commit for 61 s; 1712 s elapsed. Files changed so far: capi/tests/page-examples.mjs, docs/c-api.md, docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md, wasm/js/README.md, wasm/tests/readme.mjs.
 Final rerun passed Python and Go, including standalone module builds. Perl and later binding checks are finishing; the already-reproduced Wine runtime restriction remains the only unverified gate step.
+The final rerun passed all Perl tests and MATLAB replay with zero differences. Excel/XLL checks are the remaining gate steps; the task-specific documentation tests have passed in every rerun.
