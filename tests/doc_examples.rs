@@ -54,7 +54,12 @@ fn find_rlibs(dir: &std::path::Path, prefix: &str, found: &mut Vec<std::path::Pa
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().into_owned();
         if path.is_dir() {
-            if name != "incremental" && name != ".fingerprint" {
+            if name != "incremental"
+                && name != ".fingerprint"
+                && !name.contains("wasm32")
+                && !name.contains("thumbv")
+                && !name.contains("windows-gnu")
+            {
                 find_rlibs(&path, prefix, found);
             }
         } else if name.starts_with(prefix)
