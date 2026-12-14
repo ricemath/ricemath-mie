@@ -190,13 +190,13 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
 
 **Result:** `number`. A `number` element count.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. The size parameter breaks its limit above. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. The size parameter breaks its limit above. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -221,13 +221,13 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
 
 **Result:** `number`. A `number` count of complex elements, twice `terms(x)`.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. The size parameter breaks its limit above. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. The size parameter breaks its limit above. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -252,10 +252,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `Coefficients`. `terms`: number of orders; `a`, `b`: arrays of dimensionless complex values, each with `re` and `im` number fields. Index 0 is order 1.
 
@@ -284,10 +284,10 @@ console.log(result.terms, JSON.stringify(result.a[0]));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `InternalCoefficients`. `terms`: number of orders; `c`, `d`: arrays of dimensionless complex values inside the particle, each with `re` and `im` number fields. Index 0 is order 1.
 
@@ -316,10 +316,10 @@ console.log(result.terms, JSON.stringify(result.c[0]));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless extinction efficiency.
 
@@ -348,10 +348,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless scattering efficiency.
 
@@ -380,10 +380,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere.
 
@@ -412,10 +412,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area.
 
@@ -444,10 +444,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless radiation pressure efficiency.
 
@@ -476,10 +476,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless mean cosine of the scattering angle.
 
@@ -508,10 +508,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Extinction cross section divided by the backward cross section per steradian, in sr.
 
@@ -540,10 +540,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding.
 
@@ -572,11 +572,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `number[]` | one common unit | array with the same length as `xs`; finite nonnegative weights in any one common unit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `weights` | `number[]` | one common unit | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -605,11 +605,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `number[]` | one common unit | array with the same length as `xs`; finite nonnegative weights in any one common unit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `weights` | `number[]` | one common unit | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -638,11 +638,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `number[]` | one common unit | array with the same length as `xs`; finite nonnegative weights in any one common unit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `weights` | `number[]` | one common unit | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -671,11 +671,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `Complex`. A dimensionless complex amplitude. Fields `re` and `im` are numbers in the result unit.
 
@@ -704,11 +704,11 @@ console.log(JSON.stringify(result));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `Complex`. A dimensionless complex amplitude. Fields `re` and `im` are numbers in the result unit.
 
@@ -737,10 +737,10 @@ console.log(JSON.stringify(result));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `Complex`. Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. Fields `re` and `im` are numbers in the result unit.
 
@@ -769,10 +769,10 @@ console.log(JSON.stringify(result));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `Complex`. Dimensionless complex S1 amplitude; backward S2 has the opposite sign. Fields `re` and `im` are numbers in the result unit.
 
@@ -801,10 +801,10 @@ console.log(JSON.stringify(result));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless extinction efficiency.
 
@@ -833,11 +833,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless S11 intensity element.
 
@@ -866,11 +866,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention.
 
@@ -899,11 +899,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless S33 element.
 
@@ -932,11 +932,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption.
 
@@ -965,11 +965,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light.
 
@@ -998,11 +998,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane.
 
@@ -1031,10 +1031,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `g` | `number` | 1 (no unit) | dimensionless forward bias; finite and strictly between -1 and 1. |
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g` | `number` | 1 (no unit) | dimensionless forward bias | finite and strictly between -1 and 1. |
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Phase function in sr^-1, with integral 1 over all directions.
 
@@ -1063,10 +1063,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `g` | `number` | 1 (no unit) | dimensionless forward bias; finite and strictly between -1 and 1. |
-| `u` | `number` | 1 (no unit) | dimensionless uniform sample; finite, from 0 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g` | `number` | 1 (no unit) | dimensionless forward bias | finite and strictly between -1 and 1. |
+| `u` | `number` | 1 (no unit) | dimensionless uniform sample | finite, from 0 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
 
@@ -1095,9 +1095,9 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mu` | `number` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
 
 **Result:** `number`. Phase function in sr^-1, with integral 1 over all directions.
 
@@ -1126,9 +1126,9 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `u` | `number` | 1 (no unit) | dimensionless uniform sample; finite, from 0 to 1, inclusive. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `number` | 1 (no unit) | dimensionless uniform sample | finite, from 0 to 1, inclusive. |
 
 **Result:** `number`. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
 
@@ -1157,10 +1157,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless scattering efficiency. Small-size validity is not checked. No temporary array is needed.
 
@@ -1189,10 +1189,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless absorption efficiency. Small-size validity is not checked. No temporary array is needed.
 
@@ -1221,10 +1221,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless extinction efficiency. Small-size validity is not checked. No temporary array is needed.
 
@@ -1253,10 +1253,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No temporary array is needed.
 
@@ -1285,10 +1285,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless corrected extinction efficiency. Small-size validity is not checked. No temporary array is needed.
 
@@ -1317,10 +1317,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
@@ -1349,10 +1349,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
 **Result:** `number`. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
@@ -1381,11 +1381,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `radius` | `number` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `wavelength` | `number` | length | vacuum wavelength in the same length unit as radius; finite and greater than 0. |
-| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `radius` | `number` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `wavelength` | `number` | length | vacuum wavelength in the same length unit as radius | finite and greater than 0. |
+| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
 
 **Result:** `number`. Dimensionless size parameter; the result is not restricted to the Mie input range.
 
@@ -1414,10 +1414,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `m` | `ComplexInput` | 1 (no unit) | dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `ComplexInput` | 1 (no unit) | dimensionless particle complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
 
 **Result:** `Complex`. Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. Fields `re` and `im` are numbers in the result unit.
 
@@ -1446,10 +1446,10 @@ console.log(JSON.stringify(result));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `q` | `number` | 1 (no unit) | dimensionless efficiency; finite and at least 0. |
-| `radius` | `number` | length | particle radius in your chosen length unit; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `number` | 1 (no unit) | dimensionless efficiency | finite and at least 0. |
+| `radius` | `number` | length | particle radius in your chosen length unit | finite and greater than 0. |
 
 **Result:** `number`. Effective area in your length unit squared.
 
@@ -1478,11 +1478,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `wavelength` | `number` | length | vacuum wavelength in the same length unit as radius; finite and greater than 0. |
-| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `wavelength` | `number` | length | vacuum wavelength in the same length unit as radius | finite and greater than 0. |
+| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
 
 **Result:** `number`. Radius in the wavelength length unit; no Mie size-range check is applied.
 
@@ -1511,11 +1511,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `number` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `radius` | `number` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `radius` | `number` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `nMedium` | `number` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
 
 **Result:** `number`. Vacuum wavelength in the radius length unit; no Mie size-range check is applied.
 
@@ -1544,10 +1544,10 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `c` | `number` | length² | cross section in the radius length unit squared; finite and at least 0. |
-| `radius` | `number` | length | particle radius in your chosen length unit; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `number` | length² | cross section in the radius length unit squared | finite and at least 0. |
+| `radius` | `number` | length | particle radius in your chosen length unit | finite and greater than 0. |
 
 **Result:** `number`. Dimensionless efficiency.
 
@@ -1576,11 +1576,11 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `qExt` | `number` | 1 (no unit) | dimensionless extinction efficiency; finite and at least 0. |
-| `radius` | `number` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `density` | `number` | mass/length³ | particle material mass per volume in units consistent with radius; finite and greater than 0. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `qExt` | `number` | 1 (no unit) | dimensionless extinction efficiency | finite and at least 0. |
+| `radius` | `number` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `density` | `number` | mass/length³ | particle material mass per volume in units consistent with radius | finite and greater than 0. |
 
 **Result:** `number`. Area per mass; metres and kg/m^3 give m^2/kg.
 
@@ -1609,9 +1609,9 @@ console.log(result.toPrecision(10));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `source` | `BufferSource` or `WebAssembly.Module`, optional | bytes | Valid module bytes or a compiled module. Omit it to load the packaged `mie.wasm`. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `source` | `BufferSource` or `WebAssembly.Module`, optional | bytes | Valid module bytes or a compiled module. Omit it to load the packaged `mie.wasm`. | As stated in the meaning. |
 
 **Result:** A promise for `Mie`. Fields: `version` is a version string; `exports` contains raw WebAssembly exports; `functionNames` is a readonly array of module-name strings; `f64` and `f32` contain the calculation functions.
 
@@ -1639,10 +1639,10 @@ console.log(mie.version);
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `name` | `string` | none | A name from `mie.functionNames`, such as `q_ext`. |
-| `args` | `number[]` | as in the named function | Inputs in order. Split a complex input into real and imaginary parts. For a mean: count, sizes, weights, real index, imaginary index. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `name` | `string` | none | A name from `mie.functionNames`, such as `q_ext`. | As stated in the meaning. |
+| `args` | `number[]` | as in the named function | Inputs in order. Split a complex input into real and imaginary parts. For a mean: real index, imaginary index, count, sizes, weights. | As stated in the meaning. |
 
 **Result:** A copied `Float64Array`. Scalar results have one slot. Complex results have real then imaginary parts. Coefficients have count, all first-array real/imaginary pairs, then all second-array pairs. Results use the units of the named function.
 
@@ -1670,11 +1670,11 @@ console.log(mie.f64.call("q_ext", [5, 1.33, 0])[0].toFixed(6));
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `code` | `number` | none | Module status code. |
-| `kindName` | `string` | none | Error kind text. |
-| `field`, `reason` | `string`, optional | none | Input name and explanation; default empty. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `number` | none | Module status code. | As stated in the meaning. |
+| `kindName` | `string` | none | Error kind text. | As stated in the meaning. |
+| `field`, `reason` | `string`, optional | none | Input name and explanation | default empty. |
 
 **Result:** An `Error` object. Its fields are described in [Errors](#errors).
 

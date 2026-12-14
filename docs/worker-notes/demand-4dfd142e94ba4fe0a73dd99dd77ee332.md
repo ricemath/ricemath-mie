@@ -6,3 +6,4 @@ The initial document tests fail because function sections and executable example
 - 2026-12-14T00:10:18Z launcher: no commit for 60 s; 222 s elapsed. Files changed so far: capi/tests/page-examples.mjs, docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md, wasm/tests/readme.mjs.
 Both pages now have sections derived from the shared function descriptions and exact public signatures; I am capturing real binding output for each example and checking completeness.
 All 50 JavaScript examples match captured module output. Fixed the C extractor so it cannot cross a closing code fence; C output capture and focused checks are rerunning.
+All 99 new examples pass (50 JavaScript and 49 C). The full gate is running; I also clarified pointer ownership, result types, and the flat argument order for mean calls.

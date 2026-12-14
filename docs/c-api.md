@@ -93,6 +93,52 @@ int main(void) {
 
 ## Functions
 
+Words used below:
+
+- **Scattering:** light changes direction when it meets a particle.
+- **Absorption:** a particle takes energy from light, for example as heat.
+- **Extinction:** light leaves the original beam through scattering and absorption.
+- **Sphere:** a round object with the same radius in every direction.
+- **Radius:** the distance from the centre of a sphere to its surface.
+- **Wavelength:** the distance between wave peaks, measured in vacuum unless stated otherwise.
+- **Medium:** the material around the particle.
+- **Refractive index:** a number that describes how a material changes the speed of light.
+- **Relative index:** the particle index divided by the medium index.
+- **Complex number:** a number with real and imaginary parts that can describe wave strength and timing.
+- **Imaginary part:** the second part of a complex number, which describes absorption in a refractive index.
+- **Conjugate:** a complex number with the same real part and the opposite imaginary part.
+- **Modulus:** the nonnegative size of a real or complex number.
+- **Size parameter:** a number that compares the particle radius with the wavelength in the medium.
+- **Dimensionless:** a value with no physical unit.
+- **Finite:** a value that is neither infinite nor NaN, the computer value for an undefined number.
+- **Cross section:** an effective area that measures how strongly a particle affects light.
+- **Efficiency:** a cross section divided by the area of the particle's circular outline.
+- **Backscattering:** light returns toward its source.
+- **Intensity:** the amount of light power per area.
+- **Amplitude:** a complex number that describes the strength and timing of a wave.
+- **Polarization:** the direction and pattern of the light wave's electric vibration.
+- **Scattering plane:** the plane through the incoming and outgoing directions.
+- **Mueller matrix:** a table that describes how scattering changes intensity and polarization.
+- **Phase function:** a measure of how likely scattered light is to travel in each direction.
+- **Steradian (sr):** a unit of solid angle, which measures how much of the view a direction covers.
+- **Radian:** an angle unit, with two pi radians in a full turn.
+- **Azimuth:** the angle around the incoming direction.
+- **Cosine:** a number that describes an angle, with 1 forward, 0 sideways, and -1 backward here.
+- **Asymmetry parameter:** the mean cosine of the scattering angle, which measures the forward bias.
+- **Coefficient:** a number that gives the contribution of one part of a calculation.
+- **Mie series:** a sum of wave contributions that solves scattering by a uniform sphere.
+- **Recurrence:** a calculation that uses earlier values to obtain the next value.
+- **Rayleigh approximation:** a simpler model for a sphere much smaller than the wavelength.
+- **Dipole:** the simplest pattern of electric or magnetic wave response.
+- **Anomalous diffraction approximation:** a simpler model for a large sphere with an index close to the medium index.
+- **Henyey-Greenstein model:** a simple phase function set by one forward-bias value.
+- **Uniform sample:** a random number drawn with equal likelihood over a stated interval.
+- **Quadrature:** an estimate of an integral from values at chosen points and their weights.
+- **Slice:** a view of a sequence of values in memory.
+- **Work slice:** memory that the caller supplies for temporary values.
+- **Floating point:** a computer number format with limited precision and range, here `f32` or `f64`.
+
+
 The section names below omit `rm_mie_`. Use the full declaration in each section.
 Each calculation has a `double` function and a `_f32` function that uses `float`.
 All memory belongs to the caller. The library allocates nothing.
@@ -168,15 +214,15 @@ int32_t rm_mie_terms_f32(float x, size_t *out, rm_mie_error_detail *detail);
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `out` | `size_t *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `out` | `size_t *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** A `size_t` element count. The return type is `int32_t`: 0 means success. `out` receives `size_t *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** A `size_t` element count. The return type is `int32_t`: 0 means success. `*out` is a `size_t` count. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
-**Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. The size parameter breaks its limit above. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
+**Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. The size parameter breaks its limit above. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
 **Example:**
 
@@ -211,15 +257,15 @@ int32_t rm_mie_work_len_f32(float x, size_t *out, rm_mie_error_detail *detail);
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `out` | `size_t *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `out` | `size_t *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** A `size_t` count of complex elements, twice `terms(x)`. The return type is `int32_t`: 0 means success. `out` receives `size_t *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** A `size_t` count of complex elements, twice `terms(x)`. The return type is `int32_t`: 0 means success. `*out` is a `size_t` count. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
-**Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. The size parameter breaks its limit above. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
+**Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. The size parameter breaks its limit above. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
 **Example:**
 
@@ -254,18 +300,18 @@ int32_t rm_mie_coefficients_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f3
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `a` | `rm_mie_complex *` | elements | writable arrays of dimensionless complex output values; each needs at least `rm_mie_terms(x)` elements. |
-| `a_len` | `size_t` | 1 (no unit) | Number of elements available at `a`. Must meet its array limit. |
-| `b` | `rm_mie_complex *` | elements | writable arrays of dimensionless complex output values; each needs at least `rm_mie_terms(x)` elements. |
-| `b_len` | `size_t` | 1 (no unit) | Number of elements available at `b`. Must meet its array limit. |
-| `out` | `size_t *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `a` | `rm_mie_complex *` | 1 (no unit) | writable arrays of dimensionless complex output values | each needs at least `rm_mie_terms(x)` elements. |
+| `a_len` | `size_t` | elements | Number of elements available at `a`. | Must meet its array limit. |
+| `b` | `rm_mie_complex *` | 1 (no unit) | writable arrays of dimensionless complex output values | each needs at least `rm_mie_terms(x)` elements. |
+| `b_len` | `size_t` | elements | Number of elements available at `b`. | Must meet its array limit. |
+| `out` | `size_t *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** The number of values written to each array; order 1 starts at index 0. Extra elements stay unchanged. On failure, the used elements can hold partial results. The return type is `int32_t`: 0 means success. `out` receives `size_t *` storage. `out` receives the count. The `a` and `b` arrays receive a_n and b_n; each element has `re` and `im` fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** The number of values written to each array; order 1 starts at index 0. Extra elements stay unchanged. On failure, the used elements can hold partial results. The return type is `int32_t`: 0 means success. `*out` is a `size_t` count. `out` receives the count. The `a` and `b` arrays receive a_n and b_n; each element has `re` and `im` fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -305,18 +351,18 @@ int32_t rm_mie_internal_coefficients_f32(float x, rm_mie_complex_f32 m, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `a` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_terms(x)` elements; receives c_n. |
-| `a_len` | `size_t` | 1 (no unit) | Number of elements available at `a`. Must meet its array limit. |
-| `b` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_terms(x)` elements; receives d_n. |
-| `b_len` | `size_t` | 1 (no unit) | Number of elements available at `b`. Must meet its array limit. |
-| `out` | `size_t *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `a` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_terms(x)` elements | receives c_n. |
+| `a_len` | `size_t` | elements | Number of elements available at `a`. | Must meet its array limit. |
+| `b` | `rm_mie_complex *` | 1 (no unit) | Required writable output array of at least `rm_mie_terms(x)` elements | receives d_n. |
+| `b_len` | `size_t` | elements | Number of elements available at `b`. | Must meet its array limit. |
+| `out` | `size_t *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** The number of values written to each array, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure. The return type is `int32_t`: 0 means success. `out` receives `size_t *` storage. `out` receives the count. The `a` and `b` arrays receive c_n and d_n; each element has `re` and `im` fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** The number of values written to each array, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure. The return type is `int32_t`: 0 means success. `*out` is a `size_t` count. `out` receives the count. The `a` and `b` arrays receive c_n and d_n; each element has `re` and `im` fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A large imaginary part of the internal size can cause overflow. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -356,16 +402,16 @@ int32_t rm_mie_q_ext_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless extinction efficiency. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless extinction efficiency. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -404,16 +450,16 @@ int32_t rm_mie_q_sca_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless scattering efficiency. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless scattering efficiency. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -452,16 +498,16 @@ int32_t rm_mie_q_abs_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -500,16 +546,16 @@ int32_t rm_mie_q_back_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *wor
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -548,16 +594,16 @@ int32_t rm_mie_q_pr_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work,
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless radiation pressure efficiency. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless radiation pressure efficiency. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -596,16 +642,16 @@ int32_t rm_mie_asymmetry_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless mean cosine of the scattering angle. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless mean cosine of the scattering angle. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the mean undefined. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -644,16 +690,16 @@ int32_t rm_mie_lidar_ratio_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Extinction cross section divided by the backward cross section per steradian, in sr. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Extinction cross section divided by the backward cross section per steradian, in sr. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero backward return makes the ratio undefined. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -692,16 +738,16 @@ int32_t rm_mie_single_scattering_albedo_f32(float x, rm_mie_complex_f32 m, rm_mi
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero extinction or an index equal to the medium makes the ratio undefined. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -740,19 +786,19 @@ int32_t rm_mie_mean_q_ext_f32(const float *xs, size_t xs_len, const float *weigh
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `xs` | `const double *` | elements | nonempty array of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `xs_len` | `size_t` | 1 (no unit) | Number of elements available at `xs`. Must meet its array limit. |
-| `weights` | `const double *` | one common unit | array with the same length as `xs`; finite nonnegative weights in any one common unit. |
-| `weights_len` | `size_t` | one common unit | Number of elements available at `weights`. Must meet its array limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable complex temporary values; at least `work_len(max(xs))` elements. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | `const double *` | 1 (no unit) | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `xs_len` | `size_t` | elements | Number of elements available at `xs`. | Must meet its array limit. |
+| `weights` | `const double *` | 1 (no unit) | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `weights_len` | `size_t` | elements | Number of elements available at `weights`. | Must meet its array limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable complex temporary values | at least `work_len(max(xs))` elements. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -793,19 +839,19 @@ int32_t rm_mie_mean_q_sca_f32(const float *xs, size_t xs_len, const float *weigh
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `xs` | `const double *` | elements | nonempty array of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `xs_len` | `size_t` | 1 (no unit) | Number of elements available at `xs`. Must meet its array limit. |
-| `weights` | `const double *` | one common unit | array with the same length as `xs`; finite nonnegative weights in any one common unit. |
-| `weights_len` | `size_t` | one common unit | Number of elements available at `weights`. Must meet its array limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable complex temporary values; at least `work_len(max(xs))` elements. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | `const double *` | 1 (no unit) | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `xs_len` | `size_t` | elements | Number of elements available at `xs`. | Must meet its array limit. |
+| `weights` | `const double *` | 1 (no unit) | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `weights_len` | `size_t` | elements | Number of elements available at `weights`. | Must meet its array limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable complex temporary values | at least `work_len(max(xs))` elements. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -846,19 +892,19 @@ int32_t rm_mie_mean_q_abs_f32(const float *xs, size_t xs_len, const float *weigh
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `xs` | `const double *` | elements | nonempty array of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `xs_len` | `size_t` | 1 (no unit) | Number of elements available at `xs`. Must meet its array limit. |
-| `weights` | `const double *` | one common unit | array with the same length as `xs`; finite nonnegative weights in any one common unit. |
-| `weights_len` | `size_t` | one common unit | Number of elements available at `weights`. Must meet its array limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable complex temporary values; at least `work_len(max(xs))` elements. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `xs` | `const double *` | 1 (no unit) | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `xs_len` | `size_t` | elements | Number of elements available at `xs`. | Must meet its array limit. |
+| `weights` | `const double *` | 1 (no unit) | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
+| `weights_len` | `size_t` | elements | Number of elements available at `weights`. | Must meet its array limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable complex temporary values | at least `work_len(max(xs))` elements. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -899,17 +945,17 @@ int32_t rm_mie_amplitude_s1_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `rm_mie_complex *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `rm_mie_complex *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** A dimensionless complex amplitude. The return type is `int32_t`: 0 means success. `out` receives `rm_mie_complex *` storage. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** A dimensionless complex amplitude. The return type is `int32_t`: 0 means success. `*out` is an `rm_mie_complex` value. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -948,17 +994,17 @@ int32_t rm_mie_amplitude_s2_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `rm_mie_complex *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `rm_mie_complex *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** A dimensionless complex amplitude. The return type is `int32_t`: 0 means success. `out` receives `rm_mie_complex *` storage. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** A dimensionless complex amplitude. The return type is `int32_t`: 0 means success. `*out` is an `rm_mie_complex` value. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -997,16 +1043,16 @@ int32_t rm_mie_forward_amplitude_f32(float x, rm_mie_complex_f32 m, rm_mie_compl
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `rm_mie_complex *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `rm_mie_complex *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. The return type is `int32_t`: 0 means success. `out` receives `rm_mie_complex *` storage. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. The return type is `int32_t`: 0 means success. `*out` is an `rm_mie_complex` value. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1045,16 +1091,16 @@ int32_t rm_mie_back_amplitude_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `rm_mie_complex *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `rm_mie_complex *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless complex S1 amplitude; backward S2 has the opposite sign. The return type is `int32_t`: 0 means success. `out` receives `rm_mie_complex *` storage. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless complex S1 amplitude; backward S2 has the opposite sign. The return type is `int32_t`: 0 means success. `*out` is an `rm_mie_complex` value. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1093,16 +1139,16 @@ int32_t rm_mie_q_ext_optical_theorem_f32(float x, rm_mie_complex_f32 m, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless extinction efficiency. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless extinction efficiency. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1141,17 +1187,17 @@ int32_t rm_mie_mueller_s11_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless S11 intensity element. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless S11 intensity element. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1190,17 +1236,17 @@ int32_t rm_mie_mueller_s12_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1239,17 +1285,17 @@ int32_t rm_mie_mueller_s33_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless S33 element. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless S33 element. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1288,17 +1334,17 @@ int32_t rm_mie_mueller_s34_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1337,17 +1383,17 @@ int32_t rm_mie_phase_function_f32(float x, rm_mie_complex_f32 m, float mu, rm_mi
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the function undefined. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1386,17 +1432,17 @@ int32_t rm_mie_linear_polarization_f32(float x, rm_mie_complex_f32 m, float mu, 
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `work` | `rm_mie_complex *` | elements | writable array of complex temporary values; at least `rm_mie_work_len(x)` elements; initial values do not matter. |
-| `work_len` | `size_t` | 1 (no unit) | Number of elements available at `work`. Must meet its array limit. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `work` | `rm_mie_complex *` | 1 (no unit) | writable array of complex temporary values | at least `rm_mie_work_len(x)` elements; initial values do not matter. |
+| `work_len` | `size_t` | elements | Number of elements available at `work`. | Must meet its array limit. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero intensity makes polarization undefined. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1435,14 +1481,14 @@ int32_t rm_mie_henyey_greenstein_phase_f32(float g, float mu, float *out, rm_mie
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `g` | `double` | 1 (no unit) | dimensionless forward bias; finite and strictly between -1 and 1. |
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g` | `double` | 1 (no unit) | dimensionless forward bias | finite and strictly between -1 and 1. |
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Phase function in sr^-1, with integral 1 over all directions. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Phase function in sr^-1, with integral 1 over all directions. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1479,14 +1525,14 @@ int32_t rm_mie_henyey_greenstein_sample_f32(float g, float u, float *out, rm_mie
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `g` | `double` | 1 (no unit) | dimensionless forward bias; finite and strictly between -1 and 1. |
-| `u` | `double` | 1 (no unit) | dimensionless uniform sample; finite, from 0 to 1, inclusive. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `g` | `double` | 1 (no unit) | dimensionless forward bias | finite and strictly between -1 and 1. |
+| `u` | `double` | 1 (no unit) | dimensionless uniform sample | finite, from 0 to 1, inclusive. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1523,13 +1569,13 @@ int32_t rm_mie_rayleigh_phase_f32(float mu, float *out, rm_mie_error_detail *det
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mu` | `double` | 1 (no unit) | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Phase function in sr^-1, with integral 1 over all directions. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Phase function in sr^-1, with integral 1 over all directions. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1566,13 +1612,13 @@ int32_t rm_mie_rayleigh_phase_sample_f32(float u, float *out, rm_mie_error_detai
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `u` | `double` | 1 (no unit) | dimensionless uniform sample; finite, from 0 to 1, inclusive. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `u` | `double` | 1 (no unit) | dimensionless uniform sample | finite, from 0 to 1, inclusive. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1609,14 +1655,14 @@ int32_t rm_mie_rayleigh_q_sca_f32(float x, rm_mie_complex_f32 m, float *out, rm_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless scattering efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless scattering efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1654,14 +1700,14 @@ int32_t rm_mie_rayleigh_q_abs_f32(float x, rm_mie_complex_f32 m, float *out, rm_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless absorption efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless absorption efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1699,14 +1745,14 @@ int32_t rm_mie_rayleigh_q_ext_f32(float x, rm_mie_complex_f32 m, float *out, rm_
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless extinction efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless extinction efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1744,14 +1790,14 @@ int32_t rm_mie_rayleigh_q_back_f32(float x, rm_mie_complex_f32 m, float *out, rm
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1789,14 +1835,14 @@ int32_t rm_mie_rayleigh_q_ext_second_order_f32(float x, rm_mie_complex_f32 m, fl
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work array is needed. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1834,14 +1880,14 @@ int32_t rm_mie_anomalous_diffraction_q_ext_f32(float x, rm_mie_complex_f32 m, fl
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1879,14 +1925,14 @@ int32_t rm_mie_anomalous_diffraction_q_abs_f32(float x, rm_mie_complex_f32 m, fl
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1924,15 +1970,15 @@ int32_t rm_mie_size_parameter_f32(float radius, float wavelength, float n_medium
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `radius` | `double` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `wavelength` | `double` | length | vacuum wavelength in the same length unit as radius; finite and greater than 0. |
-| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `radius` | `double` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `wavelength` | `double` | length | vacuum wavelength in the same length unit as radius | finite and greater than 0. |
+| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless size parameter; the result is not restricted to the Mie input range. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless size parameter; the result is not restricted to the Mie input range. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -1969,14 +2015,14 @@ int32_t rm_mie_relative_index_f32(rm_mie_complex_f32 m, float n_medium, rm_mie_c
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
-| `out` | `rm_mie_complex *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `rm_mie_complex` | 1 (no unit) | dimensionless particle complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
+| `out` | `rm_mie_complex *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. The return type is `int32_t`: 0 means success. `out` receives `rm_mie_complex *` storage. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. The return type is `int32_t`: 0 means success. `*out` is an `rm_mie_complex` value. Its `re` and `im` fields have the stated unit; `_f32` uses float fields. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -2014,14 +2060,14 @@ int32_t rm_mie_cross_section_f32(float q, float radius, float *out, rm_mie_error
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `q` | `double` | 1 (no unit) | dimensionless efficiency; finite and at least 0. |
-| `radius` | `double` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | `double` | 1 (no unit) | dimensionless efficiency | finite and at least 0. |
+| `radius` | `double` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Effective area in your length unit squared. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Effective area in your length unit squared. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -2058,15 +2104,15 @@ int32_t rm_mie_radius_from_size_parameter_f32(float x, float wavelength, float n
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `wavelength` | `double` | length | vacuum wavelength in the same length unit as radius; finite and greater than 0. |
-| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `wavelength` | `double` | length | vacuum wavelength in the same length unit as radius | finite and greater than 0. |
+| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Radius in the wavelength length unit; no Mie size-range check is applied. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Radius in the wavelength length unit; no Mie size-range check is applied. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -2103,15 +2149,15 @@ int32_t rm_mie_wavelength_from_size_parameter_f32(float x, float radius, float n
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | `double` | 1 (no unit) | dimensionless size parameter; finite and greater than 0; no upper input limit. |
-| `radius` | `double` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium; finite and greater than 0. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `double` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
+| `radius` | `double` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `n_medium` | `double` | 1 (no unit) | dimensionless real index of the surrounding medium | finite and greater than 0. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Vacuum wavelength in the radius length unit; no Mie size-range check is applied. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Vacuum wavelength in the radius length unit; no Mie size-range check is applied. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -2148,14 +2194,14 @@ int32_t rm_mie_efficiency_from_cross_section_f32(float c, float radius, float *o
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `c` | `double` | length² | cross section in the radius length unit squared; finite and at least 0. |
-| `radius` | `double` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `double` | length² | cross section in the radius length unit squared | finite and at least 0. |
+| `radius` | `double` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Dimensionless efficiency. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Dimensionless efficiency. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -2192,15 +2238,15 @@ int32_t rm_mie_mass_extinction_coefficient_f32(float q_ext, float radius, float 
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `q_ext` | `double` | 1 (no unit) | dimensionless extinction efficiency; finite and at least 0. |
-| `radius` | `double` | length | particle radius in your chosen length unit; finite and greater than 0. |
-| `density` | `double` | mass/length³ | particle material mass per volume in units consistent with radius; finite and greater than 0. |
-| `out` | `double *` | 1 (no unit) | Required pointer to the result described below. Read it only after code 0. |
-| `detail` | `rm_mie_error_detail *` | 1 (no unit) | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q_ext` | `double` | 1 (no unit) | dimensionless extinction efficiency | finite and at least 0. |
+| `radius` | `double` | length | particle radius in your chosen length unit | finite and greater than 0. |
+| `density` | `double` | mass/length³ | particle material mass per volume in units consistent with radius | finite and greater than 0. |
+| `out` | `double *` | as result | Required pointer to the result described below. Read it only after code 0. | As stated in the meaning. |
+| `detail` | `rm_mie_error_detail *` | none | Optional pointer to caller-owned error detail. Null requests no detail. Success clears all fields. | As stated in the meaning. |
 
-**Result:** Area per mass; metres and kg/m^3 give m^2/kg. The return type is `int32_t`: 0 means success. `out` receives `double *` storage. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
+**Result:** Area per mass; metres and kg/m^3 give m^2/kg. The return type is `int32_t`: 0 means success. `*out` is a `double` value. The `_f32` version uses float values and `rm_mie_complex_f32`; counts remain `size_t`.
 
 **Errors:** `RM_MIE_INVALID_INPUT`: correct each input that breaks the limits in the table. `RM_MIE_NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. `RM_MIE_NULL_POINTER`: supply every required pointer. `RM_MIE_PANIC` or `RM_MIE_UNKNOWN_ERROR`: report the failure with its detail. See [Errors](#errors).
 
@@ -2236,9 +2282,9 @@ int32_t rm_mie_error_kind(int32_t code);
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `code` | `int32_t` | none | A returned code. Unknown kinds are allowed. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `int32_t` | none | A returned code. Unknown kinds are allowed. | As stated in the meaning. |
 
 **Result:** `int32_t`, no unit: the low 8 bits of the code.
 
@@ -2273,9 +2319,9 @@ const char *rm_mie_error_kind_name(int32_t code);
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
-| `code` | `int32_t` | none | A returned code. Unknown kinds are allowed. |
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `int32_t` | none | A returned code. Unknown kinds are allowed. | As stated in the meaning. |
 
 **Result:** `const char *`, no unit: a static zero-terminated UTF-8 string. Do not free or modify it. Unknown kinds give `"unknown"`.
 
@@ -2355,7 +2401,7 @@ version as a static, zero-terminated C string. Do not free either string.
 The codes and struct layouts, including `rm_mie_error_detail`, are stable for
 bindings of .NET, Java, Perl and Ada.
 
-`out` and coefficient outputs are written only on success. Always check the code
+`out` is written only on success. Coefficient arrays can contain partial results after a failed calculation. Always check the code
 before reading them. Null checks precede the core input checks, which follow the
 Rust argument order. A std build catches unwinding panics and returns `RM_MIE_PANIC`;
 no_std does not catch panics. No panic unwinds across the C boundary.
@@ -2399,12 +2445,12 @@ boundary to at most 31 or 127 bytes respectively, with a terminating zero.
 ## Number types
 
 `rm_mie_<function>` uses f64 (`double`); `rm_mie_<function>_f32` uses f32 (`float`).
-The argument rule is: the inputs of the Rust function in their order, a slice as
-pointer and length, then `out`, then `detail`. Lengths and count outputs use `size_t`;
+Each declaration lists the inputs first, then `out`, then `detail`.
+An array has a pointer and an element count. Lengths and count outputs use `size_t`;
 all fallible functions return an `int32_t` code. `out` points to one result.
 `rm_mie_error_kind`, `rm_mie_error_kind_name` and `rm_mie_version` have no detail argument.
 
-`rm_mie_complex` is the crate's `#[repr(C)] Complex<double>`: two consecutive
+`rm_mie_complex` holds two consecutive
 `double` fields, `re` at offset 0 and `im` at offset 8, size 16 bytes.
 `rm_mie_complex_f32` has two `float` fields at offsets 0 and 4, size 8 bytes.
 Complex inputs are passed by value; complex outputs use a pointer.
@@ -2417,7 +2463,8 @@ Give each concurrent call its own work buffer; a thread may reuse its buffer
 between calls. `coefficients` instead takes two disjoint output arrays, each
 with at least `terms(x)` elements, and returns the number of coefficients.
 
-All non-null pointers must be aligned and valid for their stated writable extent.
+All non-null pointers must be aligned and valid for their stated extent.
+Output and temporary arrays must be writable. Size and weight input arrays can be read-only.
 Pointers are required even at length zero, except `detail`, which may be null.
 Output arrays, work buffers, `out` and `detail` must not overlap one another.
 The library checks null pointers and lengths; it cannot check pointer validity
@@ -2503,52 +2550,6 @@ amplitude_s1(1) = 32.0263940431061 -7.14582038829476
 q_ext_f32 = 3.92639
 q_ext(2e4) = 257 1 invalid_input x
 ```
-
-Terms used on this page:
-
-- **Scattering:** light changes direction when it meets a particle.
-- **Absorption:** a particle takes energy from light, for example as heat.
-- **Extinction:** light leaves the original beam through scattering and absorption.
-- **Sphere:** a round object with the same radius in every direction.
-- **Radius:** the distance from the centre of a sphere to its surface.
-- **Wavelength:** the distance between wave peaks, measured in vacuum unless stated otherwise.
-- **Medium:** the material around the particle.
-- **Refractive index:** a number that describes how a material changes the speed of light.
-- **Relative index:** the particle index divided by the medium index.
-- **Complex number:** a number with real and imaginary parts that can describe wave strength and timing.
-- **Imaginary part:** the second part of a complex number, which describes absorption in a refractive index.
-- **Conjugate:** a complex number with the same real part and the opposite imaginary part.
-- **Modulus:** the nonnegative size of a real or complex number.
-- **Size parameter:** a number that compares the particle radius with the wavelength in the medium.
-- **Dimensionless:** a value with no physical unit.
-- **Finite:** a value that is neither infinite nor NaN, the computer value for an undefined number.
-- **Cross section:** an effective area that measures how strongly a particle affects light.
-- **Efficiency:** a cross section divided by the area of the particle's circular outline.
-- **Backscattering:** light returns toward its source.
-- **Intensity:** the amount of light power per area.
-- **Amplitude:** a complex number that describes the strength and timing of a wave.
-- **Polarization:** the direction and pattern of the light wave's electric vibration.
-- **Scattering plane:** the plane through the incoming and outgoing directions.
-- **Mueller matrix:** a table that describes how scattering changes intensity and polarization.
-- **Phase function:** a measure of how likely scattered light is to travel in each direction.
-- **Steradian (sr):** a unit of solid angle, which measures how much of the view a direction covers.
-- **Radian:** an angle unit, with two pi radians in a full turn.
-- **Azimuth:** the angle around the incoming direction.
-- **Cosine:** a number that describes an angle, with 1 forward, 0 sideways, and -1 backward here.
-- **Asymmetry parameter:** the mean cosine of the scattering angle, which measures the forward bias.
-- **Coefficient:** a number that gives the contribution of one part of a calculation.
-- **Mie series:** a sum of wave contributions that solves scattering by a uniform sphere.
-- **Recurrence:** a calculation that uses earlier values to obtain the next value.
-- **Rayleigh approximation:** a simpler model for a sphere much smaller than the wavelength.
-- **Dipole:** the simplest pattern of electric or magnetic wave response.
-- **Anomalous diffraction approximation:** a simpler model for a large sphere with an index close to the medium index.
-- **Henyey-Greenstein model:** a simple phase function set by one forward-bias value.
-- **Uniform sample:** a random number drawn with equal likelihood over a stated interval.
-- **Quadrature:** an estimate of an integral from values at chosen points and their weights.
-- **Slice:** a view of a sequence of values in memory.
-- **Work slice:** memory that the caller supplies for temporary values.
-- **Floating point:** a computer number format with limited precision and range, here `f32` or `f64`.
-
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
