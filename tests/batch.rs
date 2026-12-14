@@ -36,11 +36,6 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
             out.first().copied().unwrap_or(Ok(T::NAN)).map(common::re)
         });
         assert!(report.rows > 0 && report.x_rows > 0 && report.error_rows > 0);
-    }
-}
-
-fn errors<T: Float>(bits: fn(T) -> u64) {
-    for (_, scalar, batch) in functions::<T>() {
         let m = Complex::real(T::from_f64(1.5));
         // Given one bad lane, when evaluated, then later lanes still run.
         for bad in [T::NAN, T::from_f64(f64::INFINITY), -T::ONE] {
@@ -78,12 +73,10 @@ fn errors<T: Float>(bits: fn(T) -> u64) {
 #[test]
 fn fixture_bits_f64() {
     fixtures::<f64>(f64::to_bits);
-    errors::<f64>(f64::to_bits);
 }
 #[test]
 fn fixture_bits_f32() {
     fixtures::<f32>(|v| u64::from(v.to_bits()));
-    errors::<f32>(|v| u64::from(v.to_bits()));
 }
 #[test]
 fn scalar_backend_and_helpers() {
