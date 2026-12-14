@@ -426,6 +426,40 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   test "$(go list -m)" = ricemath.com/mie &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+ADA_OBJ="$PWD/target/ada"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/ricemath_mie.gpr -p -q
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_mie.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_mie.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_mie.gpr --level=2 --mode=silver -j2 --output-dir="$ADA_OBJ/prove"
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_mie_tests.gpr >/dev/null 2>&1; then
+  gprbuild -P ada/tests/ricemath_mie_tests.gpr -p -q
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: AUnit"
+fi
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"

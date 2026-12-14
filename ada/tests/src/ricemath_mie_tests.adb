@@ -63,7 +63,7 @@ package body Ricemath_Mie_Tests is
    procedure Test_Batch (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      Assert (Message ((Batch_Out, 3, 2))
+      Assert (Message (Batch_Error'(Batch_Out, 3, 2))
               = "length mismatch for out: expected 3, got 2",
               "batch text");
    end Test_Batch;

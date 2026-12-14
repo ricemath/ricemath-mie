@@ -1,6 +1,8 @@
 package body Ricemath_Mie with SPARK_Mode => Off is
    --  SPARK is off here: the text functions build unbounded strings.
 
+   function Image (N : Natural) return String;
+
    function Image (N : Natural) return String is
       S : constant String := Natural'Image (N);
    begin
