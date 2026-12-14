@@ -62,6 +62,7 @@ jobs:
             exit 1
           fi
           python3 - "$archive_version" <<'PY'
+          import os
           import sys
           import urllib.error
           import urllib.request
@@ -71,8 +72,8 @@ jobs:
           try:
               with urllib.request.urlopen(request, timeout=20) as response:
                   if response.status == 200:
-                      with open("$GITHUB_OUTPUT", "a", encoding="utf-8") as output:
-                          output.write("exists=true\\n")
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                          output.write("exists=true\n")
           except urllib.error.HTTPError as error:
               if error.code != 404:
                   raise
