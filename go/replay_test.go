@@ -16,6 +16,7 @@ type report struct {
 	Worst                  float64
 	failures               []string
 }
+
 type replayLog interface {
 	Errorf(string, ...any)
 	Logf(string, ...any)
@@ -27,6 +28,7 @@ func must[V any](v V, err error) V {
 	}
 	return v
 }
+
 func num(field string) float64 { return must(strconv.ParseFloat(field, 64)) }
 func opt(field string) float64 {
 	if field == "-" {
@@ -45,6 +47,7 @@ func errorMatches(err error, want string) bool {
 	var input *InvalidInputError
 	return (errors.As(err, &input) && input.Name == strings.TrimPrefix(want, "InvalidInput:")) || (want == "NoValue" && errors.Is(err, ErrNoValue))
 }
+
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 func re[T Float](v T) Complex[T]     { return ComplexReal(v) }
@@ -56,6 +59,7 @@ func work[T Float](x T) []Complex[T] {
 	}
 	return make([]Complex[T], n)
 }
+
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 4)
 	for _, col := range []string{"a1", "a2", "a3", "a4"} {
