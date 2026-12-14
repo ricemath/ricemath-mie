@@ -4,3 +4,4 @@ I will keep changes within the named pages and language tests, then run the proj
 - 2026-12-14T00:08:06Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md.
 The initial document tests fail because function sections and executable examples are absent; release builds are now in progress for output capture.
 - 2026-12-14T00:10:18Z launcher: no commit for 60 s; 222 s elapsed. Files changed so far: capi/tests/page-examples.mjs, docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md, wasm/tests/readme.mjs.
+Both pages now have sections derived from the shared function descriptions and exact public signatures; I am capturing real binding output for each example and checking completeness.

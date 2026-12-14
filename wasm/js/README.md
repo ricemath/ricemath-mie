@@ -38,7 +38,9 @@ console.log(mie.f64.sizeParameter(0.5, 0.55, 1).toFixed(6));
 ```
 
 ```text
-@@OUTPUT@@
+3.591033
+0.845340
+5.711987
 ```
 
 This complete Node program shows an input error.
@@ -55,7 +57,7 @@ try {
 ```
 
 ```text
-@@OUTPUT@@
+257 1 invalid_input x
 ```
 
 In a browser, serve `mie.js` and `mie.wasm` from the same folder.
@@ -71,7 +73,7 @@ console.log(mie.f64.qExt(5, 1.33).toFixed(6));
 ```
 
 ```text
-@@OUTPUT@@
+3.591033
 ```
 
 ## Functions
@@ -206,7 +208,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+21.00000000
 ```
 
 **Method:** Rounds down `x + 8 cbrt(x) + 3`, calculated in `f64`.
@@ -237,7 +239,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+42.00000000
 ```
 
 **Method:** Doubles the term count.
@@ -269,7 +271,7 @@ console.log(result.terms, JSON.stringify(result.a[0]));
 ```
 
 ```text
-@@OUTPUT@@
+21 {"re":0.956473204615332,"im":-0.07409479100429818}
 ```
 
 **Method:** Uses downward and upward recurrences for the Mie coefficients.
@@ -301,7 +303,7 @@ console.log(result.terms, JSON.stringify(result.c[0]));
 ```
 
 ```text
-@@OUTPUT@@
+21 {"re":-0.18237881134759953,"im":1.1414933892403747}
 ```
 
 **Method:** Uses logarithmic-derivative recurrences and internal-field ratios.
@@ -333,7 +335,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+3.484147367
 ```
 
 **Method:** Sums the real parts of the Mie coefficients.
@@ -365,7 +367,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+3.288906472
 ```
 
 **Method:** Sums squared moduli of the Mie coefficients.
@@ -397,7 +399,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.1952408949
 ```
 
 **Method:** Subtracts the scattering sum from the extinction sum.
@@ -429,7 +431,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.2433626734
 ```
 
 **Method:** Sums alternating Mie coefficient differences and takes the squared modulus.
@@ -461,7 +463,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.6789674093
 ```
 
 **Method:** Combines extinction with the direction-weighted scattering sum.
@@ -493,7 +495,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.8529217786
 ```
 
 **Method:** Divides the direction-weighted scattering sum by the scattering sum.
@@ -525,7 +527,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+179.9088023
 ```
 
 **Method:** Divides extinction by backscattering and multiplies by four pi.
@@ -557,7 +559,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.9439630778
 ```
 
 **Method:** Divides the scattering sum by the extinction sum.
@@ -590,7 +592,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+2.710689742
 ```
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
@@ -623,7 +625,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+2.551394803
 ```
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
@@ -656,7 +658,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.1592949388
 ```
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
@@ -689,7 +691,7 @@ console.log(JSON.stringify(result));
 ```
 
 ```text
-@@OUTPUT@@
+{"re":-2.9860738202406183,"im":1.3798578407900381}
 ```
 
 **Method:** Sums the angular Mie series with angular recurrences.
@@ -722,7 +724,7 @@ console.log(JSON.stringify(result));
 ```
 
 ```text
-@@OUTPUT@@
+{"re":-2.456752095777294,"im":1.234530044090493}
 ```
 
 **Method:** Sums the angular Mie series with angular recurrences.
@@ -754,7 +756,7 @@ console.log(JSON.stringify(result));
 ```
 
 ```text
-@@OUTPUT@@
+{"re":21.77592104528838,"im":-8.489024934354116}
 ```
 
 **Method:** Sums coefficient pairs from highest order to lowest order.
@@ -786,7 +788,7 @@ console.log(JSON.stringify(result));
 ```
 
 ```text
-@@OUTPUT@@
+{"re":0.8577723958113542,"im":-0.8861395068737247}
 ```
 
 **Method:** Sums alternating coefficient differences from highest order to lowest order.
@@ -818,7 +820,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+3.484147367
 ```
 
 **Method:** Uses the real forward amplitude through the optical theorem, the relation between forward amplitude and extinction.
@@ -851,7 +853,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+9.190169905
 ```
 
 **Method:** Averages the two squared amplitude moduli.
@@ -884,7 +886,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+-1.630474615
 ```
 
 **Method:** Takes half the difference of the squared amplitude moduli.
@@ -917,7 +919,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+9.039519077
 ```
 
 **Method:** Takes the real part of S2 times the conjugate of S1.
@@ -950,7 +952,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+-0.2964292027
 ```
 
 **Method:** Takes the imaginary part of S2 times the conjugate of S1.
@@ -983,7 +985,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.03557804956
 ```
 
 **Method:** Divides angular intensity by the total scattering normalization.
@@ -1016,7 +1018,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.1774150676
 ```
 
 **Method:** Divides the difference of the S1 and S2 intensities by their sum.
@@ -1048,7 +1050,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.05779891356
 ```
 
 **Method:** Evaluates the Henyey-Greenstein expression.
@@ -1080,7 +1082,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.6245562130
 ```
 
 **Method:** Inverts the cumulative Henyey-Greenstein distribution with a small-bias expansion when the bias modulus is below 0.001.
@@ -1111,7 +1113,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.07460387957
 ```
 
 **Method:** Evaluates the Rayleigh angular expression.
@@ -1142,7 +1144,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+-0.5960716380
 ```
 
 **Method:** Solves the cubic inverse of the cumulative Rayleigh distribution.
@@ -1174,7 +1176,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+6.943321468e-7
 ```
 
 **Method:** Uses the Rayleigh dipole expression.
@@ -1206,7 +1208,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.001123582770
 ```
 
 **Method:** Uses the imaginary part of the Rayleigh dipole response.
@@ -1238,7 +1240,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.001124277102
 ```
 
 **Method:** Adds the Rayleigh scattering and absorption expressions.
@@ -1270,7 +1272,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.000001041498220
 ```
 
 **Method:** Uses the backward Rayleigh dipole expression.
@@ -1302,7 +1304,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.001125333874
 ```
 
 **Method:** Applies the second-order Rayleigh extinction expression.
@@ -1334,7 +1336,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+1.613526459
 ```
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
@@ -1366,7 +1368,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.2306008056
 ```
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
@@ -1399,7 +1401,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+5.711986643
 ```
 
 **Method:** Multiplies radius by two pi and medium index, then divides by vacuum wavelength.
@@ -1431,7 +1433,7 @@ console.log(JSON.stringify(result));
 ```
 
 ```text
-@@OUTPUT@@
+{"re":1.33,"im":0.01}
 ```
 
 **Method:** Divides each particle-index part by the real medium index.
@@ -1463,7 +1465,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+1.570796327
 ```
 
 **Method:** Multiplies efficiency by the circular outline area.
@@ -1496,7 +1498,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.4376760935
 ```
 
 **Method:** Inverts the size-parameter definition for radius.
@@ -1529,7 +1531,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.6283185307
 ```
 
 **Method:** Inverts the size-parameter definition for wavelength.
@@ -1561,7 +1563,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+1.909859317
 ```
 
 **Method:** Divides cross section by the circular outline area.
@@ -1594,7 +1596,7 @@ console.log(result.toPrecision(10));
 ```
 
 ```text
-@@OUTPUT@@
+0.003000000000
 ```
 
 **Method:** Divides three times extinction efficiency by four times density and radius.
@@ -1624,7 +1626,7 @@ console.log(mie.version);
 ```
 
 ```text
-@@OUTPUT@@
+0.1.1
 ```
 
 **Method:** Instantiates the WebAssembly module without host imports.
@@ -1655,7 +1657,7 @@ console.log(mie.f64.call("q_ext", [5, 1.33, 0])[0].toFixed(6));
 ```
 
 ```text
-@@OUTPUT@@
+3.591033
 ```
 
 **Method:** Dispatches by name to the selected precision.
@@ -1687,7 +1689,7 @@ console.log(error.code, error.position, error.field);
 ```
 
 ```text
-@@OUTPUT@@
+257 0 x
 ```
 
 **Method:** Decodes the code into a kind and argument position.
