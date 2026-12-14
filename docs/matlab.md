@@ -218,6 +218,7 @@ All calls are in the package `ricemath.mie`. Click a name to go to its section.
 ### `terms`
 
 - **In plain words:** Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients.
+
 - **Call:** `ricemath.mie.terms(x)`; with an error output: `[value, err] = ricemath.mie.terms(x)`.
 - **Inputs:**
 
@@ -250,6 +251,7 @@ Printed result:
 ### `work_len`
 
 - **In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
+
 - **Call:** `ricemath.mie.work_len(x)`; with an error output: `[value, err] = ricemath.mie.work_len(x)`.
 - **Inputs:**
 
@@ -282,6 +284,7 @@ Printed result:
 ### `coefficients`
 
 - **In plain words:** Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation.
+
 - **Call:** `ricemath.mie.coefficients(x, m)`; with an error output: `[value, err] = ricemath.mie.coefficients(x, m)`.
 - **Inputs:**
 
@@ -319,6 +322,7 @@ b(1) = 0.562108295152 -0.255046160371
 ### `internal_coefficients`
 
 - **In plain words:** Gives the separate wave contributions inside the particle. Use them to study the light within the material.
+
 - **Call:** `ricemath.mie.internal_coefficients(x, m)`; with an error output: `[value, err] = ricemath.mie.internal_coefficients(x, m)`.
 - **Inputs:**
 
@@ -356,6 +360,7 @@ d(1) = 0.688816895529 0.644680898384
 ### `q_ext`
 
 - **In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
+
 - **Call:** `ricemath.mie.q_ext(x, m)`; with an error output: `[value, err] = ricemath.mie.q_ext(x, m)`.
 - **Inputs:**
 
@@ -389,6 +394,7 @@ Printed result:
 ### `q_sca`
 
 - **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
+
 - **Call:** `ricemath.mie.q_sca(x, m)`; with an error output: `[value, err] = ricemath.mie.q_sca(x, m)`.
 - **Inputs:**
 
@@ -422,6 +428,7 @@ Printed result:
 ### `q_abs`
 
 - **In plain words:** Tells you how much light energy the particle takes in. Use it to estimate heating by light.
+
 - **Call:** `ricemath.mie.q_abs(x, m)`; with an error output: `[value, err] = ricemath.mie.q_abs(x, m)`.
 - **Inputs:**
 
@@ -455,6 +462,7 @@ Printed result:
 ### `q_back`
 
 - **In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
+
 - **Call:** `ricemath.mie.q_back(x, m)`; with an error output: `[value, err] = ricemath.mie.q_back(x, m)`.
 - **Inputs:**
 
@@ -488,6 +496,7 @@ Printed result:
 ### `q_pr`
 
 - **In plain words:** Tells you how strongly light pushes the particle along the incoming beam. Use it to estimate force from light.
+
 - **Call:** `ricemath.mie.q_pr(x, m)`; with an error output: `[value, err] = ricemath.mie.q_pr(x, m)`.
 - **Inputs:**
 
@@ -521,6 +530,7 @@ Printed result:
 ### `asymmetry`
 
 - **In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
+
 - **Call:** `ricemath.mie.asymmetry(x, m)`; with an error output: `[value, err] = ricemath.mie.asymmetry(x, m)`.
 - **Inputs:**
 
@@ -554,6 +564,7 @@ Printed result:
 ### `lidar_ratio`
 
 - **In plain words:** Tells you how beam loss compares with the light returned to its source. Use it to interpret a laser return from particles.
+
 - **Call:** `ricemath.mie.lidar_ratio(x, m)`; with an error output: `[value, err] = ricemath.mie.lidar_ratio(x, m)`.
 - **Inputs:**
 
@@ -587,6 +598,7 @@ Printed result:
 ### `single_scattering_albedo`
 
 - **In plain words:** Tells you what share of the removed light is redirected rather than taken in. Use it to distinguish reflective particles from absorbing particles.
+
 - **Call:** `ricemath.mie.single_scattering_albedo(x, m)`; with an error output: `[value, err] = ricemath.mie.single_scattering_albedo(x, m)`.
 - **Inputs:**
 
@@ -620,6 +632,7 @@ Printed result:
 ### `mean_q_ext`
 
 - **In plain words:** Tells you the mean efficiency for light removed from the beam by particles of different sizes. Use it when you have chosen sizes and their weights.
+
 - **Call:** `ricemath.mie.mean_q_ext(xs, weights, m)`; with an error output: `[value, err] = ricemath.mie.mean_q_ext(xs, weights, m)`.
 - **Inputs:**
 
@@ -654,6 +667,7 @@ Printed result:
 ### `mean_q_sca`
 
 - **In plain words:** Tells you the mean efficiency for light redirected by particles of different sizes. Use it when you have chosen sizes and their weights.
+
 - **Call:** `ricemath.mie.mean_q_sca(xs, weights, m)`; with an error output: `[value, err] = ricemath.mie.mean_q_sca(xs, weights, m)`.
 - **Inputs:**
 
@@ -688,6 +702,7 @@ Printed result:
 ### `mean_q_abs`
 
 - **In plain words:** Tells you the mean efficiency for light taken in by particles of different sizes. Use it when you have chosen sizes and their weights.
+
 - **Call:** `ricemath.mie.mean_q_abs(xs, weights, m)`; with an error output: `[value, err] = ricemath.mie.mean_q_abs(xs, weights, m)`.
 - **Inputs:**
 
@@ -722,6 +737,7 @@ Printed result:
 ### `amplitude_s1`
 
 - **In plain words:** Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Use it at the direction you want to observe.
+
 - **Call:** `ricemath.mie.amplitude_s1(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.amplitude_s1(x, m, mu)`.
 - **Inputs:**
 
@@ -756,6 +772,7 @@ Printed result:
 ### `amplitude_s2`
 
 - **In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
+
 - **Call:** `ricemath.mie.amplitude_s2(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.amplitude_s2(x, m, mu)`.
 - **Inputs:**
 
@@ -790,6 +807,7 @@ Printed result:
 ### `forward_amplitude`
 
 - **In plain words:** Tells you the wave strength and timing straight ahead. Use it when you only need the forward direction.
+
 - **Call:** `ricemath.mie.forward_amplitude(x, m)`; with an error output: `[value, err] = ricemath.mie.forward_amplitude(x, m)`.
 - **Inputs:**
 
@@ -823,6 +841,7 @@ Printed result:
 ### `back_amplitude`
 
 - **In plain words:** Tells you the wave strength and timing straight back toward the source. Use it when you only need the return direction.
+
 - **Call:** `ricemath.mie.back_amplitude(x, m)`; with an error output: `[value, err] = ricemath.mie.back_amplitude(x, m)`.
 - **Inputs:**
 
@@ -856,6 +875,7 @@ Printed result:
 ### `q_ext_optical_theorem`
 
 - **In plain words:** Tells you the beam loss from the wave that travels straight ahead. Use it to connect forward wave strength with total light removal.
+
 - **Call:** `ricemath.mie.q_ext_optical_theorem(x, m)`; with an error output: `[value, err] = ricemath.mie.q_ext_optical_theorem(x, m)`.
 - **Inputs:**
 
@@ -889,6 +909,7 @@ Printed result:
 ### `mueller_s11`
 
 - **In plain words:** Tells you the scattered intensity factor for light with no preferred polarization. Use it to compare brightness at different angles.
+
 - **Call:** `ricemath.mie.mueller_s11(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.mueller_s11(x, m, mu)`.
 - **Inputs:**
 
@@ -923,6 +944,7 @@ Printed result:
 ### `mueller_s12`
 
 - **In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
+
 - **Call:** `ricemath.mie.mueller_s12(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.mueller_s12(x, m, mu)`.
 - **Inputs:**
 
@@ -957,6 +979,7 @@ Printed result:
 ### `mueller_s33`
 
 - **In plain words:** Tells you how scattering keeps part of the relation between two polarization directions. Use it as the S33 part of a Mueller matrix.
+
 - **Call:** `ricemath.mie.mueller_s33(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.mueller_s33(x, m, mu)`.
 - **Inputs:**
 
@@ -991,6 +1014,7 @@ Printed result:
 ### `mueller_s34`
 
 - **In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
+
 - **Call:** `ricemath.mie.mueller_s34(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.mueller_s34(x, m, mu)`.
 - **Inputs:**
 
@@ -1025,6 +1049,7 @@ Printed result:
 ### `phase_function`
 
 - **In plain words:** Tells you which directions scattered light is likely to take. Use it to compare directions without changing the total scattered power.
+
 - **Call:** `ricemath.mie.phase_function(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.phase_function(x, m, mu)`.
 - **Inputs:**
 
@@ -1059,6 +1084,7 @@ Printed result:
 ### `linear_polarization`
 
 - **In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
+
 - **Call:** `ricemath.mie.linear_polarization(x, m, mu)`; with an error output: `[value, err] = ricemath.mie.linear_polarization(x, m, mu)`.
 - **Inputs:**
 
@@ -1093,6 +1119,7 @@ Printed result:
 ### `henyey_greenstein_phase`
 
 - **In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
+
 - **Call:** `ricemath.mie.henyey_greenstein_phase(g, mu)`; with an error output: `[value, err] = ricemath.mie.henyey_greenstein_phase(g, mu)`.
 - **Inputs:**
 
@@ -1126,6 +1153,7 @@ Printed result:
 ### `henyey_greenstein_sample`
 
 - **In plain words:** Chooses a scattering direction from a random number and a forward bias. Use it to follow light through many scattering events.
+
 - **Call:** `ricemath.mie.henyey_greenstein_sample(g, u)`; with an error output: `[value, err] = ricemath.mie.henyey_greenstein_sample(g, u)`.
 - **Inputs:**
 
@@ -1159,6 +1187,7 @@ Printed result:
 ### `rayleigh_phase`
 
 - **In plain words:** Gives the relative chance of each direction for scattering by a very small sphere. Use it for light that starts with no preferred polarization.
+
 - **Call:** `ricemath.mie.rayleigh_phase(mu)`; with an error output: `[value, err] = ricemath.mie.rayleigh_phase(mu)`.
 - **Inputs:**
 
@@ -1191,6 +1220,7 @@ Printed result:
 ### `rayleigh_phase_sample`
 
 - **In plain words:** Chooses a scattering direction for a very small sphere from a random number. Use it to follow light through many small-particle scattering events.
+
 - **Call:** `ricemath.mie.rayleigh_phase_sample(u)`; with an error output: `[value, err] = ricemath.mie.rayleigh_phase_sample(u)`.
 - **Inputs:**
 
@@ -1223,6 +1253,7 @@ Printed result:
 ### `rayleigh_q_sca`
 
 - **In plain words:** Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength.
+
 - **Call:** `ricemath.mie.rayleigh_q_sca(x, m)`; with an error output: `[value, err] = ricemath.mie.rayleigh_q_sca(x, m)`.
 - **Inputs:**
 
@@ -1256,6 +1287,7 @@ Printed result:
 ### `rayleigh_q_abs`
 
 - **In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
+
 - **Call:** `ricemath.mie.rayleigh_q_abs(x, m)`; with an error output: `[value, err] = ricemath.mie.rayleigh_q_abs(x, m)`.
 - **Inputs:**
 
@@ -1289,6 +1321,7 @@ Printed result:
 ### `rayleigh_q_ext`
 
 - **In plain words:** Estimates how much light a very small sphere removes from a beam. Use it when a small-sphere estimate is sufficient.
+
 - **Call:** `ricemath.mie.rayleigh_q_ext(x, m)`; with an error output: `[value, err] = ricemath.mie.rayleigh_q_ext(x, m)`.
 - **Inputs:**
 
@@ -1322,6 +1355,7 @@ Printed result:
 ### `rayleigh_q_back`
 
 - **In plain words:** Estimates how much light a very small sphere returns toward its source. Use it for a simple return-signal calculation.
+
 - **Call:** `ricemath.mie.rayleigh_q_back(x, m)`; with an error output: `[value, err] = ricemath.mie.rayleigh_q_back(x, m)`.
 - **Inputs:**
 
@@ -1355,6 +1389,7 @@ Printed result:
 ### `rayleigh_q_ext_second_order`
 
 - **In plain words:** Estimates beam loss with a correction to the simplest small-sphere model. Use it when you need that extra small-size correction.
+
 - **Call:** `ricemath.mie.rayleigh_q_ext_second_order(x, m)`; with an error output: `[value, err] = ricemath.mie.rayleigh_q_ext_second_order(x, m)`.
 - **Inputs:**
 
@@ -1388,6 +1423,7 @@ Printed result:
 ### `anomalous_diffraction_q_ext`
 
 - **In plain words:** Estimates how much light a large sphere removes from the beam. Use it when the particle index is close to the medium index.
+
 - **Call:** `ricemath.mie.anomalous_diffraction_q_ext(x, m)`; with an error output: `[value, err] = ricemath.mie.anomalous_diffraction_q_ext(x, m)`.
 - **Inputs:**
 
@@ -1421,6 +1457,7 @@ Printed result:
 ### `anomalous_diffraction_q_abs`
 
 - **In plain words:** Estimates how much light a large sphere takes in. Use it when the particle index is close to the medium index.
+
 - **Call:** `ricemath.mie.anomalous_diffraction_q_abs(x, m)`; with an error output: `[value, err] = ricemath.mie.anomalous_diffraction_q_abs(x, m)`.
 - **Inputs:**
 
@@ -1454,6 +1491,7 @@ Printed result:
 ### `size_parameter`
 
 - **In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
+
 - **Call:** `ricemath.mie.size_parameter(radius, wavelength, n_medium)`; with an error output: `[value, err] = ricemath.mie.size_parameter(radius, wavelength, n_medium)`.
 - **Inputs:**
 
@@ -1488,6 +1526,7 @@ Printed result:
 ### `relative_index`
 
 - **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
+
 - **Call:** `ricemath.mie.relative_index(m, n_medium)`; with an error output: `[value, err] = ricemath.mie.relative_index(m, n_medium)`.
 - **Inputs:**
 
@@ -1521,6 +1560,7 @@ Printed result:
 ### `cross_section`
 
 - **In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
+
 - **Call:** `ricemath.mie.cross_section(q, radius)`; with an error output: `[value, err] = ricemath.mie.cross_section(q, radius)`.
 - **Inputs:**
 
@@ -1554,6 +1594,7 @@ Printed result:
 ### `radius_from_size_parameter`
 
 - **In plain words:** Tells you the particle radius for a chosen optical size. Use it when you know the wavelength and surrounding material.
+
 - **Call:** `ricemath.mie.radius_from_size_parameter(x, wavelength, n_medium)`; with an error output: `[value, err] = ricemath.mie.radius_from_size_parameter(x, wavelength, n_medium)`.
 - **Inputs:**
 
@@ -1588,6 +1629,7 @@ Printed result:
 ### `wavelength_from_size_parameter`
 
 - **In plain words:** Tells you which vacuum wavelength gives a chosen optical size. Use it to choose light for a particle of known radius.
+
 - **Call:** `ricemath.mie.wavelength_from_size_parameter(x, radius, n_medium)`; with an error output: `[value, err] = ricemath.mie.wavelength_from_size_parameter(x, radius, n_medium)`.
 - **Inputs:**
 
@@ -1622,6 +1664,7 @@ Printed result:
 ### `efficiency_from_cross_section`
 
 - **In plain words:** Turns an effective area into an efficiency. Use it to compare results for particles with different radii.
+
 - **Call:** `ricemath.mie.efficiency_from_cross_section(c, radius)`; with an error output: `[value, err] = ricemath.mie.efficiency_from_cross_section(c, radius)`.
 - **Inputs:**
 
@@ -1655,6 +1698,7 @@ Printed result:
 ### `mass_extinction_coefficient`
 
 - **In plain words:** Tells you the beam loss per unit mass of particles. Use it when your particle amount is given as a mass.
+
 - **Call:** `ricemath.mie.mass_extinction_coefficient(q_ext, radius, density)`; with an error output: `[value, err] = ricemath.mie.mass_extinction_coefficient(q_ext, radius, density)`.
 - **Inputs:**
 
@@ -1689,6 +1733,7 @@ Printed result:
 ### `version`
 
 - **In plain words:** Tells you which version of the library the gateway holds.
+
 - **Call:** `ricemath.mie.version()`. It has no error output.
 - **Inputs:** None.
 - **Result:** Character vector, for example `0.1.1`. No unit.
@@ -1706,6 +1751,8 @@ Printed result:
 ```
 
 - **Method:** Returns the version text of the C library.
+
+Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite
 
 ## Errors
 

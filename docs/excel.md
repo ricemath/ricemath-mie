@@ -172,6 +172,7 @@ Internal coefficients use `[c.re, c.im, d.re, d.im]`. Leave space for spilled re
 ### TERMS
 
 - **In plain words:** Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients.
+
 - **Call:** type `=MIE.TERMS(x)` in a cell.
 - **Inputs:**
 
@@ -202,6 +203,7 @@ Cell shows:
 ### WORK_LEN
 
 - **In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
+
 - **Call:** type `=MIE.WORK_LEN(x)` in a cell.
 - **Inputs:**
 
@@ -232,6 +234,7 @@ Cell shows:
 ### COEFFICIENTS
 
 - **In plain words:** Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation.
+
 - **Call:** type `=MIE.COEFFICIENTS(x, m)` in a cell.
 - **Inputs:**
 
@@ -266,6 +269,7 @@ Cell shows:
 ### INTERNAL_COEFFICIENTS
 
 - **In plain words:** Gives the separate wave contributions inside the particle. Use them to study the light within the material.
+
 - **Call:** type `=MIE.INTERNAL_COEFFICIENTS(x, m)` in a cell.
 - **Inputs:**
 
@@ -300,6 +304,7 @@ Cell shows:
 ### Q_EXT
 
 - **In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
+
 - **Call:** type `=MIE.Q_EXT(x, m)` in a cell.
 - **Inputs:**
 
@@ -331,6 +336,7 @@ Cell shows:
 ### Q_SCA
 
 - **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
+
 - **Call:** type `=MIE.Q_SCA(x, m)` in a cell.
 - **Inputs:**
 
@@ -362,6 +368,7 @@ Cell shows:
 ### Q_ABS
 
 - **In plain words:** Tells you how much light energy the particle takes in. Use it to estimate heating by light.
+
 - **Call:** type `=MIE.Q_ABS(x, m)` in a cell.
 - **Inputs:**
 
@@ -393,6 +400,7 @@ Cell shows:
 ### Q_BACK
 
 - **In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
+
 - **Call:** type `=MIE.Q_BACK(x, m)` in a cell.
 - **Inputs:**
 
@@ -424,6 +432,7 @@ Cell shows:
 ### Q_PR
 
 - **In plain words:** Tells you how strongly light pushes the particle along the incoming beam. Use it to estimate force from light.
+
 - **Call:** type `=MIE.Q_PR(x, m)` in a cell.
 - **Inputs:**
 
@@ -455,6 +464,7 @@ Cell shows:
 ### ASYMMETRY
 
 - **In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
+
 - **Call:** type `=MIE.ASYMMETRY(x, m)` in a cell.
 - **Inputs:**
 
@@ -486,6 +496,7 @@ Cell shows:
 ### LIDAR_RATIO
 
 - **In plain words:** Tells you how beam loss compares with the light returned to its source. Use it to interpret a laser return from particles.
+
 - **Call:** type `=MIE.LIDAR_RATIO(x, m)` in a cell.
 - **Inputs:**
 
@@ -517,6 +528,7 @@ Cell shows:
 ### SINGLE_SCATTERING_ALBEDO
 
 - **In plain words:** Tells you what share of the removed light is redirected rather than taken in. Use it to distinguish reflective particles from absorbing particles.
+
 - **Call:** type `=MIE.SINGLE_SCATTERING_ALBEDO(x, m)` in a cell.
 - **Inputs:**
 
@@ -548,6 +560,7 @@ Cell shows:
 ### MEAN_Q_EXT
 
 - **In plain words:** Tells you the mean efficiency for light removed from the beam by particles of different sizes. Use it when you have chosen sizes and their weights.
+
 - **Call:** type `=MIE.MEAN_Q_EXT(xs, weights, m)` in a cell.
 - **Inputs:**
 
@@ -580,6 +593,7 @@ Cell shows:
 ### MEAN_Q_SCA
 
 - **In plain words:** Tells you the mean efficiency for light redirected by particles of different sizes. Use it when you have chosen sizes and their weights.
+
 - **Call:** type `=MIE.MEAN_Q_SCA(xs, weights, m)` in a cell.
 - **Inputs:**
 
@@ -612,6 +626,7 @@ Cell shows:
 ### MEAN_Q_ABS
 
 - **In plain words:** Tells you the mean efficiency for light taken in by particles of different sizes. Use it when you have chosen sizes and their weights.
+
 - **Call:** type `=MIE.MEAN_Q_ABS(xs, weights, m)` in a cell.
 - **Inputs:**
 
@@ -644,6 +659,7 @@ Cell shows:
 ### AMPLITUDE_S1
 
 - **In plain words:** Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Use it at the direction you want to observe.
+
 - **Call:** type `=MIE.AMPLITUDE_S1(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -676,6 +692,7 @@ Cell shows:
 ### AMPLITUDE_S2
 
 - **In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
+
 - **Call:** type `=MIE.AMPLITUDE_S2(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -708,6 +725,7 @@ Cell shows:
 ### FORWARD_AMPLITUDE
 
 - **In plain words:** Tells you the wave strength and timing straight ahead. Use it when you only need the forward direction.
+
 - **Call:** type `=MIE.FORWARD_AMPLITUDE(x, m)` in a cell.
 - **Inputs:**
 
@@ -739,6 +757,7 @@ Cell shows:
 ### BACK_AMPLITUDE
 
 - **In plain words:** Tells you the wave strength and timing straight back toward the source. Use it when you only need the return direction.
+
 - **Call:** type `=MIE.BACK_AMPLITUDE(x, m)` in a cell.
 - **Inputs:**
 
@@ -770,6 +789,7 @@ Cell shows:
 ### Q_EXT_OPTICAL_THEOREM
 
 - **In plain words:** Tells you the beam loss from the wave that travels straight ahead. Use it to connect forward wave strength with total light removal.
+
 - **Call:** type `=MIE.Q_EXT_OPTICAL_THEOREM(x, m)` in a cell.
 - **Inputs:**
 
@@ -801,6 +821,7 @@ Cell shows:
 ### MUELLER_S11
 
 - **In plain words:** Tells you the scattered intensity factor for light with no preferred polarization. Use it to compare brightness at different angles.
+
 - **Call:** type `=MIE.MUELLER_S11(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -833,6 +854,7 @@ Cell shows:
 ### MUELLER_S12
 
 - **In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
+
 - **Call:** type `=MIE.MUELLER_S12(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -865,6 +887,7 @@ Cell shows:
 ### MUELLER_S33
 
 - **In plain words:** Tells you how scattering keeps part of the relation between two polarization directions. Use it as the S33 part of a Mueller matrix.
+
 - **Call:** type `=MIE.MUELLER_S33(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -897,6 +920,7 @@ Cell shows:
 ### MUELLER_S34
 
 - **In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
+
 - **Call:** type `=MIE.MUELLER_S34(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -929,6 +953,7 @@ Cell shows:
 ### PHASE_FUNCTION
 
 - **In plain words:** Tells you which directions scattered light is likely to take. Use it to compare directions without changing the total scattered power.
+
 - **Call:** type `=MIE.PHASE_FUNCTION(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -961,6 +986,7 @@ Cell shows:
 ### LINEAR_POLARIZATION
 
 - **In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
+
 - **Call:** type `=MIE.LINEAR_POLARIZATION(x, m, mu)` in a cell.
 - **Inputs:**
 
@@ -993,6 +1019,7 @@ Cell shows:
 ### HENYEY_GREENSTEIN_PHASE
 
 - **In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
+
 - **Call:** type `=MIE.HENYEY_GREENSTEIN_PHASE(g, mu)` in a cell.
 - **Inputs:**
 
@@ -1024,6 +1051,7 @@ Cell shows:
 ### HENYEY_GREENSTEIN_SAMPLE
 
 - **In plain words:** Chooses a scattering direction from a random number and a forward bias. Use it to follow light through many scattering events.
+
 - **Call:** type `=MIE.HENYEY_GREENSTEIN_SAMPLE(g, u)` in a cell.
 - **Inputs:**
 
@@ -1055,6 +1083,7 @@ Cell shows:
 ### RAYLEIGH_PHASE
 
 - **In plain words:** Gives the relative chance of each direction for scattering by a very small sphere. Use it for light that starts with no preferred polarization.
+
 - **Call:** type `=MIE.RAYLEIGH_PHASE(mu)` in a cell.
 - **Inputs:**
 
@@ -1085,6 +1114,7 @@ Cell shows:
 ### RAYLEIGH_PHASE_SAMPLE
 
 - **In plain words:** Chooses a scattering direction for a very small sphere from a random number. Use it to follow light through many small-particle scattering events.
+
 - **Call:** type `=MIE.RAYLEIGH_PHASE_SAMPLE(u)` in a cell.
 - **Inputs:**
 
@@ -1115,6 +1145,7 @@ Cell shows:
 ### RAYLEIGH_Q_SCA
 
 - **In plain words:** Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength.
+
 - **Call:** type `=MIE.RAYLEIGH_Q_SCA(x, m)` in a cell.
 - **Inputs:**
 
@@ -1146,6 +1177,7 @@ Cell shows:
 ### RAYLEIGH_Q_ABS
 
 - **In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
+
 - **Call:** type `=MIE.RAYLEIGH_Q_ABS(x, m)` in a cell.
 - **Inputs:**
 
@@ -1177,6 +1209,7 @@ Cell shows:
 ### RAYLEIGH_Q_EXT
 
 - **In plain words:** Estimates how much light a very small sphere removes from a beam. Use it when a small-sphere estimate is sufficient.
+
 - **Call:** type `=MIE.RAYLEIGH_Q_EXT(x, m)` in a cell.
 - **Inputs:**
 
@@ -1208,6 +1241,7 @@ Cell shows:
 ### RAYLEIGH_Q_BACK
 
 - **In plain words:** Estimates how much light a very small sphere returns toward its source. Use it for a simple return-signal calculation.
+
 - **Call:** type `=MIE.RAYLEIGH_Q_BACK(x, m)` in a cell.
 - **Inputs:**
 
@@ -1239,6 +1273,7 @@ Cell shows:
 ### RAYLEIGH_Q_EXT_SECOND_ORDER
 
 - **In plain words:** Estimates beam loss with a correction to the simplest small-sphere model. Use it when you need that extra small-size correction.
+
 - **Call:** type `=MIE.RAYLEIGH_Q_EXT_SECOND_ORDER(x, m)` in a cell.
 - **Inputs:**
 
@@ -1270,6 +1305,7 @@ Cell shows:
 ### ANOMALOUS_DIFFRACTION_Q_EXT
 
 - **In plain words:** Estimates how much light a large sphere removes from the beam. Use it when the particle index is close to the medium index.
+
 - **Call:** type `=MIE.ANOMALOUS_DIFFRACTION_Q_EXT(x, m)` in a cell.
 - **Inputs:**
 
@@ -1301,6 +1337,7 @@ Cell shows:
 ### ANOMALOUS_DIFFRACTION_Q_ABS
 
 - **In plain words:** Estimates how much light a large sphere takes in. Use it when the particle index is close to the medium index.
+
 - **Call:** type `=MIE.ANOMALOUS_DIFFRACTION_Q_ABS(x, m)` in a cell.
 - **Inputs:**
 
@@ -1332,6 +1369,7 @@ Cell shows:
 ### SIZE_PARAMETER
 
 - **In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
+
 - **Call:** type `=MIE.SIZE_PARAMETER(radius, wavelength, n_medium)` in a cell.
 - **Inputs:**
 
@@ -1364,6 +1402,7 @@ Cell shows:
 ### RELATIVE_INDEX
 
 - **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
+
 - **Call:** type `=MIE.RELATIVE_INDEX(m_particle, n_medium)` in a cell.
 - **Inputs:**
 
@@ -1395,6 +1434,7 @@ Cell shows:
 ### CROSS_SECTION
 
 - **In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
+
 - **Call:** type `=MIE.CROSS_SECTION(q, radius)` in a cell.
 - **Inputs:**
 
@@ -1426,6 +1466,7 @@ Cell shows:
 ### RADIUS_FROM_SIZE_PARAMETER
 
 - **In plain words:** Tells you the particle radius for a chosen optical size. Use it when you know the wavelength and surrounding material.
+
 - **Call:** type `=MIE.RADIUS_FROM_SIZE_PARAMETER(x, wavelength, n_medium)` in a cell.
 - **Inputs:**
 
@@ -1458,6 +1499,7 @@ Cell shows:
 ### WAVELENGTH_FROM_SIZE_PARAMETER
 
 - **In plain words:** Tells you which vacuum wavelength gives a chosen optical size. Use it to choose light for a particle of known radius.
+
 - **Call:** type `=MIE.WAVELENGTH_FROM_SIZE_PARAMETER(x, radius, n_medium)` in a cell.
 - **Inputs:**
 
@@ -1490,6 +1532,7 @@ Cell shows:
 ### EFFICIENCY_FROM_CROSS_SECTION
 
 - **In plain words:** Turns an effective area into an efficiency. Use it to compare results for particles with different radii.
+
 - **Call:** type `=MIE.EFFICIENCY_FROM_CROSS_SECTION(c, radius)` in a cell.
 - **Inputs:**
 
@@ -1521,6 +1564,7 @@ Cell shows:
 ### MASS_EXTINCTION_COEFFICIENT
 
 - **In plain words:** Tells you the beam loss per unit mass of particles. Use it when your particle amount is given as a mass.
+
 - **Call:** type `=MIE.MASS_EXTINCTION_COEFFICIENT(q_ext, radius, density)` in a cell.
 - **Inputs:**
 
@@ -1549,6 +1593,8 @@ Cell shows:
 ```
 
 - **Method:** Divides three times extinction efficiency by four times density and radius.
+
+Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite
 
 ## Errors
 
