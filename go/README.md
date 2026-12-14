@@ -71,6 +71,6 @@ Each release is the git tag `go/vX.Y.Z`. The version is the version of the Rust 
 - https://pkg.go.dev/ricemath.com/mie
 - https://github.com/ricemath/ricemath-mie/blob/HEAD/docs/go.md
 
-## Licence
+## License
 
 MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
