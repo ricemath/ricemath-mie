@@ -9,7 +9,9 @@ use File::Spec;
 use FindBin;
 use Math::RiceMath::Mie ();
 
-my $dist    = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
+my $dist = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $dist, '..', '.git' );
 my $script  = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 my $doc     = File::Spec->catfile( $dist, '..', 'docs', 'perl.md' );
 my $marker  = '<!-- expected output of perl/examples/example.pl -->';

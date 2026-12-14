@@ -14,6 +14,8 @@ use FindBin;
 my $dist    = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
 my $doc     = File::Spec->catfile( $dist, '..', 'docs', 'perl.md' );
 my $lib_dir = File::Spec->catdir( $dist, 'lib' );
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $dist, '..', '.git' );
 
 sub slurp {
     my ($path) = @_;

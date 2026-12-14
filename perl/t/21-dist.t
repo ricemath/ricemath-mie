@@ -17,6 +17,8 @@ my $have_make = grep { -x File::Spec->catfile( $_, $make ) } File::Spec->path;
 skip_all("$make is not installed") if !$have_make;
 
 my $dist = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $dist, '..', '.git' );
 my $tmp  = tempdir( CLEANUP => 1 );
 my $copy = File::Spec->catdir( $tmp, 'perl' );
 
