@@ -1,0 +1,1 @@
+Plan: rebuild python/README.md from docs/pages/functions.md plain words, with per-function sections; generate example outputs by running them; rewrite python/tests/test_readme.py; update pyproject keywords/classifiers/description. Generator script kept outside repo (/tmp).
