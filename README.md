@@ -2653,58 +2653,25 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 
 **In plain words:** Calculates small-sphere scattering for a list of particles.
 
-**Languages:** Rust only.
-
-**Inputs:** Equal length slices of size parameters `xs`, relative indices `m`, and output slots `out`. Supports `f32` and `f64`. Each lane uses the input rules of `rayleigh_q_sca`.
-
-**Result:** Each output slot holds its scalar value with the same bits, or its scalar error. Empty slices succeed. A lane error does not stop other lanes.
-
-**It fails when:** A slice length differs from `xs.len()`. `BatchError::LengthMismatch` names the slice and gives the expected and actual lengths. It checks `m` before `out` and writes nothing on a length error.
-
-**Method:** Calls the scalar function for each lane in groups of at most 64. Uses stack storage and allocates no memory.
+See the [Rust batch contract](docs/pages/functions.md#rayleigh_q_sca_batch).
 
 ### rayleigh_q_abs_batch
 
 **In plain words:** Calculates small-sphere absorption for a list of particles.
 
-**Languages:** Rust only.
-
-**Inputs:** Equal length slices of size parameters `xs`, relative indices `m`, and output slots `out`. Supports `f32` and `f64`. Each lane uses the input rules of `rayleigh_q_abs`.
-
-**Result:** Each output slot holds its scalar value with the same bits, or its scalar error. Empty slices succeed. A lane error does not stop other lanes.
-
-**It fails when:** A slice length differs from `xs.len()`. `BatchError::LengthMismatch` names the slice and gives the expected and actual lengths. It checks `m` before `out` and writes nothing on a length error.
-
-**Method:** Calls the scalar function for each lane in groups of at most 64. Uses stack storage and allocates no memory.
+See the [Rust batch contract](docs/pages/functions.md#rayleigh_q_abs_batch).
 
 ### rayleigh_q_ext_batch
 
 **In plain words:** Calculates small-sphere extinction for a list of particles.
 
-**Languages:** Rust only.
-
-**Inputs:** Equal length slices of size parameters `xs`, relative indices `m`, and output slots `out`. Supports `f32` and `f64`. Each lane uses the input rules of `rayleigh_q_ext`.
-
-**Result:** Each output slot holds its scalar value with the same bits, or its scalar error. Empty slices succeed. A lane error does not stop other lanes.
-
-**It fails when:** A slice length differs from `xs.len()`. `BatchError::LengthMismatch` names the slice and gives the expected and actual lengths. It checks `m` before `out` and writes nothing on a length error.
-
-**Method:** Calls the scalar function for each lane in groups of at most 64. Uses stack storage and allocates no memory.
+See the [Rust batch contract](docs/pages/functions.md#rayleigh_q_ext_batch).
 
 ### batch_kernel
 
 **In plain words:** Tells you which batch calculation method is in use.
 
-**Languages:** Rust only.
-
-**Inputs:** None.
-
-**Result:** The string `"scalar"`.
-
-**It fails when:** It cannot fail.
-
-**Method:** Returns the name of the scalar backend.
-
+Returns `"scalar"`. The batch functions are in the Rust library only.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -31,12 +31,10 @@ impl fmt::Display for BatchError {
                 name,
                 expected,
                 actual,
-            } => {
-                write!(
-                    f,
-                    "length mismatch for {name}: expected {expected}, got {actual}"
-                )
-            }
+            } => write!(
+                f,
+                "length mismatch for {name}: expected {expected}, got {actual}"
+            ),
         }
     }
 }
@@ -63,11 +61,8 @@ fn run<T: Float>(
 }
 
 /// Name of the batch kernel in use.
-///
 /// # Usage
-/// Use this to identify the arithmetic backend. It returns `"scalar"`.
-/// # Precision
-/// The backend name is exact and does not depend on f32 or f64.
+/// Returns `"scalar"`, independent of precision (f32 or f64).
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
@@ -80,25 +75,22 @@ pub fn batch_kernel() -> &'static str {
 }
 
 /// Batch scattering efficiency in the Rayleigh limit.
-///
 /// # Usage
-/// Give one size `xs[i]` and relative index `m[i]` per lane. Each output is exactly
-/// [`rayleigh_q_sca`] for that lane, in `f32` or `f64`. All slices must have equal lengths.
+/// Evaluate [`rayleigh_q_sca`] per lane; see the [module contract](self).
 /// # Errors
-/// Returns [`BatchError`] for a wrong length, before writing any output.
-/// Each output stores the scalar value or [`Error`]; other lanes still run.
+/// [`BatchError`] means unequal lengths; no output is written.
+/// Each lane stores its scalar value or [`Error`], independently of other lanes.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in f32 or f64.
+/// Scalar bits and operation order, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_sca_batch};
-/// let mut out = [Ok(0.0_f64); 2];
-/// rayleigh_q_sca_batch(&[0.01, 0.02], &[Complex::real(1.5); 2], &mut out)?;
-/// assert!(out.iter().all(Result::is_ok));
+/// let mut out = [Ok(0.0_f64)];
+/// rayleigh_q_sca_batch(&[0.01], &[Complex::real(1.5)], &mut out)?;
 /// # Ok::<(), ricemath_mie::BatchError>(())
 /// ```
 /// # See also
-/// [`rayleigh_q_sca`] defines the input domain and operation order.
+/// [`rayleigh_q_sca`] defines the input domain.
 pub fn rayleigh_q_sca_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
@@ -108,25 +100,22 @@ pub fn rayleigh_q_sca_batch<T: Float>(
 }
 
 /// Batch absorption efficiency in the Rayleigh limit.
-///
 /// # Usage
-/// Give one size `xs[i]` and relative index `m[i]` per lane. Each output is exactly
-/// [`rayleigh_q_abs`] for that lane, in `f32` or `f64`. All slices must have equal lengths.
+/// Evaluate [`rayleigh_q_abs`] per lane; see the [module contract](self).
 /// # Errors
-/// Returns [`BatchError`] for a wrong length, before writing any output.
-/// Each output stores the scalar value or [`Error`]; other lanes still run.
+/// [`BatchError`] means unequal lengths; no output is written.
+/// Each lane stores its scalar value or [`Error`], independently of other lanes.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in f32 or f64.
+/// Scalar bits and operation order, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_abs_batch};
-/// let mut out = [Ok(0.0_f64); 2];
-/// rayleigh_q_abs_batch(&[0.01, 0.02], &[Complex::real(1.5); 2], &mut out)?;
-/// assert!(out.iter().all(Result::is_ok));
+/// let mut out = [Ok(0.0_f64)];
+/// rayleigh_q_abs_batch(&[0.01], &[Complex::real(1.5)], &mut out)?;
 /// # Ok::<(), ricemath_mie::BatchError>(())
 /// ```
 /// # See also
-/// [`rayleigh_q_abs`] defines the input domain and operation order.
+/// [`rayleigh_q_abs`] defines the input domain.
 pub fn rayleigh_q_abs_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
@@ -136,25 +125,22 @@ pub fn rayleigh_q_abs_batch<T: Float>(
 }
 
 /// Batch extinction efficiency in the Rayleigh limit.
-///
 /// # Usage
-/// Give one size `xs[i]` and relative index `m[i]` per lane. Each output is exactly
-/// [`rayleigh_q_ext`] for that lane, in `f32` or `f64`. All slices must have equal lengths.
+/// Evaluate [`rayleigh_q_ext`] per lane; see the [module contract](self).
 /// # Errors
-/// Returns [`BatchError`] for a wrong length, before writing any output.
-/// Each output stores the scalar value or [`Error`]; other lanes still run.
+/// [`BatchError`] means unequal lengths; no output is written.
+/// Each lane stores its scalar value or [`Error`], independently of other lanes.
 /// # Precision
-/// Each lane keeps the scalar operation order and bits, in f32 or f64.
+/// Scalar bits and operation order, in f32 or f64.
 /// # Examples
 /// ```
 /// use ricemath_mie::{Complex, rayleigh_q_ext_batch};
-/// let mut out = [Ok(0.0_f64); 2];
-/// rayleigh_q_ext_batch(&[0.01, 0.02], &[Complex::real(1.5); 2], &mut out)?;
-/// assert!(out.iter().all(Result::is_ok));
+/// let mut out = [Ok(0.0_f64)];
+/// rayleigh_q_ext_batch(&[0.01], &[Complex::real(1.5)], &mut out)?;
 /// # Ok::<(), ricemath_mie::BatchError>(())
 /// ```
 /// # See also
-/// [`rayleigh_q_ext`] defines the input domain and operation order.
+/// [`rayleigh_q_ext`] defines the input domain.
 pub fn rayleigh_q_ext_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
