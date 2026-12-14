@@ -21,3 +21,4 @@ The gate rerun with writable checker caches has again passed the Rust, C, WebAss
 - 2026-12-14T00:22:31Z launcher: no commit for 60 s; 955 s elapsed. Files changed so far: capi/tests/page-examples.mjs, docs/c-api.md, docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md, wasm/js/README.md, wasm/tests/readme.mjs.
 The rerun passed Python checks and reached Go static analysis with the writable cache configuration. No task changes were required after focused validation.
 The writable-cache rerun passed Go analysis and race tests, but the standalone-module gate step failed because tar received invalid archive data. Investigating the gate invocation without changing project files.
+The provided Git wrapper returned only 12288 bytes for git archive, while the system Git produced a valid archive. Rerunning the gate with shell Git calls routed to /usr/bin/git and the writable caches; no Git writes are used.
