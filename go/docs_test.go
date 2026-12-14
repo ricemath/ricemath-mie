@@ -137,8 +137,8 @@ func docsFirstExample(t *testing.T) (code string, output []string) {
 func docsReadmeSections(t *testing.T, text string) {
 	t.Helper()
 	want := []string{
-		"# mie", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy",
-		"## Versions", "## Documentation", "## Licence",
+		"# mie, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types",
+		"## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	pos := 0
 	for _, heading := range want {
