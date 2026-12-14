@@ -74,8 +74,11 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
 
 #[test]
 fn fixture_bits_f64() {
-    let expected = if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
-        && std::env::var_os("RICEMATH_MIE_FORCE_SCALAR").is_none()
+    let expected = if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && std::env::var_os("RICEMATH_MIE_FORCE_SCALAR").is_none()
         && avx2_available()
     {
         "avx2"
@@ -94,7 +97,11 @@ fn fixture_bits_f32() {
 
 fn avx2_available() -> bool {
     #[cfg(target_arch = "x86_64")]
-    { std::is_x86_feature_detected!("avx2") }
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
     #[cfg(not(target_arch = "x86_64"))]
-    { false }
+    {
+        false
+    }
 }

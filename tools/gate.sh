@@ -290,6 +290,12 @@ done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: lint, AVX2 parity, forced scalar and no_std fallback"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+RICEMATH_MIE_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
 step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json

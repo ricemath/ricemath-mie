@@ -44,15 +44,21 @@ impl core::error::Error for BatchError {}
 /// # Usage
 /// Identifies the backend.
 /// # Precision
-/// Returns `"scalar"` for f32 and f64.
+/// Returns `"avx2"` with SIMD, std and an AVX2 processor; otherwise `"scalar"`.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_mie::batch_kernel()));
 /// ```
 /// # See also
 /// [`rayleigh_q_sca_batch`] uses this backend.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::env::var_os("RICEMATH_MIE_FORCE_SCALAR").is_none()
+        && std::is_x86_feature_detected!("avx2")
+    {
+        return "avx2";
+    }
     "scalar"
 }
 
@@ -76,6 +82,10 @@ pub fn rayleigh_q_sca_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if batch_kernel() == "avx2" {
+        return crate::simd_x86_64::batch(xs, m, out, 0);
+    }
     kernel::scalar(xs, m, out, rayleigh_q_sca)
 }
 
@@ -99,6 +109,10 @@ pub fn rayleigh_q_abs_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if batch_kernel() == "avx2" {
+        return crate::simd_x86_64::batch(xs, m, out, 1);
+    }
     kernel::scalar(xs, m, out, rayleigh_q_abs)
 }
 
@@ -122,5 +136,9 @@ pub fn rayleigh_q_ext_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if batch_kernel() == "avx2" {
+        return crate::simd_x86_64::batch(xs, m, out, 2);
+    }
     kernel::scalar(xs, m, out, rayleigh_q_ext)
 }

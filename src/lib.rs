@@ -36,7 +36,17 @@
 //! assert_eq!(ricemath_mie::q_ext(x, m, &mut work).unwrap(), q);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
+
+// AVX2 needs intrinsics and typed slice views; all other modules deny unsafe code.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics and checked sealed-type slice views"
+)]
+#[path = "simd/x86_64.rs"]
+mod simd_x86_64;
 
 mod bessel;
 mod complex;
