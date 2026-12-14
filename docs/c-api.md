@@ -42,6 +42,31 @@ LD_LIBRARY_PATH=target/release ./prog
 
 Use `#include "ricemath_mie.h"` to import the declarations.
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page: `https://github.com/ricemath/ricemath-mie/releases`.
+Each archive has the C99 header, the shared library, the static library, and the license files.
+The archive name is `ricemath-mie-capi-<version>-<target>.tar.gz`.
+On Windows, the archive name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release has a file named `SHA256SUMS.txt`.
+Download the archive and `SHA256SUMS.txt` into one folder.
+Then verify the archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Do not use an archive if the check fails.
+
 ## Quick start
 
 Save this complete program as `prog.c`. Build it with the static link command above.
