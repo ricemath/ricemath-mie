@@ -44,7 +44,8 @@ impl core::error::Error for BatchError {}
 /// # Usage
 /// Identifies the backend.
 /// # Precision
-/// Returns `"avx2"` with SIMD, std and an AVX2 processor; otherwise `"scalar"`.
+/// For f32 and f64, returns `"avx2"` with SIMD, std and an AVX2 processor;
+/// otherwise `"scalar"`. Set `RICEMATH_MIE_FORCE_SCALAR` to force scalar dispatch.
 /// # Examples
 /// ```
 /// assert!(["scalar", "avx2"].contains(&ricemath_mie::batch_kernel()));
