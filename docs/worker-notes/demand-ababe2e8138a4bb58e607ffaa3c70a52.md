@@ -2,3 +2,4 @@ I will inspect the plan and the scalar batch decision before making SIMD changes
 I will preserve scalar operation order and default-build safety if AVX2 kernels are warranted.
 I will add focused bit-equality checks, then run the declared gate.
 The task explicitly permits stopping unchanged if part 1 found no function gains.
+Part 1 supplies three Rayleigh scalar kernels and no no-gain decision; the new dispatch test currently fails because simd is absent. Next I will add typed AVX2 lanes with scalar validation and remainder handling.
