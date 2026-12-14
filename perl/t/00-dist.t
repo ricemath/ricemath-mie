@@ -71,7 +71,8 @@ like(
     qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
     'Publishing checks MetaCPAN for duplicates'
 );
-like( $workflow_text, qr/github[.]event_name == 'push'/xms, 'Publishing requires a push event' );
+like( $workflow_text, qr/github[.]event_name\s*==\s*'push'/xms,
+    'Publishing requires a push event' );
 like(
     $workflow_text,
     qr/startsWith\(github[.]ref, 'refs\/tags\//xms,
