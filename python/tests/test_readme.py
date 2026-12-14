@@ -5,18 +5,20 @@ import runpy
 import tomllib
 from pathlib import Path
 
-import pytest
-
 import pyrmathmie
+import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 EXAMPLE = re.compile(
-    r"^```python\n(?P<code>(?:(?!```)[^\n]*\n)*)```\n\nThe output is:\n\n```text\n(?P<output>(?:(?!```)[^\n]*\n)*)```$",
+    r"^```python\n(?P<code>(?:(?!```)[^\n]*\n)*)```\n\nThe output is:\n\n"
+    r"```text\n(?P<output>(?:(?!```)[^\n]*\n)*)```$",
     re.MULTILINE | re.DOTALL,
 )
 EXAMPLES = list(EXAMPLE.finditer(README))
-SECTION = re.compile(r"^### `(?P<name>\w+)`\n(?P<body>.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
+SECTION = re.compile(
+    r"^### `(?P<name>\w+)`\n(?P<body>.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL
+)
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
 
