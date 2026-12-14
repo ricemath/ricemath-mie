@@ -69,7 +69,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+3.591033
 ```
 
 This complete program shows how to read an input error.
@@ -88,7 +88,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+257 1 invalid_input x
 ```
 
 ## Functions
@@ -193,7 +193,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+21
 ```
 
 **Method:** Rounds down `x + 8 cbrt(x) + 3`, calculated in `f64`.
@@ -236,7 +236,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+42
 ```
 
 **Method:** Doubles the term count.
@@ -287,7 +287,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+21 0.9564732046 -0.074094791
 ```
 
 **Method:** Uses downward and upward recurrences for the Mie coefficients.
@@ -338,7 +338,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+21 -0.1823788113 1.141493389
 ```
 
 **Method:** Uses logarithmic-derivative recurrences and internal-field ratios.
@@ -386,7 +386,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+3.484147367
 ```
 
 **Method:** Sums the real parts of the Mie coefficients.
@@ -434,7 +434,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+3.288906472
 ```
 
 **Method:** Sums squared moduli of the Mie coefficients.
@@ -482,7 +482,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.1952408949
 ```
 
 **Method:** Subtracts the scattering sum from the extinction sum.
@@ -530,7 +530,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.2433626734
 ```
 
 **Method:** Sums alternating Mie coefficient differences and takes the squared modulus.
@@ -578,7 +578,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.6789674093
 ```
 
 **Method:** Combines extinction with the direction-weighted scattering sum.
@@ -626,7 +626,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.8529217786
 ```
 
 **Method:** Divides the direction-weighted scattering sum by the scattering sum.
@@ -674,7 +674,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+179.9088023
 ```
 
 **Method:** Divides extinction by backscattering and multiplies by four pi.
@@ -722,7 +722,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.9439630778
 ```
 
 **Method:** Divides the scattering sum by the extinction sum.
@@ -775,7 +775,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+2.710689742
 ```
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
@@ -828,7 +828,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+2.551394803
 ```
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
@@ -881,7 +881,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.1592949388
 ```
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
@@ -930,7 +930,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+-2.98607382 1.379857841
 ```
 
 **Method:** Sums the angular Mie series with angular recurrences.
@@ -979,7 +979,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+-2.456752096 1.234530044
 ```
 
 **Method:** Sums the angular Mie series with angular recurrences.
@@ -1027,7 +1027,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+21.77592105 -8.489024934
 ```
 
 **Method:** Sums coefficient pairs from highest order to lowest order.
@@ -1075,7 +1075,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.8577723958 -0.8861395069
 ```
 
 **Method:** Sums alternating coefficient differences from highest order to lowest order.
@@ -1123,7 +1123,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+3.484147367
 ```
 
 **Method:** Uses the real forward amplitude through the optical theorem, the relation between forward amplitude and extinction.
@@ -1172,7 +1172,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+9.190169905
 ```
 
 **Method:** Averages the two squared amplitude moduli.
@@ -1221,7 +1221,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+-1.630474615
 ```
 
 **Method:** Takes half the difference of the squared amplitude moduli.
@@ -1270,7 +1270,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+9.039519077
 ```
 
 **Method:** Takes the real part of S2 times the conjugate of S1.
@@ -1319,7 +1319,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+-0.2964292027
 ```
 
 **Method:** Takes the imaginary part of S2 times the conjugate of S1.
@@ -1368,7 +1368,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.03557804956
 ```
 
 **Method:** Divides angular intensity by the total scattering normalization.
@@ -1417,7 +1417,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.1774150676
 ```
 
 **Method:** Divides the difference of the S1 and S2 intensities by their sum.
@@ -1461,7 +1461,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.05779891356
 ```
 
 **Method:** Evaluates the Henyey-Greenstein expression.
@@ -1505,7 +1505,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.624556213
 ```
 
 **Method:** Inverts the cumulative Henyey-Greenstein distribution with a small-bias expansion when the bias modulus is below 0.001.
@@ -1548,7 +1548,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.07460387957
 ```
 
 **Method:** Evaluates the Rayleigh angular expression.
@@ -1591,7 +1591,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+-0.596071638
 ```
 
 **Method:** Solves the cubic inverse of the cumulative Rayleigh distribution.
@@ -1636,7 +1636,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+6.943321468e-07
 ```
 
 **Method:** Uses the Rayleigh dipole expression.
@@ -1681,7 +1681,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.00112358277
 ```
 
 **Method:** Uses the imaginary part of the Rayleigh dipole response.
@@ -1726,7 +1726,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.001124277102
 ```
 
 **Method:** Adds the Rayleigh scattering and absorption expressions.
@@ -1771,7 +1771,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1.04149822e-06
 ```
 
 **Method:** Uses the backward Rayleigh dipole expression.
@@ -1816,7 +1816,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.001125333874
 ```
 
 **Method:** Applies the second-order Rayleigh extinction expression.
@@ -1861,7 +1861,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1.613526459
 ```
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
@@ -1906,7 +1906,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.2306008056
 ```
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
@@ -1951,7 +1951,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+5.711986643
 ```
 
 **Method:** Multiplies radius by two pi and medium index, then divides by vacuum wavelength.
@@ -1996,7 +1996,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1.33 0.01
 ```
 
 **Method:** Divides each particle-index part by the real medium index.
@@ -2040,7 +2040,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1.570796327
 ```
 
 **Method:** Multiplies efficiency by the circular outline area.
@@ -2085,7 +2085,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.4376760935
 ```
 
 **Method:** Inverts the size-parameter definition for radius.
@@ -2130,7 +2130,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.6283185307
 ```
 
 **Method:** Inverts the size-parameter definition for wavelength.
@@ -2174,7 +2174,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1.909859317
 ```
 
 **Method:** Divides cross section by the circular outline area.
@@ -2219,7 +2219,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.003
 ```
 
 **Method:** Divides three times extinction efficiency by four times density and radius.
@@ -2256,7 +2256,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+1
 ```
 
 **Method:** Masks the status code.
@@ -2293,7 +2293,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+invalid_input
 ```
 
 **Method:** Returns static library text.
@@ -2328,7 +2328,7 @@ int main(void) {
 ```
 
 ```text
-@@OUTPUT@@
+0.1.1
 ```
 
 **Method:** Returns static library text.
