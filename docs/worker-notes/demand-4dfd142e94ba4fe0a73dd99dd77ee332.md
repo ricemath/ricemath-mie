@@ -17,3 +17,4 @@ The no_std tests, generated documentation, microcontroller build, C smoke tests,
 The gate passed WebAssembly replay and all 99 page examples, with matching output and complete declarations. It is building the Python binding for its existing gate checks.
 Python binding error tests passed and its wheel built successfully. Waiting for the remaining mandatory gate checks; task files are complete and verified.
 The first gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and checker caches under target/tool-cache.
+The gate rerun with writable checker caches has again passed the Rust, C, WebAssembly, and page-example checks. It continues through the existing language suites.
