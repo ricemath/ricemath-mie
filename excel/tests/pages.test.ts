@@ -28,7 +28,8 @@ function split(text: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;
-  for (const [i, ch] of [...text].entries()) {
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text.charAt(i);
     if (ch === "{") depth += 1;
     if (ch === "}") depth -= 1;
     if (ch === "," && depth === 0) {
