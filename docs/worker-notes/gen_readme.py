@@ -234,6 +234,8 @@ fn main() {
 def find_rlib() -> tuple[Path, Path]:
     deps = ROOT / "target/debug/deps"
     rlibs = sorted(deps.glob("libricemath_mie-*.rlib"), key=lambda p: p.stat().st_mtime)
+    if not rlibs:
+        return ROOT / "target/debug/libricemath_mie.rlib", deps
     return rlibs[-1], deps
 
 
