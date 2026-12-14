@@ -33,3 +33,4 @@ MATLAB replay and all Excel Node tests passed. The gate has reached the Windows 
 The final XLL harness was blocked because Wine could not write under /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR under target/runtime, in addition to writable caches and system Git.
 Wine still selects /run/user/1000 despite runtime-directory environment overrides. The task-specific tests all pass; the final XLL harness needs an environment where Wine can create its server directory.
 Confirmed the Wine harness is an environment limitation: every attempted runtime override still targets the read-only /run directory. Both pages, all function sections, all 99 example outputs, and whitespace checks pass; awaiting the final gate result.
+The final rerun again passed the page tests and is finishing the existing language suites. No further source changes are needed; the remaining XLL Wine execution requires a writable system runtime directory.
