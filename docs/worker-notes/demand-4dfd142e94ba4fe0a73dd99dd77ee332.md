@@ -31,3 +31,4 @@ All 548 Perl tests passed. MATLAB generation and lint checks passed; Octave test
 MATLAB replay and all Excel Node tests passed. The gate has reached the Windows XLL build and lint checks; the task pages and 99 examples remain green.
 - 2026-12-14T00:30:55Z launcher: no commit for 60 s; 1459 s elapsed. Files changed so far: capi/tests/page-examples.mjs, docs/c-api.md, docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md, wasm/js/README.md, wasm/tests/readme.mjs.
 The final XLL harness was blocked because Wine could not write under /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR under target/runtime, in addition to writable caches and system Git.
+Wine still selects /run/user/1000 despite runtime-directory environment overrides. The task-specific tests all pass; the final XLL harness needs an environment where Wine can create its server directory.
