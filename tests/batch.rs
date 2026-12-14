@@ -39,7 +39,9 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
         let m = Complex::real(T::from_f64(1.5));
         // Given one bad lane, when evaluated, then later lanes still run.
         for bad in [T::NAN, T::from_f64(f64::INFINITY), -T::ONE] {
-            let mut xs = [T::ONE; 65];
+            let mut xs: [T; 65] = core::array::from_fn(|i| {
+                T::from_f64(f64::from(u16::try_from(i).unwrap_or(0)) + 1.0)
+            });
             if let Some(x) = xs.get_mut(32) {
                 *x = bad;
             }
