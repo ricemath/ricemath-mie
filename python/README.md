@@ -98,6 +98,7 @@ Not in this language: internal_coefficients, lidar_ratio, single_scattering_albe
 ### `terms`
 
 - **In plain words:** Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients.
+
 - **Call:** `terms(x: float) -> int`. The single-precision form is `terms_f32`. It has the same signature.
 - **Inputs:**
 
@@ -129,6 +130,7 @@ The output is:
 ### `work_len`
 
 - **In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
+
 - **Call:** `work_len(x: float) -> int`. The single-precision form is `work_len_f32`. It has the same signature.
 - **Inputs:**
 
@@ -160,6 +162,7 @@ The output is:
 ### `size_parameter`
 
 - **In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
+
 - **Call:** `size_parameter(radius: float, wavelength: float, n_medium: float) -> float`. The single-precision form is `size_parameter_f32`. It has the same signature.
 - **Inputs:**
 
@@ -194,6 +197,7 @@ The output is:
 ### `relative_index`
 
 - **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
+
 - **Call:** `relative_index(m: complex, n_medium: float) -> complex`. The single-precision form is `relative_index_f32`. It has the same signature.
 - **Inputs:**
 
@@ -227,6 +231,7 @@ The output is:
 ### `cross_section`
 
 - **In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
+
 - **Call:** `cross_section(q: float, radius: float) -> float`. The single-precision form is `cross_section_f32`. It has the same signature.
 - **Inputs:**
 
@@ -260,6 +265,7 @@ The output is:
 ### `q_ext`
 
 - **In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
+
 - **Call:** `q_ext(x: float, m: complex | float) -> float`. The single-precision form is `q_ext_f32`. It has the same signature.
 - **Inputs:**
 
@@ -293,6 +299,7 @@ The output is:
 ### `q_sca`
 
 - **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
+
 - **Call:** `q_sca(x: float, m: complex | float) -> float`. The single-precision form is `q_sca_f32`. It has the same signature.
 - **Inputs:**
 
@@ -326,6 +333,7 @@ The output is:
 ### `q_abs`
 
 - **In plain words:** Tells you how much light energy the particle takes in. Use it to estimate heating by light.
+
 - **Call:** `q_abs(x: float, m: complex | float) -> float`. The single-precision form is `q_abs_f32`. It has the same signature.
 - **Inputs:**
 
@@ -359,6 +367,7 @@ The output is:
 ### `q_back`
 
 - **In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
+
 - **Call:** `q_back(x: float, m: complex | float) -> float`. The single-precision form is `q_back_f32`. It has the same signature.
 - **Inputs:**
 
@@ -392,6 +401,7 @@ The output is:
 ### `q_pr`
 
 - **In plain words:** Tells you how strongly light pushes the particle along the incoming beam. Use it to estimate force from light.
+
 - **Call:** `q_pr(x: float, m: complex | float) -> float`. The single-precision form is `q_pr_f32`. It has the same signature.
 - **Inputs:**
 
@@ -425,6 +435,7 @@ The output is:
 ### `asymmetry`
 
 - **In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
+
 - **Call:** `asymmetry(x: float, m: complex | float) -> float`. The single-precision form is `asymmetry_f32`. It has the same signature.
 - **Inputs:**
 
@@ -458,6 +469,7 @@ The output is:
 ### `amplitude_s1`
 
 - **In plain words:** Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Use it at the direction you want to observe.
+
 - **Call:** `amplitude_s1(x: float, m: complex | float, mu: float) -> complex`. The single-precision form is `amplitude_s1_f32`. It has the same signature.
 - **Inputs:**
 
@@ -492,6 +504,7 @@ The output is:
 ### `amplitude_s2`
 
 - **In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
+
 - **Call:** `amplitude_s2(x: float, m: complex | float, mu: float) -> complex`. The single-precision form is `amplitude_s2_f32`. It has the same signature.
 - **Inputs:**
 
@@ -526,6 +539,7 @@ The output is:
 ### `mueller_s11`
 
 - **In plain words:** Tells you the scattered intensity factor for light with no preferred polarization. Use it to compare brightness at different angles.
+
 - **Call:** `mueller_s11(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s11_f32`. It has the same signature.
 - **Inputs:**
 
@@ -560,6 +574,7 @@ The output is:
 ### `mueller_s12`
 
 - **In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
+
 - **Call:** `mueller_s12(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s12_f32`. It has the same signature.
 - **Inputs:**
 
@@ -594,6 +609,7 @@ The output is:
 ### `mueller_s33`
 
 - **In plain words:** Tells you how scattering keeps part of the relation between two polarization directions. Use it as the S33 part of a Mueller matrix.
+
 - **Call:** `mueller_s33(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s33_f32`. It has the same signature.
 - **Inputs:**
 
@@ -628,6 +644,7 @@ The output is:
 ### `mueller_s34`
 
 - **In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
+
 - **Call:** `mueller_s34(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `mueller_s34_f32`. It has the same signature.
 - **Inputs:**
 
@@ -662,6 +679,7 @@ The output is:
 ### `phase_function`
 
 - **In plain words:** Tells you which directions scattered light is likely to take. Use it to compare directions without changing the total scattered power.
+
 - **Call:** `phase_function(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `phase_function_f32`. It has the same signature.
 - **Inputs:**
 
@@ -696,6 +714,7 @@ The output is:
 ### `linear_polarization`
 
 - **In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
+
 - **Call:** `linear_polarization(x: float, m: complex | float, mu: float) -> float`. The single-precision form is `linear_polarization_f32`. It has the same signature.
 - **Inputs:**
 
@@ -730,6 +749,7 @@ The output is:
 ### `rayleigh_q_sca`
 
 - **In plain words:** Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength.
+
 - **Call:** `rayleigh_q_sca(x: float, m: complex) -> float`. The single-precision form is `rayleigh_q_sca_f32`. It has the same signature.
 - **Inputs:**
 
@@ -763,6 +783,7 @@ The output is:
 ### `rayleigh_q_abs`
 
 - **In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
+
 - **Call:** `rayleigh_q_abs(x: float, m: complex) -> float`. The single-precision form is `rayleigh_q_abs_f32`. It has the same signature.
 - **Inputs:**
 
@@ -796,6 +817,7 @@ The output is:
 ### `rayleigh_q_ext`
 
 - **In plain words:** Estimates how much light a very small sphere removes from a beam. Use it when a small-sphere estimate is sufficient.
+
 - **Call:** `rayleigh_q_ext(x: float, m: complex) -> float`. The single-precision form is `rayleigh_q_ext_f32`. It has the same signature.
 - **Inputs:**
 
@@ -829,6 +851,7 @@ The output is:
 ### `coefficients`
 
 - **In plain words:** Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation.
+
 - **Call:** `coefficients(x: float, m: complex | float) -> tuple[list[complex], list[complex]]`. The single-precision form is `coefficients_f32`. It has the same signature.
 - **Inputs:**
 
