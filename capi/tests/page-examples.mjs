@@ -36,7 +36,7 @@ test('Given the C header, when compared with the page, then every declaration is
     assert.ok(page.includes(declaration), name);
   }
   const headings = [...page.matchAll(/^## .+$/gm)].map((m) => m[0]);
-  assert.deepEqual(headings, ['## Install', '## Quick start', '## Functions', '## Errors',
+  assert.deepEqual(headings, ['## Install', '## Prebuilt archives', '## Quick start', '## Functions', '## Errors',
     '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
   for (const section of page.split(/^### /m).slice(1)) {
     for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
