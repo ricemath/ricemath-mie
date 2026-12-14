@@ -71,13 +71,10 @@ like(
     qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
     'Publishing checks MetaCPAN for duplicates'
 );
-ok(
-    index(
-        $workflow_text,
-        q{if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))}
-    ) >= 0,
-    'Publishing is gated on tag pushes only'
-);
+my $tag_push
+    = q{if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))};
+ok( index( $workflow_text, $tag_push ) >= 0, 'Publishing is gated on tag pushes only' );
+
 like( $workflow_text, qr/\bcpan-upload\b/xms, 'Publishing uses cpan-upload' );
 
 done_testing();
