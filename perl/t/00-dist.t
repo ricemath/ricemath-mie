@@ -55,8 +55,11 @@ if ( -f $cargo_file ) {
 is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88, 'The binding exports both precisions' );
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
-my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow, 'The CPAN workflow exists' );
+SKIP: {
+    skip 'repository checkout required', 8
+        if !-e File::Spec->catfile( $dist, '..', '.git' );
+    my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+    ok( -f $workflow, 'The CPAN workflow exists' );
 my $workflow_text = join "\n", read_lines($workflow);
 like(
     $workflow_text,
@@ -75,7 +78,8 @@ my $tag_push
     = q{if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))};
 ok( index( $workflow_text, $tag_push ) >= 0, 'Publishing is gated on tag pushes only' );
 
-like( $workflow_text, qr/\bcpan-upload\b/xms, 'Publishing uses cpan-upload' );
+    like( $workflow_text, qr/\bcpan-upload\b/xms, 'Publishing uses cpan-upload' );
+}
 
 done_testing();
 
