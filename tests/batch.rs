@@ -24,7 +24,7 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
             let x = a.first().copied().unwrap_or(T::NAN);
             let m = common::m(a);
             let expected = scalar(x, m);
-            for len in [0, 1, 63, 64, 65, 200] {
+            for len in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
                 let mut out = vec![Ok(T::NAN); len];
                 assert_eq!(batch(&vec![x; len], &vec![m; len], &mut out), Ok(()));
                 for result in out {
@@ -104,4 +104,68 @@ fn avx2_available() -> bool {
     {
         false
     }
+}
+
+fn mixed_lanes<T: Float>(bits: fn(T) -> u64) {
+    // Given mixed Smith branches and extreme inputs, when batched, then scalar bits/errors hold.
+    let xs = [
+        0.01,
+        1.0,
+        1e-300,
+        1e-40,
+        1e100,
+        1e300,
+        -0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::MIN_POSITIVE,
+        1e-20,
+        1e10,
+    ];
+    let indices = [
+        (1.5, 0.0),
+        (0.1, 1.4),
+        (0.0, 1.5),
+        (1.0, -0.0),
+        (0.0, 2.0_f64.sqrt()),
+        (0.0, 0.0),
+        (-1.0, 0.0),
+        (1001.0, 0.0),
+        (f64::NAN, 0.0),
+        (1.0, f64::INFINITY),
+        (0.75, 0.2),
+    ];
+    for (_, scalar, batch) in functions::<T>() {
+        for offset in 0..indices.len() {
+            let inputs: Vec<_> = xs
+                .iter()
+                .copied()
+                .cycle()
+                .take(257)
+                .map(T::from_f64)
+                .collect();
+            let ms: Vec<_> = indices
+                .iter()
+                .cycle()
+                .skip(offset)
+                .take(inputs.len())
+                .map(|&(re, im)| Complex::new(T::from_f64(re), T::from_f64(im)))
+                .collect();
+            let mut out = vec![Ok(T::ZERO); inputs.len()];
+            assert_eq!(batch(&inputs, &ms, &mut out), Ok(()));
+            for ((x, m), result) in inputs.into_iter().zip(ms).zip(out) {
+                assert_eq!(result.map(bits), scalar(x, m).map(bits));
+            }
+        }
+    }
+}
+
+#[test]
+fn mixed_lane_bits_f64() {
+    mixed_lanes::<f64>(f64::to_bits);
+}
+#[test]
+fn mixed_lane_bits_f32() {
+    mixed_lanes::<f32>(|v| u64::from(v.to_bits()));
 }

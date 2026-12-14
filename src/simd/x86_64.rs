@@ -1,7 +1,12 @@
 //! AVX2 Rayleigh lanes. No fused operations or horizontal reductions are used.
 use crate::error::{check_m, check_positive, value};
 use crate::{BatchError, Complex, Error, Float};
-use core::arch::x86_64::*;
+use core::arch::x86_64::{
+    _CMP_GE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_andnot_pd, _mm256_andnot_ps, _mm256_blendv_pd,
+    _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd,
+    _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps,
+    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
+};
 
 pub(crate) fn batch<T: Float>(
     xs: &[T],
@@ -25,6 +30,7 @@ pub(crate) fn batch<T: Float>(
             let xs = unsafe { core::slice::from_raw_parts(xs.as_ptr().cast::<$t>(), xs.len()) };
             // SAFETY: Complex<T> is Complex<$t>; the shared borrow and length are retained.
             let ms =
+                // SAFETY: The checked type preserves layout, borrow and length.
                 unsafe { core::slice::from_raw_parts(ms.as_ptr().cast::<Complex<$t>>(), ms.len()) };
             // SAFETY: T is $t, including inside Result. The exclusive borrow is retained.
             let out = unsafe {
