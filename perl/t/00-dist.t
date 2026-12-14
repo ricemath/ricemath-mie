@@ -71,12 +71,12 @@ like(
     qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
     'Publishing checks MetaCPAN for duplicates'
 );
-like( $workflow_text, qr/github[.]event_name\s*==\s*'push'/xms,
-    'Publishing requires a push event' );
-like(
-    $workflow_text,
-    qr/startsWith\(github[.]ref, 'refs\/tags\//xms,
-    'Publishing requires a tag ref'
+ok(
+    index(
+        $workflow_text,
+        q{if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))}
+    ) >= 0,
+    'Publishing is gated on tag pushes only'
 );
 like( $workflow_text, qr/\bcpan-upload\b/xms, 'Publishing uses cpan-upload' );
 
