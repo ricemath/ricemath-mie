@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+Add Rust batch functions for Rayleigh scattering, absorption, and extinction.
+Each lane keeps the scalar result bits and errors. Wrong lengths leave all outputs unchanged.
+
 ## Rust 0.1.1 (2026-12-08)
 
 The `ricemath-mie` package is available from crates.io at version 0.1.1.

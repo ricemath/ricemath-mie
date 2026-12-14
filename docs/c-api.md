@@ -2520,6 +2520,8 @@ It is not a percentage error. Near a zero result, relative error can be large.
 The bindings are checked against native results with equal bits in both precisions.
 These checks measure numerical error. They do not measure the error of a small-sphere or large-sphere approximation.
 
+The batch functions are available in the Rust library only.
+
 ## Release notes
 
 Unreleased C interface: Build static and shared libraries from this checkout.

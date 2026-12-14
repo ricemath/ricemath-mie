@@ -62,6 +62,16 @@ fn angular<T: Float>(name: &str, a: &[T]) -> Result<Complex<T>, Error> {
 /// Evaluate one fixture row without changing the arithmetic of the public functions.
 fn evaluate<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Complex<T>, Error> {
     let x = argument(a, 0)?;
+    if name.ends_with("_batch") {
+        let mut out = [Ok(T::ZERO)];
+        let batch = match name {
+            "rayleigh_q_sca_batch" => ricemath_mie::rayleigh_q_sca_batch,
+            "rayleigh_q_abs_batch" => ricemath_mie::rayleigh_q_abs_batch,
+            _ => ricemath_mie::rayleigh_q_ext_batch,
+        };
+        assert_eq!(batch(&[x], &[common::m(a)], &mut out), Ok(()));
+        return out.first().copied().unwrap_or(Ok(T::NAN)).map(common::re);
+    }
     let as_t = |v: usize| {
         let count = u32::try_from(v).map_err(|_| Error::NoValue {
             reason: "count exceeds u32",
@@ -89,7 +99,7 @@ fn evaluate<T: Float>(name: &str, a: &[T], n: usize, part: &str) -> Result<Compl
 }
 
 /// Module declaration order in `src/lib.rs`, then function definition order.
-fn reports<T: Float>() -> [(&'static str, common::Report); 23] {
+fn reports<T: Float>() -> [(&'static str, common::Report); 26] {
     [
         "amplitude_s1",
         "amplitude_s2",
@@ -114,11 +124,16 @@ fn reports<T: Float>() -> [(&'static str, common::Report); 23] {
         "rayleigh_q_sca",
         "rayleigh_q_abs",
         "rayleigh_q_ext",
+        "rayleigh_q_sca_batch",
+        "rayleigh_q_abs_batch",
+        "rayleigh_q_ext_batch",
     ]
     .map(|name| {
         (
             name,
-            common::replay::<T, _>(name, |a, n, p| evaluate(name, a, n, p)),
+            common::replay::<T, _>(name.trim_end_matches("_batch"), |a, n, p| {
+                evaluate(name, a, n, p)
+            }),
         )
     })
 }
@@ -137,7 +152,11 @@ fn main() -> io::Result<()> {
     for (i, ((name, r64), (name32, r32))) in f64_reports.iter().zip(&f32_reports).enumerate() {
         assert_eq!(name, name32);
         for (kind, r) in [("f64", r64), ("f32", r32)] {
-            let comma = if i == 22 && kind == "f32" { "" } else { "," };
+            let comma = if i == f64_reports.len() - 1 && kind == "f32" {
+                ""
+            } else {
+                ","
+            };
             writeln!(
                 out,
                 "  {{\"name\":\"{name}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}{comma}",

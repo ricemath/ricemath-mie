@@ -25,6 +25,7 @@ MODULES = [
     "phase",
     "rayleigh",
     "physical",
+    "batch",
 ]
 KEYS = [
     "name",
@@ -140,9 +141,13 @@ def check_spec(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
-    check_fixture(top["fixture"], where, listed, fixture_functions, errors)
+    # Batch lanes use the existing independent scalar reference rows.
+    fixture_names = listed
+    if mod == "batch":
+        fixture_names = [f.removesuffix("_batch") for f in listed if f != "batch_kernel"]
+    check_fixture(top["fixture"], where, fixture_names, fixture_functions, errors)
     check_status((mod, top["status"], where), listed, fns, text, errors)
 
 

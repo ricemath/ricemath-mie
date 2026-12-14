@@ -1859,6 +1859,8 @@ The tests compared each Go result with reference values from mpmath, scipy and n
 
 The Rust validation report covers 46 entries (functions in `f64` and `f32`) and 16,075 rows. Its largest error is 3.597 in units of `eps * scale` (machine epsilon times the reference scale). The bound applies to the tested rows only. It is no promise for all inputs.
 
+The batch functions are available in the Rust library only.
+
 ## Release notes
 
 - **Unreleased:** the Go package has all 44 numerical functions of the Rust library, in `float32` and `float64`. It is not released: build it from a checkout, as the Install section shows. `go get` does not work yet.
