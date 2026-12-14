@@ -178,7 +178,7 @@ A complex input is a number or `{ re, im }`. A number has imaginary part zero.
 | [call](#call) | Call by the module function name. |
 | [MieError](#mieerror) | Read or construct an error. |
 
-The numeric helper methods below belong to Rust types. Use JavaScript arithmetic and `{ re, im }` objects instead.
+The omitted numeric helper methods belong to Rust types. Use JavaScript arithmetic and `{ re, im }` objects instead.
 
 Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite
 
@@ -574,7 +574,7 @@ console.log(result.toPrecision(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `xs` | `number[]` | 1 (no unit) | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
 | `weights` | `number[]` | one common unit | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
 | `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
@@ -607,7 +607,7 @@ console.log(result.toPrecision(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `xs` | `number[]` | 1 (no unit) | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
 | `weights` | `number[]` | one common unit | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
 | `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
@@ -640,7 +640,7 @@ console.log(result.toPrecision(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `xs` | `number[]` | elements | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
+| `xs` | `number[]` | 1 (no unit) | nonempty array of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
 | `weights` | `number[]` | one common unit | array with the same length as `xs` | finite nonnegative weights in any one common unit. |
 | `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
@@ -1258,7 +1258,7 @@ console.log(result.toPrecision(10));
 | `x` | `number` | 1 (no unit) | dimensionless size parameter | finite and greater than 0; no upper input limit. |
 | `m` | `ComplexInput` | 1 (no unit) | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
 
-**Result:** `number`. Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No temporary array is needed.
+**Result:** `number`. Dimensionless backscattering efficiency with the same convention as qBack. Small-size validity is not checked. No temporary array is needed.
 
 **Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
@@ -1611,7 +1611,7 @@ console.log(result.toPrecision(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `source` | `BufferSource` or `WebAssembly.Module`, optional | bytes | Valid module bytes or a compiled module. Omit it to load the packaged `mie.wasm`. | As stated in the meaning. |
+| `source` | `BufferSource` or `WebAssembly.Module`, optional | bytes | Valid module bytes or a compiled module. Omit it to load the packaged `mie.wasm`. | No additional limit. |
 
 **Result:** A promise for `Mie`. Fields: `version` is a version string; `exports` contains raw WebAssembly exports; `functionNames` is a readonly array of module-name strings; `f64` and `f32` contain the calculation functions.
 
@@ -1641,8 +1641,8 @@ console.log(mie.version);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `name` | `string` | none | A name from `mie.functionNames`, such as `q_ext`. | As stated in the meaning. |
-| `args` | `number[]` | as in the named function | Inputs in order. Split a complex input into real and imaginary parts. For a mean: real index, imaginary index, count, sizes, weights. | As stated in the meaning. |
+| `name` | `string` | none | A name from `mie.functionNames`, such as `q_ext`. | No additional limit. |
+| `args` | `number[]` | as in the named function | Inputs in order. Split a complex input into real and imaginary parts. For a mean: real index, imaginary index, count, sizes, weights. | No additional limit. |
 
 **Result:** A copied `Float64Array`. Scalar results have one slot. Complex results have real then imaginary parts. Coefficients have count, all first-array real/imaginary pairs, then all second-array pairs. Results use the units of the named function.
 
@@ -1672,8 +1672,8 @@ console.log(mie.f64.call("q_ext", [5, 1.33, 0])[0].toFixed(6));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `code` | `number` | none | Module status code. | As stated in the meaning. |
-| `kindName` | `string` | none | Error kind text. | As stated in the meaning. |
+| `code` | `number` | none | Module status code. | No additional limit. |
+| `kindName` | `string` | none | Error kind text. | No additional limit. |
 | `field`, `reason` | `string`, optional | none | Input name and explanation | default empty. |
 
 **Result:** An `Error` object. Its fields are described in [Errors](#errors).

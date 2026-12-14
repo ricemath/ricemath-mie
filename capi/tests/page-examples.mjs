@@ -14,7 +14,8 @@ after(() => rm(work, { recursive: true, force: true }));
 
 test('Given C examples, when compiled and run, then every following output block agrees', () => {
   const blocks = [...page.matchAll(/```c\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
-  assert.ok(blocks.length >= 49, 'each function and quick start needs an executable example');
+  assert.equal(blocks.length, 49);
+  assert.equal(blocks.length, [...page.matchAll(/^int main\(void\)/gm)].length, 'every program needs an output block');
   // Compile once to keep the document replay below a minute.
   const source = blocks.map(([, code], i) => code.replace('int main(void)', `int example_${i}(void)`));
   source.push(`int main(void) { ${blocks.map((_, i) => `if (example_${i}()) return 1;`).join(' ')} return 0; }`);
@@ -34,11 +35,16 @@ test('Given the C header, when compared with the page, then every declaration is
   for (const [declaration, name] of header.matchAll(/^(?:int32_t|const char \*)\s*(rm_mie_\w+)\([^;]+;/gm)) {
     assert.ok(page.includes(declaration), name);
   }
+  const headings = [...page.matchAll(/^## .+$/gm)].map((m) => m[0]);
+  assert.deepEqual(headings, ['## Install', '## Quick start', '## Functions', '## Errors',
+    '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
   for (const section of page.split(/^### /m).slice(1)) {
     for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
       assert.ok(section.includes(`**${label}:**`), `${section.split('\n')[0]}: ${label}`);
     }
   }
+  assert.ok(page.includes('The header also works in C++.'));
+  assert.ok(page.includes('## Accuracy'));
   for (const [, target] of page.matchAll(/\]\(([^)]*)\)/g)) {
     assert.ok(target.startsWith('https://') || target.startsWith('#'), target);
   }
