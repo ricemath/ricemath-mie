@@ -259,7 +259,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `Coefficients`. `terms`: number of orders; `a`, `b`: arrays of dimensionless complex values, each with `re` and `im` number fields. Index 0 is order 1.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -291,7 +291,7 @@ console.log(result.terms, JSON.stringify(result.a[0]));
 
 **Result:** `InternalCoefficients`. `terms`: number of orders; `c`, `d`: arrays of dimensionless complex values inside the particle, each with `re` and `im` number fields. Index 0 is order 1.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A large imaginary part of the internal size can cause overflow. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A large imaginary part of the internal size can cause overflow. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -323,7 +323,7 @@ console.log(result.terms, JSON.stringify(result.c[0]));
 
 **Result:** `number`. Dimensionless extinction efficiency.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -355,7 +355,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless scattering efficiency.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -387,7 +387,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -419,7 +419,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -451,7 +451,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless radiation pressure efficiency.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -483,7 +483,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless mean cosine of the scattering angle.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the mean undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. Zero scattering makes the mean undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -515,7 +515,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Extinction cross section divided by the backward cross section per steradian, in sr.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero backward return makes the ratio undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. Zero backward return makes the ratio undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -547,7 +547,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero extinction or an index equal to the medium makes the ratio undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. Zero extinction or an index equal to the medium makes the ratio undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -580,7 +580,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. All weights are zero. The function does not choose points or estimate integration error. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -613,7 +613,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. All weights are zero. The function does not choose points or estimate integration error. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -646,7 +646,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. All weights are zero. The function does not choose points or estimate integration error. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -679,7 +679,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `Complex`. A dimensionless complex amplitude. Fields `re` and `im` are numbers in the result unit.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -712,7 +712,7 @@ console.log(JSON.stringify(result));
 
 **Result:** `Complex`. A dimensionless complex amplitude. Fields `re` and `im` are numbers in the result unit.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -744,7 +744,7 @@ console.log(JSON.stringify(result));
 
 **Result:** `Complex`. Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. Fields `re` and `im` are numbers in the result unit.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -776,7 +776,7 @@ console.log(JSON.stringify(result));
 
 **Result:** `Complex`. Dimensionless complex S1 amplitude; backward S2 has the opposite sign. Fields `re` and `im` are numbers in the result unit.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -808,7 +808,7 @@ console.log(JSON.stringify(result));
 
 **Result:** `number`. Dimensionless extinction efficiency.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -841,7 +841,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless S11 intensity element.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -874,7 +874,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -907,7 +907,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless S33 element.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -940,7 +940,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -973,7 +973,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the function undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. Zero scattering makes the function undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1006,7 +1006,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. Zero intensity makes polarization undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. Zero intensity makes polarization undefined. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1038,7 +1038,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Phase function in sr^-1, with integral 1 over all directions.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1070,7 +1070,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1101,7 +1101,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Phase function in sr^-1, with integral 1 over all directions.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1132,7 +1132,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1164,7 +1164,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless scattering efficiency. Small-size validity is not checked. No temporary array is needed.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1196,7 +1196,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless absorption efficiency. Small-size validity is not checked. No temporary array is needed.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1228,7 +1228,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless extinction efficiency. Small-size validity is not checked. No temporary array is needed.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1260,7 +1260,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless backscattering efficiency with the same convention as qBack. Small-size validity is not checked. No temporary array is needed.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1292,7 +1292,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless corrected extinction efficiency. Small-size validity is not checked. No temporary array is needed.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A zero denominator in the small-sphere response also gives no value. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1324,7 +1324,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1356,7 +1356,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1389,7 +1389,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless size parameter; the result is not restricted to the Mie input range.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1421,7 +1421,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `Complex`. Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. Fields `re` and `im` are numbers in the result unit.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1453,7 +1453,7 @@ console.log(JSON.stringify(result));
 
 **Result:** `number`. Effective area in your length unit squared.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1486,7 +1486,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Radius in the wavelength length unit; no Mie size-range check is applied.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1519,7 +1519,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Vacuum wavelength in the radius length unit; no Mie size-range check is applied.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1551,7 +1551,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Dimensionless efficiency.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 
@@ -1584,7 +1584,7 @@ console.log(result.toPrecision(10));
 
 **Result:** `number`. Area per mass; metres and kg/m^3 give m^2/kg.
 
-**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. An input breaks a limit above, or an intermediate value or result is not finite. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
+**Errors:** `MieError` with status `INVALID_INPUT`: correct each input that breaks the limits in the table. `MieError` with status `NO_VALUE`: the calculation has no finite result; check the physical inputs and the model limits. A module trap throws `WebAssembly.RuntimeError`; report it. See [Errors](#errors).
 
 **Example:**
 

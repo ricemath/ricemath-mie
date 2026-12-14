@@ -8,3 +8,4 @@ Both pages now have sections derived from the shared function descriptions and e
 All 50 JavaScript examples match captured module output. Fixed the C extractor so it cannot cross a closing code fence; C output capture and focused checks are rerunning.
 All 99 new examples pass (50 JavaScript and 49 C). The full gate is running; I also clarified pointer ownership, result types, and the flat argument order for mean calls.
 Focused tests pass in under five seconds. Added checks that every program has an output block and that both pages keep the required section order; the full gate continues.
+The page and completeness checks remain green after the final wording pass. The gate is still compiling the existing workspace test suite; no binding or core code changed.
