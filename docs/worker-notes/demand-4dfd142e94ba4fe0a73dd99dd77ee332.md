@@ -26,3 +26,4 @@ The system-Git gate rerun is progressing normally and has passed the page, Rust,
 All task-specific checks continue to pass in the final gate rerun. The Python wheel has rebuilt; waiting for the remaining Go, Perl, MATLAB, and Excel steps.
 - 2026-12-14T00:27:10Z launcher: no commit for 60 s; 1234 s elapsed. Files changed so far: capi/tests/page-examples.mjs, docs/c-api.md, docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md, wasm/js/README.md, wasm/tests/readme.mjs.
 The final rerun passed the standalone Go archive/build check with system Git. Perl syntax and lint checks passed, and the gate is running its remaining binding tests.
+All 548 Perl tests passed. MATLAB generation and lint checks passed; Octave tests are running before the final Excel checks.
