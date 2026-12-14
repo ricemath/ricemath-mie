@@ -98,8 +98,8 @@ for my $name (@Math::RiceMath::Mie::EXPORT_OK) {
     like( "$missing", qr/explicit-missing\.so/xms, 'Missing library names the environment path' );
     like(
         "$missing",
-        qr/target.*release.*libricemath_mie_capi/xms,
-        'Missing library names the fallback'
+        qr{github[.]com/ricemath/ricemath-mie/releases}xms,
+        'Missing library names the release page'
     );
 }
 done_testing();
