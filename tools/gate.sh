@@ -500,6 +500,17 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test outside the repository"
+PWD_REPO="$PWD"
+ptmp=$(mktemp -d)
+mkdir -p "$ptmp/src" "$ptmp/unpack"
+cp -R perl/. "$ptmp/src/"
+(cd "$ptmp/src" && perl Makefile.PL >/dev/null && make distcheck && make dist >/dev/null)
+tar -xzf "$ptmp/src/Math-RiceMath-Mie-v0.1.1.tar.gz" -C "$ptmp/unpack"
+(cd "$ptmp/unpack/Math-RiceMath-Mie-v0.1.1" &&
+  perl Makefile.PL >/dev/null && RICEMATH_MIE_LIB="$PWD_REPO/target/release/libricemath_mie_capi.so" make test)
+rm -rf "$ptmp"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

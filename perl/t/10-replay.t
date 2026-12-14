@@ -6,6 +6,11 @@ use Test2::V0;
 use FindBin;
 use lib "$FindBin::Bin/lib";
 use Replay qw(read_results function_names call_row);
+use File::Spec;
+
+plan( skip_all => 'repository checkout required' )
+    if !defined $ENV{RICEMATH_MIE_RESULTS}
+    && !-e File::Spec->catfile( $FindBin::Bin, '..', '..', '.git' );
 
 my ( $rows, $end ) = read_results();
 my ( %seen, %count, @diff );
