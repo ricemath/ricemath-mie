@@ -219,3 +219,50 @@ test('release workflow publishes from a v tag with trusted publishing only', () 
   const result = run({ workflow });
   assert.equal(result.status, 73, result.stdout + result.stderr);
 });
+
+// The setup must install or fetch everything that tools/gate.sh uses.
+const setupSource = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
+const gateSource = readFileSync(gate, 'utf8');
+// Each gate tool maps to the setup text that provides it. null: part of the runner image.
+const provider = {
+  'c++': 'build-essential', cargo: null, cc: 'build-essential', 'clang-tidy': 'clang-tidy',
+  cppcheck: 'cppcheck', 'g++': 'build-essential', gcc: 'build-essential', go: null,
+  gofumpt: 'gofumpt@v', goimports: 'goimports@v', 'golangci-lint': 'golangci-lint@v',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+  mkoctfile: 'octave-dev', node: null, octave: 'octave', perl: null,
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prove: null, python3: null,
+  ruff: 'ruff==', rustup: null, staticcheck: 'staticcheck@v', tsc: 'typescript@5.9.3',
+  wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
+};
+const toolNames = [...gateSource.match(/for tool in ([^;]*?); do/s)[1].split(/\s+/)
+  .filter((word) => word !== '' && word !== '\\'), 'maturin'];
+function missingFromSetup(source, tool) {
+  assert.ok(tool in provider, `tool ${tool} has no entry in the setup map`);
+  return provider[tool] !== null && !source.includes(provider[tool]);
+}
+for (const tool of toolNames) {
+  test(`setup provides tool ${tool}`, () => {
+    assert.ok(!missingFromSetup(setupSource, tool), `setup does not install tool ${tool}`);
+  });
+}
+test('a tool removed from the setup is detected by name', () => {
+  const stripped = setupSource.replace('maturin==', '');
+  assert.ok(missingFromSetup(stripped, 'maturin'), 'setup does not install tool maturin');
+});
+for (const [name, text] of [['Perl FFI::Platypus', 'libffi-platypus-perl'],
+  ['Perl Test2::V0', 'libtest2-suite-perl'], ['Python pytest', 'pytest==']]) {
+  test(`setup provides module ${name}`, () => assert.ok(setupSource.includes(text), name));
+}
+for (const target of targets) {
+  test(`setup adds target ${target}`, () => assert.ok(setupSource.includes(target), target));
+}
+test('setup fetches every Cargo.lock', () => {
+  const locks = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'],
+    { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  assert.ok(locks.length >= 2, locks.join(','));
+  for (const lock of locks) {
+    const dir = lock.slice(0, -'Cargo.lock'.length);
+    const wanted = dir === '' ? 'cargo fetch --locked\n' : `--manifest-path ${dir}Cargo.toml`;
+    assert.ok(setupSource.includes(wanted), `setup does not fetch ${lock}`);
+  }
+});
