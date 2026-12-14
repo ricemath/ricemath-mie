@@ -1,0 +1,1 @@
+- trimmed perl/LICENSE Apache text to pointer to meet line budget
