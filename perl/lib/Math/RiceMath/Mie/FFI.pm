@@ -69,7 +69,7 @@ sub library_path {
         return $env if -f $env;
         return "${ERROR}::LibraryNotFound"->throw(
             kind_name => 'library_not_found',
-            reason    => "library not found: RICEMATH_MIE_LIB is set to a missing file ($env)",
+            reason    => "library not found: RICEMATH_MIE_LIB is set to a missing file ($env); get a prebuilt archive from $url",
         );
     }
     my $here  = dirname( File::Spec->rel2abs(__FILE__) );
