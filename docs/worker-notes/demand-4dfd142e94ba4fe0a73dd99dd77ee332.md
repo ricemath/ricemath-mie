@@ -2,3 +2,4 @@ I will improve the JavaScript/TypeScript and C user pages using the repository's
 I will preserve useful examples and technical facts, and add executable checks for documented examples.
 I will keep changes within the named pages and language tests, then run the project gate.
 - 2026-12-14T00:08:06Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4dfd142e94ba4fe0a73dd99dd77ee332.md.
+The initial document tests fail because function sections and executable examples are absent; release builds are now in progress for output capture.
