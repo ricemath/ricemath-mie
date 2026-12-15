@@ -4,7 +4,6 @@ generic
    type Real is digits <>;
 package Ricemath_Mie.Backscatter with SPARK_Mode => Off is
    --  SPARK is off: the series use floating-point arithmetic.
-   pragma Elaborate_Body;
    package Shared is new Ricemath_Mie.Coefficients (Real);
    subtype Complex is Shared.Complex;
    subtype Complex_Array is Shared.Complex_Array;
