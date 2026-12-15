@@ -1,19 +1,5 @@
 package body Ricemath_Mie.Floats is
 
-   function From_F64 (Value : Long_Float) return Real
-   is (Real (Value));
-   function To_F64 (Value : Real) return Long_Float
-   is (Long_Float (Value));
-   function Absolute (Value : Real) return Real
-   is (abs Value);
-   function Min (Left, Right : Real) return Real
-   is (if Left < Right then Left else Right);
-   function Max (Left, Right : Real) return Real
-   is (if Left > Right then Left else Right);
-   function Is_NaN (Value : Real) return Boolean
-   is (Value /= Value);
-   function Is_Finite (Value : Real) return Boolean
-   is (Value >= Real'First and then Value <= Real'Last);
    function NaN return Real
    is (Real (From_Bits (16#7FF8_0000_0000_0000#)));
 
@@ -34,13 +20,8 @@ package body Ricemath_Mie.Floats is
       return Real'Copy_Sign (Real'Scaling (Root, Power / 3), Value);
    end Cbrt;
 
-   function Cos (Value : Real) return Real is
-   begin
-      if not Is_Finite (Value) then
-         return NaN;
-      end if;
-      return Math.Cos (Value);
-   end Cos;
+   function Cos (Value : Real) return Real
+   is (if Is_Finite (Value) then Math.Cos (Value) else NaN);
 
    function Hypot (Left, Right : Real) return Real is
       A             : constant Real := abs Left;
@@ -63,24 +44,12 @@ package body Ricemath_Mie.Floats is
       return Hi * Math.Sqrt (1.0 + Ratio * Ratio);
    end Hypot;
 
-   function Sin (Value : Real) return Real is
-   begin
-      if not Is_Finite (Value) then
-         return NaN;
-      elsif Value = 0.0 then
-         return Value;
-      end if;
-      return Math.Sin (Value);
-   end Sin;
+   function Sin (Value : Real) return Real
+   is (if not Is_Finite (Value) then NaN
+       elsif Value = 0.0 then Value else Math.Sin (Value));
 
-   function Sqrt (Value : Real) return Real is
-   begin
-      if Is_NaN (Value) or else Value < 0.0 then
-         return NaN;
-      elsif Value = 0.0 or else not Is_Finite (Value) then
-         return Value;
-      end if;
-      return Math.Sqrt (Value);
-   end Sqrt;
-
+   function Sqrt (Value : Real) return Real
+   is (if Is_NaN (Value) or else Value < 0.0 then NaN
+       elsif Value = 0.0 or else not Is_Finite (Value) then Value
+       else Math.Sqrt (Value));
 end Ricemath_Mie.Floats;

@@ -16,19 +16,26 @@ package Ricemath_Mie.Floats with SPARK_Mode => Off is
    Min_Positive    : constant Real := 2.0**(Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
-   function From_F64 (Value : Long_Float) return Real;
-   function To_F64 (Value : Real) return Long_Float;
-   function Absolute (Value : Real) return Real;
+   function From_F64 (Value : Long_Float) return Real
+   is (Real (Value));
+   function To_F64 (Value : Real) return Long_Float
+   is (Long_Float (Value));
+   function Absolute (Value : Real) return Real
+   is (abs Value);
    --  Equal or unordered inputs return the second argument, as in Rust.
-   function Min (Left, Right : Real) return Real;
-   function Max (Left, Right : Real) return Real;
+   function Min (Left, Right : Real) return Real
+   is (if Left < Right then Left else Right);
+   function Max (Left, Right : Real) return Real
+   is (if Left > Right then Left else Right);
    function Sqrt (Value : Real) return Real;
    function Cbrt (Value : Real) return Real;
    function Sin (Value : Real) return Real;
    function Cos (Value : Real) return Real;
    function Hypot (Left, Right : Real) return Real;
-   function Is_NaN (Value : Real) return Boolean;
-   function Is_Finite (Value : Real) return Boolean;
+   function Is_NaN (Value : Real) return Boolean
+   is (Value /= Value);
+   function Is_Finite (Value : Real) return Boolean
+   is (Value >= Real'First and then Value <= Real'Last);
    function NaN return Real;
 
 private

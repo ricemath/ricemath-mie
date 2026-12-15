@@ -1,5 +1,5 @@
 with Ada.Characters.Handling;
-with Ada.Numerics.Long_Elementary_Functions;
+with Ricemath_Mie.Floats;
 with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
@@ -8,7 +8,7 @@ with Interfaces;
 package body Fixtures is
    use type Ada.Containers.Count_Type;
    use Ada.Characters.Handling;
-   package Math renames Ada.Numerics.Long_Elementary_Functions;
+   package F is new Ricemath_Mie.Floats (Long_Float);
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Split
@@ -99,31 +99,19 @@ package body Fixtures is
       when Constraint_Error =>
          raise Format_Error with "bad number: " & Text;
    end Number;
-   function Norm (Re, Im : Long_Float) return Long_Float is
-      Hi : constant Long_Float := Long_Float'Max (abs Re, abs Im);
-      Lo : constant Long_Float := Long_Float'Min (abs Re, abs Im);
-   begin
-      return
-        (if Re /= Re or else Im /= Im
-         then Number ("nan")
-         elsif Hi = 0.0
-         then 0.0
-         else Hi * Math.Sqrt (1.0 + (Lo / Hi) * (Lo / Hi)));
-   end Norm;
    package body Replay is
       Argument_Columns : constant array (1 .. 4) of String (1 .. 2) :=
         ["a1", "a2", "a3", "a4"];
       Epsilon          : constant Long_Float :=
         2.0**(1 - Real'Machine_Mantissa);
-      procedure Check_Row
-        (Data     : Table;
-         Row      : Fields;
-         Result   : in out Report;
-         Evaluate :
-           not null access function
-             (Args : Arguments; Order : Natural; Part : String)
-              return Value_Result)
+      function Run
+        (Data : Table; Name : String;
+         Evaluate : not null access function
+           (Args : Arguments; Order : Natural; Part : String) return Value_Result)
+         return Report
       is
+         Result : Report;
+         procedure Check_Row (Row : Fields) is
          Args         : Arguments (1 .. 4);
          Count, Order : Natural := 0;
          function Cell (Key : String) return String
@@ -137,16 +125,16 @@ package body Fixtures is
             Bound : constant Long_Float :=
               Val ("k") * (Epsilon * Val ("scale"));
             Diff  : constant Long_Float :=
-              Norm (Re - Val ("o_re"), Im - Val ("o_im"));
+              F.Hypot (Re - Val ("o_re"), Im - Val ("o_im"));
          begin
             if not (Diff <= Bound) then
                Result.Failures := Result.Failures + 1;
             end if;
             if Cell ("x_re") /= "-" then
                Result.X_Rows := Result.X_Rows + 1;
-               if not (Norm (Re - Val ("x_re"), Im - Val ("x_im"))
+               if not (F.Hypot (Re - Val ("x_re"), Im - Val ("x_im"))
                        <= Bound
-                          + Norm
+                          + F.Hypot
                               (Val ("x_re") - Val ("o_re"),
                                Val ("x_im") - Val ("o_im")))
                then
@@ -185,20 +173,11 @@ package body Fixtures is
             end if;
          end;
       end Check_Row;
-      function Run
-        (Data     : Table;
-         Name     : String;
-         Evaluate :
-           not null access function
-             (Args : Arguments; Order : Natural; Part : String)
-              return Value_Result) return Report
-      is
-         Result : Report;
       begin
          for Row of Data.Rows loop
             if Row.Element (Column (Data, "function")) = Name then
                Result.Rows := Result.Rows + 1;
-               Check_Row (Data, Row, Result, Evaluate);
+               Check_Row (Row);
             end if;
          end loop;
          if Result.Rows = 0 then
