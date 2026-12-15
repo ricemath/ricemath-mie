@@ -1,8 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
-with Ada.Containers;
-with Ada.Numerics.Generic_Elementary_Functions;
 with Fixtures;
 with Ricemath_Mie.Coefficients;
 with Ricemath_Mie.Floats;
@@ -19,7 +17,6 @@ package body Coefficient_Tests is
       use API;
       use API.Kernel;
       package F is new Ricemath_Mie.Floats (Real);
-      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       package Replay is new Fixtures.Replay (Real);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
       Data : constant Fixtures.Table := Fixtures.Read_File
@@ -46,7 +43,6 @@ package body Coefficient_Tests is
          return (Real (N), 0.0, E);
       end Evaluate;
       procedure Internal_Replay is
-         use type Ada.Containers.Count_Type;
          Rows : constant Fixtures.Table := Fixtures.Read_File
            ("tests/data/internal_coefficients" & Suffix & ".tsv");
          Count : Natural := 0;

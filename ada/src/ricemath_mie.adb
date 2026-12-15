@@ -18,6 +18,8 @@ is
          when Mu         => "mu",
          when A          => "a",
          when B          => "b",
+         when C          => "c",
+         when D          => "d",
          when Work       => "work",
          when Radius     => "radius",
          when Wavelength => "wavelength",
