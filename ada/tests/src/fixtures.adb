@@ -114,7 +114,7 @@ package body Fixtures is
    end Norm;
    package body Replay is
       Argument_Columns : constant array (1 .. 4) of String (1 .. 2) :=
-        ("a1", "a2", "a3", "a4");
+        ["a1", "a2", "a3", "a4"];
       Epsilon          : constant Long_Float :=
         2.0**(1 - Real'Machine_Mantissa);
       procedure Check_Row
@@ -133,12 +133,12 @@ package body Fixtures is
          function Val (Key : String) return Long_Float
          is (if Cell (Key) = "-" then 0.0 else Number (Cell (Key)));
          procedure Check_Value (Got : Value_Result) is
-            Re        : constant Long_Float := Long_Float (Got.Re);
-            Im        : constant Long_Float :=
+            Re    : constant Long_Float := Long_Float (Got.Re);
+            Im    : constant Long_Float :=
               (if Cell ("o_im") = "-" then 0.0 else Long_Float (Got.Im));
-            Unit_Size : constant Long_Float := Epsilon * Val ("scale");
-            Bound     : constant Long_Float := Val ("k") * Unit_Size;
-            Diff      : constant Long_Float :=
+            Bound : constant Long_Float :=
+              Val ("k") * (Epsilon * Val ("scale"));
+            Diff  : constant Long_Float :=
               Norm (Re - Val ("o_re"), Im - Val ("o_im"));
          begin
             if not (Diff <= Bound) then

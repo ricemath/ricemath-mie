@@ -34,16 +34,8 @@ package body Fixture_Tests is
         Fixtures.Parse
           ("# skip" & LF & "a" & HT & "b" & CR & LF & "1" & HT & LF);
       Nan  : constant Long_Float := Fixtures.Number ("NaN");
-      procedure Check (Path : String; Rows : Natural) is
-         Table : constant Fixtures.Table := Fixtures.Read_File (Path);
-      begin
-         Assert (Natural (Table.Rows.Length) = Rows, Path & ": row count");
-         Assert (Fixtures.Column (Table, "function") = 1, "column lookup");
-      end Check;
    begin
       --  Given fixture tables, reading gives the Go reader counts and fields.
-      Check ("tests/fixtures/values.tsv", 8230);
-      Check ("tests/fixtures/values_f32.tsv", 7845);
       Assert (Data.Rows.Length = 1, "comment or trailing newline");
       Assert (Fixtures.Column (Data, "b") = 2, "CRLF header");
       Assert (Data.Rows.First_Element.Element (2) = "", "empty field");
@@ -104,6 +96,11 @@ package body Fixture_Tests is
          return Got;
       end Evaluate;
    begin
+      Assert
+        (Natural (Data.Rows.Length)
+         = (if Real'Machine_Mantissa = 24 then 7845 else 8230),
+         "Go row count");
+      Assert (Fixtures.Column (Data, "function") = 1, "column lookup");
       --  Given both precisions, replay accepts oracle values and rejects mutations.
       for Mutation in 0 .. 3 loop
          Mode := Mutation;
@@ -112,13 +109,10 @@ package body Fixture_Tests is
          Assert
            (Result.Rows > 0 and Result.Error_Rows > 0 and Result.X_Rows > 0,
             "missing routes");
+         Assert ((Result.Failures = 0) = (Mode = 0), "replay verdict");
          Assert
-           ((if Mode = 0
-             then Result.Failures = 0
-             elsif Mode = 2
-             then Result.Failures = Result.Error_Rows
-             else Result.Failures > 0),
-            "replay verdict");
+           (Mode /= 2 or else Result.Failures = Result.Error_Rows,
+            "error count");
       end loop;
    end Check_Replay;
    procedure Replay_Float is new Check_Replay (Float);
