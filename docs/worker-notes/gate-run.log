@@ -2011,3 +2011,29 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
    Compiling pyrmathmie-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 8.45s
+📦 Including files matching "pyrmathmie/py.typed"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathmie-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+Processing ./target/wheels/pyrmathmie-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: pyrmathmie
+Successfully installed pyrmathmie-0.1.1
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/target/wheel-run/../wheel-venv
+....                                                                     [100%]
+4 passed, 1 deselected in 1.19s
+
+== Python: package tests under pytest (pyo3 module and ctypes layer over the C library)
+........................................................................ [ 52%]
+.................................................................        [100%]
+137 passed in 12.91s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
