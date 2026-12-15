@@ -1,5 +1,5 @@
 with Ada.Text_IO;
-with Coefficient_Tests;
+with Coefficient_Tests, Efficiency_Tests;
 with Ada.Numerics;
 with Ricemath_Mie.Amplitude, Ricemath_Mie.Asymmetry, Ricemath_Mie.Backscatter;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -325,6 +325,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       S.Add_Test (Caller.Create ("Series Float", Series_Float.Check'Access));
       S.Add_Test (Caller.Create ("Series Long_Float", Series_Long.Check'Access));
       Coefficient_Tests.Add_To (S);
+      Efficiency_Tests.Add_To (S);
       return S;
    end Suite;
 
