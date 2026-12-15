@@ -203,7 +203,7 @@ function checkReleaseWorkflow(workflow) {
   assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   const publish = workflow.indexOf('\n  publish-crate:\n');
   assert.ok(workflow.indexOf('\n  check:\n') >= 0 && publish >= 0);
-  const job = workflow.slice(publish).split(/\n(?= {2}\S)/)[0];
+  const job = workflow.slice(publish + 1).split(/\n(?= {2}\S)/)[0];
   assert.match(job, /^ {4}needs: check$/m);
   assert.match(job, /^ {4}environment: crates-io$/m);
   assert.match(job, /^ {6}- name: version is on crates.io\n {8}id: exists\n {8}run: \|$/m);
