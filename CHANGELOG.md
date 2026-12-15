@@ -5,6 +5,10 @@
 Add Rust batch functions for Rayleigh scattering, absorption, and extinction.
 Each lane keeps the scalar result bits and errors. Wrong lengths leave all outputs unchanged.
 
+Add the cargo feature `simd` (off by default): AVX2 kernels of the batch functions with a run-time
+check of the processor. Results keep the bits of the scalar functions.
+Without the feature the crate has no unsafe code.
+
 ## Rust 0.1.1 (2026-12-08)
 
 The `ricemath-mie` package is available from crates.io at version 0.1.1.

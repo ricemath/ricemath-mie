@@ -1,6 +1,10 @@
 //! AVX2 kernels: 4 lanes of `f64` or 8 lanes of `f32`. Each lane does the operations of the
 //! scalar code in the same order, with no fused multiply-add. Input checks stay scalar.
-use core::arch::x86_64::*;
+use core::arch::x86_64::{
+    __m256, __m256d, _CMP_GE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_andnot_pd, _mm256_andnot_ps,
+    _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
+    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sub_pd, _mm256_sub_ps,
+};
 
 use super::Op;
 use crate::error::{check_m, check_positive, value};
@@ -51,12 +55,32 @@ macro_rules! kernel {
 }
 
 kernel!(
-    k64, f64, __m256d, 4, _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd,
-    _mm256_div_pd, _mm256_andnot_pd, _mm256_blendv_pd, _mm256_cmp_pd
+    k64,
+    f64,
+    __m256d,
+    4,
+    _mm256_set1_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_andnot_pd,
+    _mm256_blendv_pd,
+    _mm256_cmp_pd
 );
 kernel!(
-    k32, f32, __m256, 8, _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps,
-    _mm256_div_ps, _mm256_andnot_ps, _mm256_blendv_ps, _mm256_cmp_ps
+    k32,
+    f32,
+    __m256,
+    8,
+    _mm256_set1_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_andnot_ps,
+    _mm256_blendv_ps,
+    _mm256_cmp_ps
 );
 
 /// Convert an array of `T` to an array of the float type `U` of the same size.
@@ -108,7 +132,10 @@ pub(super) fn run<T: Float>(
 ) {
     let n = if size_of::<T>() == 8 { 4 } else { 8 };
     let full = xs.len() / n * n;
-    let heads = xs.chunks_exact(n).zip(ms.chunks_exact(n)).zip(out.chunks_exact_mut(n));
+    let heads = xs
+        .chunks_exact(n)
+        .zip(ms.chunks_exact(n))
+        .zip(out.chunks_exact_mut(n));
     for ((xs, ms), out) in heads {
         if n == 4 {
             chunk::<T, 4>(xs, ms, out, |x, re, im| {
