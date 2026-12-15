@@ -9,3 +9,4 @@ The gate continues through repository tests and builds; no additional code chang
 Waiting for the existing Rust test build in the full gate; the gate has not reported a failure and the focused tests remain green.
 Standard Rust tests and validation-report comparison passed; the gate is building and running the no_std suite next.
 The no_std test build is still running without a reported failure; waiting for the remaining mandatory gate checks.
+Rust standard/no_std tests, documentation, microcontroller builds, and C smoke checks passed; the gate is now checking WebAssembly and language bindings.
