@@ -3,3 +3,4 @@ Will preserve existing workflow safeguards and add a negative check for token pl
 Will first demonstrate failing release-workflow coverage, then run the focused test and project gate offline.
 Will limit edits to the release workflow, its test, and this required work record.
 Updated the release-workflow assertions first and confirmed both new tests failed on OIDC; now changed only the requested workflow lines and will run the full Node suite and gate.
+Corrected a job-boundary extraction error exposed by the positive test; all 89 Node prerequisite tests now pass, including both misplaced-token cases. The offline gate has passed workflow checks and reached Rust linting.
