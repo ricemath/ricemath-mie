@@ -37,7 +37,6 @@ fn every_manifest_states_the_crate_version() {
         assert!(read(path).contains(&line), "{path}");
     }
     assert!(read("CITATION.cff").contains(&format!("\nversion: {VERSION}\n")));
-    assert!(read("Cargo.toml").contains("\npublish = false"));
 }
 
 #[test]

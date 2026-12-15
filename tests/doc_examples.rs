@@ -1,32 +1,21 @@
 //! Executable README and guide examples, with documentation consistency checks.
 
 #[test]
-fn readme_block_1() {
-    use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
-    let radius = 100e-9_f64; // metres
-    let wavelength = 550e-9; // vacuum wavelength, metres
-    let x = size_parameter(radius, wavelength, 1.0).unwrap();
-    let m = Complex::new(1.5, 0.0); // sphere index relative to the medium
-    let mut work = vec![Complex::default(); work_len(x).unwrap()];
-    let extinction = q_ext(x, m, &mut work).unwrap();
-    let area = cross_section(extinction, radius).unwrap();
-    assert!(extinction.is_finite() && area > 0.0);
-    println!("Q_ext = {extinction}, extinction cross section = {area} m^2");
-}
-
-#[test]
 fn readme_sections_and_complete_root_function_index() {
-    // Given the root exports, when reading the README, then every function has one row.
+    // Given the root exports, when reading the README, then every function has one index row
+    // and one section.
     let readme = include_str!("../README.md");
     let mut remainder = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, after) = remainder.split_once(heading).unwrap();
         remainder = after;
@@ -42,8 +31,127 @@ fn readme_sections_and_complete_root_function_index() {
             .split(['{', '}', ',', ';', ' '])
             .filter(|name| !name.is_empty())
         {
-            assert_eq!(readme.matches(&format!("| `{name}` |")).count(), 1);
+            assert_eq!(
+                readme.matches(&format!("| [`{name}`](#{name}) |")).count(),
+                1,
+                "{name}: index row"
+            );
+            assert_eq!(
+                readme.matches(&format!("\n### `{name}`\n")).count(),
+                1,
+                "{name}: section"
+            );
         }
+    }
+}
+
+/// Collect the library files below `dir` whose names start with `prefix`.
+fn find_rlibs(dir: &std::path::Path, prefix: &str, found: &mut Vec<std::path::PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if path.is_dir() {
+            if name != "incremental"
+                && name != ".fingerprint"
+                && !name.contains("wasm32")
+                && !name.contains("thumbv")
+                && !name.contains("windows-gnu")
+            {
+                find_rlibs(&path, prefix, found);
+            }
+        } else if name.starts_with(prefix)
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+        {
+            found.push(path);
+        }
+    }
+}
+
+#[test]
+fn readme_examples_print_the_shown_result() {
+    // Given each README example, when it is compiled and run, then it prints the block after it.
+    use core::fmt::Write as _;
+    let readme = include_str!("../README.md");
+    let mut blocks: Vec<(&str, &str)> = Vec::new();
+    for tail in readme.split("\n```rust\n").skip(1) {
+        let (code, rest) = tail.split_once("\n```\n").unwrap();
+        let rest = rest.strip_prefix("\n```text\n").unwrap();
+        let (shown, _) = rest.split_once("\n```").unwrap();
+        blocks.push((code, shown));
+    }
+    assert!(blocks.len() >= 50, "{} examples", blocks.len());
+    let mut source = String::new();
+    let mut calls = String::new();
+    for (index, (code, _)) in blocks.iter().enumerate() {
+        let function = if code.contains("fn main()") {
+            code.replace("fn main()", "pub fn run()")
+        } else {
+            format!("pub fn run() {{\n{code}\n}}")
+        };
+        writeln!(source, "mod e{index} {{\n{function}\n}}").unwrap();
+        writeln!(calls, "    println!(\"@@{index}\");\n    e{index}::run();").unwrap();
+    }
+    writeln!(source, "fn main() {{\n{calls}}}").unwrap();
+
+    // Find the crate library and its dependency in the target folder.
+    let exe = std::env::current_exe().unwrap();
+    let target = exe
+        .ancestors()
+        .find(|path| path.file_name().is_some_and(|name| name == "target"))
+        .map_or_else(
+            || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target"),
+            std::path::Path::to_path_buf,
+        );
+    let (mut crates, mut libm) = (Vec::new(), Vec::new());
+    find_rlibs(&target, "libricemath_mie-", &mut crates);
+    find_rlibs(&target, "liblibm-", &mut libm);
+    crates.sort_by_key(|path| std::fs::metadata(path).and_then(|m| m.modified()).ok());
+    let library = crates.last().unwrap();
+
+    let work = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
+    std::fs::create_dir_all(&work).unwrap();
+    let (file, program) = (work.join("all.rs"), work.join("all_examples"));
+    std::fs::write(&file, source).unwrap();
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
+    let mut command = std::process::Command::new(rustc);
+    command
+        .args(["--edition", "2024", "-A", "warnings", "--extern"])
+        .arg(format!("ricemath_mie={}", library.display()));
+    let mut seen = Vec::new();
+    for path in &libm {
+        let dir = path.parent().unwrap();
+        if !seen.contains(&dir) {
+            seen.push(dir);
+            command
+                .arg("-L")
+                .arg(format!("dependency={}", dir.display()));
+        }
+    }
+    let status = command.arg("-o").arg(&program).arg(&file).status().unwrap();
+    assert!(status.success(), "the README examples do not compile");
+    let output = std::process::Command::new(&program).output().unwrap();
+    assert!(output.status.success(), "an example failed");
+    let text = String::from_utf8(output.stdout).unwrap();
+    let mut printed: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if line.starts_with("@@") {
+            printed.push(String::new());
+        } else {
+            let last = printed.last_mut().unwrap();
+            if !last.is_empty() {
+                last.push('\n');
+            }
+            last.push_str(line);
+        }
+    }
+    assert_eq!(printed.len(), blocks.len());
+    for (index, ((code, shown), got)) in blocks.iter().zip(&printed).enumerate() {
+        assert_eq!(shown, got, "example {index} prints another result:\n{code}");
     }
 }
 
@@ -216,6 +324,9 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
         let source = std::fs::read_to_string(&page).unwrap();
         for tail in source.split("](").skip(1) {
             let (link, _) = tail.split_once(')').unwrap();
+            if link.starts_with("https://") {
+                continue; // an absolute link to the project page
+            }
             let target = link.split('#').next().unwrap();
             let path = if target.is_empty() {
                 page.clone()

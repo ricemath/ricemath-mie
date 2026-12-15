@@ -40,7 +40,7 @@ func LinearPolarization[T Float](x T, m Complex[T], mu T, work []Complex[T]) (T,
 // HenyeyGreensteinPhase returns (1-g²)/(4 pi (1+g²-2g mu)^(3/2)), in sr⁻¹.
 // Errors: InvalidInputError for nonfinite g or |g| >= 1, then nonfinite mu
 // or |mu| > 1; NoValueError for a nonfinite result.
-func HenyeyGreensteinPhase[T Float](g T, mu T) (T, error) {
+func HenyeyGreensteinPhase[T Float](g, mu T) (T, error) {
 	if err := checkG(g); err != nil {
 		return 0, err
 	}
@@ -56,7 +56,7 @@ func HenyeyGreensteinPhase[T Float](g T, mu T) (T, error) {
 // for |g| < 0.001. Endpoints u=0 and u=1 return -1 and 1.
 // Errors: InvalidInputError for nonfinite g or |g| >= 1, then nonfinite u
 // or u outside [0,1]; NoValueError for a nonfinite result.
-func HenyeyGreensteinSample[T Float](g T, u T) (T, error) {
+func HenyeyGreensteinSample[T Float](g, u T) (T, error) {
 	if err := checkG(g); err != nil {
 		return 0, err
 	}

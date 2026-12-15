@@ -51,7 +51,7 @@ func AmplitudeS2[T Float](x T, m Complex[T], mu T, work []Complex[T]) (Complex[T
 	return s2, err
 }
 
-func amplitudes[T Float](x T, m Complex[T], mu T, work []Complex[T]) (Complex[T], Complex[T], error) {
+func amplitudes[T Float](x T, m Complex[T], mu T, work []Complex[T]) (first, second Complex[T], _ error) {
 	if err := checkX(x); err != nil {
 		return Complex[T]{}, Complex[T]{}, err
 	}

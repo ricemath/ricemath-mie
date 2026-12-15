@@ -26,6 +26,19 @@ first.
 Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
 GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
 
+## Citations
+
+The README of the Rust crate gives these sources in plain words and links here for the details.
+`none` in the Read column means that no source text or code was read. No locator is recorded for such a row.
+
+| Source | Use | Read | Locator |
+|---|---|---|---|
+| Bohren, C. F. and Huffman, D. R. (1983), *Absorption and Scattering of Light by Small Particles* | textbook form of the Mie series | none | missing |
+| Wiscombe, W. J. (1980), *Improved Mie scattering algorithms* | named as the source of the term rule form; the implemented rule uses larger constants | none | missing |
+| miepython (MIT) | named as a source; not installed and not used for validation | none | missing |
+| Rayleigh dipole limit | small-sphere formulas | none | missing |
+| mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3 (BSD-3-Clause) | reference values; the source code was not read | none | missing |
+
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, of miepython or of MIEV0 while writing this repository. Nothing was downloaded.
 

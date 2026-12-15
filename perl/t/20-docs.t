@@ -9,7 +9,9 @@ use File::Spec;
 use FindBin;
 use Math::RiceMath::Mie ();
 
-my $dist    = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
+my $dist = abs_path( File::Spec->catdir( $FindBin::Bin, '..' ) );
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $dist, '..', '.git' );
 my $script  = File::Spec->catfile( $dist, 'examples', 'example.pl' );
 my $doc     = File::Spec->catfile( $dist, '..', 'docs', 'perl.md' );
 my $marker  = '<!-- expected output of perl/examples/example.pl -->';
@@ -43,10 +45,10 @@ ok( defined $marker_at, 'The document has the output marker' ) or bail_out('no m
 is( $doc[ $marker_at + 1 ], "${fence}text", 'A text block follows the marker' );
 my @expected = block_from( \@doc, $marker_at + 2 );
 
-my ($example_at) = grep { $doc[$_] eq '## Example' } 0 .. $#doc;
-ok( defined $example_at, 'The document has an Example section' ) or bail_out('no example');
+my ($example_at) = grep { $doc[$_] eq '## Quick start' } 0 .. $#doc;
+ok( defined $example_at, 'The document has a Quick start section' ) or bail_out('no quick start');
 my ($perl_at) = grep { $_ > $example_at && $doc[$_] eq "${fence}perl" } 0 .. $#doc;
-ok( defined $perl_at, 'The Example section has a perl block' ) or bail_out('no perl block');
+ok( defined $perl_at, 'The Quick start section has a perl block' ) or bail_out('no perl block');
 my @shown  = block_from( \@doc, $perl_at + 1 );
 my @actual = split /\n/xms, slurp($script);
 is( \@shown, \@actual, 'The perl block equals perl/examples/example.pl' );

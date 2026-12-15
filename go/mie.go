@@ -1,7 +1,7 @@
 package mie
 
 // Version is the version of the Rust crate ported by this package.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 // Float is the set of supported floating-point types.
 type Float interface {

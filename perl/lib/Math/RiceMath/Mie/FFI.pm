@@ -8,25 +8,77 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Mie::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $ERROR = 'Math::RiceMath::Mie::Error';
 my $PFX   = 'Math::RiceMath::Mie::FFI::';
 my ( $FFI, %FUNCTION );
 
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' ) if $os eq 'MSWin32';
+    return ('libricemath_mie_capi.dylib')                          if $os eq 'darwin';
+    return ('libricemath_mie_capi.so');
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || $dir eq q{};
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub _optional {
+    my ($code) = @_;
+    my $found = eval { $code->() };
+    return defined $found && -f $found ? $found : undef;
+}
+
+sub _search_dirs {
+    my $sep = $^O eq 'MSWin32' ? ';' : ':';
+    my @dirs;
+    for my $var ( 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH', ( $^O eq 'MSWin32' ? 'PATH' : () ) ) {
+        push @dirs, split /\Q$sep\E/xms, $ENV{$var} // q{};
+    }
+    return ( @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
+}
+
 sub library_path {
-    my $ext     = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $here    = dirname( File::Spec->rel2abs(__FILE__) );
-    my $root    = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
-    my $default = File::Spec->catfile( $root, 'target', 'release', "libricemath_mie_capi.$ext" );
-    my $env     = $ENV{RICEMATH_MIE_LIB};
-    return $env     if defined $env && -f $env;
-    return $default if -f $default;
+    my @names = library_names();
+    my $env   = $ENV{RICEMATH_MIE_LIB};
+    my $url   = 'https://github.com/ricemath/ricemath-mie/releases';
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        return "${ERROR}::LibraryNotFound"->throw(
+            kind_name => 'library_not_found',
+            reason    =>
+                "library not found: RICEMATH_MIE_LIB is set to a missing file ($env); get a prebuilt archive from $url",
+        );
+    }
+    my $here  = dirname( File::Spec->rel2abs(__FILE__) );
+    my $root  = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
+    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) } @INC;
+    my $found = _optional( sub { require Alien::RiceMath; ( Alien::RiceMath->dynamic_libs )[0] } )
+        // _first_in( \@share, \@names )
+        // _optional(
+        sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' ) } )
+        // _first_in( [ _search_dirs() ], \@names ) // (
+        defined $root
+        ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names )
+        : undef
+        );
+    return $found if defined $found;
     return "${ERROR}::LibraryNotFound"->throw(
         kind_name => 'library_not_found',
-        reason    => 'library not found in RICEMATH_MIE_LIB ('
-            . ( defined $env ? $env : 'unset' )
-            . ") or in $default",
+        reason    => 'library not found: set RICEMATH_MIE_LIB to the path of '
+            . $names[0]
+            . " or get a prebuilt archive from $url",
     );
 }
 
@@ -255,9 +307,16 @@ a C function from a table row. Use L<Math::RiceMath::Mie> instead.
 
 =item library_path
 
-The path in C<RICEMATH_MIE_LIB>, else C<target/release/libricemath_mie_capi.so>
-(C<.dylib> on macOS) under the repository root. Dies with
-C<Math::RiceMath::Mie::Error::LibraryNotFound> naming both places.
+The path in C<RICEMATH_MIE_LIB>, else the first library found through
+C<Alien::RiceMath>, the share directory, C<FFI::CheckLib>, the library
+search paths and C<target/release> under the repository root. The file name is
+C<libricemath_mie_capi.so>, C<.dylib> on macOS, or C<ricemath_mie_capi.dll> on
+Windows. Dies with C<Math::RiceMath::Mie::Error::LibraryNotFound> when no
+library is found.
+
+=item library_names
+
+The file names to try for an operating system name (default C<$^O>).
 
 =item invoke
 

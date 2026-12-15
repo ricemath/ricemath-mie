@@ -62,9 +62,9 @@ func replayObservables[T Float](t *testing.T, s1, s2 int) {
 func replaySupplement[T Float](t *testing.T, name string, lidar bool) {
 	t.Helper()
 	root := must(os.OpenRoot(repoPath(t, "tests/data")))
-	defer func() { _ = root.Close() }()
+	defer func() { must(struct{}{}, root.Close()) }()
 	file := must(root.Open(name))
-	defer func() { _ = file.Close() }()
+	defer func() { must(struct{}{}, file.Close()) }()
 	scanner, r := bufio.NewScanner(file), report{}
 	for scanner.Scan() {
 		line := scanner.Text()

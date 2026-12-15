@@ -6,8 +6,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathmie"
-version = "0.1.1"
-description = "Calculate Mie scattering by a homogeneous sphere: efficiencies, amplitudes and Mueller elements."
+version = "0.1.2"
+description = "Calculate how light is scattered and absorbed by a round particle (Mie scattering), from Python."
+keywords = ["mie", "mie scattering", "light scattering", "scattering", "extinction", "absorption", "polarization", "mueller matrix", "optics", "aerosol", "sphere"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -21,7 +22,12 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
