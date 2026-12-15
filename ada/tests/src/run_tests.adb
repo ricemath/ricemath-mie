@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Coefficient_Tests;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -208,6 +209,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       S.Add_Test (Caller.Create ("Constants for Long_Float", Test_Long'Access));
       S.Add_Test (Caller.Create ("Replay and helpers Float", Replay_Float'Access));
       S.Add_Test (Caller.Create ("Replay and helpers Long_Float", Replay_Long'Access));
+      Coefficient_Tests.Add_To (S);
       return S;
    end Suite;
 
