@@ -19,3 +19,4 @@ Expanded Rust-equivalent property inputs pass in both Ada precisions. The reposi
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG and golangci caches under target/, without changing project configuration.
 The gate rerun uses writable tool caches; no implementation changes are pending.
 The rerun passed the Rust, C, and WebAssembly checks again; awaiting the remaining language bindings.
+Python native tests and wheel build passed again; waiting for Go checks with the writable cache.
