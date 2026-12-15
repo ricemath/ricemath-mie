@@ -63,18 +63,6 @@ for my $name (@Math::RiceMath::Mie::EXPORT_OK) {
     like( $sections{$name} // q{}, qr/\w/xms, "$name has documentation" );
 }
 
-# Given function examples, when copied as programs, then each imports its own function.
-my %examples;
-for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::Mie::EXPORT_OK ) {
-    my @lines = ( $sections{$name} // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
-    $examples{$name} = join "\n", @lines;
-    like(
-        $examples{$name},
-        qr/use[ ]Math::RiceMath::Mie[ ]qw\(\Q$name\E\);/xms,
-        "$name has a copyable example with its import"
-    );
-}
-
 # Given the SYNOPSIS, when run with Perl, then it prints results and exits successfully.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
 my @code       = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
@@ -87,12 +75,9 @@ my @calls = grep { $code =~ /\b\Q$_\E\s*\(/xms } @Math::RiceMath::Mie::EXPORT_OK
 ok( @calls >= 2, 'The SYNOPSIS calls representative functions' );
 my $native = eval { Math::RiceMath::Mie::FFI::library_path() };
 SKIP: {
-    skip 'No native library on this machine', 2 + 2 * scalar keys %examples
+    skip 'No native library on this machine', 2
         if !defined $native && !( $ENV{RICEMATH_MIE_LIB} // q{} );
     check_program( $code, 'The extracted SYNOPSIS' );
-    for my $name ( sort keys %examples ) {
-        check_program( "use strict;\nuse warnings;\n" . $examples{$name}, "$name example" );
-    }
 }
 
 sub check_program {

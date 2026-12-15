@@ -133,599 +133,359 @@ Lengths must use one common unit. All other limits are given with each call.
 
 Each call can throw the library and C errors in L</ERRORS>. An input outside its domain throws C<Math::RiceMath::Mie::Error::InvalidInput>.
 An undefined or nonfinite calculation throws C<Math::RiceMath::Mie::Error::NoValue>. Catch exception objects with C<eval>. Read their C<field> and C<reason> methods.
-Examples use the default precision. Each example imports its function.
+Examples use the default precision. Import each function as shown in L</EXPORTS>.
 
 =head2 terms
 
-Tells you how many wave contributions the calculation needs. Call: C<< terms( $x ) >>. Returns: an integer. An integer element count. Throws C<Math::RiceMath::Mie::Error::InvalidInput> for an invalid C<x>. Example:
-
-    use Math::RiceMath::Mie qw(terms);
-    my $x = 5.71198664289053;
-    my $r = terms( $x );
-    printf "%d\n", $r;
+Tells you how many wave contributions the calculation needs. Call: C<< terms( $x ) >>. Returns: an integer. An integer element count. Throws C<Math::RiceMath::Mie::Error::InvalidInput> for an invalid C<x>. Example: C<< terms( 5.71198664289053 ) >>.
 
 =head2 terms_f32
 
-Single-precision form of L</terms>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< terms_f32( $x ) >>.
+Single-precision form of L</terms>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< terms_f32( $x ) >>.
 
 =head2 work_len
 
-Tells you how much temporary memory a full scattering calculation needs. Call: C<< work_len( $x ) >>. Returns: an integer. An integer count of complex elements, twice C<< terms(x) >>. Throws C<Math::RiceMath::Mie::Error::InvalidInput> for an invalid C<x>. Example:
-
-    use Math::RiceMath::Mie qw(work_len);
-    my $x = 5.71198664289053;
-    my $r = work_len( $x );
-    printf "%d\n", $r;
+Tells you how much temporary memory a full scattering calculation needs. Call: C<< work_len( $x ) >>. Returns: an integer. An integer count of complex elements, twice C<< terms(x) >>. Throws C<Math::RiceMath::Mie::Error::InvalidInput> for an invalid C<x>. Example: C<< work_len( 5.71198664289053 ) >>.
 
 =head2 work_len_f32
 
-Single-precision form of L</work_len>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< work_len_f32( $x ) >>.
+Single-precision form of L</work_len>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< work_len_f32( $x ) >>.
 
 =head2 coefficients
 
-Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation. Call: C<< coefficients( $x, $m, $a, $b ) >>. C<a> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<b> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. Returns: A hash ref C<{count, a, b}>. C<count> is an integer. Each other value is an array ref of C<{re, im}> hash refs. Order 1 starts at index 0. Only C<count> elements are returned. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(coefficients);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $r = coefficients( $x, $m );
-    printf "%d %.15g %.15g\n", $r->{count}, $r->{a}[0]{re}, $r->{a}[0]{im};
+Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation. Call: C<< coefficients( $x, $m, $a, $b ) >>. C<a> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<b> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. Returns: A hash ref C<{count, a, b}>. C<count> is an integer. Each other value is an array ref of C<{re, im}> hash refs. Order 1 starts at index 0. Only C<count> elements are returned. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< coefficients( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 coefficients_f32
 
-Single-precision form of L</coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< coefficients_f32( $x, $m ) >>.
+Single-precision form of L</coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< coefficients_f32( $x, $m ) >>.
 
 =head2 internal_coefficients
 
-Gives the separate wave contributions inside the particle. Use them to study the light within the material. Call: C<< internal_coefficients( $x, $m, $c, $d ) >>. C<c> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<d> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. Returns: A hash ref C<{count, c, d}>. C<count> is an integer. Each other value is an array ref of C<{re, im}> hash refs. Order 1 starts at index 0. Only C<count> elements are returned. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A large imaginary part of the internal size can cause overflow. Example:
-
-    use Math::RiceMath::Mie qw(internal_coefficients);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $r = internal_coefficients( $x, $m );
-    printf "%d %.15g %.15g\n", $r->{count}, $r->{c}[0]{re}, $r->{c}[0]{im};
+Gives the separate wave contributions inside the particle. Use them to study the light within the material. Call: C<< internal_coefficients( $x, $m, $c, $d ) >>. C<c> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<d> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. Returns: A hash ref C<{count, c, d}>. C<count> is an integer. Each other value is an array ref of C<{re, im}> hash refs. Order 1 starts at index 0. Only C<count> elements are returned. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A large imaginary part of the internal size can cause overflow. Example: C<< internal_coefficients( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 internal_coefficients_f32
 
-Single-precision form of L</internal_coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< internal_coefficients_f32( $x, $m ) >>.
+Single-precision form of L</internal_coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< internal_coefficients_f32( $x, $m ) >>.
 
 =head2 q_ext
 
-Tells you how much light the particle removes from the original beam. Call: C<< q_ext( $x, $m, $work ) >>. Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(q_ext);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", q_ext( $x, $m );
+Tells you how much light the particle removes from the original beam. Call: C<< q_ext( $x, $m, $work ) >>. Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< q_ext( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_ext_f32
 
-Single-precision form of L</q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< q_ext_f32( $x, $m ) >>.
+Single-precision form of L</q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_ext_f32( $x, $m ) >>.
 
 =head2 q_sca
 
-Tells you how much light the particle sends into other directions. Call: C<< q_sca( $x, $m, $work ) >>. Returns: a number. Dimensionless scattering efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(q_sca);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", q_sca( $x, $m );
+Tells you how much light the particle sends into other directions. Call: C<< q_sca( $x, $m, $work ) >>. Returns: a number. Dimensionless scattering efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< q_sca( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_sca_f32
 
-Single-precision form of L</q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< q_sca_f32( $x, $m ) >>.
+Single-precision form of L</q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_sca_f32( $x, $m ) >>.
 
 =head2 q_abs
 
-Tells you how much light energy the particle takes in. Call: C<< q_abs( $x, $m, $work ) >>. Returns: a number. Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(q_abs);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", q_abs( $x, $m );
+Tells you how much light energy the particle takes in. Call: C<< q_abs( $x, $m, $work ) >>. Returns: a number. Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< q_abs( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_abs_f32
 
-Single-precision form of L</q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< q_abs_f32( $x, $m ) >>.
+Single-precision form of L</q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_abs_f32( $x, $m ) >>.
 
 =head2 q_back
 
-Tells you how strongly the particle returns light toward its source. Call: C<< q_back( $x, $m, $work ) >>. Returns: a number. Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(q_back);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", q_back( $x, $m );
+Tells you how strongly the particle returns light toward its source. Call: C<< q_back( $x, $m, $work ) >>. Returns: a number. Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< q_back( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_back_f32
 
-Single-precision form of L</q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< q_back_f32( $x, $m ) >>.
+Single-precision form of L</q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_back_f32( $x, $m ) >>.
 
 =head2 q_pr
 
-Tells you how strongly light pushes the particle along the incoming beam. Call: C<< q_pr( $x, $m, $work ) >>. Returns: a number. Dimensionless radiation pressure efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(q_pr);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", q_pr( $x, $m );
+Tells you how strongly light pushes the particle along the incoming beam. Call: C<< q_pr( $x, $m, $work ) >>. Returns: a number. Dimensionless radiation pressure efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< q_pr( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_pr_f32
 
-Single-precision form of L</q_pr>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< q_pr_f32( $x, $m ) >>.
+Single-precision form of L</q_pr>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_pr_f32( $x, $m ) >>.
 
 =head2 asymmetry
 
-Tells you whether scattered light mostly goes forward or backward. Call: C<< asymmetry( $x, $m, $work ) >>. Returns: a number. Dimensionless mean cosine of the scattering angle. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero scattering makes the mean undefined. Example:
-
-    use Math::RiceMath::Mie qw(asymmetry);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", asymmetry( $x, $m );
+Tells you whether scattered light mostly goes forward or backward. Call: C<< asymmetry( $x, $m, $work ) >>. Returns: a number. Dimensionless mean cosine of the scattering angle. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero scattering makes the mean undefined. Example: C<< asymmetry( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 asymmetry_f32
 
-Single-precision form of L</asymmetry>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< asymmetry_f32( $x, $m ) >>.
+Single-precision form of L</asymmetry>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< asymmetry_f32( $x, $m ) >>.
 
 =head2 lidar_ratio
 
-Tells you how beam loss compares with the light returned to its source. Call: C<< lidar_ratio( $x, $m, $work ) >>. Returns: a number. Extinction cross section divided by the backward cross section per steradian, in sr. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero backward return makes the ratio undefined. Example:
-
-    use Math::RiceMath::Mie qw(lidar_ratio);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", lidar_ratio( $x, $m );
+Tells you how beam loss compares with the light returned to its source. Call: C<< lidar_ratio( $x, $m, $work ) >>. Returns: a number. Extinction cross section divided by the backward cross section per steradian, in sr. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero backward return makes the ratio undefined. Example: C<< lidar_ratio( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 lidar_ratio_f32
 
-Single-precision form of L</lidar_ratio>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< lidar_ratio_f32( $x, $m ) >>.
+Single-precision form of L</lidar_ratio>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< lidar_ratio_f32( $x, $m ) >>.
 
 =head2 single_scattering_albedo
 
-Tells you what share of the removed light is redirected rather than taken in. Call: C<< single_scattering_albedo( $x, $m, $work ) >>. Returns: a number. Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero extinction or an index equal to the medium makes the ratio undefined. Example:
-
-    use Math::RiceMath::Mie qw(single_scattering_albedo);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", single_scattering_albedo( $x, $m );
+Tells you what share of the removed light is redirected rather than taken in. Call: C<< single_scattering_albedo( $x, $m, $work ) >>. Returns: a number. Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero extinction or an index equal to the medium makes the ratio undefined. Example: C<< single_scattering_albedo( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 single_scattering_albedo_f32
 
-Single-precision form of L</single_scattering_albedo>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< single_scattering_albedo_f32( $x, $m ) >>.
+Single-precision form of L</single_scattering_albedo>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< single_scattering_albedo_f32( $x, $m ) >>.
 
 =head2 mean_q_ext
 
-Tells you the mean efficiency for light removed from the beam by particles of different sizes. Call: C<< mean_q_ext( $xs, $weights, $m, $work ) >>. C<xs>: nonempty array ref of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: array ref with the same length as C<< xs >>; finite nonnegative weights in any one common unit. Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All-zero weights give C<NoValue>. The function does not choose points or estimate integration error. Example:
-
-    use Math::RiceMath::Mie qw(mean_q_ext);
-    my $xs = [ 4.0, 5.0, 6.0 ];
-    my $weights = [ 0.2, 0.5, 0.3 ];
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", mean_q_ext( $xs, $weights, $m );
+Tells you the mean efficiency for light removed from the beam by particles of different sizes. Call: C<< mean_q_ext( $xs, $weights, $m, $work ) >>. C<xs>: nonempty array ref of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: array ref with the same length as C<< xs >>; finite nonnegative weights in any one common unit. Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All-zero weights give C<NoValue>. The function does not choose points or estimate integration error. Example: C<< mean_q_ext( [ 4.0, 5.0, 6.0 ], [ 0.2, 0.5, 0.3 ], { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mean_q_ext_f32
 
-Single-precision form of L</mean_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mean_q_ext_f32( $xs, $weights, $m ) >>.
+Single-precision form of L</mean_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mean_q_ext_f32( $xs, $weights, $m ) >>.
 
 =head2 mean_q_sca
 
-Tells you the mean efficiency for light redirected by particles of different sizes. Call: C<< mean_q_sca( $xs, $weights, $m, $work ) >>. C<xs>: nonempty array ref of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: array ref with the same length as C<< xs >>; finite nonnegative weights in any one common unit. Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All-zero weights give C<NoValue>. The function does not choose points or estimate integration error. Example:
-
-    use Math::RiceMath::Mie qw(mean_q_sca);
-    my $xs = [ 4.0, 5.0, 6.0 ];
-    my $weights = [ 0.2, 0.5, 0.3 ];
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", mean_q_sca( $xs, $weights, $m );
+Tells you the mean efficiency for light redirected by particles of different sizes. Call: C<< mean_q_sca( $xs, $weights, $m, $work ) >>. C<xs>: nonempty array ref of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: array ref with the same length as C<< xs >>; finite nonnegative weights in any one common unit. Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All-zero weights give C<NoValue>. The function does not choose points or estimate integration error. Example: C<< mean_q_sca( [ 4.0, 5.0, 6.0 ], [ 0.2, 0.5, 0.3 ], { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mean_q_sca_f32
 
-Single-precision form of L</mean_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mean_q_sca_f32( $xs, $weights, $m ) >>.
+Single-precision form of L</mean_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mean_q_sca_f32( $xs, $weights, $m ) >>.
 
 =head2 mean_q_abs
 
-Tells you the mean efficiency for light taken in by particles of different sizes. Call: C<< mean_q_abs( $xs, $weights, $m, $work ) >>. C<xs>: nonempty array ref of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: array ref with the same length as C<< xs >>; finite nonnegative weights in any one common unit. Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All-zero weights give C<NoValue>. The function does not choose points or estimate integration error. Example:
-
-    use Math::RiceMath::Mie qw(mean_q_abs);
-    my $xs = [ 4.0, 5.0, 6.0 ];
-    my $weights = [ 0.2, 0.5, 0.3 ];
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", mean_q_abs( $xs, $weights, $m );
+Tells you the mean efficiency for light taken in by particles of different sizes. Call: C<< mean_q_abs( $xs, $weights, $m, $work ) >>. C<xs>: nonempty array ref of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: array ref with the same length as C<< xs >>; finite nonnegative weights in any one common unit. Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All-zero weights give C<NoValue>. The function does not choose points or estimate integration error. Example: C<< mean_q_abs( [ 4.0, 5.0, 6.0 ], [ 0.2, 0.5, 0.3 ], { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mean_q_abs_f32
 
-Single-precision form of L</mean_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mean_q_abs_f32( $xs, $weights, $m ) >>.
+Single-precision form of L</mean_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mean_q_abs_f32( $xs, $weights, $m ) >>.
 
 =head2 amplitude_s1
 
-Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Call: C<< amplitude_s1( $x, $m, $mu, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex amplitude. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(amplitude_s1);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    my $r = amplitude_s1( $x, $m, $mu );
-    printf "%.15g %.15g\n", $r->{re}, $r->{im};
+Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Call: C<< amplitude_s1( $x, $m, $mu, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex amplitude. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< amplitude_s1( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 amplitude_s1_f32
 
-Single-precision form of L</amplitude_s1>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< amplitude_s1_f32( $x, $m, $mu ) >>.
+Single-precision form of L</amplitude_s1>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< amplitude_s1_f32( $x, $m, $mu ) >>.
 
 =head2 amplitude_s2
 
-Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Call: C<< amplitude_s2( $x, $m, $mu, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex amplitude. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(amplitude_s2);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    my $r = amplitude_s2( $x, $m, $mu );
-    printf "%.15g %.15g\n", $r->{re}, $r->{im};
+Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Call: C<< amplitude_s2( $x, $m, $mu, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex amplitude. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< amplitude_s2( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 amplitude_s2_f32
 
-Single-precision form of L</amplitude_s2>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< amplitude_s2_f32( $x, $m, $mu ) >>.
+Single-precision form of L</amplitude_s2>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< amplitude_s2_f32( $x, $m, $mu ) >>.
 
 =head2 forward_amplitude
 
-Tells you the wave strength and timing straight ahead. Call: C<< forward_amplitude( $x, $m, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(forward_amplitude);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $r = forward_amplitude( $x, $m );
-    printf "%.15g %.15g\n", $r->{re}, $r->{im};
+Tells you the wave strength and timing straight ahead. Call: C<< forward_amplitude( $x, $m, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< forward_amplitude( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 forward_amplitude_f32
 
-Single-precision form of L</forward_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< forward_amplitude_f32( $x, $m ) >>.
+Single-precision form of L</forward_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< forward_amplitude_f32( $x, $m ) >>.
 
 =head2 back_amplitude
 
-Tells you the wave strength and timing straight back toward the source. Call: C<< back_amplitude( $x, $m, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex S1 amplitude; backward S2 has the opposite sign. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(back_amplitude);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $r = back_amplitude( $x, $m );
-    printf "%.15g %.15g\n", $r->{re}, $r->{im};
+Tells you the wave strength and timing straight back toward the source. Call: C<< back_amplitude( $x, $m, $work ) >>. Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex S1 amplitude; backward S2 has the opposite sign. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< back_amplitude( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 back_amplitude_f32
 
-Single-precision form of L</back_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< back_amplitude_f32( $x, $m ) >>.
+Single-precision form of L</back_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< back_amplitude_f32( $x, $m ) >>.
 
 =head2 q_ext_optical_theorem
 
-Tells you the beam loss from the wave that travels straight ahead. Call: C<< q_ext_optical_theorem( $x, $m, $work ) >>. Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(q_ext_optical_theorem);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", q_ext_optical_theorem( $x, $m );
+Tells you the beam loss from the wave that travels straight ahead. Call: C<< q_ext_optical_theorem( $x, $m, $work ) >>. Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< q_ext_optical_theorem( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_ext_optical_theorem_f32
 
-Single-precision form of L</q_ext_optical_theorem>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< q_ext_optical_theorem_f32( $x, $m ) >>.
+Single-precision form of L</q_ext_optical_theorem>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_ext_optical_theorem_f32( $x, $m ) >>.
 
 =head2 mueller_s11
 
-Tells you the scattered intensity factor for light with no preferred polarization. Call: C<< mueller_s11( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S11 intensity element. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(mueller_s11);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    printf "%.15g\n", mueller_s11( $x, $m, $mu );
+Tells you the scattered intensity factor for light with no preferred polarization. Call: C<< mueller_s11( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S11 intensity element. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< mueller_s11( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s11_f32
 
-Single-precision form of L</mueller_s11>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mueller_s11_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s11>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s11_f32( $x, $m, $mu ) >>.
 
 =head2 mueller_s12
 
-Tells you how two perpendicular linear polarizations differ in intensity. Call: C<< mueller_s12( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(mueller_s12);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    printf "%.15g\n", mueller_s12( $x, $m, $mu );
+Tells you how two perpendicular linear polarizations differ in intensity. Call: C<< mueller_s12( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< mueller_s12( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s12_f32
 
-Single-precision form of L</mueller_s12>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mueller_s12_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s12>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s12_f32( $x, $m, $mu ) >>.
 
 =head2 mueller_s33
 
-Tells you how scattering keeps part of the relation between two polarization directions. Call: C<< mueller_s33( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S33 element. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(mueller_s33);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    printf "%.15g\n", mueller_s33( $x, $m, $mu );
+Tells you how scattering keeps part of the relation between two polarization directions. Call: C<< mueller_s33( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S33 element. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< mueller_s33( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s33_f32
 
-Single-precision form of L</mueller_s33>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mueller_s33_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s33>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s33_f32( $x, $m, $mu ) >>.
 
 =head2 mueller_s34
 
-Tells you how scattering transfers between tilted linear and circular polarization. Call: C<< mueller_s34( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S34 element, for time factor C<< exp(-i omega t) >> and positive imaginary index for absorption. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(mueller_s34);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    printf "%.15g\n", mueller_s34( $x, $m, $mu );
+Tells you how scattering transfers between tilted linear and circular polarization. Call: C<< mueller_s34( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless S34 element, for time factor C<< exp(-i omega t) >> and positive imaginary index for absorption. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< mueller_s34( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s34_f32
 
-Single-precision form of L</mueller_s34>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mueller_s34_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s34>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s34_f32( $x, $m, $mu ) >>.
 
 =head2 phase_function
 
-Tells you which directions scattered light is likely to take. Call: C<< phase_function( $x, $m, $mu, $work ) >>. Returns: a number. Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero scattering makes the function undefined. Example:
-
-    use Math::RiceMath::Mie qw(phase_function);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    printf "%.15g\n", phase_function( $x, $m, $mu );
+Tells you which directions scattered light is likely to take. Call: C<< phase_function( $x, $m, $mu, $work ) >>. Returns: a number. Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero scattering makes the function undefined. Example: C<< phase_function( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 phase_function_f32
 
-Single-precision form of L</phase_function>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< phase_function_f32( $x, $m, $mu ) >>.
+Single-precision form of L</phase_function>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< phase_function_f32( $x, $m, $mu ) >>.
 
 =head2 linear_polarization
 
-Tells you how strongly scattered light prefers one linear polarization direction. Call: C<< linear_polarization( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero intensity makes polarization undefined. Example:
-
-    use Math::RiceMath::Mie qw(linear_polarization);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    my $mu = 0.5;
-    printf "%.15g\n", linear_polarization( $x, $m, $mu );
+Tells you how strongly scattered light prefers one linear polarization direction. Call: C<< linear_polarization( $x, $m, $mu, $work ) >>. Returns: a number. Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero intensity makes polarization undefined. Example: C<< linear_polarization( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 linear_polarization_f32
 
-Single-precision form of L</linear_polarization>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< linear_polarization_f32( $x, $m, $mu ) >>.
+Single-precision form of L</linear_polarization>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< linear_polarization_f32( $x, $m, $mu ) >>.
 
 =head2 henyey_greenstein_phase
 
-Gives a simple estimate of the chance of scattering in a direction. Call: C<< henyey_greenstein_phase( $g, $mu ) >>. Returns: a number. Phase function in sr^-1, with integral 1 over all directions. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(henyey_greenstein_phase);
-    my $g = 0.7;
-    my $mu = 0.5;
-    printf "%.15g\n", henyey_greenstein_phase( $g, $mu );
+Gives a simple estimate of the chance of scattering in a direction. Call: C<< henyey_greenstein_phase( $g, $mu ) >>. Returns: a number. Phase function in sr^-1, with integral 1 over all directions. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< henyey_greenstein_phase( 0.7, 0.5 ) >>.
 
 =head2 henyey_greenstein_phase_f32
 
-Single-precision form of L</henyey_greenstein_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< henyey_greenstein_phase_f32( $g, $mu ) >>.
+Single-precision form of L</henyey_greenstein_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< henyey_greenstein_phase_f32( $g, $mu ) >>.
 
 =head2 henyey_greenstein_sample
 
-Chooses a scattering direction from a random number and a forward bias. Call: C<< henyey_greenstein_sample( $g, $u ) >>. Returns: a number. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(henyey_greenstein_sample);
-    my $g = 0.7;
-    my $u = 0.25;
-    printf "%.15g\n", henyey_greenstein_sample( $g, $u );
+Chooses a scattering direction from a random number and a forward bias. Call: C<< henyey_greenstein_sample( $g, $u ) >>. Returns: a number. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< henyey_greenstein_sample( 0.7, 0.25 ) >>.
 
 =head2 henyey_greenstein_sample_f32
 
-Single-precision form of L</henyey_greenstein_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< henyey_greenstein_sample_f32( $g, $u ) >>.
+Single-precision form of L</henyey_greenstein_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< henyey_greenstein_sample_f32( $g, $u ) >>.
 
 =head2 rayleigh_phase
 
-Gives the relative chance of each direction for scattering by a very small sphere. Call: C<< rayleigh_phase( $mu ) >>. Returns: a number. Phase function in sr^-1, with integral 1 over all directions. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_phase);
-    my $mu = 0.5;
-    printf "%.15g\n", rayleigh_phase( $mu );
+Gives the relative chance of each direction for scattering by a very small sphere. Call: C<< rayleigh_phase( $mu ) >>. Returns: a number. Phase function in sr^-1, with integral 1 over all directions. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< rayleigh_phase( 0.5 ) >>.
 
 =head2 rayleigh_phase_f32
 
-Single-precision form of L</rayleigh_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_phase_f32( $mu ) >>.
+Single-precision form of L</rayleigh_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_phase_f32( $mu ) >>.
 
 =head2 rayleigh_phase_sample
 
-Chooses a scattering direction for a very small sphere from a random number. Call: C<< rayleigh_phase_sample( $u ) >>. Returns: a number. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_phase_sample);
-    my $u = 0.25;
-    printf "%.15g\n", rayleigh_phase_sample( $u );
+Chooses a scattering direction for a very small sphere from a random number. Call: C<< rayleigh_phase_sample( $u ) >>. Returns: a number. Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< rayleigh_phase_sample( 0.25 ) >>.
 
 =head2 rayleigh_phase_sample_f32
 
-Single-precision form of L</rayleigh_phase_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_phase_sample_f32( $u ) >>.
+Single-precision form of L</rayleigh_phase_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_phase_sample_f32( $u ) >>.
 
 =head2 rayleigh_q_sca
 
-Estimates how much light a very small sphere redirects. Call: C<< rayleigh_q_sca( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless scattering efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_q_sca);
-    my $x = 0.1;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", rayleigh_q_sca( $x, $m );
+Estimates how much light a very small sphere redirects. Call: C<< rayleigh_q_sca( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless scattering efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example: C<< rayleigh_q_sca( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_sca_f32
 
-Single-precision form of L</rayleigh_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_q_sca_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_sca_f32( $x, $m ) >>.
 
 =head2 rayleigh_q_abs
 
-Estimates how much light energy a very small sphere takes in. Call: C<< rayleigh_q_abs( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless absorption efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_q_abs);
-    my $x = 0.1;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", rayleigh_q_abs( $x, $m );
+Estimates how much light energy a very small sphere takes in. Call: C<< rayleigh_q_abs( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless absorption efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example: C<< rayleigh_q_abs( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_abs_f32
 
-Single-precision form of L</rayleigh_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_q_abs_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_abs_f32( $x, $m ) >>.
 
 =head2 rayleigh_q_ext
 
-Estimates how much light a very small sphere removes from a beam. Call: C<< rayleigh_q_ext( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless extinction efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_q_ext);
-    my $x = 0.1;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", rayleigh_q_ext( $x, $m );
+Estimates how much light a very small sphere removes from a beam. Call: C<< rayleigh_q_ext( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless extinction efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example: C<< rayleigh_q_ext( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_ext_f32
 
-Single-precision form of L</rayleigh_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_q_ext_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_ext_f32( $x, $m ) >>.
 
 =head2 rayleigh_q_back
 
-Estimates how much light a very small sphere returns toward its source. Call: C<< rayleigh_q_back( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_q_back);
-    my $x = 0.1;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", rayleigh_q_back( $x, $m );
+Estimates how much light a very small sphere returns toward its source. Call: C<< rayleigh_q_back( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example: C<< rayleigh_q_back( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_back_f32
 
-Single-precision form of L</rayleigh_q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_q_back_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_back_f32( $x, $m ) >>.
 
 =head2 rayleigh_q_ext_second_order
 
-Estimates beam loss with a correction to the simplest small-sphere model. Call: C<< rayleigh_q_ext_second_order( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example:
-
-    use Math::RiceMath::Mie qw(rayleigh_q_ext_second_order);
-    my $x = 0.1;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", rayleigh_q_ext_second_order( $x, $m );
+Estimates beam loss with a correction to the simplest small-sphere model. Call: C<< rayleigh_q_ext_second_order( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work slice is needed. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A zero denominator in the small-sphere response also gives no value. Example: C<< rayleigh_q_ext_second_order( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_ext_second_order_f32
 
-Single-precision form of L</rayleigh_q_ext_second_order>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< rayleigh_q_ext_second_order_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_ext_second_order>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_ext_second_order_f32( $x, $m ) >>.
 
 =head2 anomalous_diffraction_q_ext
 
-Estimates how much light a large sphere removes from the beam. Call: C<< anomalous_diffraction_q_ext( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(anomalous_diffraction_q_ext);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", anomalous_diffraction_q_ext( $x, $m );
+Estimates how much light a large sphere removes from the beam. Call: C<< anomalous_diffraction_q_ext( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< anomalous_diffraction_q_ext( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 anomalous_diffraction_q_ext_f32
 
-Single-precision form of L</anomalous_diffraction_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< anomalous_diffraction_q_ext_f32( $x, $m ) >>.
+Single-precision form of L</anomalous_diffraction_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< anomalous_diffraction_q_ext_f32( $x, $m ) >>.
 
 =head2 anomalous_diffraction_q_abs
 
-Estimates how much light a large sphere takes in. Call: C<< anomalous_diffraction_q_abs( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(anomalous_diffraction_q_abs);
-    my $x = 5.71198664289053;
-    my $m = { re => 1.33, im => 0.01 };
-    printf "%.15g\n", anomalous_diffraction_q_abs( $x, $m );
+Estimates how much light a large sphere takes in. Call: C<< anomalous_diffraction_q_abs( $x, $m ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. Returns: a number. Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< anomalous_diffraction_q_abs( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 anomalous_diffraction_q_abs_f32
 
-Single-precision form of L</anomalous_diffraction_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< anomalous_diffraction_q_abs_f32( $x, $m ) >>.
+Single-precision form of L</anomalous_diffraction_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< anomalous_diffraction_q_abs_f32( $x, $m ) >>.
 
 =head2 size_parameter
 
-Compares the particle size with the light wavelength in its surroundings. Call: C<< size_parameter( $radius, $wavelength, $n_medium ) >>. C<radius>: particle radius in your chosen length unit; finite and greater than 0. C<wavelength>: vacuum wavelength in the same length unit as radius; finite and greater than 0. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a number. Dimensionless size parameter; the result is not restricted to the Mie input range. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(size_parameter);
-    my $radius = 0.5;
-    my $wavelength = 0.55;
-    my $n_medium = 1.0;
-    printf "%.15g\n", size_parameter( $radius, $wavelength, $n_medium );
+Compares the particle size with the light wavelength in its surroundings. Call: C<< size_parameter( $radius, $wavelength, $n_medium ) >>. C<radius>: particle radius in your chosen length unit; finite and greater than 0. C<wavelength>: vacuum wavelength in the same length unit as radius; finite and greater than 0. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a number. Dimensionless size parameter; the result is not restricted to the Mie input range. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< size_parameter( 0.5, 0.55, 1.0 ) >>.
 
 =head2 size_parameter_f32
 
-Single-precision form of L</size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< size_parameter_f32( $radius, $wavelength, $n_medium ) >>.
+Single-precision form of L</size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< size_parameter_f32( $radius, $wavelength, $n_medium ) >>.
 
 =head2 relative_index
 
-Compares the optical material of the particle with its surroundings. Call: C<< relative_index( $m_particle, $n_medium ) >>. C<m_particle>: dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(relative_index);
-    my $m_particle = { re => 1.33, im => 0.01 };
-    my $n_medium = 1.0;
-    my $r = relative_index( $m_particle, $n_medium );
-    printf "%.15g %.15g\n", $r->{re}, $r->{im};
+Compares the optical material of the particle with its surroundings. Call: C<< relative_index( $m_particle, $n_medium ) >>. C<m_particle>: dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< relative_index( { re => 1.33, im => 0.01 }, 1.0 ) >>.
 
 =head2 relative_index_f32
 
-Single-precision form of L</relative_index>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< relative_index_f32( $m_particle, $n_medium ) >>.
+Single-precision form of L</relative_index>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< relative_index_f32( $m_particle, $n_medium ) >>.
 
 =head2 cross_section
 
-Turns an efficiency into an effective area. Call: C<< cross_section( $q, $radius ) >>. C<q>: dimensionless efficiency; finite and at least 0. C<radius>: particle radius in your chosen length unit; finite and greater than 0. Returns: a number. Effective area in your length unit squared. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(cross_section);
-    my $q = 3.9;
-    my $radius = 0.5;
-    printf "%.15g\n", cross_section( $q, $radius );
+Turns an efficiency into an effective area. Call: C<< cross_section( $q, $radius ) >>. C<q>: dimensionless efficiency; finite and at least 0. C<radius>: particle radius in your chosen length unit; finite and greater than 0. Returns: a number. Effective area in your length unit squared. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< cross_section( 3.9, 0.5 ) >>.
 
 =head2 cross_section_f32
 
-Single-precision form of L</cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< cross_section_f32( $q, $radius ) >>.
+Single-precision form of L</cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< cross_section_f32( $q, $radius ) >>.
 
 =head2 radius_from_size_parameter
 
-Tells you the particle radius for a chosen optical size. Call: C<< radius_from_size_parameter( $x, $wavelength, $n_medium ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. C<wavelength>: vacuum wavelength in the same length unit as radius; finite and greater than 0. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a number. Radius in the wavelength length unit; no Mie size-range check is applied. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(radius_from_size_parameter);
-    my $x = 5.71198664289053;
-    my $wavelength = 0.55;
-    my $n_medium = 1.0;
-    printf "%.15g\n", radius_from_size_parameter( $x, $wavelength, $n_medium );
+Tells you the particle radius for a chosen optical size. Call: C<< radius_from_size_parameter( $x, $wavelength, $n_medium ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. C<wavelength>: vacuum wavelength in the same length unit as radius; finite and greater than 0. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a number. Radius in the wavelength length unit; no Mie size-range check is applied. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< radius_from_size_parameter( 5.71198664289053, 0.55, 1.0 ) >>.
 
 =head2 radius_from_size_parameter_f32
 
-Single-precision form of L</radius_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< radius_from_size_parameter_f32( $x, $wavelength, $n_medium ) >>.
+Single-precision form of L</radius_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< radius_from_size_parameter_f32( $x, $wavelength, $n_medium ) >>.
 
 =head2 wavelength_from_size_parameter
 
-Tells you which vacuum wavelength gives a chosen optical size. Call: C<< wavelength_from_size_parameter( $x, $radius, $n_medium ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. C<radius>: particle radius in your chosen length unit; finite and greater than 0. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a number. Vacuum wavelength in the radius length unit; no Mie size-range check is applied. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(wavelength_from_size_parameter);
-    my $x = 5.71198664289053;
-    my $radius = 0.5;
-    my $n_medium = 1.0;
-    printf "%.15g\n", wavelength_from_size_parameter( $x, $radius, $n_medium );
+Tells you which vacuum wavelength gives a chosen optical size. Call: C<< wavelength_from_size_parameter( $x, $radius, $n_medium ) >>. C<x>: dimensionless size parameter; finite and greater than 0; no upper input limit. C<radius>: particle radius in your chosen length unit; finite and greater than 0. C<n_medium>: dimensionless real index of the surrounding medium; finite and greater than 0. Returns: a number. Vacuum wavelength in the radius length unit; no Mie size-range check is applied. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< wavelength_from_size_parameter( 5.71198664289053, 0.5, 1.0 ) >>.
 
 =head2 wavelength_from_size_parameter_f32
 
-Single-precision form of L</wavelength_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< wavelength_from_size_parameter_f32( $x, $radius, $n_medium ) >>.
+Single-precision form of L</wavelength_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< wavelength_from_size_parameter_f32( $x, $radius, $n_medium ) >>.
 
 =head2 efficiency_from_cross_section
 
-Turns an effective area into an efficiency. Call: C<< efficiency_from_cross_section( $c, $radius ) >>. C<c>: cross section in the radius length unit squared; finite and at least 0. C<radius>: particle radius in your chosen length unit; finite and greater than 0. Returns: a number. Dimensionless efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(efficiency_from_cross_section);
-    my $c = 3.0;
-    my $radius = 0.5;
-    printf "%.15g\n", efficiency_from_cross_section( $c, $radius );
+Turns an effective area into an efficiency. Call: C<< efficiency_from_cross_section( $c, $radius ) >>. C<c>: cross section in the radius length unit squared; finite and at least 0. C<radius>: particle radius in your chosen length unit; finite and greater than 0. Returns: a number. Dimensionless efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< efficiency_from_cross_section( 3.0, 0.5 ) >>.
 
 =head2 efficiency_from_cross_section_f32
 
-Single-precision form of L</efficiency_from_cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< efficiency_from_cross_section_f32( $c, $radius ) >>.
+Single-precision form of L</efficiency_from_cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< efficiency_from_cross_section_f32( $c, $radius ) >>.
 
 =head2 mass_extinction_coefficient
 
-Tells you the beam loss per unit mass of particles. Call: C<< mass_extinction_coefficient( $q_ext, $radius, $density ) >>. C<q_ext>: dimensionless extinction efficiency; finite and at least 0. C<radius>: particle radius in your chosen length unit; finite and greater than 0. C<density>: particle material mass per volume in units consistent with radius; finite and greater than 0. Returns: a number. Area per mass; metres and kg/m^3 give m^2/kg. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example:
-
-    use Math::RiceMath::Mie qw(mass_extinction_coefficient);
-    my $q_ext = 3.9;
-    my $radius = 0.5;
-    my $density = 1000.0;
-    printf "%.15g\n", mass_extinction_coefficient( $q_ext, $radius, $density );
+Tells you the beam loss per unit mass of particles. Call: C<< mass_extinction_coefficient( $q_ext, $radius, $density ) >>. C<q_ext>: dimensionless extinction efficiency; finite and at least 0. C<radius>: particle radius in your chosen length unit; finite and greater than 0. C<density>: particle material mass per volume in units consistent with radius; finite and greater than 0. Returns: a number. Area per mass; metres and kg/m^3 give m^2/kg. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Example: C<< mass_extinction_coefficient( 3.9, 0.5, 1000.0 ) >>.
 
 =head2 mass_extinction_coefficient_f32
 
-Single-precision form of L</mass_extinction_coefficient>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example with the inputs above: C<< mass_extinction_coefficient_f32( $q_ext, $radius, $density ) >>.
+Single-precision form of L</mass_extinction_coefficient>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mass_extinction_coefficient_f32( $q_ext, $radius, $density ) >>.
 
 =head1 ERRORS
 
