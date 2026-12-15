@@ -19,7 +19,7 @@ package body Fixture_Tests is
       Assert (False, "bad table accepted");
    exception
       when E : Fixtures.Format_Error =>
-         Assert (Ada.Strings.Fixed.Index
+         Assert (Line = "" or else Ada.Strings.Fixed.Index
            (Ada.Exceptions.Exception_Message (E), Line) > 0, "missing line");
    end Bad;
 
@@ -83,8 +83,14 @@ package body Fixture_Tests is
       begin
          Index := Index + 1;
          if Field ("error") /= "-" then
-            return (0.0, 0.0, (if Mode = 2 then Error'(Kind => Ok) else
-              (Invalid_Input, Argument_Name'Value (Field ("error") (14 .. Field ("error")'Last)), Bad_Size)));
+            declare
+               Text : constant String := Field ("error");
+               Name : constant Argument_Name := Argument_Name'Value
+                 (Text (Text'First + 13 .. Text'Last));
+            begin
+               return (0.0, 0.0, (if Mode = 2 then Error'(Kind => Ok)
+                 else (Invalid_Input, Name, Bad_Size)));
+            end;
          end if;
          return ((if Mode = 3 then Real (Fixtures.Number ("nan")) else
            Real (Fixtures.Number (Field ("o_re"))) + (if Mode = 1 then 1.0 else 0.0)),
