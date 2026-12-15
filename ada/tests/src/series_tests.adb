@@ -13,47 +13,35 @@ package body Series_Tests is
       procedure Check (T : in out Fixture);
    end Checks;
    package body Checks is
-      package A is new Ricemath_Mie.Amplitude (Real);
-      package G is new Ricemath_Mie.Asymmetry (Real);
-      package B is new Ricemath_Mie.Backscatter (Real);
-      package Replay is new Fixtures.Replay (Real);
-      Data : constant Fixtures.Table := Fixtures.Read_File
+      package A is new Ricemath_Mie.Amplitude (Real); package G is new Ricemath_Mie.Asymmetry (Real); package B is new Ricemath_Mie.Backscatter (Real);
+      package Replay is new Fixtures.Replay (Real); Data : constant Fixtures.Table := Fixtures.Read_File
         ("tests/fixtures/values" & (if Real'Machine_Mantissa = 24 then "_f32" else "") & ".tsv");
-      Mode : Natural := 0;
-      use A.Kernel; use type A.Complex;
-      package F renames A.Kernel.F; package Wide is new Ricemath_Mie.Floats (Long_Float);
-      Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
-      type Reals is array (Positive range <>) of Real;
+      Mode : Natural := 0; use A.Kernel; use type A.Complex; package F renames A.Kernel.F; package Wide is new Ricemath_Mie.Floats (Long_Float);
+      Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else ""); type Reals is array (Positive range <>) of Real;
       W : A.Complex_Array (1 .. 20_350); U : G.Complex_Array (1 .. 20_350); V : B.Complex_Array (1 .. 20_350);
       function Evaluate (Args : Replay.Arguments; Order : Natural; Part : String)
          return Replay.Value_Result
       is
-         pragma Unreferenced (Order, Part);
-         Z : A.Complex := (0.0, 0.0);
-         Y : Real := 0.0; E : Error;
+         pragma Unreferenced (Order, Part); Z : A.Complex := (0.0, 0.0); Y : Real := 0.0; E : Error;
       begin
          case Mode is
             when 0 => A.Amplitude_S1 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E);
-            when 1 => A.Amplitude_S2 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E);
-            when 2 => G.Asymmetry (Args (1), (Args (2), Args (3)), U, Y, E);
-            when 3 => G.Q_Pr (Args (1), (Args (2), Args (3)), U, Y, E);
-            when others => B.Q_Back (Args (1), (Args (2), Args (3)), V, Y, E);
+            when 1 => A.Amplitude_S2 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E); when 2 => G.Asymmetry (Args (1), (Args (2), Args (3)), U, Y, E);
+            when 3 => G.Q_Pr (Args (1), (Args (2), Args (3)), U, Y, E); when others => B.Q_Back (Args (1), (Args (2), Args (3)), V, Y, E);
          end case;
          return (if Mode < 2 then (Z.Re, Z.Im, E) else (Y, 0.0, E));
       end Evaluate;
       function Extra_Table (Path : String) return Fixtures.Table is
          File : Ada.Text_IO.File_Type; D : Fixtures.Table;
       begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-         while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path); while not Ada.Text_IO.End_Of_File (File) loop
             declare Line : constant String := Ada.Text_IO.Get_Line (File); begin
                if Line'Length > 0 and then Line (Line'First) /= '#' then
                   D.Rows.Append (Fixtures.Parse (Line).Columns);
                end if;
             end;
          end loop;
-         Ada.Text_IO.Close (File);
-         return D;
+         Ada.Text_IO.Close (File); return D;
       end Extra_Table;
       procedure More_Replay is
          procedure Run (Lidar : Boolean) is
@@ -66,17 +54,13 @@ package body Series_Tests is
                   function Num (I : Positive) return Long_Float is
                     (if Row.Element (I) = "-" then 0.0 else Fixtures.Number (Row.Element (I)));
                   X : constant Real := Real (Num (2)); M : constant A.Complex := (Real (Num (3)), Real (Num (4)));
-                  Kind : constant String := Row.Element (5); Z : A.Complex := (0.0, 0.0);
-                  Y : Real := 0.0; E : Error;
-                  Last : Natural := W'Last;
+                  Kind : constant String := Row.Element (5); Z : A.Complex := (0.0, 0.0); Y : Real := 0.0; E : Error; Last : Natural := W'Last;
                begin
-                  if Kind = "work" then Last := 0;
-                  elsif Kind = "InvalidInput:work" then
+                  if Kind = "work" then Last := 0; elsif Kind = "InvalidInput:work" then
                      A.Coeff.Work_Len (X, Last, E); Last := Last - 1;
                   end if;
                   if Lidar then
-                     B.Lidar_Ratio (X, (M.Re, M.Im), V (1 .. Last), Y, E);
-                     Z.Re := Y;
+                     B.Lidar_Ratio (X, (M.Re, M.Im), V (1 .. Last), Y, E); Z.Re := Y;
                   elsif Row.Element (1) = "forward_amplitude" then
                      A.Forward_Amplitude (X, M, W (1 .. Last), Z, E);
                   elsif Row.Element (1) = "back_amplitude" then
@@ -85,12 +69,10 @@ package body Series_Tests is
                      A.Q_Ext_Optical_Theorem (X, M, W (1 .. Last), Y, E); Z.Re := Y;
                   end if;
                   if Kind = "-" then
-                     Assert (E.Kind = Ok, Message (E));
-                     Assert (Wide.Hypot (Long_Float (Z.Re) - Num (6), Long_Float (Z.Im)
+                     Assert (E.Kind = Ok, Message (E)); Assert (Wide.Hypot (Long_Float (Z.Re) - Num (6), Long_Float (Z.Im)
                        - (if Lidar then 0.0 else Num (7))) <= Long_Float (F.Epsilon)
                        * Num (8) * Num ((if Lidar then 7 else 9)), "extra fixture " & Row.Element (1));
-                  elsif Kind = "NoValue" then Assert (E.Kind = No_Value, "zero backscatter");
-                  else
+                  elsif Kind = "NoValue" then Assert (E.Kind = No_Value, "zero backscatter"); else
                      Assert (E.Kind = Invalid_Input and then E.Name = Argument_Name'Value
                        ((if Lidar then Kind (Kind'First + 13 .. Kind'Last) else Kind)), "extra error");
                   end if;
