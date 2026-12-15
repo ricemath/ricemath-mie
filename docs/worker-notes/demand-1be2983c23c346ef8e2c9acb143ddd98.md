@@ -18,3 +18,4 @@ MATLAB tests and all Excel Node tests passed. The gate has reached the final Win
 All gate checks through XLL build and lint passed; Wine could not create its runtime directory on the read-only filesystem. Rerun with a writable XDG_RUNTIME_DIR as well as the isolated build and cache directories.
 The rerun with writable cache and runtime directories passed Rust and C checks and has reached the binding checks again.
 The final rerun passed Python native tests and wheel build. Waiting for the remaining binding tests and XLL harness.
+Go checks passed again, including the standalone archive. The final rerun has reached Perl syntax and lint checks.
