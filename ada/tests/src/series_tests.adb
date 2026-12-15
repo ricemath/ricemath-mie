@@ -21,8 +21,7 @@ package body Series_Tests is
         ("tests/fixtures/values" & (if Real'Machine_Mantissa = 24 then "_f32" else "") & ".tsv");
       Mode : Natural := 0;
       use A.Kernel; use type A.Complex;
-      package F renames A.Kernel.F;
-      package Wide is new Ricemath_Mie.Floats (Long_Float);
+      package F renames A.Kernel.F; package Wide is new Ricemath_Mie.Floats (Long_Float);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
       type Reals is array (Positive range <>) of Real;
       W : A.Complex_Array (1 .. 20_350); U : G.Complex_Array (1 .. 20_350); V : B.Complex_Array (1 .. 20_350);
@@ -31,8 +30,7 @@ package body Series_Tests is
       is
          pragma Unreferenced (Order, Part);
          Z : A.Complex := (0.0, 0.0);
-         Y : Real := 0.0;
-         E : Error;
+         Y : Real := 0.0; E : Error;
       begin
          case Mode is
             when 0 => A.Amplitude_S1 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E);
@@ -68,8 +66,7 @@ package body Series_Tests is
                   function Num (I : Positive) return Long_Float is
                     (if Row.Element (I) = "-" then 0.0 else Fixtures.Number (Row.Element (I)));
                   X : constant Real := Real (Num (2)); M : constant A.Complex := (Real (Num (3)), Real (Num (4)));
-                  Kind : constant String := Row.Element (5);
-                  Z : A.Complex := (0.0, 0.0);
+                  Kind : constant String := Row.Element (5); Z : A.Complex := (0.0, 0.0);
                   Y : Real := 0.0; E : Error;
                   Last : Natural := W'Last;
                begin
@@ -98,8 +95,7 @@ package body Series_Tests is
                        ((if Lidar then Kind (Kind'First + 13 .. Kind'Last) else Kind)), "extra error");
                   end if;
                   Seen := Seen + 1;
-               end;
-            end loop;
+               end; end loop;
             Assert (Seen > 0, "extra rows");
          end Run;
       begin Run (False); Run (True); end More_Replay;
@@ -187,8 +183,7 @@ package body Series_Tests is
                   Assert (E.Kind = Ok and abs (Y - Norm_Sqr (S)) <= 1.0E-10 * Norm_Sqr (S), "fixture back"); Checked := Checked + 1;
                end if;
             end;
-         end loop;
-         Assert (Checked > 0, "independent identities");
+         end loop; Assert (Checked > 0, "independent identities");
       end Fixture_Identities;
       procedure Inputs is
          E : Error; Z : A.Complex; Y : Real; N : Natural;
@@ -221,9 +216,7 @@ package body Series_Tests is
                         when others => A.Q_Ext_Optical_Theorem (X, M, W (1 .. Last), Y, E);
                      end case;
                      Assert (E.Kind = Invalid_Input and then E.Name = Want, "series order");
-                  end loop;
-               end if;
-               Assert (W (1) = A.Complex'(7.0, 7.0) and U (1).Re = 7.0 and V (1).Re = 7.0, "sentinels");
+                  end loop; end if; Assert (W (1) = A.Complex'(7.0, 7.0) and U (1).Re = 7.0 and V (1).Re = 7.0, "sentinels");
             end;
          end loop;
          B.Lidar_Ratio (1.0, (1.0, 0.0), V, Y, E); Assert (E.Kind = No_Value, "matched lidar");
@@ -256,8 +249,7 @@ package body Series_Tests is
    end Checks;
    package Single is new Checks (Float);
    package Double is new Checks (Long_Float);
-   procedure Add_To (Suite : AUnit.Test_Suites.Access_Test_Suite) is
-   begin
+   procedure Add_To (Suite : AUnit.Test_Suites.Access_Test_Suite) is begin
       Suite.Add_Test (Caller.Create ("Series Float", Single.Check'Access));
       Suite.Add_Test (Caller.Create ("Series Long_Float", Double.Check'Access));
    end Add_To;
