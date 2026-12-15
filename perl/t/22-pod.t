@@ -65,7 +65,7 @@ for my $name (@Math::RiceMath::Mie::EXPORT_OK) {
 
 # Given the SYNOPSIS, when run with Perl, then it prints results and exits successfully.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
-my @code       = ( $synopsis // q{} ) =~ /^[ ]{4}(.*)$/gxms;
+my @code       = ( $synopsis // q{} ) =~ /^[ ]{4}([^\n]*)$/gxms;
 my $code       = join "\n", @code;
 like( $code, qr/use[ ]strict;/xms,                    'The SYNOPSIS enables strict' );
 like( $code, qr/use[ ]warnings;/xms,                  'The SYNOPSIS enables warnings' );
