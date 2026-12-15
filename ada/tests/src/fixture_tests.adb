@@ -153,6 +153,19 @@ package body Fixture_Tests is
       Near (F.Hypot (3.0E30, 4.0E30) / 5.0E30, 1.0);
       Near (F.Hypot (3.0E-30, 4.0E-30) / 5.0E-30, 1.0);
       Near (F.Cbrt (Real'Last) / F.Cbrt (Real'Last), 1.0);
+      Near (F.Cbrt (2.0**(-120)), 2.0**(-40));
+      Assert (Real'Copy_Sign (1.0, F.Cbrt (Neg_Zero)) = -1.0,
+              "cube root negative zero");
+      Assert (F.Is_NaN (F.Cos (F.NaN)), "cosine NaN");
+      Assert (F.Is_NaN (F.Hypot (F.NaN, 1.0)), "hypot NaN");
+      if Real'Machine_Mantissa = 24 then
+         Assert (not F.Is_Finite (F.From_F64 (Long_Float'Last)),
+                 "narrowing overflow");
+         Assert (F.From_F64 (2.0**(-149)) = 2.0**(-149),
+                 "narrowing subnormal");
+         Assert (F.From_F64 (1.0 + 2.0**(-24)) = 1.0,
+                 "narrowing even midpoint");
+      end if;
       Assert (F.Absolute (-2.5) = 2.5, "absolute value");
       Assert (Real'Copy_Sign (1.0, F.Absolute (Neg_Zero)) = 1.0,
               "absolute negative zero");
