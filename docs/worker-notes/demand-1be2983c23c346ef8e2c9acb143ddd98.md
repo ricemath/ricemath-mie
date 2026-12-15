@@ -17,3 +17,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerun wit
 The cache-adjusted gate is repeating the successful Rust checks using the warm isolated target. No new source changes.
 The rerun has again passed Rust, C and WebAssembly checks and is at Python validation. The writable cache override remains active for Go lint.
 Python wheel tests passed again; waiting for the Go lint step with its writable cache.
+Go lint, race tests and cross builds passed. The launcher Git shim produced an invalid archive pipe; the same read-only archive with /usr/bin/git passed. Rerun the unchanged gate with system Git first on PATH.
