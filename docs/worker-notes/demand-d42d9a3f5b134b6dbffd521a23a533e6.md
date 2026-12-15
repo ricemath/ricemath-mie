@@ -20,3 +20,4 @@ The cache-adjusted gate rerun passed Rust, C, and WebAssembly again and advanced
 Python checks passed again and the gate reached Go checks; waiting for staticcheck to confirm the writable-cache workaround.
 Staticcheck and golangci-lint passed with the writable cache; Go race tests and benchmarks are running next.
 Go lint, race tests, benchmarks, and cross builds passed. The isolated-module check failed because launcher-shim git archive did not produce tar; system Git archive verified successfully. Rerunning the unchanged gate with system Git on PATH and the writable cache.
+The final gate rerun uses only environment adjustments for sandbox cache permissions and the archive-capable Git binary; the implementation remains unchanged.
