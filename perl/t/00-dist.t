@@ -55,6 +55,45 @@ if ( -f $cargo_file ) {
 is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88, 'The binding exports both precisions' );
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
+if ( !-e File::Spec->catfile( $dist, '..', '.git' ) ) {
+    pass('repository checkout required: CPAN workflow checks skipped');
+}
+else {
+    my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+    ok( -f $workflow, 'The CPAN workflow exists' );
+    my $workflow_text = join "\n", read_lines($workflow);
+    like(
+        $workflow_text,
+        qr/tags:\s*\[\"v\*\",\s*\"perl-v\*\"\]/xms,
+        'The CPAN workflow accepts v* tags'
+    );
+    like( $workflow_text, qr/\bperl-v\*/xms, 'The CPAN workflow accepts perl-v* tags' );
+    like(
+        $workflow_text,
+        qr/^\s+workflow_dispatch:\s*$/xms,
+        'The CPAN workflow supports manual runs'
+    );
+    like(
+        $workflow_text,
+        qr/^\s+environment:\s+cpan\s*$/xms,
+        'Publishing uses the cpan environment'
+    );
+    like(
+        $workflow_text,
+        qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
+        'Publishing checks MetaCPAN for duplicates'
+    );
+    my $push_gate = qr/github[.]event_name\s*==\s*'push'/xms;
+    my $v_tag     = qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms;
+    my $perl_tag  = qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms;
+    like(
+        $workflow_text,
+        qr/^\s+if:\s*$push_gate\s*&&\s*\(${v_tag}\s*\|\|\s*${perl_tag}\)\s*$/xms,
+        'Publishing is gated on tag pushes only'
+    );
+    like( $workflow_text, qr/\bcpan-upload\b/xms, 'Publishing uses cpan-upload' );
+}
+
 done_testing();
 
 1;
