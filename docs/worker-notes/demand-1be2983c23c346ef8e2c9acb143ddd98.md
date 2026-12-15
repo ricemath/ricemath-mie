@@ -11,3 +11,4 @@ The gate has passed prerequisite, packaging, fixture, spec, formatting and lint 
 Rust default-feature tests passed; the gate is now compiling no_std host tests. Clarified the f32 term/count exception in its own POD entries. No native binding code or fixtures changed.
 - 2026-12-15T01:28:40Z launcher: no commit for 60 s; 427 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
 The full gate remains in the no_std build with no reported failure. The documentation and standalone test are complete; awaiting the remaining language and tarball checks.
+The gate passed no_std tests, Rust documentation, microcontroller builds, C smoke/examples and WebAssembly checks. It has reached the Python build; Perl and standalone distribution checks follow.
