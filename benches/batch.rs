@@ -102,7 +102,7 @@ mod timing {
                     })
                     .collect();
                 let mut out = vec![Ok(T::ZERO); xs.len()];
-                let repeats = (100_000 / len).max(1);
+                let repeats = (300_000 / len).max(1);
                 let scalar_time = elapsed(
                     || {
                         for ((x, m), value) in
