@@ -15,3 +15,5 @@ All nine AUnit cases pass, including every external and internal fixture row in 
 Added the Rust surface-continuity, subnormal-index, and cross-precision tests; compiling these extra edge cases while the full gate progresses.
 
 All ten AUnit tests pass, including subnormal indices, surface continuity, and f32/f64 agreement. Internal replay now compares in f64 with the fixture bound and checks term counts and untouched tails.
+
+AUnit finished in 1.02 seconds and GNATformat check passed. No numerical tolerance changes were needed; waiting for the full repository gate.
