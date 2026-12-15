@@ -1,22 +1,6 @@
 package body Ricemath_Mie.Efficiency with SPARK_Mode => Off is
    use Shared.Kernel;
 
-   procedure Sums (A, B : Complex_Array; S_Ext, S_Sca : out Real) is
-      C : Real;
-   begin
-      S_Ext := 0.0;
-      S_Sca := 0.0;
-      for N in 1 .. Natural'Min (A'Length, B'Length) loop
-         C := Real (2 * N + 1);
-         S_Ext :=
-           S_Ext + C * (A (A'First + N - 1).Re + B (B'First + N - 1).Re);
-         S_Sca :=
-           S_Sca
-           + C * (Norm_Sqr (A (A'First + N - 1))
-                  + Norm_Sqr (B (B'First + N - 1)));
-      end loop;
-   end Sums;
-
    procedure Efficiency
      (X     : Real;
       M     : Complex;
@@ -88,4 +72,20 @@ package body Ricemath_Mie.Efficiency with SPARK_Mode => Off is
          Value := 0.0;
          Fault := (No_Value, Not_Finite_Result);
    end Single_Scattering_Albedo;
+
+   procedure Sums (A, B : Complex_Array; S_Ext, S_Sca : out Real) is
+      C : Real;
+   begin
+      S_Ext := 0.0;
+      S_Sca := 0.0;
+      for N in 1 .. Natural'Min (A'Length, B'Length) loop
+         C := Real (2 * N + 1);
+         S_Ext :=
+           S_Ext + C * (A (A'First + N - 1).Re + B (B'First + N - 1).Re);
+         S_Sca :=
+           S_Sca
+           + C * (Norm_Sqr (A (A'First + N - 1))
+                  + Norm_Sqr (B (B'First + N - 1)));
+      end loop;
+   end Sums;
 end Ricemath_Mie.Efficiency;

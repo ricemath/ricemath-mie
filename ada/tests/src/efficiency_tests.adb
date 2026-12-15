@@ -22,7 +22,7 @@ package body Efficiency_Tests with SPARK_Mode => Off is
       package R is new Fixtures.Replay (Real);
       Suffix : constant String :=
         (if Real'Machine_Mantissa = 24 then "_f32" else "");
-      Work   : E.Complex_Array (1 .. 20_350);
+      Buffer : E.Complex_Array (1 .. 20_350);
       Mode   : Natural := 0;
 
       function Run (Id : Natural; X, Re, Im : Real) return R.Value_Result is
@@ -30,10 +30,10 @@ package body Efficiency_Tests with SPARK_Mode => Off is
          F : Error;
       begin
          case Id is
-            when 0      => E.Q_Ext (X, (Re, Im), Work, Y, F);
-            when 1      => E.Q_Sca (X, (Re, Im), Work, Y, F);
-            when 2      => E.Q_Abs (X, (Re, Im), Work, Y, F);
-            when others => E.Single_Scattering_Albedo (X, (Re, Im), Work, Y, F);
+            when 0      => E.Q_Ext (X, (Re, Im), Buffer, Y, F);
+            when 1      => E.Q_Sca (X, (Re, Im), Buffer, Y, F);
+            when 2      => E.Q_Abs (X, (Re, Im), Buffer, Y, F);
+            when others => E.Single_Scattering_Albedo (X, (Re, Im), Buffer, Y, F);
          end case;
          return (Y, 0.0, F);
       end Run;
