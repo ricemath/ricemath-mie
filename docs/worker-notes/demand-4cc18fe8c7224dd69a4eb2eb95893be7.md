@@ -12,3 +12,4 @@ Generic wrapper instances in the same spec fail Ada elaboration, so I removed th
 The public API is preserved. Buffer validation now uses one pair-kind mapping, and Terms supplies the shared x check and count. The next build verifies error ordering after this consolidation.
 I retained the original Count behavior on invalid m, and factored the internal oracle/X comparison into one assertion helper. All Rust property ports remain present; the unresolved work is the stricter total-line budget.
 AUnit still passes all 10 tests and library formatting is clean. I kept the original replay assertions because the helper did not reduce total lines. The cache-adjusted full gate is still running.
+The remaining change is correct under focused tests, but does not meet the requested 400-line total. I will report this as partial rather than remove required fixture or property coverage to satisfy the count.
