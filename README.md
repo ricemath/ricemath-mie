@@ -4,6 +4,8 @@
 
 Perl: install with `cpanm Math::RiceMath::Mie`. See the [Perl install guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md).
 
+Ada: install with `alr with ricemath_mie`. See the [Ada user page](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md).
+
 This library calculates what happens when light meets a round particle.
 It tells you how much light changes direction and how much the particle takes in.
 It also tells you which directions the light travels after it meets the particle.
