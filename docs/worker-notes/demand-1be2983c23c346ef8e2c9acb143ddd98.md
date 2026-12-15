@@ -37,3 +37,4 @@ Wine ignores XDG_RUNTIME_DIR and TMPDIR here and still selects /run/user/1000. C
 The Wine prefix contains only fresh generated directories, so stale prefix state is not responsible. Protected runtime paths cannot be changed in this task. Awaiting the final gate result; task-specific verification is complete.
 Joined another twelve prose line wraps with identical rendered POD to keep the total added-line budget below 800 while preserving the required minute-by-minute notes. No API or test behavior changed.
 - 2026-12-15T01:49:59Z launcher: no commit for 60 s; 1706 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
+The final gate run is still active with runtime overrides. Wine remains the only known blocker; task implementation, lint, in-repository Perl tests and standalone CPAN tests are complete.
