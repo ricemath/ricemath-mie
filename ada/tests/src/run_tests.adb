@@ -242,7 +242,6 @@ procedure Run_Tests with SPARK_Mode => Off is
       procedure Check (T : in out Fixture) is
          pragma Unreferenced (T);
       begin
-      --  Given all generated rows, when both precisions replay, then O/X bounds and error names pass.
       for Id in 0 .. 4 loop
          Mode := Id;
          declare Name : constant String := (case Id is when 0 => "amplitude_s1", when 1 => "amplitude_s2", when 2 => "asymmetry", when 3 => "q_pr", when others => "q_back");
@@ -259,7 +258,6 @@ procedure Run_Tests with SPARK_Mode => Off is
                end if;
             end; end loop;
       end if;
-      --  Given supplemental rows, when angle-free and lidar functions run, then each row meets its bound or named error.
       for Lidar in Boolean loop
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & (if Lidar then "lidar_ratio" else "edge_amplitudes") & Suffix & ".tsv");
          while not Ada.Text_IO.End_Of_File (File) loop
@@ -281,7 +279,6 @@ procedure Run_Tests with SPARK_Mode => Off is
                end if;
             end; end loop; Ada.Text_IO.Close (File);
       end loop; Last := W'Last; Pi := Real (Long_Float'(Ada.Numerics.Pi));
-      --  Given real and absorbing spheres, when evaluated, then bounds, angular endpoints, pressure and optical identities hold.
       for X of Reals'[0.001, 0.5, 5.0, 50.0, 500.0] loop
          for M of A.Complex_Array'[(1.33, 0.0), (1.5, 0.01), (0.2, 3.0), (10.0, 10.0)] loop
             Assert (abs Value (2, X, M.Re, M.Im).Re <= 1.0 and Value (4, X, M.Re, M.Im).Re >= 0.0, "physical bounds");
@@ -299,13 +296,11 @@ procedure Run_Tests with SPARK_Mode => Off is
             Close (Value (8, X, M.Re, M.Im), (4.0 * Pi * Ext / Back, 0.0), 64.0 * F.Epsilon * Value (8, X, M.Re, M.Im).Re);
             end if;
          end loop; end loop;
-      --  Given a dipole sphere, when evaluated, then the amplitude and efficiency limits hold.
       A.Shared.Fill_Work (0.001, (1.5, 0.0), W, N, E); Dipole := Scale (W (1), 1.5); Sca := 0.0;
       for I in 1 .. N loop Sca := Sca + Real (2 * I + 1) * (Norm_Sqr (W (I)) + Norm_Sqr (W (N + I))); end loop; Sca := 2.0 * Sca / (Real'(0.001) * 0.001);
       for Mu of Reals'[0.5, 0.0, -0.5] loop Close (Value (0, 0.001, Mu => Mu), Dipole, 1.0E-5 * Modulus (Dipole)); Close (Value (1, 0.001, Mu => Mu), Scale (Dipole, Mu), 1.0E-5 * Modulus (Dipole)); end loop;
       Assert (abs Value (2, 0.001).Re < 1.0E-5 and abs (Value (4, 0.001).Re / Sca - 1.5) < 1.0E-4, "dipole efficiencies");
       Assert (abs (Value (8, 0.001, 1.33).Re - 8.0 * Pi / 3.0) < 1.0E-5 * Value (8, 0.001, 1.33).Re and Value (2, 100.0, 1.33).Re > 0.5, "dipole lidar and forward peak");
-      --  Given simultaneous faults and short buffers, when called, then argument order holds without writes.
       for Id in 0 .. 8 loop
          for Fault in 0 .. 3 loop
             Last := 0; if Fault = 3 then A.Shared.Work_Len (1.0, Last, E); Last := Last - 1; end if; W := [others => (7.0, 7.0)]; Got := Invoke (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, (if Fault < 3 then 1.5 else 0.0));
