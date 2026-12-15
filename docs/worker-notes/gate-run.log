@@ -1,0 +1,1049 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++
+ok 1 - missing tool c++
+  ---
+  duration_ms: 99.327374
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 2 - missing tool cargo
+  ---
+  duration_ms: 8.418535
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 3 - missing tool cc
+  ---
+  duration_ms: 9.784165
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 4 - missing tool clang-tidy
+  ---
+  duration_ms: 7.258919
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 5 - missing tool cppcheck
+  ---
+  duration_ms: 6.047451
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 6 - missing tool g++
+  ---
+  duration_ms: 6.102102
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 7 - missing tool gcc
+  ---
+  duration_ms: 6.969949
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 8 - missing tool go
+  ---
+  duration_ms: 7.458502
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 9 - missing tool gofumpt
+  ---
+  duration_ms: 9.309045
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 10 - missing tool goimports
+  ---
+  duration_ms: 9.291869
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 11 - missing tool golangci-lint
+  ---
+  duration_ms: 11.275486
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint
+ok 12 - missing tool mh_lint
+  ---
+  duration_ms: 8.000399
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric
+ok 13 - missing tool mh_metric
+  ---
+  duration_ms: 8.021891
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style
+ok 14 - missing tool mh_style
+  ---
+  duration_ms: 9.88019
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile
+ok 15 - missing tool mkoctfile
+  ---
+  duration_ms: 6.262533
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 16 - missing tool node
+  ---
+  duration_ms: 6.288007
+  type: 'test'
+  ...
+# Subtest: missing tool octave
+ok 17 - missing tool octave
+  ---
+  duration_ms: 6.730801
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 18 - missing tool perl
+  ---
+  duration_ms: 6.727435
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 19 - missing tool perlcritic
+  ---
+  duration_ms: 6.258505
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 20 - missing tool perltidy
+  ---
+  duration_ms: 7.090317
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 21 - missing tool prove
+  ---
+  duration_ms: 6.949968
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 22 - missing tool python3
+  ---
+  duration_ms: 7.219063
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 23 - missing tool ruff
+  ---
+  duration_ms: 7.539032
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 24 - missing tool rustup
+  ---
+  duration_ms: 9.86145
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 25 - missing tool staticcheck
+  ---
+  duration_ms: 10.300981
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 26 - missing tool tsc
+  ---
+  duration_ms: 11.423277
+  type: 'test'
+  ...
+# Subtest: missing tool wine
+ok 27 - missing tool wine
+  ---
+  duration_ms: 10.68581
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc
+ok 28 - missing tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 9.388342
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf
+ok 29 - missing target thumbv7em-none-eabihf
+  ---
+  duration_ms: 13.948607
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown
+ok 30 - missing target wasm32-unknown-unknown
+  ---
+  duration_ms: 18.404931
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu
+ok 31 - missing target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 18.775683
+  type: 'test'
+  ...
+# Subtest: rustup list failure
+ok 32 - rustup list failure
+  ---
+  duration_ms: 13.851118
+  type: 'test'
+  ...
+# Subtest: missing module Perl FFI::Platypus
+ok 33 - missing module Perl FFI::Platypus
+  ---
+  duration_ms: 23.267957
+  type: 'test'
+  ...
+# Subtest: missing module Perl Test2::V0
+ok 34 - missing module Perl Test2::V0
+  ---
+  duration_ms: 23.338881
+  type: 'test'
+  ...
+# Subtest: missing module Python pytest
+ok 35 - missing module Python pytest
+  ---
+  duration_ms: 22.366371
+  type: 'test'
+  ...
+# Subtest: missing component fmt
+ok 36 - missing component fmt
+  ---
+  duration_ms: 26.01408
+  type: 'test'
+  ...
+# Subtest: missing component clippy
+ok 37 - missing component clippy
+  ---
+  duration_ms: 26.049261
+  type: 'test'
+  ...
+# Subtest: unpinned workflow action fails
+ok 38 - unpinned workflow action fails
+  ---
+  duration_ms: 28.399016
+  type: 'test'
+  ...
+# Subtest: no workflow folder passes
+ok 39 - no workflow folder passes
+  ---
+  duration_ms: 241.485483
+  type: 'test'
+  ...
+# Subtest: pinned workflow action passes
+ok 40 - pinned workflow action passes
+  ---
+  duration_ms: 210.12461
+  type: 'test'
+  ...
+# Subtest: gate keeps only repository-presence skips
+ok 41 - gate keeps only repository-presence skips
+  ---
+  duration_ms: 0.794088
+  type: 'test'
+  ...
+# Subtest: release workflow pins actions and runs setup, tests, then gate
+ok 42 - release workflow pins actions and runs setup, tests, then gate
+  ---
+  duration_ms: 183.806976
+  type: 'test'
+  ...
+# Subtest: ci workflow runs setup, the prerequisite test and the gate on push and pull request
+ok 43 - ci workflow runs setup, the prerequisite test and the gate on push and pull request
+  ---
+  duration_ms: 207.053628
+  type: 'test'
+  ...
+# Subtest: release files pass
+ok 44 - release files pass
+  ---
+  duration_ms: 201.366597
+  type: 'test'
+  ...
+# Subtest: filled doi in .zenodo.json fails the release step
+ok 45 - filled doi in .zenodo.json fails the release step
+  ---
+  duration_ms: 118.361496
+  type: 'test'
+  ...
+# Subtest: filled doi in CITATION.cff fails the release step
+ok 46 - filled doi in CITATION.cff fails the release step
+  ---
+  duration_ms: 119.998231
+  type: 'test'
+  ...
+# Subtest: crates.io package list of this repository passes
+ok 47 - crates.io package list of this repository passes
+  ---
+  duration_ms: 236.742016
+  type: 'test'
+  ...
+# Subtest: crates.io package with an extra path fails and names it
+ok 48 - crates.io package with an extra path fails and names it
+  ---
+  duration_ms: 194.750676
+  type: 'test'
+  ...
+# Subtest: crates.io package without LICENSE-MIT fails
+ok 49 - crates.io package without LICENSE-MIT fails
+  ---
+  duration_ms: 197.250797
+  type: 'test'
+  ...
+# Subtest: crates.io package fails when cargo package fails
+ok 50 - crates.io package fails when cargo package fails
+  ---
+  duration_ms: 213.499052
+  type: 'test'
+  ...
+# Subtest: release workflow publishes from a v tag with trusted publishing only
+ok 51 - release workflow publishes from a v tag with trusted publishing only
+  ---
+  duration_ms: 222.704235
+  type: 'test'
+  ...
+# Subtest: setup provides tool c++
+ok 52 - setup provides tool c++
+  ---
+  duration_ms: 0.432208
+  type: 'test'
+  ...
+# Subtest: setup provides tool cargo
+ok 53 - setup provides tool cargo
+  ---
+  duration_ms: 0.146901
+  type: 'test'
+  ...
+# Subtest: setup provides tool cc
+ok 54 - setup provides tool cc
+  ---
+  duration_ms: 0.203927
+  type: 'test'
+  ...
+# Subtest: setup provides tool clang-tidy
+ok 55 - setup provides tool clang-tidy
+  ---
+  duration_ms: 0.172145
+  type: 'test'
+  ...
+# Subtest: setup provides tool cppcheck
+ok 56 - setup provides tool cppcheck
+  ---
+  duration_ms: 0.159119
+  type: 'test'
+  ...
+# Subtest: setup provides tool g++
+ok 57 - setup provides tool g++
+  ---
+  duration_ms: 0.143773
+  type: 'test'
+  ...
+# Subtest: setup provides tool gcc
+ok 58 - setup provides tool gcc
+  ---
+  duration_ms: 0.16195
+  type: 'test'
+  ...
+# Subtest: setup provides tool go
+ok 59 - setup provides tool go
+  ---
+  duration_ms: 0.13858
+  type: 'test'
+  ...
+# Subtest: setup provides tool gofumpt
+ok 60 - setup provides tool gofumpt
+  ---
+  duration_ms: 0.307626
+  type: 'test'
+  ...
+# Subtest: setup provides tool goimports
+ok 61 - setup provides tool goimports
+  ---
+  duration_ms: 0.160087
+  type: 'test'
+  ...
+# Subtest: setup provides tool golangci-lint
+ok 62 - setup provides tool golangci-lint
+  ---
+  duration_ms: 0.156132
+  type: 'test'
+  ...
+# Subtest: setup provides tool mh_lint
+ok 63 - setup provides tool mh_lint
+  ---
+  duration_ms: 0.134804
+  type: 'test'
+  ...
+# Subtest: setup provides tool mh_metric
+ok 64 - setup provides tool mh_metric
+  ---
+  duration_ms: 0.144521
+  type: 'test'
+  ...
+# Subtest: setup provides tool mh_style
+ok 65 - setup provides tool mh_style
+  ---
+  duration_ms: 0.145162
+  type: 'test'
+  ...
+# Subtest: setup provides tool mkoctfile
+ok 66 - setup provides tool mkoctfile
+  ---
+  duration_ms: 0.133587
+  type: 'test'
+  ...
+# Subtest: setup provides tool node
+ok 67 - setup provides tool node
+  ---
+  duration_ms: 0.123107
+  type: 'test'
+  ...
+# Subtest: setup provides tool octave
+ok 68 - setup provides tool octave
+  ---
+  duration_ms: 0.141023
+  type: 'test'
+  ...
+# Subtest: setup provides tool perl
+ok 69 - setup provides tool perl
+  ---
+  duration_ms: 0.126048
+  type: 'test'
+  ...
+# Subtest: setup provides tool perlcritic
+ok 70 - setup provides tool perlcritic
+  ---
+  duration_ms: 0.136769
+  type: 'test'
+  ...
+# Subtest: setup provides tool perltidy
+ok 71 - setup provides tool perltidy
+  ---
+  duration_ms: 0.132197
+  type: 'test'
+  ...
+# Subtest: setup provides tool prove
+ok 72 - setup provides tool prove
+  ---
+  duration_ms: 0.146304
+  type: 'test'
+  ...
+# Subtest: setup provides tool python3
+ok 73 - setup provides tool python3
+  ---
+  duration_ms: 0.152485
+  type: 'test'
+  ...
+# Subtest: setup provides tool ruff
+ok 74 - setup provides tool ruff
+  ---
+  duration_ms: 0.135118
+  type: 'test'
+  ...
+# Subtest: setup provides tool rustup
+ok 75 - setup provides tool rustup
+  ---
+  duration_ms: 0.131468
+  type: 'test'
+  ...
+# Subtest: setup provides tool staticcheck
+ok 76 - setup provides tool staticcheck
+  ---
+  duration_ms: 0.1332
+  type: 'test'
+  ...
+# Subtest: setup provides tool tsc
+ok 77 - setup provides tool tsc
+  ---
+  duration_ms: 0.12516
+  type: 'test'
+  ...
+# Subtest: setup provides tool wine
+ok 78 - setup provides tool wine
+  ---
+  duration_ms: 0.122365
+  type: 'test'
+  ...
+# Subtest: setup provides tool x86_64-w64-mingw32-gcc
+ok 79 - setup provides tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 0.235544
+  type: 'test'
+  ...
+# Subtest: setup provides tool maturin
+ok 80 - setup provides tool maturin
+  ---
+  duration_ms: 0.130462
+  type: 'test'
+  ...
+# Subtest: a tool removed from the setup is detected by name
+ok 81 - a tool removed from the setup is detected by name
+  ---
+  duration_ms: 0.265596
+  type: 'test'
+  ...
+# Subtest: setup provides module Perl FFI::Platypus
+ok 82 - setup provides module Perl FFI::Platypus
+  ---
+  duration_ms: 0.183604
+  type: 'test'
+  ...
+# Subtest: setup provides module Perl Test2::V0
+ok 83 - setup provides module Perl Test2::V0
+  ---
+  duration_ms: 0.152289
+  type: 'test'
+  ...
+# Subtest: setup provides module Python pytest
+ok 84 - setup provides module Python pytest
+  ---
+  duration_ms: 0.185536
+  type: 'test'
+  ...
+# Subtest: setup adds target thumbv7em-none-eabihf
+ok 85 - setup adds target thumbv7em-none-eabihf
+  ---
+  duration_ms: 0.171597
+  type: 'test'
+  ...
+# Subtest: setup adds target wasm32-unknown-unknown
+ok 86 - setup adds target wasm32-unknown-unknown
+  ---
+  duration_ms: 0.134293
+  type: 'test'
+  ...
+# Subtest: setup adds target x86_64-pc-windows-gnu
+ok 87 - setup adds target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 0.120602
+  type: 'test'
+  ...
+# Subtest: setup fetches every Cargo.lock
+ok 88 - setup fetches every Cargo.lock
+  ---
+  duration_ms: 6.925942
+  type: 'test'
+  ...
+1..88
+# tests 88
+# suites 0
+# pass 88
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3194.150454
+
+== workflow actions are pinned by full commit hash
+
+== action pins: no known-bad publish pin, every uses sha is 40 lowercase hex (standard-library check)
+check_action_pins: self-test passed
+action pins: every workflow pin is a 40-character sha, no known-bad pin
+
+== wheels.yml: py-v tag trigger, publish job with trusted publishing (standard-library check)
+wheels.yml: publish job, py-v tags, trusted publishing, pins, existing runners
+wheels.yml: publish job, py-v tags, trusted publishing, pins, existing runners
+
+== npm.yml: tag npm-v* publish with environment npm, manual run is a dry run (standard-library check)
+npm workflow self-test: ok
+
+== user pages: shared plain words and page structure
+check_pages self-test: OK
+check_pages: OK
+
+== Python package version equals the crate version (standard-library check)
+version: the Python package has the version of the crate
+version: the Python package has the version of the crate
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 127 files, gzip archive 1218200 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 19 specs, 48 functions, 48 implemented, all consistent
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 55 public functions, all sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: ok, 0 baseline exceptions
+check_lints: src/lib.rs: allow( lint attribute
+check_lints: Cargo.toml: [workspace.lints.clippy] differs from lint standard v1
+check_lints: src/lib.rs: 1 exceptions, baseline says 0
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/capi/examples/example.c.
+1693 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/capi/tests/smoke.c.
+5792 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-mie/f3e3883e5cb042f3/out/ricemath_mie-f3e3883e5cb042f3)
+
+running 22 tests
+test bessel::tests::first_order_against_the_closed_form ... ok
+test bessel::tests::large_imaginary_argument ... ok
+test bessel::tests::points_off_the_positive_half_axes_run_the_complex_steps ... ok
+test bessel::tests::integer_forms_match_the_float_operations ... ok
+test coefficients::tests::errors_in_the_order_of_the_arguments ... ok
+test coefficients::tests::lossless_identity ... ok
+test coefficients::tests::terms_and_work_rule ... ok
+test bessel::tests::start_index_rule ... ok
+test complex::tests::arithmetic ... ok
+test coefficients::tests::work_layout ... ok
+test complex::tests::division_both_branches_and_no_overflow ... ok
+test error::tests::checks_index ... ok
+test error::tests::checks_scalars_and_results ... ok
+test error::tests::checks_size_parameter ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_roundtrips_and_ties ... ok
+test float::tests::recurrence_bounds_truncate_exactly ... ok
+test tests::version_is_set ... ok
+test tests::validation_report_has_all_26_functions_for_both_types ... ok
+test bessel::tests::axis_steps_keep_the_bits_of_the_complex_steps ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/amplitude.rs (target/debug/build/ricemath-mie/579ed56c1976f729/out/amplitude-579ed56c1976f729)
+
+running 9 tests
+test input_error_order ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test forward_and_back_identities ... ok
+test small_sphere_dipole_limit ... ok
+test optical_theorem_against_extinction_fixtures ... ok
+values.tsv amplitude_s2: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.5736305747126953 }
+values.tsv amplitude_s1: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.1000527791618984 }
+test replay_s2_f64 ... ok
+test replay_s1_f64 ... ok
+values_f32.tsv amplitude_s1: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 1.3343117790444707 }
+values_f32.tsv amplitude_s2: Report { rows: 687, error_rows: 15, x_rows: 654, worst: 1.654546013934931 }
+test replay_s1_f32 ... ok
+test replay_s2_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/anomalous_diffraction.rs (target/debug/build/ricemath-mie/7a39e51d37570d50/out/anomalous_diffraction-7a39e51d37570d50)
+
+running 3 tests
+test limits_and_bounds ... ok
+test real_index_matches_the_non_absorbing_form ... ok
+test generated_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/asymmetry.rs (target/debug/build/ricemath-mie/bba676597bee5b3f/out/asymmetry-bba676597bee5b3f)
+
+running 7 tests
+test error_order ... ok
+test radiation_pressure_identity ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test physical_bounds_f64 ... ok
+test physical_bounds_f32 ... ok
+values_f32.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.1662065631835907 }
+values.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.5736305747118737 }
+values.tsv q_pr: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.2080495557899624 }
+values_f32.tsv q_pr: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.3682777425119852 }
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/backscatter.rs (target/debug/build/ricemath-mie/eb075026b6caab2f/out/backscatter-eb075026b6caab2f)
+
+running 7 tests
+test errors_follow_argument_order ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test small_sphere_backscatter_to_scattering_ratio ... ok
+test backscattering_is_nonnegative ... ok
+values.tsv q_back: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.705674479411141 }
+test back_direction_matches_fixture_amplitude ... ok
+values_f32.tsv q_back: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.7653232292836727 }
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/batch.rs (target/debug/build/ricemath-mie/9e1193bd61748408/out/batch-9e1193bd61748408)
+
+running 2 tests
+values.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.2283299115342871 }
+values_f32.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.20575985644513864 }
+values.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.23798710861769481 }
+values_f32.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.1361834582692177 }
+values.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.28055996836857017 }
+test fixture_bits_f64 ... ok
+values_f32.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.17732794498991816 }
+test fixture_bits_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/coefficients.rs (target/debug/build/ricemath-mie/60b8a11a91ccdc8e/out/coefficients-60b8a11a91ccdc8e)
+
+running 9 tests
+test energy_identity_of_each_coefficient ... ok
+test input_rules ... ok
+test f32_agrees_with_f64 ... ok
+test index_one_gives_no_scattering ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test small_sphere_limit_of_a1 ... ok
+test subnormal_f32_coefficients_are_finite_or_no_value ... ok
+values_f32.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values.tsv work_len: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv work_len: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv coefficients: Report { rows: 1275, error_rows: 12, x_rows: 1209, worst: 1.9668272802494344 }
+values.tsv coefficients: Report { rows: 1542, error_rows: 12, x_rows: 1476, worst: 2.589512263888167 }
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/cross_identities.rs (target/debug/build/ricemath-mie/ba6cf097079e6d84/out/cross_identities-ba6cf097079e6d84)
+
+running 2 tests
+test angular_identities_from_amplitudes_and_mueller ... ok
+test efficiency_and_phase_integral_identities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-mie/bf852d151b312125/out/doc_examples-bf852d151b312125)
+
+running 13 tests
+test asymmetry_and_radiation_pressure_block_1 ... ok
+test mie_coefficients_and_work_slices_block_1 ... ok
+test mie_scattering_efficiencies_block_1 ... ok
+test mueller_matrix_elements_block_1 ... ok
+test package_and_repository_metadata_fit_discovery_limits ... ok
+test phase_function_and_polarization_block_1 ... ok
+test rayleigh_small_sphere_efficiencies_block_1 ... ok
+test guide_examples_match_executable_tests ... ok
+test scattering_amplitudes_block_1 ... ok
+test size_parameter_relative_index_and_cross_section_block_1 ... ok
+test readme_sections_and_complete_root_function_index ... ok
+test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
+test readme_examples_print_the_shown_result ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/edge_amplitudes.rs (target/debug/build/ricemath-mie/0788a5473dbd261f/out/edge_amplitudes-0788a5473dbd261f)
+
+running 3 tests
+test route_p_edge_identities ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/efficiency.rs (target/debug/build/ricemath-mie/cd0fd3f44d235453/out/efficiency-cd0fd3f44d235453)
+
+running 9 tests
+test absorbing_index_conserves_energy ... ok
+test invalid_inputs_f64_and_f32 ... ok
+test real_index_does_not_absorb ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test extinction_paradox ... ok
+test small_sphere_scattering_limit ... ok
+values_f32.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 3.596889424475523 }
+values.tsv q_ext: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 2.5485083793289522 }
+test optical_theorem_from_forward_amplitude_fixtures ... ok
+values_f32.tsv q_sca: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.4309717496709022 }
+values.tsv q_sca: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.8312427512020066 }
+values_f32.tsv q_abs: Report { rows: 103, error_rows: 12, x_rows: 88, worst: 1.1441100747681974 }
+test replay_f32 ... ok
+values.tsv q_abs: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 1.4637264182972785 }
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-mie/6b63592b7d68f081/out/fixtures-6b63592b7d68f081)
+
+running 4 tests
+values.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+values_f32.tsv terms: Report { rows: 20, error_rows: 6, x_rows: 14, worst: 0.0 }
+test fixture_replay_helpers_preserve_arguments_and_bounds ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test both_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/internal_coefficients.rs (target/debug/build/ricemath-mie/55383326d6ddf981/out/internal_coefficients-55383326d6ddf981)
+
+running 4 tests
+test matched_medium ... ok
+test rayleigh_and_surface_continuity ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lidar_ratio.rs (target/debug/build/ricemath-mie/772b0b40f2e3b1ed/out/lidar_ratio-772b0b40f2e3b1ed)
+
+running 4 tests
+test input_errors_and_zero_backscatter ... ok
+test generated_routes_f32 ... ok
+test small_sphere_and_efficiency_identity ... ok
+test generated_routes_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lint_fn_docs.rs (target/debug/build/ricemath-mie/dacf9bdbbe9e2cc8/out/lint_fn_docs-dacf9bdbbe9e2cc8)
+
+running 4 tests
+test ignores_a_heading_inside_a_code_block ... ok
+test fails_on_a_function_without_sections ... ok
+test passes_on_the_crate ... ok
+test needs_errors_only_for_a_result ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mueller.rs (target/debug/build/ricemath-mie/94e33c481cabdbdf/out/mueller-94e33c481cabdbdf)
+
+running 11 tests
+test input_error_order ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test pure_matrix_identity_and_positive_intensity ... ok
+values_f32.tsv mueller_s12: Report { rows: 685, error_rows: 15, x_rows: 652, worst: 1.0191244952308642 }
+test replay_s12_f32 ... ok
+values.tsv mueller_s33: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.5736305747127115 }
+values_f32.tsv mueller_s34: Report { rows: 656, error_rows: 15, x_rows: 623, worst: 0.9358061294565649 }
+values.tsv mueller_s34: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.45574655985362683 }
+test replay_s34_f32 ... ok
+values.tsv mueller_s11: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.1013056893594857 }
+test replay_s33_f64 ... ok
+values.tsv mueller_s12: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.0433338142137532 }
+values_f32.tsv mueller_s11: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 1.33093556350448 }
+test replay_s34_f64 ... ok
+test replay_s11_f64 ... ok
+test replay_s12_f64 ... ok
+values_f32.tsv mueller_s33: Report { rows: 685, error_rows: 15, x_rows: 652, worst: 1.3305057889408582 }
+test replay_s11_f32 ... ok
+test replay_s33_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_10_phase.rs (target/debug/build/ricemath-mie/ef8159f91a7c011d/out/mutants_10_phase-ef8159f91a7c011d)
+
+running 1 test
+test rayleigh_sample_median_and_sign_symmetry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_phase_backscatter.rs (target/debug/build/ricemath-mie/c21359d647637f1a/out/mutants_1_phase_backscatter-c21359d647637f1a)
+
+running 5 tests
+test hg_phase_rejects_bad_g_as_invalid_input ... ok
+test hg_sample_is_continuous_at_the_series_limit ... ok
+test hg_sample_rejects_bad_g_as_invalid_input ... ok
+test hg_sample_rejects_bad_u_as_invalid_input ... ok
+test mean_q_ext_is_scale_free_in_the_weights ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_backscatter_efficiency.rs (target/debug/build/ricemath-mie/7562ac23d5cfeb33/out/mutants_2_backscatter_efficiency-7562ac23d5cfeb33)
+
+running 1 test
+test anomalous_diffraction_at_the_series_limit_uses_the_closed_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_backscatter_float.rs (target/debug/build/ricemath-mie/c87c28d72f2f6d95/out/mutants_3_backscatter_float-c87c28d72f2f6d95)
+
+running 2 tests
+test nan_payload_keeps_its_high_bits_and_gets_the_quiet_bit ... ok
+test values_at_the_flush_limit_round_to_nearest_even ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float_backscatter.rs (target/debug/build/ricemath-mie/a434a02b4475461b/out/mutants_4_float_backscatter-a434a02b4475461b)
+
+running 5 tests
+test narrowing_at_the_smallest_normal_matches_the_ieee_cast ... ok
+test anomalous_diffraction_extinction_is_zero_for_a_unit_index ... ok
+test narrowing_keeps_the_sign_of_the_largest_magnitudes ... ok
+test q_back_rejects_every_short_work_slice ... ok
+test rayleigh_phase_sample_is_zero_at_the_centre_and_odd ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_backscatter_float.rs (target/debug/build/ricemath-mie/48ad4046147a08c3/out/mutants_7_backscatter_float-48ad4046147a08c3)
+
+running 1 test
+test anomalous_diffraction_real_index_matches_closed_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_backscatter_float.rs (target/debug/build/ricemath-mie/1f8d26339d09d392/out/mutants_9_backscatter_float-1f8d26339d09d392)
+
+running 2 tests
+test anomalous_diffraction_real_index_matches_closed_form ... ok
+test narrowing_keeps_exact_values_and_sign ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-mie/f651e0f4583995d8/out/oracle_density-f651e0f4583995d8)
+
+running 1 test
+test density_grids_and_output_safeguards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/phase.rs (target/debug/build/ricemath-mie/6989b3dd8c730796/out/phase-6989b3dd8c730796)
+
+running 10 tests
+test input_error_order ... ok
+test replay_bound_helper_checks_limits ... ok
+test polarization_rayleigh_limit ... ok
+test polarization_endpoints_and_bounds ... ok
+test zero_scattering_has_no_normalized_value ... ok
+test phase_normalizes_over_sphere ... ok
+values.tsv phase_function: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.6506022318077476 }
+test replay_phase_function_f64 ... ok
+values_f32.tsv phase_function: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.330311276264519 }
+values.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.0459422961481215 }
+test replay_phase_function_f32 ... ok
+test replay_linear_polarization_f64 ... ok
+values_f32.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 1.017762614634032 }
+test replay_linear_polarization_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/phase_sampling.rs (target/debug/build/ricemath-mie/ce8d1927f9cbce67/out/phase_sampling-ce8d1927f9cbce67)
+
+running 4 tests
+test generated_rows_f32 ... ok
+test normalized_forms_and_monotone_samples ... ok
+test sampling_endpoints_and_errors ... ok
+test generated_rows_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/physical.rs (target/debug/build/ricemath-mie/36ab3669eb105a41/out/physical-36ab3669eb105a41)
+
+running 8 tests
+test cross_section_of_two_is_twice_the_geometric_cross_section ... ok
+test errors_follow_argument_order ... ok
+test relative_index_of_medium_one_is_the_index ... ok
+test overflow_is_no_value ... ok
+test replay_helpers_preserve_index_and_work_length ... ok
+test size_parameter_scales_with_radius_and_wavelength ... ok
+values.tsv size_parameter: Report { rows: 30, error_rows: 6, x_rows: 24, worst: 0.22084168046861802 }
+values_f32.tsv size_parameter: Report { rows: 30, error_rows: 6, x_rows: 24, worst: 0.2418726527223893 }
+values.tsv relative_index: Report { rows: 14, error_rows: 5, x_rows: 9, worst: 0.0 }
+values_f32.tsv relative_index: Report { rows: 14, error_rows: 5, x_rows: 9, worst: 0.06355889637218848 }
+values.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.20894186889852684 }
+test replay_f64 ... ok
+values_f32.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.15418522034567056 }
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/physical_more.rs (target/debug/build/ricemath-mie/453dfd26dc0dee4a/out/physical_more-453dfd26dc0dee4a)
+
+running 3 tests
+test route_p_round_trips_and_mass_scaling ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rayleigh.rs (target/debug/build/ricemath-mie/6f8929b1539096c1/out/rayleigh-6f8929b1539096c1)
+
+running 7 tests
+test closed_forms_accept_positive_sizes_and_check_inputs_in_order ... ok
+test nonfinite_results_give_no_value ... ok
+test real_index_has_zero_absorption ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test small_sphere_matches_mie_series ... ok
+values_f32.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.20575985644513864 }
+values.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.2283299115342871 }
+values.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.23798710861769481 }
+values_f32.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.1361834582692177 }
+values.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.28055996836857017 }
+test replay_f64 ... ok
+values_f32.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.17732794498991816 }
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/rayleigh_more.rs (target/debug/build/ricemath-mie/a7cdb94266b8f12e/out/rayleigh_more-a7cdb94266b8f12e)
+
+running 6 tests
+test checks_inputs_and_nonfinite_values ... ok
+test second_order_improves_absorbing_extinction ... ok
+test replay_f32_fixtures ... ok
+test backscatter_small_sphere_limit ... ok
+test generic_f32_smoke ... ok
+test replay_f64_fixtures ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-mie/051ce2f2a0d4575e/out/readme_for_users-051ce2f2a0d4575e)
+
+running 7 tests
+test first_line_is_the_crate_name ... ok
+test languages_line_and_description_come_before_install ... ok
+test no_repository_work_text ... ok
+test every_link_is_absolute_or_inside_the_page ... ok
+test other_languages_section_is_gone ... ok
+test release_notes_have_dates_and_the_footer_has_the_licence ... ok
+test sections_come_in_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-mie/5da746e8b160dd39/out/replay_guard-5da746e8b160dd39)
+
+running 12 tests
+test recurrence_index_truncates_finite_bounds ... ok
+test replay_helpers_check_bounds_and_work_lengths ... ok
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_error_where_there_is_a_value - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+values.tsv amplitude_s1: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+values_f32.tsv amplitude_s1: Report { rows: 693, error_rows: 15, x_rows: 660, worst: 0.1140666308685856 }
+values.tsv amplitude_s2: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_conjugate_convention - should panic ... ok
+values_f32.tsv amplitude_s2: Report { rows: 687, error_rows: 15, x_rows: 654, worst: 0.08410001237180366 }
+values.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.0 }
+values_f32.tsv asymmetry: Report { rows: 126, error_rows: 12, x_rows: 111, worst: 0.03434722762970003 }
+test replay_rejects_the_upward_recurrence_of_psi - should panic ... ok
+values.tsv coefficients: Report { rows: 1542, error_rows: 12, x_rows: 1476, worst: 0.0 }
+values_f32.tsv coefficients: Report { rows: 1275, error_rows: 12, x_rows: 1209, worst: 0.22527109346964921 }
+values.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.0 }
+values.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv cross_section: Report { rows: 16, error_rows: 4, x_rows: 12, worst: 0.08777166383818141 }
+values.tsv mueller_s11: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0 }
+values_f32.tsv linear_polarization: Report { rows: 699, error_rows: 15, x_rows: 666, worst: 0.0432030118608891 }
