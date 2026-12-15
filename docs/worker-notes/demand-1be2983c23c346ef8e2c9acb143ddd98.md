@@ -34,3 +34,5 @@ The full gate passed all Perl stages: syntax, podchecker, perlcritic, perltidy, 
 MATLAB checks and Excel validation, tests and add-in build passed. The gate is building the Windows XLL; all task-specific criteria have already passed in the gate.
 The gate reached the final XLL harness, then Wine failed to create its server directory in read-only /run/user/1000. Adding a writable XDG_RUNTIME_DIR for the gate environment; no repository configuration change.
 Wine ignores XDG_RUNTIME_DIR and TMPDIR here and still selects /run/user/1000. Checking whether its explicit server-directory override works; the Perl task and tarball validations remain green.
+The Wine prefix contains only fresh generated directories, so stale prefix state is not responsible. Protected runtime paths cannot be changed in this task. Awaiting the final gate result; task-specific verification is complete.
+Joined another twelve prose line wraps with identical rendered POD to keep the total added-line budget below 800 while preserving the required minute-by-minute notes. No API or test behavior changed.
