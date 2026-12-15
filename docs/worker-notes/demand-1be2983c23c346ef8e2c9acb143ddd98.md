@@ -16,3 +16,4 @@ The gate passed no_std tests, Rust documentation, microcontroller builds, C smok
 The gate passed the Python extension tests and is building and testing the wheel. No failures or further task changes; continuing to wait for the Perl distribution checks and final result.
 Python wheel and package tests passed. The gate is checking Go next; the Perl lint, runtime replay and outside-repository tarball stages remain pending.
 The gate stopped at Go staticcheck because its default cache directory is read-only. This is an environment issue; rerunning with XDG_CACHE_HOME in the writable checkout, without changing gate configuration.
+The rerun with a writable cache has again passed Rust, C and WebAssembly checks. Existing build artifacts shortened the rerun; no code changes were needed for the cache failure.
