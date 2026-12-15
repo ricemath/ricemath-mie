@@ -16,3 +16,4 @@ Local wheel checks and all 137 Python package tests passed; the gate is now chec
 The gate stopped because staticcheck's default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ while retaining Go's existing build cache.
 The gate rerun is using the writable task cache; prior code/test results are unchanged and no further implementation edits were made.
 The full gate rerun has repeated the workflow and Rust checks successfully so far; waiting to confirm Go lint and the final binding checks with the writable cache.
+The cache-adjusted gate rerun passed Rust, C, and WebAssembly again and advanced through Python wheel validation; awaiting remaining language checks.
