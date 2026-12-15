@@ -68,8 +68,4 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
       Count : out Natural;
       Fault : out Error;
       Mu    : Real := 0.0);
-   function Scalar_Value (Value : Real) return Error
-   is (if Kernel.F.Is_Finite (Value)
-       then (Kind => Ok)
-       else (No_Value, Not_Finite_Result));
 end Ricemath_Mie.Coefficients;

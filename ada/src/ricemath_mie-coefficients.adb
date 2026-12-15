@@ -300,7 +300,10 @@ package body Ricemath_Mie.Coefficients is
               when Lidar       => 8.0 * Real (Pi64) * Ext / Norm_Sqr (Back),
               when Optical     => 0.0);
       end if;
-      Fault := Scalar_Value (Value);
+      Fault :=
+        (if F.Is_Finite (Value)
+         then (Kind => Ok)
+         else (No_Value, Not_Finite_Result));
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
