@@ -27,8 +27,9 @@ procedure Run_Tests is
             if Line'Length > 10
               and then Line (Line'First .. Line'First + 9) = "version = "
             then
-               Assert (Line = "version = """ & Version & """",
-                       "version differs: " & Line);
+               Assert
+                 (Line = "version = """ & Version & """",
+                  "version differs: " & Line);
                Found := True;
                exit;
             end if;
@@ -46,34 +47,44 @@ procedure Run_Tests is
    procedure Test_Errors (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      Check ((Invalid_Input, X, Bad_Size),
-             "invalid input x: must be finite and between 2^-20 and 1e4");
-      Check ((Invalid_Input, M, Bad_Index),
-             "invalid input m: both parts must be finite and at least 0, "
-             & "the modulus greater than 0 and at most 1000");
-      Check ((Invalid_Input, Mu, Not_Unit_Range),
-             "invalid input mu: must be finite and between -1 and 1");
-      Check ((Invalid_Input, Radius, Not_Positive),
-             "invalid input radius: must be finite and greater than 0");
-      Check ((Invalid_Input, A, Not_Nonnegative),
-             "invalid input a: must be finite and at least 0");
-      Check ((Invalid_Input, Work, Work_Too_Short),
-             "invalid input work: is shorter than the stated rule "
-             & "(see work_len)");
-      Check ((No_Value, Why => Not_Finite_Result),
-             "no value: the result is not a finite value of the type");
-      Check ((No_Value, Why => All_Weights_Zero),
-             "no value: all weights are zero");
-      Check ((No_Value, Why => Order_Overflow),
-             "no value: series order exceeds u32");
+      Check
+        ((Invalid_Input, X, Bad_Size),
+         "invalid input x: must be finite and between 2^-20 and 1e4");
+      Check
+        ((Invalid_Input, M, Bad_Index),
+         "invalid input m: both parts must be finite and at least 0, "
+         & "the modulus greater than 0 and at most 1000");
+      Check
+        ((Invalid_Input, Mu, Not_Unit_Range),
+         "invalid input mu: must be finite and between -1 and 1");
+      Check
+        ((Invalid_Input, Radius, Not_Positive),
+         "invalid input radius: must be finite and greater than 0");
+      Check
+        ((Invalid_Input, A, Not_Nonnegative),
+         "invalid input a: must be finite and at least 0");
+      Check
+        ((Invalid_Input, Work, Work_Too_Short),
+         "invalid input work: is shorter than the stated rule "
+         & "(see work_len)");
+      Check
+        ((No_Value, Why => Not_Finite_Result),
+         "no value: the result is not a finite value of the type");
+      Check
+        ((No_Value, Why => All_Weights_Zero),
+         "no value: all weights are zero");
+      Check
+        ((No_Value, Why => Order_Overflow),
+         "no value: series order exceeds u32");
    end Test_Errors;
 
    procedure Test_Batch (T : in out Fixture) is
       pragma Unreferenced (T);
    begin
-      Assert (Message (Batch_Error'(Batch_Out, 3, 2))
-              = "length mismatch for out: expected 3, got 2",
-              "batch text");
+      Assert
+        (Message (Batch_Error'(Batch_Out, 3, 2))
+         = "length mismatch for out: expected 3, got 2",
+         "batch text");
    end Test_Batch;
 
    generic
@@ -103,16 +114,19 @@ procedure Run_Tests is
       Check_Long;
    end Test_Long;
 
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (Caller.Create ("Version equals Cargo.toml", Test_Version'Access));
-      S.Add_Test (Caller.Create ("Error texts equal the Rust text", Test_Errors'Access));
+      S.Add_Test
+        (Caller.Create ("Version equals Cargo.toml", Test_Version'Access));
+      S.Add_Test
+        (Caller.Create
+           ("Error texts equal the Rust text", Test_Errors'Access));
       S.Add_Test (Caller.Create ("Batch error text", Test_Batch'Access));
       S.Add_Test (Caller.Create ("Constants for Float", Test_Float'Access));
-      S.Add_Test (Caller.Create ("Constants for Long_Float", Test_Long'Access));
+      S.Add_Test
+        (Caller.Create ("Constants for Long_Float", Test_Long'Access));
       Fixture_Tests.Add_Tests (S);
       return S;
    end Suite;
