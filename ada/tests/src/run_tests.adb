@@ -269,7 +269,7 @@ procedure Run_Tests with SPARK_Mode => Off is
                      Kind : constant String := Row.Element (5); Id : constant Natural := (if Lidar then 8 elsif Row.Element (1) = "forward_amplitude" then 5 elsif Row.Element (1) = "back_amplitude" then 6 else 7);
                   begin
                      Last := W'Last;
-                     if Kind = "work" then Last := 0; elsif Kind = "InvalidInput:work" then A.Coeff.Work_Len (Real (Num (2)), Last, E); Last := Last - 1; end if;
+                     if Kind = "work" then Last := 0; elsif Kind = "InvalidInput:work" then A.Shared.Work_Len (Real (Num (2)), Last, E); Last := Last - 1; end if;
                      Got := Invoke (Id, Real (Num (2)), Real (Num (3)), Real (Num (4)));
                      if Kind = "-" then Assert (Got.Fault.Kind = Ok, "extra value");
                         Assert (Long_Float (Modulus ((Real (Long_Float (Got.Re) - Num (6)), Real (Long_Float (Got.Im) - (if Lidar then 0.0 else Num (7))))))
@@ -289,7 +289,7 @@ procedure Run_Tests with SPARK_Mode => Off is
                S1 := Value (0, X, M.Re, M.Im, Mu); S2 := Value (1, X, M.Re, M.Im, Mu); Edge := Value ((if Mu = 1.0 then 5 else 6), X, M.Re, M.Im);
                Close (S1, Scale (S2, Mu), 4.0 * F.Epsilon * Modulus (S1)); Close (S1, Edge, 64.0 * F.Epsilon * Modulus (Edge));
             end loop;
-            A.Coeff.Terms (X, N, E); Ext := 0.0; Sca := 0.0;
+            A.Shared.Terms (X, N, E); Ext := 0.0; Sca := 0.0;
             for I in 1 .. N loop Ext := Ext + Real (2 * I + 1) * (W (I).Re + W (N + I).Re); Sca := Sca + Real (2 * I + 1) * (Norm_Sqr (W (I)) + Norm_Sqr (W (N + I))); end loop;
             Ext := 2.0 * Ext / (X * X); Sca := 2.0 * Sca / (X * X); Back := Value (4, X, M.Re, M.Im).Re;
             Close (Value (7, X, M.Re, M.Im), (Ext, 0.0), 64.0 * F.Epsilon * Ext);
@@ -307,7 +307,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       --  Given simultaneous faults and short buffers, when called, then argument order holds without writes.
       for Id in 0 .. 8 loop
          for Fault in 0 .. 3 loop
-            Last := 0; if Fault = 3 then A.Coeff.Work_Len (1.0, Last, E); Last := Last - 1; end if; W := [others => (7.0, 7.0)]; Got := Invoke (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, (if Fault < 3 then 1.5 else 0.0));
+            Last := 0; if Fault = 3 then A.Shared.Work_Len (1.0, Last, E); Last := Last - 1; end if; W := [others => (7.0, 7.0)]; Got := Invoke (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, (if Fault < 3 then 1.5 else 0.0));
             Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = (if Fault = 0 then X elsif Fault = 1 then M elsif Fault = 2 and Id < 2 then Mu else Work) and then W (1).Re = 7.0, "error order");
          end loop;
       end loop;
