@@ -165,7 +165,7 @@ Returns: an integer. An integer element count. Throws C<Math::RiceMath::Mie::Err
 
 =head2 terms_f32
 
-Single-precision form of L</terms>. Use C<terms_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</terms>. Example with the inputs above: C<< terms_f32( $x ) >>. Use C<terms_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 work_len
 
@@ -177,11 +177,11 @@ Returns: an integer. An integer count of complex elements, twice C<< terms(x) >>
 
 =head2 work_len_f32
 
-Single-precision form of L</work_len>. Use C<work_len_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</work_len>. Example with the inputs above: C<< work_len_f32( $x ) >>. Use C<work_len_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coefficients
 
-Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation. Call: C<< coefficients( $x, $m ) >>. C<a> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<b> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>.
+Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation. Call: C<< coefficients( $x, $m, $a, $b ) >>. C<a> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<b> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>.
 
 Returns: A hash ref C<{count, a, b}>. C<count> is an integer. Each other value is an array ref of C<{re, im}> hash refs. Order 1 starts at index 0. Only C<count> elements are returned. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -189,11 +189,11 @@ Returns: A hash ref C<{count, a, b}>. C<count> is an integer. Each other value i
 
 =head2 coefficients_f32
 
-Single-precision form of L</coefficients>. Use C<coefficients_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</coefficients>. Example with the inputs above: C<< coefficients_f32( $x, $m ) >>. Use C<coefficients_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 internal_coefficients
 
-Gives the separate wave contributions inside the particle. Use them to study the light within the material. Call: C<< internal_coefficients( $x, $m ) >>. C<c> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<d> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>.
+Gives the separate wave contributions inside the particle. Use them to study the light within the material. Call: C<< internal_coefficients( $x, $m, $c, $d ) >>. C<c> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>. C<d> is an optional buffer count, at least C<terms(x)>; the default is C<terms(x)>.
 
 Returns: A hash ref C<{count, c, d}>. C<count> is an integer. Each other value is an array ref of C<{re, im}> hash refs. Order 1 starts at index 0. Only C<count> elements are returned. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). A large imaginary part of the internal size can cause overflow.
 
@@ -201,11 +201,11 @@ Returns: A hash ref C<{count, c, d}>. C<count> is an integer. Each other value i
 
 =head2 internal_coefficients_f32
 
-Single-precision form of L</internal_coefficients>. Use C<internal_coefficients_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</internal_coefficients>. Example with the inputs above: C<< internal_coefficients_f32( $x, $m ) >>. Use C<internal_coefficients_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 q_ext
 
-Tells you how much light the particle removes from the original beam. Call: C<< q_ext( $x, $m ) >>.
+Tells you how much light the particle removes from the original beam. Call: C<< q_ext( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -213,11 +213,11 @@ Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> f
 
 =head2 q_ext_f32
 
-Single-precision form of L</q_ext>. Use C<q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</q_ext>. Example with the inputs above: C<< q_ext_f32( $x, $m ) >>. Use C<q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 q_sca
 
-Tells you how much light the particle sends into other directions. Call: C<< q_sca( $x, $m ) >>.
+Tells you how much light the particle sends into other directions. Call: C<< q_sca( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless scattering efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -225,11 +225,11 @@ Returns: a number. Dimensionless scattering efficiency. Throws C<InvalidInput> f
 
 =head2 q_sca_f32
 
-Single-precision form of L</q_sca>. Use C<q_sca_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</q_sca>. Example with the inputs above: C<< q_sca_f32( $x, $m ) >>. Use C<q_sca_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 q_abs
 
-Tells you how much light energy the particle takes in. Call: C<< q_abs( $x, $m ) >>.
+Tells you how much light energy the particle takes in. Call: C<< q_abs( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -237,11 +237,11 @@ Returns: a number. Dimensionless absorption efficiency; rounding can give a smal
 
 =head2 q_abs_f32
 
-Single-precision form of L</q_abs>. Use C<q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</q_abs>. Example with the inputs above: C<< q_abs_f32( $x, $m ) >>. Use C<q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 q_back
 
-Tells you how strongly the particle returns light toward its source. Call: C<< q_back( $x, $m ) >>.
+Tells you how strongly the particle returns light toward its source. Call: C<< q_back( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -249,11 +249,11 @@ Returns: a number. Dimensionless backscattering efficiency: four pi times the ba
 
 =head2 q_back_f32
 
-Single-precision form of L</q_back>. Use C<q_back_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</q_back>. Example with the inputs above: C<< q_back_f32( $x, $m ) >>. Use C<q_back_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 q_pr
 
-Tells you how strongly light pushes the particle along the incoming beam. Call: C<< q_pr( $x, $m ) >>.
+Tells you how strongly light pushes the particle along the incoming beam. Call: C<< q_pr( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless radiation pressure efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -261,11 +261,11 @@ Returns: a number. Dimensionless radiation pressure efficiency. Throws C<Invalid
 
 =head2 q_pr_f32
 
-Single-precision form of L</q_pr>. Use C<q_pr_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</q_pr>. Example with the inputs above: C<< q_pr_f32( $x, $m ) >>. Use C<q_pr_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 asymmetry
 
-Tells you whether scattered light mostly goes forward or backward. Call: C<< asymmetry( $x, $m ) >>.
+Tells you whether scattered light mostly goes forward or backward. Call: C<< asymmetry( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless mean cosine of the scattering angle. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero scattering makes the mean undefined.
 
@@ -273,11 +273,11 @@ Returns: a number. Dimensionless mean cosine of the scattering angle. Throws C<I
 
 =head2 asymmetry_f32
 
-Single-precision form of L</asymmetry>. Use C<asymmetry_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</asymmetry>. Example with the inputs above: C<< asymmetry_f32( $x, $m ) >>. Use C<asymmetry_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 lidar_ratio
 
-Tells you how beam loss compares with the light returned to its source. Call: C<< lidar_ratio( $x, $m ) >>.
+Tells you how beam loss compares with the light returned to its source. Call: C<< lidar_ratio( $x, $m, $work ) >>.
 
 Returns: a number. Extinction cross section divided by the backward cross section per steradian, in sr. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero backward return makes the ratio undefined.
 
@@ -285,11 +285,11 @@ Returns: a number. Extinction cross section divided by the backward cross sectio
 
 =head2 lidar_ratio_f32
 
-Single-precision form of L</lidar_ratio>. Use C<lidar_ratio_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</lidar_ratio>. Example with the inputs above: C<< lidar_ratio_f32( $x, $m ) >>. Use C<lidar_ratio_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 single_scattering_albedo
 
-Tells you what share of the removed light is redirected rather than taken in. Call: C<< single_scattering_albedo( $x, $m ) >>.
+Tells you what share of the removed light is redirected rather than taken in. Call: C<< single_scattering_albedo( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero extinction or an index equal to the medium makes the ratio undefined.
 
@@ -297,11 +297,11 @@ Returns: a number. Dimensionless scattering-to-extinction ratio, limited to [0, 
 
 =head2 single_scattering_albedo_f32
 
-Single-precision form of L</single_scattering_albedo>. Use C<single_scattering_albedo_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</single_scattering_albedo>. Example with the inputs above: C<< single_scattering_albedo_f32( $x, $m ) >>. Use C<single_scattering_albedo_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mean_q_ext
 
-Tells you the mean efficiency for light removed from the beam by particles of different sizes. Call: C<< mean_q_ext( $xs, $weights, $m ) >>. C<xs>: nonempty slice of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: slice with the same length as C<< xs >>; finite nonnegative weights in any one common unit.
+Tells you the mean efficiency for light removed from the beam by particles of different sizes. Call: C<< mean_q_ext( $xs, $weights, $m, $work ) >>. C<xs>: nonempty slice of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: slice with the same length as C<< xs >>; finite nonnegative weights in any one common unit.
 
 Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All weights are zero. The function does not choose points or estimate integration error.
 
@@ -309,11 +309,11 @@ Returns: a number. Dimensionless efficiency weighted by both the supplied weight
 
 =head2 mean_q_ext_f32
 
-Single-precision form of L</mean_q_ext>. Use C<mean_q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mean_q_ext>. Example with the inputs above: C<< mean_q_ext_f32( $xs, $weights, $m ) >>. Use C<mean_q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mean_q_sca
 
-Tells you the mean efficiency for light redirected by particles of different sizes. Call: C<< mean_q_sca( $xs, $weights, $m ) >>. C<xs>: nonempty slice of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: slice with the same length as C<< xs >>; finite nonnegative weights in any one common unit.
+Tells you the mean efficiency for light redirected by particles of different sizes. Call: C<< mean_q_sca( $xs, $weights, $m, $work ) >>. C<xs>: nonempty slice of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: slice with the same length as C<< xs >>; finite nonnegative weights in any one common unit.
 
 Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All weights are zero. The function does not choose points or estimate integration error.
 
@@ -321,11 +321,11 @@ Returns: a number. Dimensionless efficiency weighted by both the supplied weight
 
 =head2 mean_q_sca_f32
 
-Single-precision form of L</mean_q_sca>. Use C<mean_q_sca_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mean_q_sca>. Example with the inputs above: C<< mean_q_sca_f32( $xs, $weights, $m ) >>. Use C<mean_q_sca_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mean_q_abs
 
-Tells you the mean efficiency for light taken in by particles of different sizes. Call: C<< mean_q_abs( $xs, $weights, $m ) >>. C<xs>: nonempty slice of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: slice with the same length as C<< xs >>; finite nonnegative weights in any one common unit.
+Tells you the mean efficiency for light taken in by particles of different sizes. Call: C<< mean_q_abs( $xs, $weights, $m, $work ) >>. C<xs>: nonempty slice of dimensionless size parameters; each must be finite and meet the C<< x >> limit of [2^-20, 1e4]. C<weights>: slice with the same length as C<< xs >>; finite nonnegative weights in any one common unit.
 
 Returns: a number. Dimensionless efficiency weighted by both the supplied weights and particle outline areas. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). All weights are zero. The function does not choose points or estimate integration error.
 
@@ -333,11 +333,11 @@ Returns: a number. Dimensionless efficiency weighted by both the supplied weight
 
 =head2 mean_q_abs_f32
 
-Single-precision form of L</mean_q_abs>. Use C<mean_q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mean_q_abs>. Example with the inputs above: C<< mean_q_abs_f32( $xs, $weights, $m ) >>. Use C<mean_q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 amplitude_s1
 
-Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Call: C<< amplitude_s1( $x, $m, $mu ) >>.
+Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Call: C<< amplitude_s1( $x, $m, $mu, $work ) >>.
 
 Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex amplitude. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -345,11 +345,11 @@ Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex am
 
 =head2 amplitude_s1_f32
 
-Single-precision form of L</amplitude_s1>. Use C<amplitude_s1_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</amplitude_s1>. Example with the inputs above: C<< amplitude_s1_f32( $x, $m, $mu ) >>. Use C<amplitude_s1_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 amplitude_s2
 
-Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Call: C<< amplitude_s2( $x, $m, $mu ) >>.
+Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Call: C<< amplitude_s2( $x, $m, $mu, $work ) >>.
 
 Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex amplitude. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -357,11 +357,11 @@ Returns: a hash ref C<< {re, im} >> with two numbers. A dimensionless complex am
 
 =head2 amplitude_s2_f32
 
-Single-precision form of L</amplitude_s2>. Use C<amplitude_s2_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</amplitude_s2>. Example with the inputs above: C<< amplitude_s2_f32( $x, $m, $mu ) >>. Use C<amplitude_s2_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 forward_amplitude
 
-Tells you the wave strength and timing straight ahead. Call: C<< forward_amplitude( $x, $m ) >>.
+Tells you the wave strength and timing straight ahead. Call: C<< forward_amplitude( $x, $m, $work ) >>.
 
 Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -369,11 +369,11 @@ Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex ampl
 
 =head2 forward_amplitude_f32
 
-Single-precision form of L</forward_amplitude>. Use C<forward_amplitude_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</forward_amplitude>. Example with the inputs above: C<< forward_amplitude_f32( $x, $m ) >>. Use C<forward_amplitude_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 back_amplitude
 
-Tells you the wave strength and timing straight back toward the source. Call: C<< back_amplitude( $x, $m ) >>.
+Tells you the wave strength and timing straight back toward the source. Call: C<< back_amplitude( $x, $m, $work ) >>.
 
 Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex S1 amplitude; backward S2 has the opposite sign. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -381,11 +381,11 @@ Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex S1 a
 
 =head2 back_amplitude_f32
 
-Single-precision form of L</back_amplitude>. Use C<back_amplitude_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</back_amplitude>. Example with the inputs above: C<< back_amplitude_f32( $x, $m ) >>. Use C<back_amplitude_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 q_ext_optical_theorem
 
-Tells you the beam loss from the wave that travels straight ahead. Call: C<< q_ext_optical_theorem( $x, $m ) >>.
+Tells you the beam loss from the wave that travels straight ahead. Call: C<< q_ext_optical_theorem( $x, $m, $work ) >>.
 
 Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -393,11 +393,11 @@ Returns: a number. Dimensionless extinction efficiency. Throws C<InvalidInput> f
 
 =head2 q_ext_optical_theorem_f32
 
-Single-precision form of L</q_ext_optical_theorem>. Use C<q_ext_optical_theorem_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</q_ext_optical_theorem>. Example with the inputs above: C<< q_ext_optical_theorem_f32( $x, $m ) >>. Use C<q_ext_optical_theorem_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mueller_s11
 
-Tells you the scattered intensity factor for light with no preferred polarization. Call: C<< mueller_s11( $x, $m, $mu ) >>.
+Tells you the scattered intensity factor for light with no preferred polarization. Call: C<< mueller_s11( $x, $m, $mu, $work ) >>.
 
 Returns: a number. Dimensionless S11 intensity element. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -405,11 +405,11 @@ Returns: a number. Dimensionless S11 intensity element. Throws C<InvalidInput> f
 
 =head2 mueller_s11_f32
 
-Single-precision form of L</mueller_s11>. Use C<mueller_s11_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mueller_s11>. Example with the inputs above: C<< mueller_s11_f32( $x, $m, $mu ) >>. Use C<mueller_s11_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mueller_s12
 
-Tells you how two perpendicular linear polarizations differ in intensity. Call: C<< mueller_s12( $x, $m, $mu ) >>.
+Tells you how two perpendicular linear polarizations differ in intensity. Call: C<< mueller_s12( $x, $m, $mu, $work ) >>.
 
 Returns: a number. Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -417,11 +417,11 @@ Returns: a number. Dimensionless S12 element, with the S2 intensity minus the S1
 
 =head2 mueller_s12_f32
 
-Single-precision form of L</mueller_s12>. Use C<mueller_s12_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mueller_s12>. Example with the inputs above: C<< mueller_s12_f32( $x, $m, $mu ) >>. Use C<mueller_s12_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mueller_s33
 
-Tells you how scattering keeps part of the relation between two polarization directions. Call: C<< mueller_s33( $x, $m, $mu ) >>.
+Tells you how scattering keeps part of the relation between two polarization directions. Call: C<< mueller_s33( $x, $m, $mu, $work ) >>.
 
 Returns: a number. Dimensionless S33 element. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -429,11 +429,11 @@ Returns: a number. Dimensionless S33 element. Throws C<InvalidInput> for a domai
 
 =head2 mueller_s33_f32
 
-Single-precision form of L</mueller_s33>. Use C<mueller_s33_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mueller_s33>. Example with the inputs above: C<< mueller_s33_f32( $x, $m, $mu ) >>. Use C<mueller_s33_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mueller_s34
 
-Tells you how scattering transfers between tilted linear and circular polarization. Call: C<< mueller_s34( $x, $m, $mu ) >>.
+Tells you how scattering transfers between tilted linear and circular polarization. Call: C<< mueller_s34( $x, $m, $mu, $work ) >>.
 
 Returns: a number. Dimensionless S34 element, for time factor C<< exp(-i omega t) >> and positive imaginary index for absorption. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>).
 
@@ -441,11 +441,11 @@ Returns: a number. Dimensionless S34 element, for time factor C<< exp(-i omega t
 
 =head2 mueller_s34_f32
 
-Single-precision form of L</mueller_s34>. Use C<mueller_s34_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mueller_s34>. Example with the inputs above: C<< mueller_s34_f32( $x, $m, $mu ) >>. Use C<mueller_s34_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 phase_function
 
-Tells you which directions scattered light is likely to take. Call: C<< phase_function( $x, $m, $mu ) >>.
+Tells you which directions scattered light is likely to take. Call: C<< phase_function( $x, $m, $mu, $work ) >>.
 
 Returns: a number. Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero scattering makes the function undefined.
 
@@ -453,11 +453,11 @@ Returns: a number. Phase function in sr^-1, with integral 1 over all directions 
 
 =head2 phase_function_f32
 
-Single-precision form of L</phase_function>. Use C<phase_function_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</phase_function>. Example with the inputs above: C<< phase_function_f32( $x, $m, $mu ) >>. Use C<phase_function_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 linear_polarization
 
-Tells you how strongly scattered light prefers one linear polarization direction. Call: C<< linear_polarization( $x, $m, $mu ) >>.
+Tells you how strongly scattered light prefers one linear polarization direction. Call: C<< linear_polarization( $x, $m, $mu, $work ) >>.
 
 Returns: a number. Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite calculation (see L</ERRORS>). Zero intensity makes polarization undefined.
 
@@ -465,7 +465,7 @@ Returns: a number. Dimensionless degree of linear polarization; positive values 
 
 =head2 linear_polarization_f32
 
-Single-precision form of L</linear_polarization>. Use C<linear_polarization_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</linear_polarization>. Example with the inputs above: C<< linear_polarization_f32( $x, $m, $mu ) >>. Use C<linear_polarization_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 henyey_greenstein_phase
 
@@ -477,7 +477,7 @@ Returns: a number. Phase function in sr^-1, with integral 1 over all directions.
 
 =head2 henyey_greenstein_phase_f32
 
-Single-precision form of L</henyey_greenstein_phase>. Use C<henyey_greenstein_phase_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</henyey_greenstein_phase>. Example with the inputs above: C<< henyey_greenstein_phase_f32( $g, $mu ) >>. Use C<henyey_greenstein_phase_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 henyey_greenstein_sample
 
@@ -489,7 +489,7 @@ Returns: a number. Dimensionless scattering-angle cosine; sample a separate unif
 
 =head2 henyey_greenstein_sample_f32
 
-Single-precision form of L</henyey_greenstein_sample>. Use C<henyey_greenstein_sample_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</henyey_greenstein_sample>. Example with the inputs above: C<< henyey_greenstein_sample_f32( $g, $u ) >>. Use C<henyey_greenstein_sample_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_phase
 
@@ -501,7 +501,7 @@ Returns: a number. Phase function in sr^-1, with integral 1 over all directions.
 
 =head2 rayleigh_phase_f32
 
-Single-precision form of L</rayleigh_phase>. Use C<rayleigh_phase_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_phase>. Example with the inputs above: C<< rayleigh_phase_f32( $mu ) >>. Use C<rayleigh_phase_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_phase_sample
 
@@ -513,7 +513,7 @@ Returns: a number. Dimensionless scattering-angle cosine; sample a separate unif
 
 =head2 rayleigh_phase_sample_f32
 
-Single-precision form of L</rayleigh_phase_sample>. Use C<rayleigh_phase_sample_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_phase_sample>. Example with the inputs above: C<< rayleigh_phase_sample_f32( $u ) >>. Use C<rayleigh_phase_sample_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_q_sca
 
@@ -525,7 +525,7 @@ Returns: a number. Dimensionless scattering efficiency. Small-size validity is n
 
 =head2 rayleigh_q_sca_f32
 
-Single-precision form of L</rayleigh_q_sca>. Use C<rayleigh_q_sca_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_q_sca>. Example with the inputs above: C<< rayleigh_q_sca_f32( $x, $m ) >>. Use C<rayleigh_q_sca_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_q_abs
 
@@ -537,7 +537,7 @@ Returns: a number. Dimensionless absorption efficiency. Small-size validity is n
 
 =head2 rayleigh_q_abs_f32
 
-Single-precision form of L</rayleigh_q_abs>. Use C<rayleigh_q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_q_abs>. Example with the inputs above: C<< rayleigh_q_abs_f32( $x, $m ) >>. Use C<rayleigh_q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_q_ext
 
@@ -549,7 +549,7 @@ Returns: a number. Dimensionless extinction efficiency. Small-size validity is n
 
 =head2 rayleigh_q_ext_f32
 
-Single-precision form of L</rayleigh_q_ext>. Use C<rayleigh_q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_q_ext>. Example with the inputs above: C<< rayleigh_q_ext_f32( $x, $m ) >>. Use C<rayleigh_q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_q_back
 
@@ -561,7 +561,7 @@ Returns: a number. Dimensionless backscattering efficiency with the same convent
 
 =head2 rayleigh_q_back_f32
 
-Single-precision form of L</rayleigh_q_back>. Use C<rayleigh_q_back_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_q_back>. Example with the inputs above: C<< rayleigh_q_back_f32( $x, $m ) >>. Use C<rayleigh_q_back_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 rayleigh_q_ext_second_order
 
@@ -573,7 +573,7 @@ Returns: a number. Dimensionless corrected extinction efficiency. Small-size val
 
 =head2 rayleigh_q_ext_second_order_f32
 
-Single-precision form of L</rayleigh_q_ext_second_order>. Use C<rayleigh_q_ext_second_order_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</rayleigh_q_ext_second_order>. Example with the inputs above: C<< rayleigh_q_ext_second_order_f32( $x, $m ) >>. Use C<rayleigh_q_ext_second_order_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 anomalous_diffraction_q_ext
 
@@ -585,7 +585,7 @@ Returns: a number. Dimensionless efficiency. The approximation needs x much grea
 
 =head2 anomalous_diffraction_q_ext_f32
 
-Single-precision form of L</anomalous_diffraction_q_ext>. Use C<anomalous_diffraction_q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</anomalous_diffraction_q_ext>. Example with the inputs above: C<< anomalous_diffraction_q_ext_f32( $x, $m ) >>. Use C<anomalous_diffraction_q_ext_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 anomalous_diffraction_q_abs
 
@@ -597,7 +597,7 @@ Returns: a number. Dimensionless efficiency. The approximation needs x much grea
 
 =head2 anomalous_diffraction_q_abs_f32
 
-Single-precision form of L</anomalous_diffraction_q_abs>. Use C<anomalous_diffraction_q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</anomalous_diffraction_q_abs>. Example with the inputs above: C<< anomalous_diffraction_q_abs_f32( $x, $m ) >>. Use C<anomalous_diffraction_q_abs_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 size_parameter
 
@@ -609,7 +609,7 @@ Returns: a number. Dimensionless size parameter; the result is not restricted to
 
 =head2 size_parameter_f32
 
-Single-precision form of L</size_parameter>. Use C<size_parameter_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</size_parameter>. Example with the inputs above: C<< size_parameter_f32( $radius, $wavelength, $n_medium ) >>. Use C<size_parameter_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 relative_index
 
@@ -621,7 +621,7 @@ Returns: a hash ref C<< {re, im} >> with two numbers. Dimensionless complex rela
 
 =head2 relative_index_f32
 
-Single-precision form of L</relative_index>. Use C<relative_index_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</relative_index>. Example with the inputs above: C<< relative_index_f32( $m_particle, $n_medium ) >>. Use C<relative_index_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 cross_section
 
@@ -633,7 +633,7 @@ Returns: a number. Effective area in your length unit squared. Throws C<InvalidI
 
 =head2 cross_section_f32
 
-Single-precision form of L</cross_section>. Use C<cross_section_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</cross_section>. Example with the inputs above: C<< cross_section_f32( $q, $radius ) >>. Use C<cross_section_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 radius_from_size_parameter
 
@@ -645,7 +645,7 @@ Returns: a number. Radius in the wavelength length unit; no Mie size-range check
 
 =head2 radius_from_size_parameter_f32
 
-Single-precision form of L</radius_from_size_parameter>. Use C<radius_from_size_parameter_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</radius_from_size_parameter>. Example with the inputs above: C<< radius_from_size_parameter_f32( $x, $wavelength, $n_medium ) >>. Use C<radius_from_size_parameter_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 wavelength_from_size_parameter
 
@@ -657,7 +657,7 @@ Returns: a number. Vacuum wavelength in the radius length unit; no Mie size-rang
 
 =head2 wavelength_from_size_parameter_f32
 
-Single-precision form of L</wavelength_from_size_parameter>. Use C<wavelength_from_size_parameter_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</wavelength_from_size_parameter>. Example with the inputs above: C<< wavelength_from_size_parameter_f32( $x, $radius, $n_medium ) >>. Use C<wavelength_from_size_parameter_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 efficiency_from_cross_section
 
@@ -669,7 +669,7 @@ Returns: a number. Dimensionless efficiency. Throws C<InvalidInput> for a domain
 
 =head2 efficiency_from_cross_section_f32
 
-Single-precision form of L</efficiency_from_cross_section>. Use C<efficiency_from_cross_section_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</efficiency_from_cross_section>. Example with the inputs above: C<< efficiency_from_cross_section_f32( $c, $radius ) >>. Use C<efficiency_from_cross_section_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 mass_extinction_coefficient
 
@@ -681,7 +681,7 @@ Returns: a number. Area per mass; metres and kg/m^3 give m^2/kg. Throws C<Invali
 
 =head2 mass_extinction_coefficient_f32
 
-Single-precision form of L</mass_extinction_coefficient>. Use C<mass_extinction_coefficient_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</mass_extinction_coefficient>. Example with the inputs above: C<< mass_extinction_coefficient_f32( $q_ext, $radius, $density ) >>. Use C<mass_extinction_coefficient_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
 
 =head1 ERRORS
 
