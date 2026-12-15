@@ -26,42 +26,38 @@ package body Fixtures is
       return Result;
    end Split;
 
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
-      Row  : Fields;
-      Last : Integer := Text'Last;
-   begin
-      if Text'Length > 0 and then Text (Text'First) = '#' then
-         return;
-      end if;
-      if Last >= Text'First and then Text (Last) = ASCII.CR then
-         Last := Last - 1;
-      end if;
-      Row := Split (Text (Text'First .. Last));
-      if Data.Columns.Is_Empty then
-         Data.Columns := Row;
-      elsif Row.Length /= Data.Columns.Length then
-         raise Format_Error with "fixture line" & Line'Image & ": field count";
-      else
-         Data.Rows.Append (Row);
-      end if;
-   end Add_Line;
-
    function Parse (Text : String) return Table is
       Data  : Table;
       Lines : constant Fields := Split (Text, ASCII.LF);
-      Line  : Positive := 1;
+      Row   : Fields;
    begin
-      for Text_Line of Lines loop
-         exit when Text_Line'Length = 0 and then Line = Natural (Lines.Length);
-         Add_Line (Data, Text_Line, Line);
-         Line := Line + 1;
+      for Line in Lines.First_Index .. Lines.Last_Index loop
+         declare
+            Text : constant String := Lines.Element (Line);
+            Last : Integer := Text'Last;
+         begin
+            exit when Text'Length = 0 and then Line = Lines.Last_Index;
+            if Text'Length = 0 or else Text (Text'First) /= '#' then
+               if Last >= Text'First and then Text (Last) = ASCII.CR then
+                  Last := Last - 1;
+               end if;
+               Row := Split (Text (Text'First .. Last));
+               if Data.Columns.Is_Empty then
+                  Data.Columns := Row;
+               elsif Row.Length /= Data.Columns.Length then
+                  raise Format_Error
+                    with "fixture line" & Line'Image & ": field count";
+               else
+                  Data.Rows.Append (Row);
+               end if;
+            end if;
+         end;
       end loop;
       if Data.Columns.Is_Empty then
          raise Format_Error with "fixture has no header";
       end if;
       return Data;
    end Parse;
-
    function Read_File (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       Text : Ada.Strings.Unbounded.Unbounded_String;
@@ -94,14 +90,12 @@ package body Fixtures is
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Lower = "nan" then
-         return From_Bits (16#7FF8_0000_0000_0000#);
-      elsif Lower = "inf" or else Lower = "+inf" then
-         return From_Bits (16#7FF0_0000_0000_0000#);
-      elsif Lower = "-inf" then
-         return From_Bits (16#FFF0_0000_0000_0000#);
-      end if;
-      return Long_Float'Value (Text);
+      return
+        (case Lower is
+           when "nan"          => From_Bits (16#7FF8_0000_0000_0000#),
+           when "inf" | "+inf" => From_Bits (16#7FF0_0000_0000_0000#),
+           when "-inf"         => From_Bits (16#FFF0_0000_0000_0000#),
+           when others         => Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Format_Error with "bad number: " & Text;
@@ -123,7 +117,10 @@ package body Fixtures is
    end Norm;
 
    package body Replay is
-      Epsilon : constant Long_Float := 2.0**(1 - Real'Machine_Mantissa);
+      Argument_Columns : constant array (1 .. 4) of String (1 .. 2) :=
+        ("a1", "a2", "a3", "a4");
+      Epsilon          : constant Long_Float :=
+        2.0**(1 - Real'Machine_Mantissa);
 
       procedure Check_Row
         (Data     : Table;
@@ -169,16 +166,11 @@ package body Fixtures is
          end Check_Value;
          use Ricemath_Mie;
       begin
-         for I in 1 .. 4 loop
-            declare
-               Key : constant String :=
-                 "a" & Character'Val (Character'Pos ('0') + I);
-            begin
-               if Cell (Key) /= "-" then
-                  Count := Count + 1;
-                  Args (Count) := Real (Val (Key));
-               end if;
-            end;
+         for Key of Argument_Columns loop
+            if Cell (Key) /= "-" then
+               Count := Count + 1;
+               Args (Count) := Real (Val (Key));
+            end if;
          end loop;
          if Cell ("n") /= "-" then
             Order := Natural'Value (Cell ("n"));

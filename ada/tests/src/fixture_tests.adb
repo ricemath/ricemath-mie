@@ -15,7 +15,7 @@ package body Fixture_Tests is
    HT : constant Character := ASCII.HT;
    CR : constant Character := ASCII.CR;
 
-   procedure Bad (Text : String; Line : String := "") is
+   procedure Bad (Text : String; Line : String := "fixture") is
       Data : Fixtures.Table;
    begin
       Data := Fixtures.Parse (Text);
@@ -24,10 +24,9 @@ package body Fixture_Tests is
    exception
       when E : Fixtures.Format_Error =>
          Assert
-           (Line = ""
-            or else Ada.Strings.Fixed.Index
-                      (Ada.Exceptions.Exception_Message (E), Line)
-                    > 0,
+           (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), Line)
+            > 0,
             "missing line");
    end Bad;
 
@@ -67,7 +66,6 @@ package body Fixture_Tests is
    procedure Check_Replay (Path, Name : String) is
       package Replay is new Fixtures.Replay (Real);
       Data        : constant Fixtures.Table := Fixtures.Read_File (Path);
-      Selected    : Fixtures.Table;
       Mode, Index : Natural := 0;
       Result      : Replay.Report;
       function Evaluate
@@ -80,8 +78,11 @@ package body Fixture_Tests is
          function Field (Key : String) return String
          is (Row.Element (Fixtures.Column (Data, Key)));
       begin
-         Index := Index + 1;
-         Row := Selected.Rows.Element (Index);
+         loop
+            Index := Index + 1;
+            Row := Data.Rows.Element (Index);
+            exit when Field ("function") = Name;
+         end loop;
          if Field ("error") /= "-" then
             declare
                Text : constant String := Field ("error");
@@ -107,17 +108,11 @@ package body Fixture_Tests is
          return Got;
       end Evaluate;
    begin
-      Selected.Columns := Data.Columns;
-      for Row of Data.Rows loop
-         if Row.Element (Fixtures.Column (Data, "function")) = Name then
-            Selected.Rows.Append (Row);
-         end if;
-      end loop;
       --  Given both precisions, replay accepts oracle values and rejects mutations.
       for Mutation in 0 .. 3 loop
          Mode := Mutation;
          Index := 0;
-         Result := Replay.Run (Selected, Name, Evaluate'Access);
+         Result := Replay.Run (Data, Name, Evaluate'Access);
          Assert
            (Result.Rows > 0 and Result.Error_Rows > 0 and Result.X_Rows > 0,
             "missing routes");
