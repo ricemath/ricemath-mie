@@ -2155,3 +2155,200 @@ warning: called from
     pkg at line 692 column 9
 
 test_pkg: 2 of 2 passed
+MATLAB replay: 16075 rows (f64 8230, f32 7845), 0 differences
+test_replay: 2 of 2 passed
+test_shapes: 7 of 7 passed
+MATLAB steps: 45 s in the build and test step
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given generated metadata, when checked, then all 44 functions agree
+ok 1 - Given generated metadata, when checked, then all 44 functions agree
+  ---
+  duration_ms: 71.460617
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then TERMS and the first differing line are named
+ok 2 - Given changed param text, when checked, then TERMS and the first differing line are named
+  ---
+  duration_ms: 101.915332
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then the function is named
+ok 3 - Given missing documentation, when generated, then the function is named
+  ---
+  duration_ms: 155.491704
+  type: 'test'
+  ...
+# Subtest: Given valid or broken manifest resources, when checked, then only the valid manifest passes
+ok 4 - Given valid or broken manifest resources, when checked, then only the valid manifest passes
+  ---
+  duration_ms: 486.193637
+  type: 'test'
+  ...
+# Subtest: Given a build destination, when built, then page imports and resources exist
+ok 5 - Given a build destination, when built, then page imports and resources exist
+  ---
+  duration_ms: 2966.110334
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 3.084342
+  type: 'test'
+  ...
+# Subtest: four functions preserve wrapper f64 bits
+ok 7 - four functions preserve wrapper f64 bits
+  ---
+  duration_ms: 13.029371
+  type: 'test'
+  ...
+# Subtest: input errors name the input and other exceptions pass through
+ok 8 - input errors name the input and other exceptions pass through
+  ---
+  duration_ms: 2.405909
+  type: 'test'
+  ...
+# Subtest: invalid sizes and malformed index ranges map to Excel errors
+ok 9 - invalid sizes and malformed index ranges map to Excel errors
+  ---
+  duration_ms: 2.407314
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output equals the document
+ok 10 - Given the head, when the example runs, then its output equals the document
+  ---
+  duration_ms: 139.648519
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then its document line is named
+ok 11 - Given one changed output line, when compared, then its document line is named
+  ---
+  duration_ms: 8.484393
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then the TypeScript block is exact
+ok 12 - Given the example source, when documented, then the TypeScript block is exact
+  ---
+  duration_ms: 0.719556
+  type: 'test'
+  ...
+# Subtest: Given the metadata, when documented, then every function has a table row
+ok 13 - Given the metadata, when documented, then every function has a table row
+  ---
+  duration_ms: 1.567165
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then required sections and owner steps exist
+ok 14 - Given the document, when read, then required sections and owner steps exist
+  ---
+  duration_ms: 1.317679
+  type: 'test'
+  ...
+# Subtest: Given the page, when read, then every function has an example
+ok 15 - Given the page, when read, then every function has an example
+  ---
+  duration_ms: 1.981586
+  type: 'test'
+  ...
+# Subtest: Given each example formula, when replayed through the binding, then its output equals the page
+ok 16 - Given each example formula, when replayed through the binding, then its output equals the page
+  ---
+  duration_ms: 15.125797
+  type: 'test'
+  ...
+# Subtest: Given a changed result, when compared, then the replay differs
+ok 17 - Given a changed result, when compared, then the replay differs
+  ---
+  duration_ms: 0.598174
+  type: 'test'
+  ...
+# Subtest: mueller and phase functions equal the wrapper bit for bit
+ok 18 - mueller and phase functions equal the wrapper bit for bit
+  ---
+  duration_ms: 12.39859
+  type: 'test'
+  ...
+# Subtest: sampling and Rayleigh phase functions equal the wrapper
+ok 19 - sampling and Rayleigh phase functions equal the wrapper
+  ---
+  duration_ms: 4.478194
+  type: 'test'
+  ...
+# Subtest: physical conversions equal the wrapper
+ok 20 - physical conversions equal the wrapper
+  ---
+  duration_ms: 4.137012
+  type: 'test'
+  ...
+# Subtest: Rayleigh efficiencies equal the wrapper
+ok 21 - Rayleigh efficiencies equal the wrapper
+  ---
+  duration_ms: 3.550575
+  type: 'test'
+  ...
+# Subtest: all twenty requested custom functions exist
+ok 22 - all twenty requested custom functions exist
+  ---
+  duration_ms: 1.65717
+  type: 'test'
+  ...
+# Excel replay: 9562 bound f64 rows; unbound []
+# Subtest: every bound f64 R line preserves bits or mapped Excel errors
+ok 23 - every bound f64 R line preserves bits or mapped Excel errors
+  ---
+  duration_ms: 1711.634531
+  type: 'test'
+  ...
+# Subtest: every f64 wrapper member has one custom function
+ok 24 - every f64 wrapper member has one custom function
+  ---
+  duration_ms: 1.385771
+  type: 'test'
+  ...
+# Subtest: fixture reader covers all eighteen tables and absent hex fields
+ok 25 - fixture reader covers all eighteen tables and absent hex fields
+  ---
+  duration_ms: 48.152071
+  type: 'test'
+  ...
+# Subtest: range validation and undefined ratios map to Excel errors
+ok 26 - range validation and undefined ratios map to Excel errors
+  ---
+  duration_ms: 1.546373
+  type: 'test'
+  ...
+# Subtest: mean efficiencies flatten rectangular ranges row by row
+ok 27 - mean efficiencies flatten rectangular ranges row by row
+  ---
+  duration_ms: 1.387071
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3994.274318
+
+== Excel: add-in build
+Built target/excel/dist
+Excel steps: 23 s
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-mie v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work)
