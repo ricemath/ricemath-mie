@@ -41,4 +41,22 @@ package body Ricemath_Mie.Phase is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Evaluate;
+   procedure Phase_Function_Impl is new Evaluate (False);
+   procedure Phase_Function
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Phase_Function_Impl;
+   procedure Linear_Polarization_Impl is new Evaluate (True);
+   procedure Linear_Polarization
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Linear_Polarization_Impl;
 end Ricemath_Mie.Phase;

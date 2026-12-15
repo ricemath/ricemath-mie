@@ -20,11 +20,35 @@ package Ricemath_Mie.Mueller with SPARK_Mode => Off is
       Value : out Real;
       Fault : out Error);
    --  S11=(|S1|^2+|S2|^2)/2; units and errors as Element.
-   procedure Mueller_S11 is new Element (S11);
+   procedure Mueller_S11
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
    --  S12=(|S2|^2-|S1|^2)/2; units and errors as Element.
-   procedure Mueller_S12 is new Element (S12);
+   procedure Mueller_S12
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
    --  S33=Re(S2*conj(S1)); units and errors as Element.
-   procedure Mueller_S33 is new Element (S33);
+   procedure Mueller_S33
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
    --  S34=Im(S2*conj(S1)); units and errors as Element.
-   procedure Mueller_S34 is new Element (S34);
+   procedure Mueller_S34
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
 end Ricemath_Mie.Mueller;

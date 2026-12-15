@@ -29,4 +29,40 @@ package body Ricemath_Mie.Mueller is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Element;
+   procedure Mueller_S11_Impl is new Element (S11);
+   procedure Mueller_S11
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Mueller_S11_Impl;
+   procedure Mueller_S12_Impl is new Element (S12);
+   procedure Mueller_S12
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Mueller_S12_Impl;
+   procedure Mueller_S33_Impl is new Element (S33);
+   procedure Mueller_S33
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Mueller_S33_Impl;
+   procedure Mueller_S34_Impl is new Element (S34);
+   procedure Mueller_S34
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Mueller_S34_Impl;
 end Ricemath_Mie.Mueller;
