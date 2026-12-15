@@ -537,24 +537,17 @@ an object. C<throw_status> converts a C status and detail hash to an exception.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Real inputs and results are Perl numbers (double precision).
-The C<_f32> functions round inputs to single precision and compute in single
-precision. Results return as normal Perl numbers. Counts remain Perl integers.
-The term count is calculated in C<f64>, also for the C<_f32> form.
-Complex results are hash refs C<{re, im}>. Complex inputs also accept an array
-ref C<[re, im]> or a real number. Coefficient results contain an integer count
-and array refs of complex hash refs. Counts select buffer sizes, not byte sizes.
-No arbitrary-precision integer or decimal-string interface is provided.
-Numeric strings undergo the normal Perl/FFI conversion to machine numbers.
-They do not preserve extra decimal precision.
+Real inputs and results are Perl numbers (double precision). The C<_f32> functions round inputs to single precision and compute in single
+precision. Results return as normal Perl numbers. Counts remain Perl integers. The term count is calculated in C<f64>, also for the C<_f32>
+form. Complex results are hash refs C<{re, im}>. Complex inputs also accept an array ref C<[re, im]> or a real number. Coefficient results
+contain an integer count and array refs of complex hash refs. Counts select buffer sizes, not byte sizes. No arbitrary-precision integer or
+decimal-string interface is provided. Numeric strings undergo the normal Perl/FFI conversion to machine numbers. They do not preserve extra
+decimal precision.
 
-Every numerical result comes from the C library and the Rust core.
-For the same machine inputs, it has the same bits as the Rust result.
-The tests replay reference rows and compare bits.
-The Rust validation report covers 46 entries and 16,075 rows in both precisions.
-References come from mpmath, scipy and numpy. The largest measured error is
-3.597 times C<eps * scale>. This bound applies only to the tested rows.
-It is not a guarantee for all inputs. Batch functions are Rust-only.
+Every numerical result comes from the C library and the Rust core. For the same machine inputs, it has the same bits as the Rust result. The
+tests replay reference rows and compare bits. The Rust validation report covers 46 entries and 16,075 rows in both precisions. References
+come from mpmath, scipy and numpy. The largest measured error is 3.597 times C<eps * scale>. This bound applies only to the tested rows. It
+is not a guarantee for all inputs. Batch functions are Rust-only.
 
 =head1 SEE ALSO
 
