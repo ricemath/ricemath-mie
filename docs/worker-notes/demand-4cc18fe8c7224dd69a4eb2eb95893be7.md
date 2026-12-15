@@ -22,3 +22,4 @@ AUnit finished in 1.02 seconds and GNATformat check passed. No numerical toleran
 The full gate passed the standard Rust tests and is building the no_std test configuration; Ada implementation and focused tests remain complete.
 
 Waiting on the unchanged no_std gate build. Focused Ada replay, properties, warnings-as-errors build, and formatting have passed.
+The gate passed no_std tests, documentation, microcontroller builds, and C smoke checks; WebAssembly replay is running.

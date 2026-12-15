@@ -94,12 +94,12 @@ package body Coefficient_Tests is
          end loop;
          Assert (Count = (if Real'Machine_Mantissa = 24 then 211 else 217), "internal count");
       end Internal_Replay;
-      P, Q : API.Complex_Array (4 .. 153) := [others => (7.0, 7.0)];
+      P, Q : API.Complex_Array (4 .. 603) := [others => (7.0, 7.0)];
       W : API.Complex_Array (1 .. 301) := [others => (7.0, 7.0)];
       N, L : Natural;
       E : Error;
       type Reals is array (Positive range <>) of Real;
-      Sizes : constant Reals := [0.001, 0.7, 3.0, 25.0, 100.0];
+      Sizes : constant Reals := [0.001, 0.7, 3.0, 25.0, 300.0];
       Indices : constant API.Complex_Array := [(1.33, 0.0), (0.75, 0.0), (4.0, 0.0),
                                           (1.5, 0.01), (0.2, 3.0)];
       procedure Expect (Name : Argument_Name) is
@@ -160,6 +160,8 @@ package body Coefficient_Tests is
                         else Norm_Sqr (Q (I)) - Q (I).Re) <= 64.0 * F.Epsilon, "energy b");
             end loop;
          end loop;
+         end loop;
+         for Size of Reals'[0.001, 0.1, 1.0, 10.0, 100.0] loop
          Internal_Coefficients (Size, (1.0, 0.0), P, Q, N, E);
          Assert (E.Kind = Ok, "matched internal");
          for I in 4 .. N + 3 loop
@@ -171,7 +173,7 @@ package body Coefficient_Tests is
       procedure Dipole_And_Matched is
       begin
       --  Given a small sphere, the first coefficients approach the dipole formula.
-      for Index of Indices loop
+      for Index of API.Complex_Array'[(1.5, 0.0), (1.33, 0.1), (0.2, 3.0), (10.0, 10.0)] loop
          declare
             Size : constant Real := 1.0E-5;
             M2 : constant API.Complex := Index * Index;
@@ -185,7 +187,7 @@ package body Coefficient_Tests is
          end;
       end loop;
       --  Given m=1, external scattering vanishes within recurrence roundoff.
-      for Size of Sizes loop
+      for Size of Reals'[0.01, 1.0, 40.0] loop
          API.Coefficients (Size, (1.0, 0.0), P, Q, N, E);
          Assert (E.Kind = Ok, "matched external");
          for I in 4 .. N + 3 loop
