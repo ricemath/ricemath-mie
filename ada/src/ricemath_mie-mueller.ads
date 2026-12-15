@@ -1,4 +1,5 @@
 with Ricemath_Mie.Coefficients;
+
 generic
    type Real is digits <>;
 package Ricemath_Mie.Mueller with SPARK_Mode => Off is
@@ -12,8 +13,12 @@ package Ricemath_Mie.Mueller with SPARK_Mode => Off is
    generic
       Kind : Element_Kind;
    procedure Element
-     (X : Real; M : Complex; Mu : Real; Work : in out Complex_Array;
-      Value : out Real; Fault : out Error);
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
    --  S11=(|S1|^2+|S2|^2)/2; units and errors as Element.
    procedure Mueller_S11 is new Element (S11);
    --  S12=(|S2|^2-|S1|^2)/2; units and errors as Element.

@@ -1,4 +1,5 @@
 with Ricemath_Mie.Efficiency;
+
 generic
    type Real is digits <>;
 package Ricemath_Mie.Phase with SPARK_Mode => Off is
@@ -12,8 +13,12 @@ package Ricemath_Mie.Phase with SPARK_Mode => Off is
    generic
       Polarization : Boolean;
    procedure Evaluate
-     (X : Real; M : Complex; Mu : Real; Work : in out Complex_Array;
-      Value : out Real; Fault : out Error);
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
    --  p=(|S1|^2+|S2|^2)/(4*pi*s_sca), in sr^-1; errors as Evaluate.
    procedure Phase_Function is new Evaluate (False);
    --  P=(|S1|^2-|S2|^2)/(|S1|^2+|S2|^2), dimensionless; errors as Evaluate.
