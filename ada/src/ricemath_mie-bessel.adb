@@ -19,19 +19,8 @@ package body Ricemath_Mie.Bessel is
    end "/";
 
    procedure Log_Derivative (Z : Complex; Output : out Complex_Array) is
-      D        : Complex := (0.0, 0.0);
-      NX       : Complex;
-      NT, V, S : Real;
-      On_Real  : Boolean :=
-        Z.Im = 0.0
-        and then Real'Copy_Sign (1.0, Z.Im) > 0.0
-        and then Z.Re > 0.0
-        and then F.Is_Finite (Z.Re);
-      On_Imag  : Boolean :=
-        Z.Re = 0.0
-        and then Real'Copy_Sign (1.0, Z.Re) > 0.0
-        and then Z.Im > 0.0
-        and then F.Is_Finite (Z.Im);
+      D  : Complex := (0.0, 0.0);
+      NX : Complex;
    begin
       for N in reverse
         1 .. Start_Index (Output'Length, Long_Float (Modulus (Z)))
@@ -39,28 +28,8 @@ package body Ricemath_Mie.Bessel is
          if N <= Output'Length then
             Output (Output'First + N - 1) := D;
          end if;
-         NT := Real (N);
-         if On_Real then
-            V := NT / Z.Re;
-            S := D.Re + V;
-            if S /= 0.0 then
-               D := (V - 1.0 / S, 0.0);
-            else
-               On_Real := False;
-            end if;
-         elsif On_Imag then
-            V := -NT / Z.Im;
-            S := D.Im + V;
-            if S /= 0.0 then
-               D := (0.0, V - (-1.0) / S);
-            else
-               On_Imag := False;
-            end if;
-         end if;
-         if not On_Real and then not On_Imag then
-            NX := Complex'(NT, 0.0) / Z;
-            D := NX - Complex'(1.0, 0.0) / (D + NX);
-         end if;
+         NX := Complex'(Real (N), 0.0) / Z;
+         D := NX - Complex'(1.0, 0.0) / (D + NX);
       end loop;
    end Log_Derivative;
    procedure Log_Derivative_Real
