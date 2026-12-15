@@ -735,6 +735,8 @@ end Mie_Example;
 <!-- expected output of ada/examples/show_example -->
 ```text
 q_ext = 0.215098
+q_sca = 0.215098
+albedo = 1.000000
 ```
 
 ## Release notes
