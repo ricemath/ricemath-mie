@@ -95,7 +95,6 @@ package body Coefficient_Tests is
          Assert (Count = (if Real'Machine_Mantissa = 24 then 211 else 217), "internal count");
       end Internal_Replay;
       P, Q : API.Complex_Array (4 .. 603) := [others => (7.0, 7.0)];
-      W : API.Complex_Array (1 .. 301) := [others => (7.0, 7.0)];
       N, L : Natural;
       E : Error;
       type Reals is array (Positive range <>) of Real;
@@ -132,7 +131,6 @@ package body Coefficient_Tests is
       API.Coefficients (1.0, (-1.0, 0.0), P (4 .. 5), Q, N, E); Expect (M);
       API.Coefficients (1.0, (1.5, 0.0), P (4 .. 5), Q, N, E); Expect (A);
       API.Coefficients (1.0, (1.5, 0.0), P, Q (4 .. 5), N, E); Expect (B);
-      Fill_Work (1.0, (1.5, 0.0), W (1 .. 23), N, E); Expect (Work);
       Assert (P (4) = API.Complex'(7.0, 7.0) and Q (4) = P (4), "input writes");
       Terms (1.0, N, E); Assert (E.Kind = Ok and N = 12, "term rule");
       Terms (1.0E-6, N, E); Assert (E.Kind = Ok and N = 3, "tiny term rule");
@@ -140,11 +138,6 @@ package body Coefficient_Tests is
       API.Coefficients (1.0, (1.33, 0.01), P, Q, N, E);
       Assert (E.Kind = Ok and N = 12 and P (16) = API.Complex'(7.0, 7.0)
               and Q (16) = P (16), "extra elements");
-      Fill_Work (1.0, (1.33, 0.01), W, L, E);
-      Assert (E.Kind = Ok and L = N and W (25) = API.Complex'(7.0, 7.0), "work count");
-      for I in 1 .. N loop
-         Assert (W (I) = P (I + 3) and W (N + I) = Q (I + 3), "work layout");
-      end loop;
       end Inputs_And_Work;
       procedure Energy is
       begin

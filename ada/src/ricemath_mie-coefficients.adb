@@ -3,7 +3,7 @@ with Ricemath_Mie.Floats;
 
 package body Ricemath_Mie.Coefficients is
    use Kernel;
-   package F is new Ricemath_Mie.Floats (Real);
+   package F renames Kernel.F;
    package Wide is new Ricemath_Mie.Floats (Long_Float);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
@@ -28,6 +28,11 @@ package body Ricemath_Mie.Coefficients is
          or else X > Kernel.Values.Max_Size_Parameter
        then (Invalid_Input, Ricemath_Mie.X, Bad_Size)
        else (Kind => Ok));
+   procedure Advance
+     (X              : Real;
+      N, Up          : Natural;
+      Derivative     : Real;
+      P0, P1, H0, H1 : in out Real);
    procedure Advance
      (X              : Real;
       N, Up          : Natural;
@@ -156,40 +161,6 @@ package body Ricemath_Mie.Coefficients is
          --  Ada math signals overflow; Rust produces a nonfinite result.
          Fault := (No_Value, Not_Finite_Result);
    end Fill;
-   procedure Internal_Coefficients
-     (X     : Real;
-      M     : Complex;
-      C, D  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error) is
-   begin
-      Coefficients (X, M, C, D, Count, Fault, True);
-   end Internal_Coefficients;
-   procedure Fill_Work
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error) is
-   begin
-      Terms (X, Count, Fault);
-      if Fault.Kind = Ok then
-         if Work'Length < 2 * Count then
-            Fault := Check_M (M);
-            if Fault.Kind = Ok then
-               Fault := (Invalid_Input, Ricemath_Mie.Work, Work_Too_Short);
-            end if;
-         else
-            Coefficients
-              (X,
-               M,
-               Work (Work'First .. Work'First + Count - 1),
-               Work (Work'First + Count .. Work'First + 2 * Count - 1),
-               Count,
-               Fault);
-         end if;
-      end if;
-   end Fill_Work;
    function N_Max (X : Real) return Natural is
       V : constant Long_Float := Long_Float (X);
    begin

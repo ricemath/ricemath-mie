@@ -28,18 +28,11 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
    --  Short buffers give Invalid_Input; nonfinite intermediates give No_Value.
    --  Only the first Terms(x) elements can change, including on No_Value.
    procedure Internal_Coefficients
-     (X     : Real;
-      M     : Complex;
-      C, D  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error);
-   --  Internal layout: a then b, each Terms(x) elements; dimensionless.
-   --  Check x, m, work in order; short work gives Invalid_Input.
-   --  Nonfinite coefficients give No_Value, as Coefficients.
-   procedure Fill_Work
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error);
+     (X        : Real;
+      M        : Complex;
+      C, D     : in out Complex_Array;
+      Count    : out Natural;
+      Fault    : out Error;
+      Internal : Boolean := True)
+   renames Coefficients;
 end Ricemath_Mie.Coefficients;
