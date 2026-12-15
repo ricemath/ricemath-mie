@@ -34,3 +34,4 @@ MATLAB replay passed 16075 rows and all 27 Excel custom-function tests passed; f
 Excel build and XLL cross-build/lint checks passed; the XLL harness is running under Wine.
 Wine could not write /run/user/1000/wine. Rerunning the gate with XDG_RUNTIME_DIR under target/, retaining writable caches and system Git.
 - 2026-12-15T04:43:52Z launcher: no commit for 60 s; 1522 s elapsed. Files changed so far: ada/src/ricemath_mie-bessel.adb, ada/src/ricemath_mie-bessel.ads, ada/src/ricemath_mie-coefficients.adb, ada/src/ricemath_mie-coefficients.ads, ada/src/ricemath_mie.adb, ada/src/ricemath_mie.ads, ada/tests/src/coefficient_tests.adb, ada/tests/src/coefficient_tests.ads, ada/tests/src/run_tests.adb, docs/worker-notes/demand-4cc18fe8c7224dd69a4eb2eb95893be7.md.
+The final gate rerun uses writable cache and runtime directories plus system Git; no project configuration was changed.
