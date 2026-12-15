@@ -2,6 +2,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Fixtures;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Mie.Coefficients;
 with Ricemath_Mie.Floats;
 package body Coefficient_Tests is
@@ -19,6 +20,7 @@ package body Coefficient_Tests is
       use API.Kernel;
       use type API.Complex;
       package F is new Ricemath_Mie.Floats (Real);
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       package Replay is new Fixtures.Replay (Real);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
       Data : constant Fixtures.Table := Fixtures.Read_File
@@ -187,6 +189,78 @@ package body Coefficient_Tests is
          end loop;
       end loop;
       end Dipole_And_Matched;
+      procedure Subnormal_Inputs is
+         Tiny : constant Real := F.Min_Positive * F.Epsilon;
+         Small : constant Reals := [Tiny, F.Min_Positive - Tiny, F.Min_Positive];
+         Xs : constant Reals := [Real (Long_Float'(1.0 / 1_048_576.0)), 1.0E-5, 0.1, 1.0];
+      begin
+         --  Given tiny valid indices, return finite coefficients or a No_Value error.
+         for Size of Xs loop
+            for V of Small loop
+               for Index of API.Complex_Array'[(V, 0.0), (0.0, V), (V, V), (1.5, V)] loop
+                  P := [others => (7.0, 7.0)]; Q := P;
+                  API.Coefficients (Size, Index, P, Q, N, E);
+                  Assert (E.Kind = Ok or E.Kind = No_Value, "tiny valid index");
+                  if E.Kind = Ok then
+                     for I in 4 .. N + 3 loop
+                        Assert (Is_Finite (P (I)) and Is_Finite (Q (I)), "tiny finite");
+                     end loop;
+                  end if;
+                  Assert (P (N + 4) = API.Complex'(7.0, 7.0)
+                          and Q (N + 4) = P (N + 4), "tiny tail");
+               end loop;
+            end loop;
+         end loop;
+      end Subnormal_Inputs;
+      procedure Surface_Continuity is
+         External_A, External_B : API.Complex_Array (1 .. 150);
+      begin
+         --  Given internal and external fields, both fields and derivatives agree at the surface.
+         for Index of API.Complex_Array'[(1.33, 0.0), (1.5, 0.01), (0.2, 3.0)] loop
+            Internal_Coefficients (0.001, Index, P, Q, N, E);
+            Assert (E.Kind = Ok and Modulus (Q (4) - API.Complex'(3.0, 0.0)
+                    / (Index * Index + API.Complex'(2.0, 0.0))) < 1.0E-4, "internal dipole");
+            for Size of Reals'[1.0, 3.0, 10.0] loop
+               Internal_Coefficients (Size, Index, P, Q, N, E);
+               Assert (E.Kind = Ok, "internal surface");
+               API.Coefficients (Size, Index, External_A, External_B, L, E);
+               Assert (E.Kind = Ok and L = N, "external surface");
+               declare
+                  Z : constant API.Complex := Scale (Index, Size);
+                  PM0 : API.Complex := (F.Sin (Z.Re) * Math.Cosh (Z.Im),
+                                       F.Cos (Z.Re) * Math.Sinh (Z.Im));
+                  PM : API.Complex := PM0 / Z - API.Complex'
+                    (F.Cos (Z.Re) * Math.Cosh (Z.Im), -F.Sin (Z.Re) * Math.Sinh (Z.Im));
+                  P0 : Real := F.Sin (Size); H0 : Real := F.Cos (Size);
+                  PV : Real := P0 / Size - H0; HV : Real := H0 / Size + P0;
+                  Prev, Xi, DX, DPM : API.Complex;
+                  DP, Old : Real;
+               begin
+                  for I in 1 .. 3 loop
+                     Xi := (PV, -HV); DX := API.Complex'(P0, -H0) - Scale (Xi, Real (I) / Size);
+                     DP := P0 - Real (I) / Size * PV; DPM := PM0 - Scale (PM / Z, Real (I));
+                     declare
+                        Left : constant API.Complex_Array := [P (I + 3) * PM, Q (I + 3) * PM,
+                                                              P (I + 3) * DPM, Q (I + 3) * DPM];
+                        Right : constant API.Complex_Array :=
+                          [(API.Complex'(PV, 0.0) - External_B (I) * Xi) * Index,
+                           API.Complex'(PV, 0.0) - External_A (I) * Xi,
+                           API.Complex'(DP, 0.0) - External_B (I) * DX,
+                           (API.Complex'(DP, 0.0) - External_A (I) * DX) * Index];
+                     begin
+                        for J in Left'Range loop
+                           Assert (Modulus (Left (J) - Right (J)) <= 1.0E3 * F.Epsilon
+                             * F.Max (1.0, F.Max (Modulus (Left (J)), Modulus (Right (J)))), "surface");
+                        end loop;
+                     end;
+                     Prev := PM; PM := Scale (PM / Z, Real (2 * I + 1)) - PM0; PM0 := Prev;
+                     Old := PV; PV := Real (2 * I + 1) / Size * PV - P0; P0 := Old;
+                     Old := HV; HV := Real (2 * I + 1) / Size * HV - H0; H0 := Old;
+                  end loop;
+               end;
+            end loop;
+         end loop;
+      end Surface_Continuity;
       procedure Check (T : in out Fixture) is
          pragma Unreferenced (T);
       begin
@@ -194,13 +268,40 @@ package body Coefficient_Tests is
          Inputs_And_Work;
          Energy;
          Dipole_And_Matched;
+         Subnormal_Inputs;
+         Surface_Continuity;
       end Check;
    end Typed_Tests;
    package Single is new Typed_Tests (Float);
    package Double is new Typed_Tests (Long_Float);
+   procedure Cross_Precision (T : in out Fixture) is
+      pragma Unreferenced (T);
+      package S is new Ricemath_Mie.Coefficients (Float);
+      package D is new Ricemath_Mie.Coefficients (Long_Float);
+      use D.Kernel;
+      P, Q : S.Complex_Array (1 .. 60);
+      U, V : D.Complex_Array (1 .. 60);
+      N, L : Natural;
+      E : Error;
+      type Sizes is array (Positive range <>) of Float;
+      Index : constant S.Complex := (1.5, 0.01);
+   begin
+      --  Given the same f32 inputs, f32 and f64 coefficients agree within the Rust bound.
+      for X of Sizes'[0.1, 2.0, 30.0] loop
+         S.Coefficients (X, Index, P, Q, N, E); Assert (E.Kind = Ok, "f32 comparison");
+         D.Coefficients (Long_Float (X), (Long_Float (Index.Re), Long_Float (Index.Im)),
+                         U, V, L, E);
+         Assert (E.Kind = Ok and L = N, "f64 comparison");
+         for I in 1 .. N loop
+            Assert (Modulus (D.Complex'(Long_Float (P (I).Re), Long_Float (P (I).Im)) - U (I))
+                    <= 1.0E-4 * Modulus (U (I)) + 1.0E-5 * Modulus (U (1)), "precision");
+         end loop;
+      end loop;
+   end Cross_Precision;
    procedure Add_To (Suite : AUnit.Test_Suites.Access_Test_Suite) is
    begin
       Suite.Add_Test (Caller.Create ("Coefficient replay and properties Float", Single.Check'Access));
       Suite.Add_Test (Caller.Create ("Coefficient replay and properties Long_Float", Double.Check'Access));
+      Suite.Add_Test (Caller.Create ("Coefficient cross precision", Cross_Precision'Access));
    end Add_To;
 end Coefficient_Tests;
