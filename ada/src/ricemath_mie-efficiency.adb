@@ -1,4 +1,6 @@
-package body Ricemath_Mie.Efficiency with SPARK_Mode => Off is
+package body Ricemath_Mie.Efficiency
+  with SPARK_Mode => Off
+is
    use Shared.Kernel;
 
    procedure Efficiency
@@ -115,8 +117,9 @@ package body Ricemath_Mie.Efficiency with SPARK_Mode => Off is
            S_Ext + C * (A (A'First + N - 1).Re + B (B'First + N - 1).Re);
          S_Sca :=
            S_Sca
-           + C * (Norm_Sqr (A (A'First + N - 1))
-                  + Norm_Sqr (B (B'First + N - 1)));
+           + C
+             * (Norm_Sqr (A (A'First + N - 1))
+                + Norm_Sqr (B (B'First + N - 1)));
       end loop;
    end Sums;
 end Ricemath_Mie.Efficiency;
