@@ -104,26 +104,20 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-This library calculates how a homogeneous sphere scatters and absorbs light.
-The incident light is a plane wave. The surrounding medium does not absorb light.
-Results include efficiencies, wave amplitudes, polarization and physical helpers.
-The module calls the verified Rust core through the C shared library
-C<ricemath-mie-capi> with L<FFI::Platypus>. It contains no scattering formulas.
-Get prebuilt binaries from L<https://github.com/ricemath/ricemath-mie/releases>.
+This library calculates how a homogeneous sphere scatters and absorbs light. The incident light is a plane wave. The surrounding medium does not absorb light.
+Results include efficiencies, wave amplitudes, polarization and physical helpers. The module calls the verified Rust core through the C shared library
+C<ricemath-mie-capi> with L<FFI::Platypus>. It contains no scattering formulas. Get prebuilt binaries from L<https://github.com/ricemath/ricemath-mie/releases>.
 Set C<RICEMATH_MIE_LIB> to the shared library file path when needed.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
-Install the prebuilt C<ricemath-mie-capi> shared library from
-L<https://github.com/ricemath/ricemath-mie/releases>.
-Set C<RICEMATH_MIE_LIB> to its file path, or configure the system library search path.
+Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later. Install the prebuilt C<ricemath-mie-capi> shared library from
+L<https://github.com/ricemath/ricemath-mie/releases>. Set C<RICEMATH_MIE_LIB> to its file path, or configure the system library search path.
 Then install the Perl module:
 
     cpanm Math::RiceMath::Mie
 
-The Perl binding needs no C compiler or XS code.
-A missing library throws C<Math::RiceMath::Mie::Error::LibraryNotFound>.
+The Perl binding needs no C compiler or XS code. A missing library throws C<Math::RiceMath::Mie::Error::LibraryNotFound>.
 
 =head1 EXPORTS
 
@@ -135,18 +129,12 @@ Every function below and its C<_f32> twin is in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
-Arguments are positional. Shared input rules below apply wherever named.
-C<x> is dimensionless and finite, in [2^-20, 1e4], unless stated otherwise.
-C<m> is the relative index. Its parts must be finite and nonnegative.
-Its modulus must be greater than zero and at most 1000.
-Give a complex input as a real number, C<[re, im]> or C<{re, im}>.
-C<mu> is the scattering-angle cosine, finite in [-1, 1].
-C<g> is a finite forward bias strictly between -1 and 1.
-C<u> is a finite uniform sample in [0, 1].
-C<work> is an optional positive integer count of complex work elements.
-Omit it to allocate the required count. A supplied count must be sufficient.
-For one size, the required count is C<work_len(x)>.
-For means, use the largest size in C<xs> to size the work buffer.
+Arguments are positional. Shared input rules below apply wherever named. C<x> is dimensionless and finite, in [2^-20, 1e4], unless stated otherwise.
+C<m> is the relative index. Its parts must be finite and nonnegative. Its modulus must be greater than zero and at most 1000.
+Give a complex input as a real number, C<[re, im]> or C<{re, im}>. C<mu> is the scattering-angle cosine, finite in [-1, 1].
+C<g> is a finite forward bias strictly between -1 and 1. C<u> is a finite uniform sample in [0, 1].
+C<work> is an optional positive integer count of complex work elements. Omit it to allocate the required count. A supplied count must be sufficient.
+For one size, the required count is C<work_len(x)>. For means, use the largest size in C<xs> to size the work buffer.
 Lengths must use one common unit. All other limits are given with each call.
 
 Each call can throw the library and C errors in L</ERRORS>.
