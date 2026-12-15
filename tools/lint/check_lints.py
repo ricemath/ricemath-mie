@@ -237,12 +237,37 @@ def lints_workspace_true(text: str) -> bool:
     return False
 
 
+FORBID_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+SIMD_DECL = (
+    '#[cfg(feature = "simd")]\n'
+    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+    + "exp"
+    + 'ect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+    + 'scalar kernels are the reference"))]\n'
+    + "mod simd;"
+)
+UNSAFE_EXPECT = "exp" + "ect(unsafe_code"
+
+
 def check_forbid(root: Path) -> list[str]:
-    """R1: src/lib.rs forbids unsafe code."""
+    """R1: src/lib.rs has the two unsafe lines and the one simd exception."""
     lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        return ["src/lib.rs: missing #![forbid(unsafe_code)]"]
-    return []
+    text = lib.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    faults = [f"src/lib.rs: missing {line}" for line in FORBID_LINES if line not in lines]
+    if "#![deny(unsafe_code)]" in lines:
+        faults.append("src/lib.rs: plain #![deny(unsafe_code)] is not allowed")
+    if SIMD_DECL not in text:
+        faults.append("src/lib.rs: missing the cfg(feature = simd) unsafe exception on mod simd")
+    for path in sorted((root / "src").rglob("*.rs")):
+        count = path.read_text(encoding="utf-8").count(UNSAFE_EXPECT)
+        rel = path.relative_to(root).as_posix()
+        if count and (rel != "src/lib.rs" or count != 1):
+            faults.append(f"{rel}: unsafe_code exception is only allowed once, on mod simd")
+    return faults
 
 
 def normalized(text: str) -> list[str]:
@@ -639,6 +664,34 @@ def mutate_and_expect_fail(dest: Path, script: Path) -> list[str]:
     lib.write_text(original + extra, encoding="utf-8")
     if run_script(script) == 0:
         faults.append("self-test: unlisted expect did not fail")
+    lib.write_text(original, encoding="utf-8")
+    faults.extend(mutate_unsafe_policy(dest, script, original))
+    return faults
+
+
+def mutate_unsafe_policy(dest: Path, script: Path, original: str) -> list[str]:
+    """Each break of the unsafe policy must make the copy fail."""
+    faults: list[str] = []
+    lib = dest / "src" / "lib.rs"
+    cfg_line = '#[cfg(feature = "simd")]\n'
+    deny_line = FORBID_LINES[1] + "\n"
+    cases = {
+        "old deny line": original.replace(deny_line, "#![deny(unsafe_code)]\n", 1),
+        "missing cfg line": original.replace(cfg_line, "", 1),
+        "missing deny line": original.replace(deny_line, "", 1),
+    }
+    for name, text in cases.items():
+        lib.write_text(text, encoding="utf-8")
+        if run_script(script) == 0:
+            faults.append(f"self-test: {name} did not fail")
+    lib.write_text(original, encoding="utf-8")
+    other = dest / "src" / "float.rs"
+    other_original = other.read_text(encoding="utf-8")
+    line = "\n#[" + UNSAFE_EXPECT + ', reason = "x")]\nfn unsafe_test() {}\n'
+    other.write_text(other_original + line, encoding="utf-8")
+    if run_script(script) == 0:
+        faults.append("self-test: unsafe_code exception in another file did not fail")
+    other.write_text(other_original, encoding="utf-8")
     return faults
 
 
