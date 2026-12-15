@@ -208,6 +208,7 @@ procedure Run_Tests with SPARK_Mode => Off is
    package body Series is
       package A is new Ricemath_Mie.Amplitude (Real); package G is new Ricemath_Mie.Asymmetry (Real); package B is new Ricemath_Mie.Backscatter (Real);
       package R is new Fixtures.Replay (Real); use A.Kernel; package F renames A.Kernel.F;
+      package Wide is new Ricemath_Mie.Floats (Long_Float);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
       Data : constant Fixtures.Table := Fixtures.Read_File ("tests/fixtures/values" & Suffix & ".tsv");
       W : A.Complex_Array (1 .. 20_350); U : G.Complex_Array (1 .. 20_350); V : B.Complex_Array (1 .. 20_350);
@@ -272,7 +273,7 @@ procedure Run_Tests with SPARK_Mode => Off is
                      if Kind = "work" then Last := 0; elsif Kind = "InvalidInput:work" then A.Shared.Work_Len (Real (Num (2)), Last, E); Last := Last - 1; end if;
                      Got := Invoke (Id, Real (Num (2)), Real (Num (3)), Real (Num (4)));
                      if Kind = "-" then Assert (Got.Fault.Kind = Ok, "extra value");
-                        Assert (Long_Float (Modulus ((Real (Long_Float (Got.Re) - Num (6)), Real (Long_Float (Got.Im) - (if Lidar then 0.0 else Num (7))))))
+                        Assert (Wide.Hypot (Long_Float (Got.Re) - Num (6), Long_Float (Got.Im) - (if Lidar then 0.0 else Num (7)))
                            <= Long_Float (F.Epsilon) * Num (8) * Num ((if Lidar then 7 else 9)), "extra bound");
                      elsif Kind = "NoValue" then Assert (Got.Fault.Kind = No_Value, "zero backscatter"); else
                         Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = Argument_Name'Value ((if Lidar then Kind (Kind'First + 13 .. Kind'Last) else Kind)), "extra error"); end if;
