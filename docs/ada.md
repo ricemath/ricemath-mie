@@ -734,7 +734,7 @@ end Mie_Example;
 
 <!-- expected output of ada/examples/show_example -->
 ```text
-PLACEHOLDER
+q_ext = 0.215098
 ```
 
 ## Release notes
