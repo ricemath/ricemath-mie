@@ -737,6 +737,7 @@ end Mie_Example;
 q_ext = 0.215098
 q_sca = 0.215098
 albedo = 1.000000
+error = invalid input x: must be finite and between 2^-20 and 1e4
 ```
 
 ## Release notes
