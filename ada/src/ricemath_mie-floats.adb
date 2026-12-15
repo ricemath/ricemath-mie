@@ -45,11 +45,16 @@ package body Ricemath_Mie.Floats is
    end Hypot;
 
    function Sin (Value : Real) return Real
-   is (if not Is_Finite (Value) then NaN
-       elsif Value = 0.0 then Value else Math.Sin (Value));
+   is (if not Is_Finite (Value)
+       then NaN
+       elsif Value = 0.0
+       then Value
+       else Math.Sin (Value));
 
    function Sqrt (Value : Real) return Real
-   is (if Is_NaN (Value) or else Value < 0.0 then NaN
-       elsif Value = 0.0 or else not Is_Finite (Value) then Value
+   is (if Is_NaN (Value) or else Value < 0.0
+       then NaN
+       elsif Value = 0.0 or else not Is_Finite (Value)
+       then Value
        else Math.Sqrt (Value));
 end Ricemath_Mie.Floats;
