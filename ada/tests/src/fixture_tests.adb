@@ -5,6 +5,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Fixtures;
+with Ricemath_Mie;
 
 package body Fixture_Tests is
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
@@ -67,11 +68,76 @@ package body Fixture_Tests is
       Assert (not Fixtures.Within (Fixtures.Number ("nan"), 1.0), "NaN accepted");
    end Test_Bounds;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Replay (Path : String);
+
+   procedure Check_Replay (Path : String) is
+      package Replay is new Fixtures.Replay (Real);
+      Data : constant Fixtures.Table := Fixtures.Read_File (Path);
+      Selected : Fixtures.Table;
+      Mutate : Boolean := False;
+      Index : Natural := 0;
+      Result : Replay.Report;
+      function Evaluate
+        (Args : Replay.Arguments; Order : Natural; Part : String)
+         return Replay.Value_Result
+      is
+         pragma Unreferenced (Args, Order, Part);
+         Row : Fixtures.Fields;
+         function Field (Key : String) return String
+         is (Row.Element (Fixtures.Column (Data, Key)));
+         use Ricemath_Mie;
+      begin
+         Index := Index + 1;
+         Row := Selected.Rows.Element (Index);
+         if Field ("error") /= "-" then
+            declare
+               Text : constant String := Field ("error");
+               Name : constant Argument_Name := Argument_Name'Value
+                 (Text (Text'First + 13 .. Text'Last));
+            begin
+               return (0.0, 0.0, (Invalid_Input, Name, Bad_Size));
+            end;
+         end if;
+         return
+           (Real (Fixtures.Number (Field ("o_re"))) + (if Mutate then 1.0 else 0.0),
+            0.0, (Kind => Ok));
+      end Evaluate;
+   begin
+      --  Given oracle replay, both precisions pass; a wrong result must fail.
+      Selected.Columns := Data.Columns;
+      for Row of Data.Rows loop
+         if Row.Element (Fixtures.Column (Data, "function")) = "size_parameter" then
+            Selected.Rows.Append (Row);
+         end if;
+      end loop;
+      Result := Replay.Run (Selected, "size_parameter", Evaluate'Access);
+      Assert (Result.Rows > 0 and Result.Error_Rows > 0 and Result.X_Rows > 0,
+              "missing replay routes");
+      Assert (Result.Failures = 0, "oracle replay rejected");
+      Mutate := True;
+      Index := 0;
+      Result := Replay.Run (Selected, "size_parameter", Evaluate'Access);
+      Assert (Result.Failures > 0, "replay accepted wrong output");
+   end Check_Replay;
+
+   procedure Replay_Float is new Check_Replay (Float);
+   procedure Replay_Long is new Check_Replay (Long_Float);
+
+   procedure Test_Replay (T : in out Fixture) is
+      pragma Unreferenced (T);
+   begin
+      Replay_Float ("tests/fixtures/values_f32.tsv");
+      Replay_Long ("tests/fixtures/values.tsv");
+   end Test_Replay;
+
    procedure Add_Tests (Suite : AUnit.Test_Suites.Access_Test_Suite) is
    begin
       Suite.Add_Test (Caller.Create ("Fixture row counts", Test_Tables'Access));
       Suite.Add_Test (Caller.Create ("Fixture bad row line", Test_Bad_Row'Access));
       Suite.Add_Test (Caller.Create ("Fixture fields and numbers", Test_Fields'Access));
       Suite.Add_Test (Caller.Create ("Replay bound rules", Test_Bounds'Access));
+      Suite.Add_Test (Caller.Create ("Replay both precisions and mutations", Test_Replay'Access));
    end Add_Tests;
 end Fixture_Tests;
