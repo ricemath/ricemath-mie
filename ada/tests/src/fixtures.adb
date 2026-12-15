@@ -1,6 +1,8 @@
 with Ada.Characters.Handling;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
@@ -33,62 +35,44 @@ package body Fixtures is
       if Data.Columns.Is_Empty then
          Data.Columns := Row;
       elsif Row.Length /= Data.Columns.Length then
-         raise Format_Error
-           with
-             "fixture line"
-             & Positive'Image (Line)
-             & ": wrong number of fields";
+         raise Format_Error with "fixture line" & Line'Image & ": field count";
       else
          Data.Rows.Append (Row);
       end if;
    end Add_Line;
 
-   procedure Check_Header (Data : Table) is
+   function Parse (Text : String) return Table is
+      Data : Table;
+      Start : Positive := Text'First;
+      Line : Positive := 1;
+      Stop : Natural;
    begin
+      while Start <= Text'Last loop
+         Stop := Ada.Strings.Fixed.Index (Text, String'(1 => ASCII.LF), Start);
+         if Stop = 0 then
+            Stop := Text'Last + 1;
+         end if;
+         Add_Line (Data, Text (Start .. Stop - 1), Line);
+         Start := Stop + 1;
+         Line := Line + 1;
+      end loop;
       if Data.Columns.Is_Empty then
          raise Format_Error with "fixture has no header";
       end if;
-   end Check_Header;
-
-   function Parse (Text : String) return Table is
-      Data  : Table;
-      Start : Positive := Text'First;
-      Line  : Positive := 1;
-   begin
-      for I in Text'Range loop
-         if Text (I) = ASCII.LF then
-            declare
-               Last : Integer := I - 1;
-            begin
-               if Last >= Start and then Text (Last) = ASCII.CR then
-                  Last := Last - 1;
-               end if;
-               Add_Line (Data, Text (Start .. Last), Line);
-            end;
-            Start := I + 1;
-            Line := Line + 1;
-         end if;
-      end loop;
-      if Start <= Text'Last then
-         Add_Line (Data, Text (Start .. Text'Last), Line);
-      end if;
-      Check_Header (Data);
       return Data;
    end Parse;
 
    function Read_File (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
-      Data : Table;
-      Line : Natural := 0;
+      Text : Ada.Strings.Unbounded.Unbounded_String;
+      use Ada.Strings.Unbounded;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
-         Line := Line + 1;
-         Add_Line (Data, Ada.Text_IO.Get_Line (File), Line);
+         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
       end loop;
       Ada.Text_IO.Close (File);
-      Check_Header (Data);
-      return Data;
+      return Parse (To_String (Text));
    exception
       when others =>
          if Ada.Text_IO.Is_Open (File) then
@@ -123,17 +107,6 @@ package body Fixtures is
          raise Format_Error with "bad number: " & Text;
    end Number;
 
-   function Optional_Number (Text : String) return Optional_Value is
-   begin
-      if Text = "-" then
-         return (Present => False);
-      end if;
-      return (True, Number (Text));
-   end Optional_Number;
-
-   function Within (Difference, Bound : Long_Float) return Boolean
-   is (Difference <= Bound);
-
    function Norm (Re, Im : Long_Float) return Long_Float is
       Hi : constant Long_Float := Long_Float'Max (abs Re, abs Im);
       Lo : constant Long_Float := Long_Float'Min (abs Re, abs Im);
@@ -157,10 +130,9 @@ package body Fixtures is
 
       function Opt (Data : Table; Row : Fields; Key : String) return Long_Float
       is
-         Value : constant Optional_Value :=
-           Optional_Number (Field (Data, Row, Key));
+         Text : constant String := Field (Data, Row, Key);
       begin
-         return (if Value.Present then Value.Value else 0.0);
+         return (if Text = "-" then 0.0 else Number (Text));
       end Opt;
 
       procedure Check_Value
@@ -185,7 +157,7 @@ package body Fixtures is
          if Unit_Size > 0.0 then
             Result.Worst := Long_Float'Max (Result.Worst, Diff / Unit_Size);
          end if;
-         if not Within (Diff, Bound) then
+         if not (Diff <= Bound) then
             Result.Failures := Result.Failures + 1;
          end if;
          if Field (Data, Row, "x_re") /= "-" then
@@ -195,9 +167,8 @@ package body Fixtures is
                  Number (Field (Data, Row, "x_re"));
                X_Im : constant Long_Float := Opt (Data, Row, "x_im");
             begin
-               if not Within
-                        (Norm (Y_Re - X_Re, Y_Im - X_Im),
-                         Bound + Norm (X_Re - O_Re, X_Im - O_Im))
+               if not (Norm (Y_Re - X_Re, Y_Im - X_Im)
+                    <= Bound + Norm (X_Re - O_Re, X_Im - O_Im))
                then
                   Result.Failures := Result.Failures + 1;
                end if;

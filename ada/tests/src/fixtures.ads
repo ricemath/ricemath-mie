@@ -20,18 +20,6 @@ is
    function Read_File (Path : String) return Table;
    function Column (Data : Table; Name : String) return Positive;
    function Number (Text : String) return Long_Float;
-   type Optional_Value (Present : Boolean := False) is record
-      case Present is
-         when True =>
-            Value : Long_Float;
-
-         when False =>
-            null;
-      end case;
-   end record;
-   function Optional_Number (Text : String) return Optional_Value;
-   function Within (Difference, Bound : Long_Float) return Boolean;
-
    generic
       type Real is digits <>;
    package Replay is
@@ -44,8 +32,7 @@ is
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
          Worst                              : Long_Float := 0.0;
       end record;
-      --  Run checks every selected row through routes O and X. Failures are
-      --  counted, so callers must assert Failures = 0 as well as row counts.
+      --  Assert Failures = 0 and the expected counts for routes O and X.
       function Run
         (Data     : Table;
          Name     : String;
