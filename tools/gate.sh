@@ -449,7 +449,7 @@ else
 fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
-  gnatprove -P ada/ricemath_mie.gpr --level=2 --mode=silver -j2 --output-dir="$ADA_OBJ/prove"
+  gnatprove -P ada/ricemath_mie.gpr --level=2 --mode=silver -j2
 else
   echo "SKIPPED: gnatprove"
 fi
