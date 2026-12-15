@@ -39,6 +39,8 @@ package Fixtures with SPARK_Mode => Off is
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
          Worst : Long_Float := 0.0;
       end record;
+      --  Run checks every selected row through routes O and X. Failures are
+      --  counted, so callers must assert Failures = 0 as well as row counts.
       function Run
         (Data : Table; Name : String;
          Evaluate : not null access function
