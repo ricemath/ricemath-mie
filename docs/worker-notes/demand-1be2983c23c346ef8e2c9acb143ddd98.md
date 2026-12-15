@@ -16,3 +16,4 @@ Python native and wheel checks passed. The full gate continues; no changes to ex
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME inside target/pod-check; no source fix is needed.
 The cache-adjusted gate is repeating the successful Rust checks using the warm isolated target. No new source changes.
 The rerun has again passed Rust, C and WebAssembly checks and is at Python validation. The writable cache override remains active for Go lint.
+Python wheel tests passed again; waiting for the Go lint step with its writable cache.
