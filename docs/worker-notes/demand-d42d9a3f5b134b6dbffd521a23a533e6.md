@@ -26,3 +26,5 @@ The final rerun is completing the local Python wheel checks; no additional sourc
 Go lint, race tests, and cross builds passed again; the gate reached the isolated Go module test using the verified system Git archive.
 The isolated Go module check and Ada build, format, analysis, and AUnit checks passed; Perl checks are now running.
 Perl and its standalone distribution checks passed; MATLAB generated-file, lint, MEX, and Octave checks are in progress.
+MATLAB/Octave and Excel add-in checks passed; the gate is running XLL cross-build and lint checks.
+The gate passed every earlier language check but exited at the final XLL Wine harness. Running that existing final command directly to identify the remaining environment failure.
