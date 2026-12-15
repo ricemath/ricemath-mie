@@ -21,22 +21,22 @@ package body Ricemath_Mie.Coefficients is
       A, B     : in out Complex_Array;
       Internal : Boolean;
       Fault    : out Error);
-   procedure Angular
-     (X     : Real;
-      M     : Complex;
-      Mu    : Real;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error)
+   procedure Amplitudes
+     (X      : Real;
+      M      : Complex;
+      Mu     : Real;
+      Work   : in out Complex_Array;
+      S1, S2 : out Complex;
+      Fault  : out Error)
    is
-      S1, S2         : Complex := (0.0, 0.0);
       Count          : Natural;
       P0             : Real := 0.0;
       P1             : Real := 1.0;
       Next_P, Tau, C : Real;
       A, B           : Complex;
    begin
-      Value := S1;
+      S1 := (0.0, 0.0);
+      S2 := (0.0, 0.0);
       Fill_Work (X, M, Work, Count, Fault, Mu);
       if Fault.Kind /= Ok then
          return;
@@ -55,13 +55,25 @@ package body Ricemath_Mie.Coefficients is
          S1 := S1 + Scale (Scale (A, P1) + Scale (B, Tau), C);
          S2 := S2 + Scale (Scale (A, Tau) + Scale (B, P1), C);
       end loop;
-      Value := (if Second then S2 else S1);
       if not Is_Finite (S1) or else not Is_Finite (S2) then
          Fault := (No_Value, Not_Finite_Result);
       end if;
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
+   end Amplitudes;
+   procedure Angular
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Complex;
+      Fault : out Error)
+   is
+      S1, S2 : Complex;
+   begin
+      Amplitudes (X, M, Mu, Work, S1, S2, Fault);
+      Value := (if Second then S2 else S1);
    end Angular;
    procedure Coefficients
      (X        : Real;

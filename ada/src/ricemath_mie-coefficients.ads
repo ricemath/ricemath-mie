@@ -35,6 +35,14 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
       Fault    : out Error;
       Internal : Boolean := True)
    renames Coefficients;
+   --  Both angular amplitudes in one pass; errors as Angular.
+   procedure Amplitudes
+     (X      : Real;
+      M      : Complex;
+      Mu     : Real;
+      Work   : in out Complex_Array;
+      S1, S2 : out Complex;
+      Fault  : out Error);
    generic
       Second : Boolean;
    procedure Angular

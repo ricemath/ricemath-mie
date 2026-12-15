@@ -86,7 +86,7 @@ package body Angular_Tests with SPARK_Mode => Off is
                Got := Invoke (Id, (if K = 0 then 0.0 else 0.5),
                  (if K < 2 then -1.0 else 1.5), 0.0, (if K < 3 then 1.5 else 0.0));
                Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name =
-                 (case K is when 0 => X, when 1 => M, when 2 => Mu, when others => Work),
+                 (case K is when 0 => X, when 1 => Ricemath_Mie.M, when 2 => Mu, when others => Work),
                  "error order");
             end loop;
             M.Shared.Work_Len (0.5, N, E);
