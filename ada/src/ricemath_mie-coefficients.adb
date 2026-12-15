@@ -29,16 +29,14 @@ package body Ricemath_Mie.Coefficients is
       Value : out Complex;
       Fault : out Error)
    is
-      S1, S2         : Complex;
+      S1, S2         : Complex := (0.0, 0.0);
       Count          : Natural;
       P0             : Real := 0.0;
       P1             : Real := 1.0;
       Next_P, Tau, C : Real;
       A, B           : Complex;
    begin
-      Value := (0.0, 0.0);
-      S1 := Value;
-      S2 := S1;
+      Value := S1;
       Fill_Work (X, M, Work, Count, Fault, Mu);
       if Fault.Kind /= Ok then
          return;
