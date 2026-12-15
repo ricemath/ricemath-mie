@@ -294,6 +294,9 @@ step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "cargo test --features simd (AVX2 kernels and the forced scalar kernel)"
 cargo test --offline --locked $J --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
@@ -666,7 +669,9 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
   --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+# Keep Wine's filesystem links inside the target directory skipped by the Rust example checks.
+mkdir -p target/xll/windows-gnu
+WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - XLL_START)) s"
 printf '\nGATE GREEN\n'
