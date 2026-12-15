@@ -21,3 +21,4 @@ Go lint, race tests and cross builds passed. The launcher Git shim produced an i
 The system-Git rerun passed Rust, C and WebAssembly checks and is repeating Python validation before Go and Perl.
 The system-Git gate rerun is completing Python wheel validation. The POD source and quality test are unchanged.
 The Go archive check passed with system Git. Perl syntax, Pod::Checker and perlcritic all passed; the gate is checking perltidy and then repository and tarball tests.
+Perl lint and formatting passed. Repository tests passed 813 assertions; standalone CPAN tarball tests passed 656 assertions, including t/22-pod.t. Remaining gate checks cover MATLAB and Excel.
