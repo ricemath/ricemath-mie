@@ -1,9 +1,7 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ricemath_Mie;
 
-package Fixtures
-  with SPARK_Mode => Off
-is
+package Fixtures with SPARK_Mode => Off is
    --  SPARK is off: test helpers allocate tables and use IEEE values.
    package Field_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
@@ -33,11 +31,9 @@ is
       end record;
       --  Assert Failures = 0 and the expected counts for routes O and X.
       function Run
-        (Data     : Table;
-         Name     : String;
-         Evaluate :
-           not null access function
-             (Args : Arguments; Order : Natural; Part : String)
-              return Value_Result) return Report;
+        (Data : Table; Name : String;
+         Evaluate : not null access function
+           (Args : Arguments; Order : Natural; Part : String) return Value_Result)
+         return Report;
    end Replay;
 end Fixtures;
