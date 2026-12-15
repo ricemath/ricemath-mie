@@ -28,3 +28,5 @@ The isolated Go module check and Ada build, format, analysis, and AUnit checks p
 Perl and its standalone distribution checks passed; MATLAB generated-file, lint, MEX, and Octave checks are in progress.
 MATLAB/Octave and Excel add-in checks passed; the gate is running XLL cross-build and lint checks.
 The gate passed every earlier language check but exited at the final XLL Wine harness. Running that existing final command directly to identify the remaining environment failure.
+The final Wine command fails before executing the harness: wineserver cannot create /run/user/1000/wine/server-802-18454dc on the read-only filesystem. XDG_RUNTIME_DIR and TMPDIR pointed at target/gate-runtime did not resolve it; no system paths or gate code were changed.
+Finished: requested workflow/token checks and both misplaced-token regressions are written; all 89 Node tests passed. The full offline gate passed all stages through XLL build/lint but cannot reach GATE GREEN here because the final Wine harness is blocked by runtime filesystem permissions.
