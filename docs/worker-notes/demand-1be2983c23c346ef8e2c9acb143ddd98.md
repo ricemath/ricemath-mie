@@ -15,3 +15,4 @@ The gate passed no_std tests, Rust documentation, microcontroller builds, C smok
 - 2026-12-15T01:31:19Z launcher: no commit for 60 s; 587 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
 The gate passed the Python extension tests and is building and testing the wheel. No failures or further task changes; continuing to wait for the Perl distribution checks and final result.
 Python wheel and package tests passed. The gate is checking Go next; the Perl lint, runtime replay and outside-repository tarball stages remain pending.
+The gate stopped at Go staticcheck because its default cache directory is read-only. This is an environment issue; rerunning with XDG_CACHE_HOME in the writable checkout, without changing gate configuration.
