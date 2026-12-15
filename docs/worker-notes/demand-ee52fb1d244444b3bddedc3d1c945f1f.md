@@ -1,0 +1,3 @@
+# Worker notes: demand-ee52fb1d244444b3bddedc3d1c945f1f
+
+- 2026-12-15T11:56:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/src/ricemath_mie-rayleigh.adb.
