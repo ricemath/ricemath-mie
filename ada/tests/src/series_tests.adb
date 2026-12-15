@@ -175,6 +175,29 @@ package body Series_Tests is
          B.Lidar_Ratio (0.001, (1.33, 0.0), V, Lidar, E);
          Assert (E.Kind = Ok and abs (Lidar - 8.0 * Pi / 3.0) < 1.0E-5 * Lidar, "dipole lidar");
       end Properties;
+      procedure Fixture_Identities is
+         E : Error; S : A.Complex; Y : Real; Checked : Natural := 0;
+      begin
+         --  Given independent extinction/back-amplitude rows, when evaluated, then optical identities hold.
+         if Real'Machine_Mantissa /= 53 then return; end if;
+         for Row of Data.Rows loop
+            declare
+               function Cell (Key : String) return String is (Row.Element (Fixtures.Column (Data, Key)));
+               function Num (Key : String) return Real is (Real (Fixtures.Number (Cell (Key))));
+            begin
+               if Cell ("error") = "-" and then Cell ("function") = "q_ext" and then Num ("a1") in 0.5 .. 100.0 then
+                  A.Amplitude_S1 (Num ("a1"), (Num ("a2"), Num ("a3")), 1.0, W, S, E);
+                  Y := 4.0 * S.Re / (Num ("a1") * Num ("a1"));
+                  Assert (E.Kind = Ok and abs (Y - Num ("o_re")) <= 1.0E-10 * abs Num ("o_re"), "fixture optical"); Checked := Checked + 1;
+               elsif Cell ("error") = "-" and then Cell ("function") = "amplitude_s1" and then Num ("a4") = -1.0 and then Num ("a1") in 0.1 .. 10.0 then
+                  B.Q_Back (Num ("a1"), (Num ("a2"), Num ("a3")), V, Y, E);
+                  S := (Num ("o_re"), Num ("o_im")); S := Scale (S, 2.0 / Num ("a1"));
+                  Assert (E.Kind = Ok and abs (Y - Norm_Sqr (S)) <= 1.0E-10 * Norm_Sqr (S), "fixture back"); Checked := Checked + 1;
+               end if;
+            end;
+         end loop;
+         Assert (Checked > 0, "independent identities");
+      end Fixture_Identities;
       procedure Inputs is
          E : Error; Z : A.Complex; Y : Real; N : Natural;
       begin
@@ -236,7 +259,7 @@ package body Series_Tests is
               and R.Failures = 0, Name & " failures" & R.Failures'Image);
          end;
       end loop;
-      More_Replay; Properties; Inputs;
+      More_Replay; Properties; Inputs; Fixture_Identities;
       end Check;
    end Checks;
    package Single is new Checks (Float);
