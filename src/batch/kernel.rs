@@ -7,6 +7,7 @@ pub(super) fn scalar<T: Float>(
     ms: &[Complex<T>],
     out: &mut [Result<T, Error>],
     lane: fn(T, Complex<T>) -> Result<T, Error>,
+    #[cfg(feature = "simd")] op: crate::simd::Op,
 ) -> Result<(), BatchError> {
     for (name, actual) in [("m", ms.len()), ("out", out.len())] {
         if actual != xs.len() {
