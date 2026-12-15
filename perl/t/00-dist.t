@@ -75,9 +75,12 @@ else {
         qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
         'Publishing checks MetaCPAN for duplicates'
     );
+    my $push_gate = qr/github[.]event_name\s*==\s*'push'/xms;
+    my $v_tag     = qr/startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms;
+    my $perl_tag  = qr/startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms;
     like(
         $workflow_text,
-        qr/^\s+if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)\)\s*$/xms,
+        qr/^\s+if:\s*$push_gate\s*&&\s*\(${v_tag}\s*\|\|\s*${perl_tag}\)\s*$/xms,
         'Publishing is gated on tag pushes only'
     );
     like( $workflow_text, qr/\bcpan-upload\b/xms, 'Publishing uses cpan-upload' );
