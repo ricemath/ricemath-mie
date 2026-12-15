@@ -6,8 +6,7 @@ package body Ricemath_Mie.Coefficients is
    package F is new Ricemath_Mie.Floats (Real);
    package Wide is new Ricemath_Mie.Floats (Long_Float);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   Names : constant array (Pair_Kind, Boolean) of Argument_Name :=
-     [[B, A], [D, C]];
+
    procedure Fill
      (X        : Real;
       M        : Complex;
@@ -50,14 +49,13 @@ package body Ricemath_Mie.Coefficients is
          P1 := P0 / (Derivative + 1.0 / X);
       end if;
    end Advance;
-   procedure Compute
-     (X     : Real;
-      M     : Complex;
-      A, B  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error)
-   is
-      Internal : constant Boolean := Kind = Internal_Field;
+   procedure Coefficients
+     (X        : Real;
+      M        : Complex;
+      A, B     : in out Complex_Array;
+      Count    : out Natural;
+      Fault    : out Error;
+      Internal : Boolean := False) is
    begin
       Count := 0;
       Fault := Check_X (X);
@@ -70,9 +68,15 @@ package body Ricemath_Mie.Coefficients is
       end if;
       Count := N_Max (X);
       if A'Length < Count then
-         Fault := (Invalid_Input, Names (Kind, True), Work_Too_Short);
+         Fault :=
+           (Invalid_Input,
+            (if Internal then C else Ricemath_Mie.A),
+            Work_Too_Short);
       elsif B'Length < Count then
-         Fault := (Invalid_Input, Names (Kind, False), Work_Too_Short);
+         Fault :=
+           (Invalid_Input,
+            (if Internal then D else Ricemath_Mie.B),
+            Work_Too_Short);
       else
          Fill
            (X,
@@ -82,7 +86,7 @@ package body Ricemath_Mie.Coefficients is
             Internal,
             Fault);
       end if;
-   end Compute;
+   end Coefficients;
    procedure Fill
      (X        : Real;
       M        : Complex;
@@ -99,7 +103,6 @@ package body Ricemath_Mie.Coefficients is
       H1                           : Real := H0 / X + P0;
       PM, Xi, Prev, NX, DN, DA, DB : Complex;
       IM                           : constant Complex := (-M.Im, M.Re);
-      K, P2, H2                    : Real;
    begin
       Fault := (No_Value, Not_Finite_Result);
       Log_Derivative (Z, A);
@@ -113,20 +116,7 @@ package body Ricemath_Mie.Coefficients is
          end if;
       end if;
       for N in 1 .. A'Length loop
-         if N >= 2 then
-            K := Real (2 * N - 1) / X;
-            H2 := K * H1 - H0;
-            P2 :=
-              (if N <= Up
-               then K * P1 - P0
-               else P1 / (B (B'First + N - 1).Re + Real (N) / X));
-            H0 := H1;
-            H1 := H2;
-            P0 := P1;
-            P1 := P2;
-         elsif Up < 1 then
-            P1 := P0 / (B (B'First).Re + 1.0 / X);
-         end if;
+         Advance (X, N, Up, B (B'First + N - 1).Re, P0, P1, H0, H1);
          Xi := (P1, -H1);
          Prev := (P0, -H0);
          NX := (Real (N) / X, 0.0);
@@ -166,6 +156,15 @@ package body Ricemath_Mie.Coefficients is
          --  Ada math signals overflow; Rust produces a nonfinite result.
          Fault := (No_Value, Not_Finite_Result);
    end Fill;
+   procedure Internal_Coefficients
+     (X     : Real;
+      M     : Complex;
+      C, D  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error) is
+   begin
+      Coefficients (X, M, C, D, Count, Fault, True);
+   end Internal_Coefficients;
    procedure Fill_Work
      (X     : Real;
       M     : Complex;

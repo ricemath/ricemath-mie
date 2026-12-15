@@ -16,21 +16,23 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
    --  x, m, a, b are dimensionless. Check x, m, a, b in order.
    --  Short buffers give Invalid_Input; nonfinite coefficients give No_Value.
    --  Only the first Terms(x) elements can change, including on No_Value.
-   type Pair_Kind is (External_Field, Internal_Field);
-   generic
-      Kind : Pair_Kind;
-   procedure Compute
-     (X     : Real;
-      M     : Complex;
-      A, B  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error);
-   procedure Coefficients is new Compute (External_Field);
+   procedure Coefficients
+     (X        : Real;
+      M        : Complex;
+      A, B     : in out Complex_Array;
+      Count    : out Natural;
+      Fault    : out Error;
+      Internal : Boolean := False);
    --  c=i*m/[psi(mx)*(xi'-m*D*xi)], d=i*m/[psi(mx)*(m*xi'-D*xi)].
    --  All quantities are dimensionless. Check x, m, c, d in order.
    --  Short buffers give Invalid_Input; nonfinite intermediates give No_Value.
    --  Only the first Terms(x) elements can change, including on No_Value.
-   procedure Internal_Coefficients is new Compute (Internal_Field);
+   procedure Internal_Coefficients
+     (X     : Real;
+      M     : Complex;
+      C, D  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error);
    --  Internal layout: a then b, each Terms(x) elements; dimensionless.
    --  Check x, m, work in order; short work gives Invalid_Input.
    --  Nonfinite coefficients give No_Value, as Coefficients.
