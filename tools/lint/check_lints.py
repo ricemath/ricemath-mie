@@ -245,13 +245,13 @@ UNSAFE_EXPECT = "exp" + "ect(unsafe_code"
 SIMD_DECL = "\n".join(
     [
         '#[cfg(feature = "simd")]',
-        '#[cfg_attr(',
+        "#[cfg_attr(",
         '    any(target_arch = "x86_64", target_arch = "aarch64"),',
-        '    expect(',
-        '        unsafe_code,',
+        "    " + UNSAFE_EXPECT.removesuffix("unsafe_code"),
+        "        unsafe_code,",
         '        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"',
-        '    )',
-        ')]',
+        "    )",
+        ")]",
         "mod simd;",
     ]
 )
@@ -698,7 +698,7 @@ def mutate_unsafe_policy(dest: Path, script: Path, original: str) -> list[str]:
     if run_script(script) == 0:
         faults.append("self-test: unsafe_code exception in another file did not fail")
     other.write_text(other_original, encoding="utf-8")
-    other.write_text(other_original + line.replace(UNSAFE_EXPECT, "expect(\n    unsafe_code"), encoding="utf-8")
+    other.write_text(other_original + line.replace("(", "(\n    "), encoding="utf-8")
     if run_script(script) == 0:
         faults.append("self-test: multiline unsafe_code exception in another file did not fail")
     other.write_text(other_original, encoding="utf-8")
