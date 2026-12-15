@@ -20,3 +20,4 @@ Python wheel tests passed again; waiting for the Go lint step with its writable 
 Go lint, race tests and cross builds passed. The launcher Git shim produced an invalid archive pipe; the same read-only archive with /usr/bin/git passed. Rerun the unchanged gate with system Git first on PATH.
 The system-Git rerun passed Rust, C and WebAssembly checks and is repeating Python validation before Go and Perl.
 The system-Git gate rerun is completing Python wheel validation. The POD source and quality test are unchanged.
+The Go archive check passed with system Git. Perl syntax, Pod::Checker and perlcritic all passed; the gate is checking perltidy and then repository and tarball tests.
