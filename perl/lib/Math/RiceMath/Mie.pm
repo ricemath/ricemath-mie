@@ -165,7 +165,7 @@ Returns: an integer. An integer element count. Throws C<Math::RiceMath::Mie::Err
 
 =head2 terms_f32
 
-Single-precision form of L</terms>. Example with the inputs above: C<< terms_f32( $x ) >>. Use C<terms_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</terms>. Example with the inputs above: C<< terms_f32( $x ) >>. Use C<terms_f32> with the same arguments, limits, return structure, errors and example. C<x> rounds to C<f32>. The term count is calculated in C<f64>. The result is a Perl integer. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 work_len
 
@@ -177,7 +177,7 @@ Returns: an integer. An integer count of complex elements, twice C<< terms(x) >>
 
 =head2 work_len_f32
 
-Single-precision form of L</work_len>. Example with the inputs above: C<< work_len_f32( $x ) >>. Use C<work_len_f32> with the same arguments, limits, return structure, errors and example. Real inputs and calculations use C<f32>; counts remain integers. Numeric results return as Perl numbers. See L</NUMBER TYPES AND ACCURACY>.
+Single-precision form of L</work_len>. Example with the inputs above: C<< work_len_f32( $x ) >>. Use C<work_len_f32> with the same arguments, limits, return structure, errors and example. C<x> rounds to C<f32>. The term count is calculated in C<f64>. The result is a Perl integer. See L</NUMBER TYPES AND ACCURACY>.
 
 =head2 coefficients
 

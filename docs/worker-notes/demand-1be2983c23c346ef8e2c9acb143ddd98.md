@@ -8,3 +8,4 @@ All 194 focused assertions now pass; Perl::Critic accepts both changed Perl file
 Added explicit optional positional counts to function call forms and a concrete call example for each _f32 export. Fixed SYNOPSIS extraction to collect individual indented lines. Focused tests and Perl lint remain green; waiting for the full gate.
 The native library is now built. All 194 focused assertions pass with RICEMATH_MIE_LIB set, including real SYNOPSIS execution (0.32 CPU seconds). Confirmed the module code before __END__ matches the original checkout exactly; podchecker is clean.
 The gate has passed prerequisite, packaging, fixture, spec, formatting and lint checks and is compiling the Rust test targets. No implementation changes are pending; the native POD test already passes.
+Rust default-feature tests passed; the gate is now compiling no_std host tests. Clarified the f32 term/count exception in its own POD entries. No native binding code or fixtures changed.
