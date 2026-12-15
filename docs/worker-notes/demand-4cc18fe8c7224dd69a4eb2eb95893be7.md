@@ -26,3 +26,4 @@ The gate passed no_std tests, documentation, microcontroller builds, and C smoke
 Matched the Rust property-test input sets, including x=300 and the 10+10i dipole case; focused verification repeated for this coverage change.
 Expanded Rust-equivalent property inputs pass in both Ada precisions. The repository gate passed Python native-module tests and built the wheel.
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG and golangci caches under target/, without changing project configuration.
+The gate rerun uses writable tool caches; no implementation changes are pending.
