@@ -22,3 +22,4 @@ The system-Git rerun passed Rust, C and WebAssembly checks and is repeating Pyth
 The system-Git gate rerun is completing Python wheel validation. The POD source and quality test are unchanged.
 The Go archive check passed with system Git. Perl syntax, Pod::Checker and perlcritic all passed; the gate is checking perltidy and then repository and tarball tests.
 Perl lint and formatting passed. Repository tests passed 813 assertions; standalone CPAN tarball tests passed 656 assertions, including t/22-pod.t. Remaining gate checks cover MATLAB and Excel.
+MATLAB tests and all Excel Node tests passed. The gate has reached the final Windows XLL build and harness.
