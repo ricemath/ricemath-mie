@@ -1,12 +1,12 @@
-with Ricemath_Mie.Backscatter;
+with Ricemath_Mie.Coefficients;
 
 generic
    type Real is digits <>;
 package Ricemath_Mie.Amplitude with SPARK_Mode => Off is
    --  SPARK is off: the series use floating-point arithmetic.
    pragma Elaborate_Body;
-   package Shared is new Ricemath_Mie.Backscatter (Real);
-   package Coeff renames Shared.Coeff;
+   package Shared is new Ricemath_Mie.Coefficients (Real);
+   package Coeff renames Shared;
    package Kernel renames Shared.Kernel;
    subtype Complex is Shared.Complex;
    subtype Complex_Array is Shared.Complex_Array;

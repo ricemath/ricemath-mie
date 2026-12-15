@@ -101,7 +101,7 @@ package body Series_Tests is
          for X of Reals'[0.5, 5.0, 50.0] loop
             for M of A.Complex_Array'[(1.33, 0.0), (0.2, 3.0), (1.5, 0.01)] loop
                for Mu of Reals'[1.0, -1.0] loop
-                  A.Shared.Amplitudes (X, M, Mu, W, S1, S2, E); Assert (E.Kind = Ok, "angles");
+                  A.Amplitude_S1 (X, M, Mu, W, S1, E); Assert (E.Kind = Ok, "S1"); A.Amplitude_S2 (X, M, Mu, W, S2, E); Assert (E.Kind = Ok, "angles");
                   Assert (Modulus (S1 - Scale (S2, Mu)) <= 4.0 * F.Epsilon * Modulus (S1), "endpoints");
                   if Mu = 1.0 then A.Forward_Amplitude (X, M, W, Edge, E);
                   else A.Back_Amplitude (X, M, W, Edge, E); end if;
@@ -133,7 +133,7 @@ package body Series_Tests is
            * (Norm_Sqr (W (I)) + Norm_Sqr (W (N + I))); end loop;
          Sca := 2.0 / (Real'(0.001) * 0.001) * Sca;
          for Mu of Reals'[0.5, 0.0, -0.5] loop
-            A.Shared.Amplitudes (0.001, (1.5, 0.0), Mu, W, S1, S2, E); Assert (E.Kind = Ok, "dipole");
+            A.Amplitude_S1 (0.001, (1.5, 0.0), Mu, W, S1, E); Assert (E.Kind = Ok, "S1"); A.Amplitude_S2 (0.001, (1.5, 0.0), Mu, W, S2, E); Assert (E.Kind = Ok, "dipole");
             Assert (Modulus (S1 - Dipole) <= 1.0E-5 * Modulus (Dipole), "dipole S1");
             Assert (Modulus (S2 - Scale (Dipole, Mu)) <= 1.0E-5
               * Modulus (Dipole) * (if Mu = 0.0 then 1.0 else abs Mu), "dipole S2");

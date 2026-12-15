@@ -1,11 +1,11 @@
-with Ricemath_Mie.Backscatter;
+with Ricemath_Mie.Coefficients;
 
 generic
    type Real is digits <>;
 package Ricemath_Mie.Asymmetry with SPARK_Mode => Off is
    pragma Elaborate_Body;
    --  SPARK is off: the series use floating-point arithmetic.
-   package Shared is new Ricemath_Mie.Backscatter (Real);
+   package Shared is new Ricemath_Mie.Coefficients (Real);
    subtype Complex is Shared.Complex;
    subtype Complex_Array is Shared.Complex_Array;
    --  s_sca=sum (2n+1)*(|a|^2+|b|^2); s_ext=sum (2n+1)*Re(a+b).
