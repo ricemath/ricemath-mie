@@ -23,4 +23,35 @@ Times include input checks and output writes. Lower values are better.
 The program checks that both batch outputs have the scalar result bits.
 A processor without a SIMD kernel cannot run this measurement.
 
-Measurements are pending.
+| Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) |
+|---|---|---|---|---|---|
+| rayleigh_q_sca_batch | f32 | 64 | 57.96 | 75.50 | 58.54 |
+| rayleigh_q_sca_batch | f32 | 1000 | 69.31 | 58.68 | 57.08 |
+| rayleigh_q_sca_batch | f32 | 100000 | 77.36 | 77.73 | 49.75 |
+| rayleigh_q_abs_batch | f32 | 64 | 51.68 | 44.93 | 37.78 |
+| rayleigh_q_abs_batch | f32 | 1000 | 48.17 | 52.59 | 30.48 |
+| rayleigh_q_abs_batch | f32 | 100000 | 43.31 | 56.49 | 45.68 |
+| rayleigh_q_ext_batch | f32 | 64 | 62.17 | 66.38 | 46.14 |
+| rayleigh_q_ext_batch | f32 | 1000 | 56.74 | 52.48 | 39.94 |
+| rayleigh_q_ext_batch | f32 | 100000 | 53.42 | 60.71 | 29.59 |
+| rayleigh_q_sca_batch | f64 | 64 | 32.15 | 33.59 | 43.65 |
+| rayleigh_q_sca_batch | f64 | 1000 | 30.78 | 33.57 | 49.11 |
+| rayleigh_q_sca_batch | f64 | 100000 | 49.68 | 56.44 | 47.73 |
+| rayleigh_q_abs_batch | f64 | 64 | 62.94 | 50.95 | 51.39 |
+| rayleigh_q_abs_batch | f64 | 1000 | 55.72 | 61.55 | 62.78 |
+| rayleigh_q_abs_batch | f64 | 100000 | 58.11 | 65.41 | 54.11 |
+| rayleigh_q_ext_batch | f64 | 64 | 45.05 | 44.75 | 47.31 |
+| rayleigh_q_ext_batch | f64 | 1000 | 39.55 | 50.87 | 53.73 |
+| rayleigh_q_ext_batch | f64 | 100000 | 47.90 | 60.72 | 68.54 |
+
+The gain is smaller than the SIMD lane count might suggest.
+The fastest SIMD case here is about 1.81 times the scalar loop speed.
+Some SIMD cases are slower than the scalar loop or the scalar batch.
+For example, `f64` extinction at 100,000 elements takes 68.54 ns per element
+with SIMD and 47.90 ns per element with the scalar loop.
+Input checks and result handling still cost time.
+Processor load, clock changes, and cache state can change these times.
+These measurements do not promise a speed gain for every input or processor.
+
+The normal gate runs the report format and README tests in `benches/batch.rs`.
+It does not run the timing test. Run the command above to measure again.
