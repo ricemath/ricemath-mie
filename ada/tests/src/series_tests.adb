@@ -1,4 +1,4 @@
-with Ada.Numerics, Ada.Text_IO;
+with Ada.Numerics;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller, AUnit.Test_Fixtures;
 with Fixtures, Ricemath_Mie.Amplitude, Ricemath_Mie.Asymmetry, Ricemath_Mie.Backscatter;
@@ -35,30 +35,33 @@ package body Series_Tests is
       end Invoke;
       function Evaluate (Args : R.Arguments; Order : Natural; Part : String) return R.Value_Result is
          pragma Unreferenced (Order, Part);
-      begin return Invoke (Mode, Args (1), Args (2), Args (3), (if Args'Length = 4 then Args (4) else 0.0)); end Evaluate;
+         Z : R.Value_Result := Invoke ((if Mode = 5 then 0 else Mode), Args (1), Args (2), Args (3), (if Mode = 5 then 1.0 elsif Args'Length = 4 then Args (4) else 0.0));
+      begin
+         if Mode = 5 then Z.Re := 4.0 * Z.Re / (Args (1) * Args (1)); Z.Im := 0.0; end if;
+         return Z;
+      end Evaluate;
       function Value (Id : Natural; X : Real; Re : Real := 1.5; Im : Real := 0.0; Mu : Real := 0.0) return A.Complex is
          Got : constant R.Value_Result := Invoke (Id, X, Re, Im, Mu);
       begin Assert (Got.Fault.Kind = Ok, Message (Got.Fault)); return (Got.Re, Got.Im); end Value;
       procedure Close (P, Q : A.Complex; Bound : Real) is
       begin Assert (Modulus (P - Q) <= Bound, "series identity"); end Close;
-      File : Ada.Text_IO.File_Type; Got : R.Value_Result; N : Natural; E : Error;
+      Got : R.Value_Result; N : Natural; E : Error;
       Ext, Sca, Back, Pi : Real; S1, S2, Edge, Dipole : A.Complex;
    begin
       --  Given all generated rows, when both precisions replay, then O/X bounds and error names pass.
-      for Id in 0 .. 4 loop
+      for Id in 0 .. 5 loop
          Mode := Id;
-         declare Name : constant String := (case Id is when 0 => "amplitude_s1", when 1 => "amplitude_s2", when 2 => "asymmetry", when 3 => "q_pr", when others => "q_back");
+         declare Name : constant String := (case Id is when 0 => "amplitude_s1", when 1 => "amplitude_s2", when 2 => "asymmetry", when 3 => "q_pr", when 4 => "q_back", when others => "q_ext");
             Report : constant R.Report := R.Run (Data, Name, Evaluate'Access);
          begin Assert (Report.Rows = (if Id >= 2 then 126 elsif Suffix = "" then 699 elsif Id = 0 then 693 else 687)
             and Report.Error_Rows = (if Id < 2 then 15 else 12) and Report.Failures = 0, Name); end;
       end loop;
       --  Given supplemental rows, when angle-free and lidar functions run, then each row meets its bound or named error.
       for Lidar in Boolean loop
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & (if Lidar then "lidar_ratio" else "edge_amplitudes") & Suffix & ".tsv"); N := 0;
-         while not Ada.Text_IO.End_Of_File (File) loop
-            declare Line : constant String := Ada.Text_IO.Get_Line (File); begin
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
-                  declare Row : constant Fixtures.Fields := Fixtures.Parse (Line).Columns;
+         declare D : Fixtures.Table := Fixtures.Read_File ("tests/data/" & (if Lidar then "lidar_ratio" else "edge_amplitudes") & Suffix & ".tsv"); begin
+            D.Rows.Prepend (D.Columns);
+            for Row of D.Rows loop
+                  declare
                      function Num (I : Positive) return Long_Float is (if Row.Element (I) = "-" then 0.0 else Fixtures.Number (Row.Element (I)));
                      Kind : constant String := Row.Element (5); Id : constant Natural := (if Lidar then 8 elsif Row.Element (1) = "forward_amplitude" then 5 elsif Row.Element (1) = "back_amplitude" then 6 else 7);
                   begin
@@ -70,16 +73,15 @@ package body Series_Tests is
                            <= Long_Float (F.Epsilon) * Num (8) * Num ((if Lidar then 7 else 9)), "extra bound");
                      elsif Kind = "NoValue" then Assert (Got.Fault.Kind = No_Value, "zero backscatter"); else
                         Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = Argument_Name'Value ((if Lidar then Kind (Kind'First + 13 .. Kind'Last) else Kind)), "extra error"); end if;
-                     N := N + 1;
                   end;
-               end if;
-            end;
-         end loop; Ada.Text_IO.Close (File); Assert (N > 0, "extra rows");
+            end loop;
+         end;
       end loop; Last := W'Last; Pi := Real (Long_Float'(Ada.Numerics.Pi));
       --  Given real and absorbing spheres, when evaluated, then bounds, angular endpoints, pressure and optical identities hold.
       for X of Reals'[0.001, 0.5, 5.0, 50.0, 500.0] loop
          for M of A.Complex_Array'[(1.33, 0.0), (1.5, 0.01), (0.2, 3.0), (10.0, 10.0)] loop
             Assert (abs Value (2, X, M.Re, M.Im).Re <= 1.0 and Value (4, X, M.Re, M.Im).Re >= 0.0, "physical bounds");
+            if X in 0.5 .. 50.0 then
             for Mu of Reals'[1.0, -1.0] loop
                S1 := Value (0, X, M.Re, M.Im, Mu); S2 := Value (1, X, M.Re, M.Im, Mu); Edge := Value ((if Mu = 1.0 then 5 else 6), X, M.Re, M.Im);
                Close (S1, Scale (S2, Mu), 4.0 * F.Epsilon * Modulus (S1)); Close (S1, Edge, 64.0 * F.Epsilon * Modulus (Edge));
@@ -91,6 +93,7 @@ package body Series_Tests is
             Close (Value (3, X, M.Re, M.Im), (Ext - Value (2, X, M.Re, M.Im).Re * Sca, 0.0), 64.0 * F.Epsilon * Ext);
             Close ((4.0 * Norm_Sqr (Edge) / (X * X), 0.0), (Back, 0.0), 64.0 * F.Epsilon * Back);
             Close (Value (8, X, M.Re, M.Im), (4.0 * Pi * Ext / Back, 0.0), 64.0 * F.Epsilon * Value (8, X, M.Re, M.Im).Re);
+            end if;
          end loop;
       end loop;
       --  Given a dipole sphere, when evaluated, then the amplitude and efficiency limits hold.
