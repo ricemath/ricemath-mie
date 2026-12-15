@@ -245,11 +245,13 @@ UNSAFE_EXPECT = "exp" + "ect(unsafe_code"
 SIMD_DECL = "\n".join(
     [
         '#[cfg(feature = "simd")]',
-        (
-            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-            f'{UNSAFE_EXPECT}, reason = "SIMD kernels: std::arch intrinsics, '
-            'scalar kernels are the reference"))]'
-        ),
+        '#[cfg_attr(',
+        '    any(target_arch = "x86_64", target_arch = "aarch64"),',
+        '    expect(',
+        '        unsafe_code,',
+        '        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"',
+        '    )',
+        ')]',
         "mod simd;",
     ]
 )
@@ -267,7 +269,7 @@ def check_forbid(root: Path) -> list[str]:
     if SIMD_DECL not in text:
         faults.append("src/lib.rs: missing the cfg(feature = simd) unsafe exception on mod simd")
     for path in sorted((root / "src").rglob("*.rs")):
-        count = path.read_text(encoding="utf-8").count(UNSAFE_EXPECT)
+        count = len(re.findall(r"\bexpect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
         rel = path.relative_to(root).as_posix()
         if count and (rel != "src/lib.rs" or count != 1):
             faults.append(f"{rel}: unsafe_code exception is only allowed once, on mod simd")
@@ -695,6 +697,10 @@ def mutate_unsafe_policy(dest: Path, script: Path, original: str) -> list[str]:
     other.write_text(other_original + line, encoding="utf-8")
     if run_script(script) == 0:
         faults.append("self-test: unsafe_code exception in another file did not fail")
+    other.write_text(other_original, encoding="utf-8")
+    other.write_text(other_original + line.replace(UNSAFE_EXPECT, "expect(\n    unsafe_code"), encoding="utf-8")
+    if run_script(script) == 0:
+        faults.append("self-test: multiline unsafe_code exception in another file did not fail")
     other.write_text(other_original, encoding="utf-8")
     return faults
 
