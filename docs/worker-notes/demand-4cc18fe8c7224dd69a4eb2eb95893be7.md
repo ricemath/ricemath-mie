@@ -7,3 +7,4 @@ Replaced duplicate input wrappers with one coefficient entry path and kept the d
 The original focused AUnit suite passed. Consolidation is in progress; no fixture or generator changes are needed.
 Consolidated property test setup and input-order cases; the shared recurrence remains independent of the reference fixtures.
 Public-function tests now share their typed buffers and input-order driver; continuing to reduce duplication and checking compilation.
+The focused suite exposed a test setup error in the surface-tail assertion; reset the sentinel buffers before each surface case and rerun all tests.

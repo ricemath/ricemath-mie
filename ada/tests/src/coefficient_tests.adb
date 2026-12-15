@@ -49,7 +49,7 @@ with Ricemath_Mie.Coefficients; package body Coefficient_Tests is use Ricemath_M
          --  Given both fields, when evaluated, then their surface values and derivatives agree.
          for M of Complex_Array'[(1.33, 0.0), (1.5, 0.01), (0.2, 3.0)] loop Internal_Coefficients (0.001, M, P, Q, N, E);
             Assert (E.Kind = Ok and Modulus (Q (1) - Complex'(3.0, 0.0) / (M * M + Complex'(2.0, 0.0))) < 1.0E-4, "internal dipole"); for X of Reals'[1.0, 3.0, 10.0] loop
-               Internal_Coefficients (X, M, P, Q, N, E); Assert (E.Kind = Ok, "internal surface");
+               P := [others => (7.0, 7.0)]; Q := P; Internal_Coefficients (X, M, P, Q, N, E); Assert (E.Kind = Ok, "internal surface");
                API.Coefficients (X, M, A, B, L, E); Assert (E.Kind = Ok and L = N, "external surface"); declare Z : constant Complex := Scale (M, X);
                   PM0 : Complex := (F.Sin (Z.Re) * Math.Cosh (Z.Im), F.Cos (Z.Re) * Math.Sinh (Z.Im));
                   PM : Complex := PM0 / Z - Complex'(F.Cos (Z.Re) * Math.Cosh (Z.Im), -F.Sin (Z.Re) * Math.Sinh (Z.Im)); P0 : Real := F.Sin (X); H0 : Real := F.Cos (X);
