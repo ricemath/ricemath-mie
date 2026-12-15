@@ -28,3 +28,4 @@ The gate rerun uses system Git for valid binary archives and writable caches; al
 The system-Git rerun passed Rust, C, and WebAssembly again and continues through Python.
 - 2026-12-15T04:39:19Z launcher: no commit for 60 s; 1250 s elapsed. Files changed so far: ada/src/ricemath_mie-bessel.adb, ada/src/ricemath_mie-bessel.ads, ada/src/ricemath_mie-coefficients.adb, ada/src/ricemath_mie-coefficients.ads, ada/src/ricemath_mie.adb, ada/src/ricemath_mie.ads, ada/tests/src/coefficient_tests.adb, ada/tests/src/coefficient_tests.ads, ada/tests/src/run_tests.adb, docs/worker-notes/demand-4cc18fe8c7224dd69a4eb2eb95893be7.md.
 Python package tests passed again; the corrected gate environment is now running the Go checks.
+The gate passed standalone Go, Ada warnings-as-errors build, GNATformat, and all ten AUnit tests; GNATcheck is unavailable. Remaining wrapper checks continue.
