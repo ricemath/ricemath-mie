@@ -44,16 +44,42 @@ impl core::error::Error for BatchError {}
 /// # Usage
 /// Identifies the backend.
 /// # Precision
-/// Returns `"scalar"` for f32 and f64.
+/// Returns `"scalar"`, or `"avx2"` with the feature `simd` on a processor with AVX2. The same
+/// kernel serves f32 and f64.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_mie::batch_kernel()));
 /// ```
 /// # See also
 /// [`rayleigh_q_sca_batch`] uses this backend.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    return crate::simd::kernel_name();
+    #[cfg(not(feature = "simd"))]
     "scalar"
+}
+
+/// Test hook: force the scalar kernel. It changes no result bits.
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub mod test_hook {
+    /// Force the scalar kernel (`true`) or allow the run-time choice (`false`).
+    /// # Usage
+    /// Select the scalar backend for tests. This setting applies to all threads.
+    /// Restore the run-time choice after the test.
+    /// # Examples
+    /// ```
+    /// use ricemath_mie::batch::test_hook::force_scalar_kernel;
+    /// force_scalar_kernel(true);
+    /// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
+    /// force_scalar_kernel(false);
+    /// ```
+    /// # See also
+    /// [`crate::batch_kernel`] reports the selected backend.
+    pub fn force_scalar_kernel(on: bool) {
+        crate::simd::force_scalar(on);
+    }
 }
 
 /// Batch scattering efficiency in the Rayleigh limit.
@@ -76,7 +102,14 @@ pub fn rayleigh_q_sca_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::scalar(xs, m, out, rayleigh_q_sca)
+    kernel::scalar(
+        xs,
+        m,
+        out,
+        rayleigh_q_sca,
+        #[cfg(feature = "simd")]
+        crate::simd::Op::Sca,
+    )
 }
 
 /// Batch absorption efficiency in the Rayleigh limit.
@@ -99,7 +132,14 @@ pub fn rayleigh_q_abs_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::scalar(xs, m, out, rayleigh_q_abs)
+    kernel::scalar(
+        xs,
+        m,
+        out,
+        rayleigh_q_abs,
+        #[cfg(feature = "simd")]
+        crate::simd::Op::Abs,
+    )
 }
 
 /// Batch extinction efficiency in the Rayleigh limit.
@@ -122,5 +162,12 @@ pub fn rayleigh_q_ext_batch<T: Float>(
     m: &[Complex<T>],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::scalar(xs, m, out, rayleigh_q_ext)
+    kernel::scalar(
+        xs,
+        m,
+        out,
+        rayleigh_q_ext,
+        #[cfg(feature = "simd")]
+        crate::simd::Op::Ext,
+    )
 }
