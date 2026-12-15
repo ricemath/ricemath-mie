@@ -14,3 +14,4 @@ Both Rust modes, Rust documentation checks and C smoke tests passed. The gate ha
 WebAssembly replay passed all 16,075 rows and wrapper checks. The gate is now checking Python bindings before the Perl distribution checks.
 Python native and wheel checks passed. The full gate continues; no changes to executable library code or fixtures.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME inside target/pod-check; no source fix is needed.
+The cache-adjusted gate is repeating the successful Rust checks using the warm isolated target. No new source changes.
