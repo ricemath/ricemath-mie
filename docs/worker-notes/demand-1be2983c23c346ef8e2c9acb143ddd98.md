@@ -20,3 +20,4 @@ The isolated gate passed the full standard Rust test run, including README examp
 Reflowed the accuracy prose without changing its words to keep the full change, including progress notes, within the 400-line budget. The gate continues through no_std validation.
 Both Rust modes, Rust documentation checks and C smoke tests passed. The gate has reached WebAssembly validation.
 WebAssembly replay passed all 16,075 rows and wrapper checks. The gate is now checking Python bindings before the Perl distribution checks.
+Python native and wheel checks passed. The full gate continues; no changes to executable library code or fixtures.
