@@ -17,7 +17,7 @@ package body Series_Tests is
       Data : constant Fixtures.Table := Fixtures.Read_File ("tests/fixtures/values" & Suffix & ".tsv");
       W : A.Complex_Array (1 .. 20_350); U : G.Complex_Array (1 .. 20_350); V : B.Complex_Array (1 .. 20_350);
       Mode : Natural := 0; Last : Natural := W'Last; type Reals is array (Positive range <>) of Real;
-      function At (Id : Natural; X, Re, Im : Real; Mu : Real := 0.0) return R.Value_Result is
+      function Invoke (Id : Natural; X, Re, Im : Real; Mu : Real := 0.0) return R.Value_Result is
          Z : A.Complex := (0.0, 0.0); Y : Real := 0.0; E : Error;
       begin
          case Id is
@@ -32,12 +32,12 @@ package body Series_Tests is
             when others => B.Lidar_Ratio (X, B.Complex'(Re, Im), V (1 .. Last), Y, E);
          end case;
          return (if Id in 0 | 1 | 5 | 6 then (Z.Re, Z.Im, E) else (Y, 0.0, E));
-      end At;
+      end Invoke;
       function Evaluate (Args : R.Arguments; Order : Natural; Part : String) return R.Value_Result is
          pragma Unreferenced (Order, Part);
-      begin return At (Mode, Args (1), Args (2), Args (3), (if Args'Length = 4 then Args (4) else 0.0)); end Evaluate;
+      begin return Invoke (Mode, Args (1), Args (2), Args (3), (if Args'Length = 4 then Args (4) else 0.0)); end Evaluate;
       function Value (Id : Natural; X : Real; Re : Real := 1.5; Im : Real := 0.0; Mu : Real := 0.0) return A.Complex is
-         Got : constant R.Value_Result := At (Id, X, Re, Im, Mu);
+         Got : constant R.Value_Result := Invoke (Id, X, Re, Im, Mu);
       begin Assert (Got.Fault.Kind = Ok, Message (Got.Fault)); return (Got.Re, Got.Im); end Value;
       procedure Close (P, Q : A.Complex; Bound : Real) is
       begin Assert (Modulus (P - Q) <= Bound, "series identity"); end Close;
@@ -64,7 +64,7 @@ package body Series_Tests is
                   begin
                      Last := W'Last;
                      if Kind = "work" then Last := 0; elsif Kind = "InvalidInput:work" then A.Coeff.Work_Len (Real (Num (2)), Last, E); Last := Last - 1; end if;
-                     Got := At (Id, Real (Num (2)), Real (Num (3)), Real (Num (4)));
+                     Got := Invoke (Id, Real (Num (2)), Real (Num (3)), Real (Num (4)));
                      if Kind = "-" then Assert (Got.Fault.Kind = Ok, "extra value");
                         Assert (Long_Float (Modulus ((Real (Long_Float (Got.Re) - Num (6)), Real (Long_Float (Got.Im) - (if Lidar then 0.0 else Num (7))))))
                            <= Long_Float (F.Epsilon) * Num (8) * Num ((if Lidar then 7 else 9)), "extra bound");
@@ -102,8 +102,8 @@ package body Series_Tests is
       --  Given simultaneous faults and short buffers, when called, then argument order holds without writes.
       for Id in 0 .. 8 loop
          for Fault in 0 .. 3 loop
-            Last := 0; W := [others => (7.0, 7.0)]; Got := At (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, 1.5);
-            Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = (if Fault = 0 then X elsif Fault = 1 then M elsif Id < 2 then Mu else Work) and W (1).Re = 7.0, "error order");
+            Last := 0; W := [others => (7.0, 7.0)]; Got := Invoke (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, 1.5);
+            Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = (if Fault = 0 then X elsif Fault = 1 then M elsif Id < 2 then Mu else Work) and then W (1).Re = 7.0, "error order");
          end loop;
       end loop;
    end Check;

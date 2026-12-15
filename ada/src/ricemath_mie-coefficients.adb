@@ -8,6 +8,12 @@ package body Ricemath_Mie.Coefficients is
    package Wide is new Ricemath_Mie.Floats (Long_Float);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
+   function Valid_Index (M : Complex) return Boolean
+   is (Is_Finite (M)
+       and then M.Re >= 0.0
+       and then M.Im >= 0.0
+       and then Modulus (M) > 0.0
+       and then Modulus (M) <= 1_000.0);
    function Finite (V : Complex) return Complex;
    procedure Fill
      (X        : Real;
@@ -71,12 +77,7 @@ package body Ricemath_Mie.Coefficients is
       if Fault.Kind /= Ok then
          return;
       end if;
-      if not Is_Finite (M)
-        or else M.Re < 0.0
-        or else M.Im < 0.0
-        or else Modulus (M) = 0.0
-        or else Modulus (M) > 1_000.0
-      then
+      if not Valid_Index (M) then
          Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
          return;
       end if;
@@ -211,20 +212,13 @@ package body Ricemath_Mie.Coefficients is
       Work  : in out Complex_Array;
       Count : out Natural;
       Fault : out Error;
-      Mu    : Real := 0.0)
-   is
-      N : Natural;
+      Mu    : Real := 0.0) is
    begin
       Terms (X, Count, Fault);
       if Fault.Kind /= Ok then
          return;
       end if;
-      if not Is_Finite (M)
-        or else M.Re < 0.0
-        or else M.Im < 0.0
-        or else Modulus (M) = 0.0
-        or else Modulus (M) > 1_000.0
-      then
+      if not Valid_Index (M) then
          Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
          return;
       end if;
@@ -241,7 +235,7 @@ package body Ricemath_Mie.Coefficients is
          M,
          Work (Work'First .. Work'First + Count - 1),
          Work (Work'First + Count .. Work'First + 2 * Count - 1),
-         N,
+         Count,
          Fault);
    end Fill_Work;
    function Finite (V : Complex) return Complex is
@@ -259,10 +253,10 @@ package body Ricemath_Mie.Coefficients is
       Value : out Real;
       Fault : out Error)
    is
-      Count                      : Natural;
-      Ext, Sca, G, C, W          : Real := 0.0;
-      A, B, Next_A, Next_B, Back : Complex := (0.0, 0.0);
-      Pi64                       : constant Long_Float := Ada.Numerics.Pi;
+      Count              : Natural;
+      Ext, Sca, G, C, W  : Real := 0.0;
+      A, B, A1, B1, Back : Complex := (0.0, 0.0);
+      Pi64               : constant Long_Float := Ada.Numerics.Pi;
    begin
       Value := 0.0;
       if Kind = Optical then
@@ -284,17 +278,12 @@ package body Ricemath_Mie.Coefficients is
             if Kind in Mean_Cosine | Pressure then
                Sca := Sca + C * (Norm_Sqr (A) + Norm_Sqr (B));
                if N < Count then
-                  Next_A := Work (Work'First + N);
-                  Next_B := Work (Work'First + Count + N);
+                  A1 := Work (Work'First + N);
+                  B1 := Work (Work'First + Count + N);
                   W := Real (Long_Float (N * (N + 2)) / Long_Float (N + 1));
-                  G :=
-                    G
-                    + W
-                      * (A.Re
-                         * Next_A.Re
-                         + A.Im * Next_A.Im
-                         + B.Re * Next_B.Re
-                         + B.Im * Next_B.Im);
+                  C :=
+                    A.Re * A1.Re + A.Im * A1.Im + B.Re * B1.Re + B.Im * B1.Im;
+                  G := G + W * C;
                end if;
                W := Real (Long_Float (2 * N + 1) / Long_Float (N * (N + 1)));
                G := G + W * (A.Re * B.Re + A.Im * B.Im);
