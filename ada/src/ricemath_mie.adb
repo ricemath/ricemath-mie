@@ -1,4 +1,6 @@
-package body Ricemath_Mie with SPARK_Mode => Off is
+package body Ricemath_Mie
+  with SPARK_Mode => Off
+is
    --  SPARK is off here: the text functions build unbounded strings.
 
    function Image (N : Natural) return String;
@@ -9,8 +11,8 @@ package body Ricemath_Mie with SPARK_Mode => Off is
       return S (S'First + 1 .. S'Last);
    end Image;
 
-   function Name_Text (N : Argument_Name) return String is
-     (case N is
+   function Name_Text (N : Argument_Name) return String
+   is (case N is
          when X          => "x",
          when M          => "m",
          when Mu         => "mu",
@@ -23,8 +25,8 @@ package body Ricemath_Mie with SPARK_Mode => Off is
          when Q          => "q",
          when R          => "r");
 
-   function Reason_Text (Reason : Reason_Kind) return String is
-     (case Reason is
+   function Reason_Text (Reason : Reason_Kind) return String
+   is (case Reason is
          when All_Weights_Zero  => "all weights are zero",
          when Bad_Index         =>
            "both parts must be finite and at least 0, the modulus greater "
@@ -39,17 +41,24 @@ package body Ricemath_Mie with SPARK_Mode => Off is
          when Not_Finite_Result =>
            "the result is not a finite value of the type");
 
-   function Message (E : Error) return String is
-     (case E.Kind is
+   function Message (E : Error) return String
+   is (case E.Kind is
          when Ok            => "",
          when Invalid_Input =>
-           "invalid input " & Name_Text (E.Name) & ": "
+           "invalid input "
+           & Name_Text (E.Name)
+           & ": "
            & Reason_Text (E.Reason),
          when No_Value      => "no value: " & Reason_Text (E.Why));
 
-   function Message (E : Batch_Error) return String is
-     ("length mismatch for "
-      & (case E.Name is when Batch_M => "m", when Batch_Out => "out")
-      & ": expected " & Image (E.Expected) & ", got " & Image (E.Actual));
+   function Message (E : Batch_Error) return String
+   is ("length mismatch for "
+       & (case E.Name is
+            when Batch_M   => "m",
+            when Batch_Out => "out")
+       & ": expected "
+       & Image (E.Expected)
+       & ", got "
+       & Image (E.Actual));
 
 end Ricemath_Mie;

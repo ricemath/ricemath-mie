@@ -1,6 +1,9 @@
 --  Ricemath_Mie: Ada port of the ricemath-mie crate. An error is a value, not an exception.
 --  The unit has no float arithmetic, so SPARK is on.
-package Ricemath_Mie with SPARK_Mode => On is
+
+package Ricemath_Mie
+  with SPARK_Mode => On
+is
 
    Version : constant String := "0.1.1";
 
@@ -10,17 +13,28 @@ package Ricemath_Mie with SPARK_Mode => On is
      (X, M, Mu, A, B, Work, Radius, Wavelength, N_Medium, Q, R);
 
    type Reason_Kind is
-     (All_Weights_Zero, Bad_Index, Work_Too_Short, Not_Nonnegative,
-      Not_Unit_Range, Bad_Size, Not_Positive, Order_Overflow,
+     (All_Weights_Zero,
+      Bad_Index,
+      Work_Too_Short,
+      Not_Nonnegative,
+      Not_Unit_Range,
+      Bad_Size,
+      Not_Positive,
+      Order_Overflow,
       Not_Finite_Result);
 
    --  Same variants as the Rust Error enum.
    type Error (Kind : Status_Kind := Ok) is record
       case Kind is
-         when Ok            => null;
-         when Invalid_Input => Name   : Argument_Name := X;
-                               Reason : Reason_Kind := Bad_Size;
-         when No_Value      => Why    : Reason_Kind := Not_Finite_Result;
+         when Ok =>
+            null;
+
+         when Invalid_Input =>
+            Name   : Argument_Name := X;
+            Reason : Reason_Kind := Bad_Size;
+
+         when No_Value =>
+            Why : Reason_Kind := Not_Finite_Result;
       end case;
    end record;
 
