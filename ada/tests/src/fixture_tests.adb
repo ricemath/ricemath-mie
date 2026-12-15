@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
@@ -19,8 +20,8 @@ package body Fixture_Tests is
       end Check;
    begin
       --  Given each table, reading it gives the Go TestFixtureTables count.
-      Check ("tests/fixtures/values.tsv", 0);
-      Check ("tests/fixtures/values_f32.tsv", 0);
+      Check ("tests/fixtures/values.tsv", 8230);
+      Check ("tests/fixtures/values_f32.tsv", 7845);
    end Test_Tables;
 
    procedure Test_Bad_Row (T : in out Fixture) is
