@@ -1,26 +1,21 @@
 package body Ricemath_Mie.Floats is
 
-   function From_F64 (Value : Long_Float) return Real is (Real (Value));
-   function To_F64 (Value : Real) return Long_Float is (Long_Float (Value));
-   function Absolute (Value : Real) return Real is (abs Value);
+   function From_F64 (Value : Long_Float) return Real
+   is (Real (Value));
+   function To_F64 (Value : Real) return Long_Float
+   is (Long_Float (Value));
+   function Absolute (Value : Real) return Real
+   is (abs Value);
    function Min (Left, Right : Real) return Real
    is (if Left < Right then Left else Right);
    function Max (Left, Right : Real) return Real
    is (if Left > Right then Left else Right);
-   function Is_NaN (Value : Real) return Boolean is (Value /= Value);
+   function Is_NaN (Value : Real) return Boolean
+   is (Value /= Value);
    function Is_Finite (Value : Real) return Boolean
    is (Value >= Real'First and then Value <= Real'Last);
-   function NaN return Real is (Real (From_Bits (16#7FF8_0000_0000_0000#)));
-
-   function Sqrt (Value : Real) return Real is
-   begin
-      if Is_NaN (Value) or else Value < 0.0 then
-         return NaN;
-      elsif Value = 0.0 or else not Is_Finite (Value) then
-         return Value;
-      end if;
-      return Math.Sqrt (Value);
-   end Sqrt;
+   function NaN return Real
+   is (Real (From_Bits (16#7FF8_0000_0000_0000#)));
 
    function Cbrt (Value : Real) return Real is
       C_Third : constant Long_Float := 1.0 / 3.0;
@@ -32,20 +27,12 @@ package body Ricemath_Mie.Floats is
       end if;
       --  Reduce the exponent before the power to retain tiny and large inputs.
       Power := Real'Exponent (Value);
-      Root := Math."**"
-        (Real'Scaling (Real'Fraction (abs Value), Power rem 3), Real (C_Third));
+      Root :=
+        Math."**"
+          (Real'Scaling (Real'Fraction (abs Value), Power rem 3),
+           Real (C_Third));
       return Real'Copy_Sign (Real'Scaling (Root, Power / 3), Value);
    end Cbrt;
-
-   function Sin (Value : Real) return Real is
-   begin
-      if not Is_Finite (Value) then
-         return NaN;
-      elsif Value = 0.0 then
-         return Value;
-      end if;
-      return Math.Sin (Value);
-   end Sin;
 
    function Cos (Value : Real) return Real is
    begin
@@ -56,8 +43,8 @@ package body Ricemath_Mie.Floats is
    end Cos;
 
    function Hypot (Left, Right : Real) return Real is
-      A : constant Real := abs Left;
-      B : constant Real := abs Right;
+      A             : constant Real := abs Left;
+      B             : constant Real := abs Right;
       Hi, Lo, Ratio : Real;
    begin
       if A > Real'Last then
@@ -75,5 +62,25 @@ package body Ricemath_Mie.Floats is
       Ratio := Lo / Hi;
       return Hi * Math.Sqrt (1.0 + Ratio * Ratio);
    end Hypot;
+
+   function Sin (Value : Real) return Real is
+   begin
+      if not Is_Finite (Value) then
+         return NaN;
+      elsif Value = 0.0 then
+         return Value;
+      end if;
+      return Math.Sin (Value);
+   end Sin;
+
+   function Sqrt (Value : Real) return Real is
+   begin
+      if Is_NaN (Value) or else Value < 0.0 then
+         return NaN;
+      elsif Value = 0.0 or else not Is_Finite (Value) then
+         return Value;
+      end if;
+      return Math.Sqrt (Value);
+   end Sqrt;
 
 end Ricemath_Mie.Floats;

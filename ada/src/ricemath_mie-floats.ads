@@ -4,16 +4,14 @@ with Interfaces;
 
 generic
    type Real is digits <>;
-package Ricemath_Mie.Floats
-  with SPARK_Mode => Off
-is
+package Ricemath_Mie.Floats with SPARK_Mode => Off is
    --  SPARK is off: these helpers use floating-point arithmetic and IEEE values.
-   Zero : constant Real := 0.0;
-   One  : constant Real := 1.0;
-   Two  : constant Real := 2.0;
-   Half : constant Real := 0.5;
-   C_Pi : constant Long_Float := 3.14159265358979323846;
-   Pi   : constant Real := Real (C_Pi);
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Two             : constant Real := 2.0;
+   Half            : constant Real := 0.5;
+   C_Pi            : constant Long_Float := 3.14159265358979323846;
+   Pi              : constant Real := Real (C_Pi);
    Epsilon         : constant Real := 2.0**(1 - Real'Machine_Mantissa);
    Min_Positive    : constant Real := 2.0**(Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
