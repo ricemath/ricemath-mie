@@ -121,7 +121,7 @@ fn chunk<T: Float, const N: usize>(
 }
 
 /// Run the kernel over the full chunks; the rest of the slices uses the scalar function.
-/// NEON is present on ARM64; the caller checked and that `T` is `f32` or `f64`.
+/// NEON is present on ARM64; the caller checked that `T` is `f32` or `f64`.
 pub(super) fn run<T: Float>(
     op: Op,
     xs: &[T],
