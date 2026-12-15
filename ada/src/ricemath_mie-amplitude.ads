@@ -48,14 +48,13 @@ package Ricemath_Mie.Amplitude with SPARK_Mode => Off is
    procedure Q_Ext_Optical_Theorem is new Scalar (Optical);
    --  Internal series helpers. All inputs and outputs are dimensionless.
    --  Check x, m, then work; use Invalid_Input and No_Value as above.
-   procedure Inputs
-     (X : Real; M : Complex; Count : out Natural; Fault : out Error);
    procedure Fill_Work
      (X     : Real;
       M     : Complex;
       Work  : in out Complex_Array;
       Count : out Natural;
-      Fault : out Error);
+      Fault : out Error;
+      Mu    : Real := 0.0);
    procedure Amplitudes
      (X      : Real;
       M      : Complex;
@@ -63,5 +62,8 @@ package Ricemath_Mie.Amplitude with SPARK_Mode => Off is
       Work   : in out Complex_Array;
       S1, S2 : out Complex;
       Fault  : out Error);
-   procedure Scalar_Value (Value : Real; Fault : out Error);
+   function Scalar_Value (Value : Real) return Error
+   is (if Kernel.F.Is_Finite (Value)
+       then (Kind => Ok)
+       else (No_Value, Not_Finite_Result));
 end Ricemath_Mie.Amplitude;

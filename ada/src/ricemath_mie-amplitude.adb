@@ -32,15 +32,7 @@ package body Ricemath_Mie.Amplitude is
    begin
       S1 := (0.0, 0.0);
       S2 := S1;
-      Inputs (X, M, Count, Fault);
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      if not F.Is_Finite (Mu) or else Mu < -1.0 or else Mu > 1.0 then
-         Fault := (Invalid_Input, Ricemath_Mie.Mu, Not_Unit_Range);
-         return;
-      end if;
-      Fill_Work (X, M, Work, Count, Fault);
+      Fill_Work (X, M, Work, Count, Fault, Mu);
       if Fault.Kind /= Ok then
          return;
       end if;
@@ -83,13 +75,12 @@ package body Ricemath_Mie.Amplitude is
       end if;
       for N in reverse 1 .. Count loop
          C := Real (2 * N + 1) * 0.5;
+         Pair := Work (Work'First + N - 1);
          if Back then
-            C := C * (if N mod 2 = 0 then -1.0 else 1.0);
-            Pair :=
-              Work (Work'First + N - 1) - Work (Work'First + Count + N - 1);
+            C := (if N mod 2 = 0 then -C else C);
+            Pair := Pair - Work (Work'First + Count + N - 1);
          else
-            Pair :=
-              Work (Work'First + N - 1) + Work (Work'First + Count + N - 1);
+            Pair := Pair + Work (Work'First + Count + N - 1);
          end if;
          Value := Value + Scale (Pair, C);
       end loop;
@@ -105,12 +96,26 @@ package body Ricemath_Mie.Amplitude is
       M     : Complex;
       Work  : in out Complex_Array;
       Count : out Natural;
-      Fault : out Error)
+      Fault : out Error;
+      Mu    : Real := 0.0)
    is
       N : Natural;
    begin
-      Inputs (X, M, Count, Fault);
+      Coeff.Terms (X, Count, Fault);
       if Fault.Kind /= Ok then
+         return;
+      end if;
+      if not Is_Finite (M)
+        or else M.Re < 0.0
+        or else M.Im < 0.0
+        or else Modulus (M) = 0.0
+        or else Modulus (M) > 1_000.0
+      then
+         Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
+         return;
+      end if;
+      if not F.Is_Finite (Mu) or else Mu < -1.0 or else Mu > 1.0 then
+         Fault := (Invalid_Input, Ricemath_Mie.Mu, Not_Unit_Range);
          return;
       end if;
       if Work'Length < 2 * Count then
@@ -125,20 +130,6 @@ package body Ricemath_Mie.Amplitude is
          N,
          Fault);
    end Fill_Work;
-   procedure Inputs
-     (X : Real; M : Complex; Count : out Natural; Fault : out Error) is
-   begin
-      Coeff.Terms (X, Count, Fault);
-      if Fault.Kind = Ok
-        and then (not Is_Finite (M)
-                  or else M.Re < 0.0
-                  or else M.Im < 0.0
-                  or else Modulus (M) = 0.0
-                  or else Modulus (M) > 1_000.0)
-      then
-         Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
-      end if;
-   end Inputs;
    procedure Scalar
      (X     : Real;
       M     : Complex;
@@ -190,33 +181,17 @@ package body Ricemath_Mie.Amplitude is
                  Back + Scale (A - B, C * (if N mod 2 = 0 then 1.0 else -1.0));
             end if;
          end loop;
-         case Kind is
-            when Mean_Cosine =>
-               Value := 2.0 * G / Sca;
-
-            when Pressure    =>
-               Value := 2.0 * (Ext - 2.0 * G) / (X * X);
-
-            when Backscatter =>
-               Value := Norm_Sqr (Back) / (X * X);
-
-            when Lidar       =>
-               Value := 8.0 * Real (Pi64) * Ext / Norm_Sqr (Back);
-
-            when Optical     =>
-               null;
-         end case;
+         Value :=
+           (case Kind is
+              when Mean_Cosine => 2.0 * G / Sca,
+              when Pressure    => 2.0 * (Ext - 2.0 * G) / (X * X),
+              when Backscatter => Norm_Sqr (Back) / (X * X),
+              when Lidar       => 8.0 * Real (Pi64) * Ext / Norm_Sqr (Back),
+              when Optical     => 0.0);
       end if;
-      Scalar_Value (Value, Fault);
+      Fault := Scalar_Value (Value);
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Scalar;
-   procedure Scalar_Value (Value : Real; Fault : out Error) is
-   begin
-      Fault :=
-        (if F.Is_Finite (Value)
-         then (Kind => Ok)
-         else (No_Value, Not_Finite_Result));
-   end Scalar_Value;
 end Ricemath_Mie.Amplitude;
