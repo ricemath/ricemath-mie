@@ -61,8 +61,14 @@ package body Coefficient_Tests is
                E : Error;
                function W (I : Positive) return Long_Float
                is (Fixtures.Number (Row.Element (I)));
-               function Distance (Got : API.Complex; I : Positive) return Long_Float
-               is (Wide.Hypot (Long_Float (Got.Re) - W (I), Long_Float (Got.Im) - W (I + 1)));
+               procedure Compare (Got : API.Complex; I : Positive) is
+               begin
+                  Assert (Wide.Hypot (Long_Float (Got.Re) - W (I),
+                    Long_Float (Got.Im) - W (I + 1)) <= W (15) * Long_Float (F.Epsilon) * W (16),
+                    "internal row" & Count'Image);
+                  Assert (Wide.Hypot (W (I + 4) - W (I), W (I + 5) - W (I + 1))
+                          <= 1.0E-6 * W (16), "internal X");
+               end Compare;
                Kind : constant String := Row.Element (6);
             begin
                Internal_Coefficients (V (2), (V (3), V (4)),
@@ -81,12 +87,9 @@ package body Coefficient_Tests is
                           and Q (N + 1) = P (N + 1), "internal tail");
                   declare
                      I : constant Positive := Positive'Value (Row.Element (5));
-                     Bound : constant Long_Float := W (15) * Long_Float (F.Epsilon) * W (16);
                   begin
-                     Assert (Distance (P (I), 7) <= Bound, "internal c row" & Count'Image);
-                     Assert (Distance (Q (I), 9) <= Bound, "internal d row" & Count'Image);
-                     Assert (Wide.Hypot (W (11) - W (7), W (12) - W (8)) <= 1.0E-6 * W (16), "X c");
-                     Assert (Wide.Hypot (W (13) - W (9), W (14) - W (10)) <= 1.0E-6 * W (16), "X d");
+                     Compare (P (I), 7);
+                     Compare (Q (I), 9);
                   end;
                end if;
                Count := Count + 1;

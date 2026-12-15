@@ -176,7 +176,8 @@ package body Ricemath_Mie.Coefficients is
       Count        : out Natural;
       Fault        : out Error) is
    begin
-      Terms (X, Count, Fault);
+      Count := 0;
+      Fault := Check_X (X);
       if Fault.Kind /= Ok then
          return;
       end if;
@@ -184,6 +185,7 @@ package body Ricemath_Mie.Coefficients is
       if Fault.Kind /= Ok then
          return;
       end if;
+      Count := N_Max (X);
       if Len_A < Count then
          Fault := (Invalid_Input, Names (Kind, True), Work_Too_Short);
       elsif Len_B < Count then
