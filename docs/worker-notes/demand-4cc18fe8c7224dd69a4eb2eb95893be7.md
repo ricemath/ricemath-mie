@@ -21,3 +21,4 @@ Wine could not write /run/user/1000/wine. Rerunning the gate with XDG_RUNTIME_DI
 The final gate rerun uses writable cache and runtime directories plus system Git; no project configuration was changed.
 The latest gate rerun is progressing with the Wine runtime redirected into the checkout. All implementation work is complete.
 The gate is waiting on an existing Rust README example test that exceeded 60 seconds; the new Ada tests remain complete and fast.
+The Rust README test recursively scans target/ and followed the Wine prefix filesystem links from the prior run. Moved that generated prefix to /tmp so the test can finish.
