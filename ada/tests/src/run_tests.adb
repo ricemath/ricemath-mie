@@ -307,8 +307,8 @@ procedure Run_Tests with SPARK_Mode => Off is
       --  Given simultaneous faults and short buffers, when called, then argument order holds without writes.
       for Id in 0 .. 8 loop
          for Fault in 0 .. 3 loop
-            Last := 0; W := [others => (7.0, 7.0)]; Got := Invoke (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, 1.5);
-            Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = (if Fault = 0 then X elsif Fault = 1 then M elsif Id < 2 then Mu else Work) and then W (1).Re = 7.0, "error order");
+            Last := 0; if Fault = 3 then A.Coeff.Work_Len (1.0, Last, E); Last := Last - 1; end if; W := [others => (7.0, 7.0)]; Got := Invoke (Id, (if Fault = 0 then F.NaN else 1.0), (if Fault < 2 then -1.0 else 1.5), 0.0, (if Fault < 3 then 1.5 else 0.0));
+            Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = (if Fault = 0 then X elsif Fault = 1 then M elsif Fault = 2 and Id < 2 then Mu else Work) and then W (1).Re = 7.0, "error order");
          end loop;
       end loop;
    end Series_Check;
