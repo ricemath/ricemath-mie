@@ -13,3 +13,5 @@ Both precision replays of external coefficients passed on the first execution. I
 All nine AUnit cases pass, including every external and internal fixture row in both precisions. Added first-row handling for the headerless internal fixture tables. Started the full gate and now extend edge-case properties.
 
 Added the Rust surface-continuity, subnormal-index, and cross-precision tests; compiling these extra edge cases while the full gate progresses.
+
+All ten AUnit tests pass, including subnormal indices, surface continuity, and f32/f64 agreement. Internal replay now compares in f64 with the fixture bound and checks term counts and untouched tails.

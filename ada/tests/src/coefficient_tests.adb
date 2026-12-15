@@ -20,6 +20,7 @@ package body Coefficient_Tests is
       use API.Kernel;
       use type API.Complex;
       package F is new Ricemath_Mie.Floats (Real);
+      package Wide is new Ricemath_Mie.Floats (Long_Float);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       package Replay is new Fixtures.Replay (Real);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
@@ -56,8 +57,12 @@ package body Coefficient_Tests is
             declare
                function V (I : Positive) return Real is (Real (Fixtures.Number (Row.Element (I))));
                P, Q : API.Complex_Array (1 .. 150) := [others => (0.0, 0.0)];
-               N : Natural;
+               N, Expected : Natural;
                E : Error;
+               function W (I : Positive) return Long_Float
+               is (Fixtures.Number (Row.Element (I)));
+               function Distance (Got : API.Complex; I : Positive) return Long_Float
+               is (Wide.Hypot (Long_Float (Got.Re) - W (I), Long_Float (Got.Im) - W (I + 1)));
                Kind : constant String := Row.Element (6);
             begin
                Internal_Coefficients (V (2), (V (3), V (4)),
@@ -70,18 +75,18 @@ package body Coefficient_Tests is
                           "internal input " & Kind);
                else
                   Assert (E.Kind = Ok, "internal " & Message (E));
+                  Terms (V (2), Expected, E);
+                  Assert (E.Kind = Ok and N = Expected, "internal terms");
+                  Assert (P (N + 1) = API.Complex'(0.0, 0.0)
+                          and Q (N + 1) = P (N + 1), "internal tail");
                   declare
                      I : constant Positive := Positive'Value (Row.Element (5));
-                     Bound : constant Real := V (15) * F.Epsilon * V (16);
+                     Bound : constant Long_Float := W (15) * Long_Float (F.Epsilon) * W (16);
                   begin
-                     Assert (Modulus (P (I) - API.Complex'(V (7), V (8))) <= Bound,
-                             "internal c row" & Count'Image);
-                     Assert (Modulus (Q (I) - API.Complex'(V (9), V (10))) <= Bound,
-                             "internal d row" & Count'Image);
-                     Assert (Modulus (API.Complex'(V (11), V (12)) - API.Complex'(V (7), V (8)))
-                             <= 1.0E-6 * V (16), "internal X c");
-                     Assert (Modulus (API.Complex'(V (13), V (14)) - API.Complex'(V (9), V (10)))
-                             <= 1.0E-6 * V (16), "internal X d");
+                     Assert (Distance (P (I), 7) <= Bound, "internal c row" & Count'Image);
+                     Assert (Distance (Q (I), 9) <= Bound, "internal d row" & Count'Image);
+                     Assert (Wide.Hypot (W (11) - W (7), W (12) - W (8)) <= 1.0E-6 * W (16), "X c");
+                     Assert (Wide.Hypot (W (13) - W (9), W (14) - W (10)) <= 1.0E-6 * W (16), "X d");
                   end;
                end if;
                Count := Count + 1;

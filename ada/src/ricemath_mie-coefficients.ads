@@ -15,7 +15,7 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
    --  a=((D/m+n/x)psi-psi_prev)/((D/m+n/x)xi-xi_prev); b uses m*D.
    --  x, m, a, b are dimensionless. Check x, m, a, b in order.
    --  Short buffers give Invalid_Input; nonfinite coefficients give No_Value.
-   --  Only the first Count elements change, including on No_Value.
+   --  Only the first Terms(x) elements can change, including on No_Value.
    procedure Coefficients
      (X     : Real;
       M     : Complex;
@@ -25,7 +25,7 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
    --  c=i*m/[psi(mx)*(xi'-m*D*xi)], d=i*m/[psi(mx)*(m*xi'-D*xi)].
    --  All quantities are dimensionless. Check x, m, c, d in order.
    --  Short buffers give Invalid_Input; nonfinite intermediates give No_Value.
-   --  Only the first Count elements change, including on No_Value.
+   --  Only the first Terms(x) elements can change, including on No_Value.
    procedure Internal_Coefficients
      (X     : Real;
       M     : Complex;
