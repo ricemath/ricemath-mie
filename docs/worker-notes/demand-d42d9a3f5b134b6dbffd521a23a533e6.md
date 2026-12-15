@@ -12,3 +12,5 @@ The no_std test build is still running without a reported failure; waiting for t
 Rust standard/no_std tests, documentation, microcontroller builds, and C smoke checks passed; the gate is now checking WebAssembly and language bindings.
 WebAssembly fixture replay matched all 16075 rows bit for bit, and C/JavaScript documentation checks passed; Python binding checks are running next.
 Python native error tests passed (19 tests); the gate is building the local wheel for its offline installation and replay checks.
+Local wheel checks and all 137 Python package tests passed; the gate is now checking Go.
+The gate stopped because staticcheck's default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ while retaining Go's existing build cache.
