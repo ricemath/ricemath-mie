@@ -25,8 +25,7 @@ package Fixtures with SPARK_Mode => Off is
       type Report is record
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
       end record;
-      function Run
-        (Data : Table; Name : String;
+      function Run (Data : Table; Name : String;
          Evaluate : not null access function
            (Args : Arguments; Order : Natural; Part : String) return Value_Result)
          return Report;

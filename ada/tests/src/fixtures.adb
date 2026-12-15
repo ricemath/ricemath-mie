@@ -1,6 +1,5 @@
-with Ada.Characters.Handling; use Ada.Characters.Handling;
-with Ada.Text_IO;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Characters.Handling, Ada.Text_IO, Ada.Strings.Unbounded;
+use Ada.Characters.Handling, Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion, Interfaces, Ricemath_Mie.Floats;
 
 package body Fixtures is
@@ -82,12 +81,10 @@ package body Fixtures is
          raise Format_Error with "bad number: " & Text;
    end Number;
    package body Replay is
-      function Run
-        (Data : Table; Name : String;
+      function Run (Data : Table; Name : String;
          Evaluate : not null access function
            (Args : Arguments; Order : Natural; Part : String) return Value_Result)
-         return Report
-      is
+         return Report is
          Result : Report;
          Epsilon : constant Long_Float := 2.0**(1 - Real'Machine_Mantissa);
          procedure Check_Row (Row : Fields) is

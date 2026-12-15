@@ -37,8 +37,8 @@ package body Fixture_Tests is
       Data : constant Fixtures.Table := Fixtures.Read_File (Path);
       Index, Mode : Natural := 0;
       Result : Replay.Report;
-      function Evaluate
-        (Args : Replay.Arguments; Order : Natural; Part : String) return Replay.Value_Result
+      function Evaluate (Args : Replay.Arguments; Order : Natural; Part : String)
+         return Replay.Value_Result
       is
          pragma Unreferenced (Args, Order, Part);
          function Cell (Key : String) return String
