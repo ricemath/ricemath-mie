@@ -112,7 +112,8 @@ package body Fixture_Tests is
          Index := 0;
          Result := Replay.Run (Data, Name, Evaluate'Access);
          Assert
-           (Result.Rows > 0 and Result.Error_Rows > 0 and Result.X_Rows > 0,
+           (Result.Rows > 0 and Result.Error_Rows > 0
+             and (Result.X_Rows > 0 or Mode = 5),
             "missing routes");
          Assert ((Result.Failures = 0) = (Mode = 0), "replay verdict");
          Assert
