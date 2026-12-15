@@ -2,7 +2,8 @@ package body Ricemath_Mie.Efficiency with SPARK_Mode => Off is
    use Shared.Kernel;
 
    procedure Efficiency
-     (X     : Real;
+     (Kind  : Part;
+      X     : Real;
       M     : Complex;
       Work  : in out Complex_Array;
       Value : out Real;
@@ -34,6 +35,36 @@ package body Ricemath_Mie.Efficiency with SPARK_Mode => Off is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Efficiency;
+
+   procedure Q_Abs
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error) is
+   begin
+      Efficiency (Absorption, X, M, Work, Value, Fault);
+   end Q_Abs;
+
+   procedure Q_Ext
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error) is
+   begin
+      Efficiency (Extinction, X, M, Work, Value, Fault);
+   end Q_Ext;
+
+   procedure Q_Sca
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error) is
+   begin
+      Efficiency (Scattering, X, M, Work, Value, Fault);
+   end Q_Sca;
 
    procedure Single_Scattering_Albedo
      (X     : Real;

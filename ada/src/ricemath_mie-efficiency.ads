@@ -14,17 +14,31 @@ package Ricemath_Mie.Efficiency with SPARK_Mode => Off is
    --  Qext=2*s_ext/x^2; Qsca=2*s_sca/x^2; Qabs=2*(s_ext-s_sca)/x^2.
    --  All values are dimensionless. Invalid_Input checks x, m, work in
    --  this order; No_Value if the result is not finite.
-   generic
-      Kind : Part;
    procedure Efficiency
+     (Kind  : Part;
+      X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
+   procedure Q_Abs
      (X     : Real;
       M     : Complex;
       Work  : in out Complex_Array;
       Value : out Real;
       Fault : out Error);
-   procedure Q_Ext is new Efficiency (Extinction);
-   procedure Q_Sca is new Efficiency (Scattering);
-   procedure Q_Abs is new Efficiency (Absorption);
+   procedure Q_Ext
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
+   procedure Q_Sca
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
    --  Albedo=Qsca/Qext, bounded to [0,1]; dimensionless.
    --  Errors as Q_Ext; m=1+0i or zero extinction gives No_Value.
    procedure Single_Scattering_Albedo
