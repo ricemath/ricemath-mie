@@ -6,3 +6,4 @@ Updated the release-workflow assertions first and confirmed both new tests faile
 Corrected a job-boundary extraction error exposed by the positive test; all 89 Node prerequisite tests now pass, including both misplaced-token cases. The offline gate has passed workflow checks and reached Rust linting.
 The offline gate passed prerequisite tests, pinned-action checks, fixture/spec checks, and Rust clippy; remaining language and build checks are running with the gate's CPU limits.
 The gate continues through repository tests and builds; no additional code changes are needed after the passing release regression suite.
+Waiting for the existing Rust test build in the full gate; the gate has not reported a failure and the focused tests remain green.
