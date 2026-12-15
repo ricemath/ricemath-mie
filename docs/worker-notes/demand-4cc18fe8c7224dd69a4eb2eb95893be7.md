@@ -9,3 +9,4 @@ The shared traversal removes the duplicate internal-field loop. The compiler cau
 The shared traversal passes all 10 tests. The full gate is running. I am replacing duplicate scalar/complex declarations and bodies with Ada expression functions to reduce the remaining footprint.
 Bessel expression functions compile with warnings as errors. The gate has passed Rust, C, wasm, and reached the remaining language checks; the full task still exceeds the requested total-line cap.
 Generic wrapper instances in the same spec fail Ada elaboration, so I removed that attempt. The gate hit a read-only Go cache; the retry will use writable XDG cache and runtime directories without changing gate files.
+The public API is preserved. Buffer validation now uses one pair-kind mapping, and Terms supplies the shared x check and count. The next build verifies error ordering after this consolidation.

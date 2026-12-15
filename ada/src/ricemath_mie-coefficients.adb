@@ -6,6 +6,9 @@ package body Ricemath_Mie.Coefficients is
    package F is new Ricemath_Mie.Floats (Real);
    package Wide is new Ricemath_Mie.Floats (Long_Float);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   type Pair_Kind is (External_Field, Internal_Field, Workspace);
+   Names : constant array (Pair_Kind, Boolean) of Argument_Name :=
+     [[B, A], [D, C], [Work, Work]];
    procedure Advance
      (X              : Real;
       N, Up          : Natural;
@@ -18,12 +21,12 @@ package body Ricemath_Mie.Coefficients is
       Internal : Boolean;
       Fault    : out Error);
    procedure Inputs
-     (X             : Real;
-      M             : Complex;
-      First, Second : Argument_Name;
-      Len_A, Len_B  : Natural;
-      Count         : out Natural;
-      Fault         : out Error);
+     (X            : Real;
+      M            : Complex;
+      Kind         : Pair_Kind;
+      Len_A, Len_B : Natural;
+      Count        : out Natural;
+      Fault        : out Error);
    function N_Max (X : Real) return Natural;
    function Check_M (M : Complex) return Error
    is (if not Is_Finite (M)
@@ -67,15 +70,7 @@ package body Ricemath_Mie.Coefficients is
       Count : out Natural;
       Fault : out Error) is
    begin
-      Inputs
-        (X,
-         M,
-         Ricemath_Mie.A,
-         Ricemath_Mie.B,
-         A'Length,
-         B'Length,
-         Count,
-         Fault);
+      Inputs (X, M, External_Field, A'Length, B'Length, Count, Fault);
       if Fault.Kind = Ok then
          Fill
            (X,
@@ -162,15 +157,7 @@ package body Ricemath_Mie.Coefficients is
       Count : out Natural;
       Fault : out Error) is
    begin
-      Inputs
-        (X,
-         M,
-         Ricemath_Mie.Work,
-         Ricemath_Mie.Work,
-         Work'Length / 2,
-         Work'Length / 2,
-         Count,
-         Fault);
+      Inputs (X, M, Workspace, Work'Length / 2, Work'Length / 2, Count, Fault);
       if Fault.Kind = Ok then
          Fill
            (X,
@@ -182,15 +169,14 @@ package body Ricemath_Mie.Coefficients is
       end if;
    end Fill_Work;
    procedure Inputs
-     (X             : Real;
-      M             : Complex;
-      First, Second : Argument_Name;
-      Len_A, Len_B  : Natural;
-      Count         : out Natural;
-      Fault         : out Error) is
+     (X            : Real;
+      M            : Complex;
+      Kind         : Pair_Kind;
+      Len_A, Len_B : Natural;
+      Count        : out Natural;
+      Fault        : out Error) is
    begin
-      Count := 0;
-      Fault := Check_X (X);
+      Terms (X, Count, Fault);
       if Fault.Kind /= Ok then
          return;
       end if;
@@ -198,11 +184,10 @@ package body Ricemath_Mie.Coefficients is
       if Fault.Kind /= Ok then
          return;
       end if;
-      Count := N_Max (X);
       if Len_A < Count then
-         Fault := (Invalid_Input, First, Work_Too_Short);
+         Fault := (Invalid_Input, Names (Kind, True), Work_Too_Short);
       elsif Len_B < Count then
-         Fault := (Invalid_Input, Second, Work_Too_Short);
+         Fault := (Invalid_Input, Names (Kind, False), Work_Too_Short);
       end if;
    end Inputs;
    procedure Internal_Coefficients
@@ -212,15 +197,7 @@ package body Ricemath_Mie.Coefficients is
       Count : out Natural;
       Fault : out Error) is
    begin
-      Inputs
-        (X,
-         M,
-         Ricemath_Mie.C,
-         Ricemath_Mie.D,
-         C'Length,
-         D'Length,
-         Count,
-         Fault);
+      Inputs (X, M, Internal_Field, C'Length, D'Length, Count, Fault);
       if Fault.Kind = Ok then
          Fill
            (X,
