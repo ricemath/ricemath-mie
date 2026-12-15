@@ -7,6 +7,8 @@ with Interfaces;
 
 package body Fixtures is
    use type Ada.Containers.Count_Type;
+   use Ada.Characters.Handling;
+   package Math renames Ada.Numerics.Long_Elementary_Functions;
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    function Split
@@ -75,16 +77,15 @@ package body Fixtures is
          raise;
    end Read_File;
    function Column (Data : Table; Name : String) return Positive is
+      Index : constant Natural := Data.Columns.Find_Index (Name);
    begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns.Element (I) = Name then
-            return I;
-         end if;
-      end loop;
-      raise Format_Error with "no column " & Name;
+      if Index = 0 then
+         raise Format_Error with "no column " & Name;
+      end if;
+      return Index;
    end Column;
    function Number (Text : String) return Long_Float is
-      Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
+      Lower : constant String := To_Lower (Text);
    begin
       if Lower = "nan" then
          return From_Bits (16#7FF8_0000_0000_0000#);
@@ -102,15 +103,12 @@ package body Fixtures is
       Hi : constant Long_Float := Long_Float'Max (abs Re, abs Im);
       Lo : constant Long_Float := Long_Float'Min (abs Re, abs Im);
    begin
-      if Re /= Re or else Im /= Im then
-         return Number ("nan");
-      elsif Hi = 0.0 then
-         return 0.0;
-      end if;
       return
-        Hi
-        * Ada.Numerics.Long_Elementary_Functions.Sqrt
-            (1.0 + (Lo / Hi) * (Lo / Hi));
+        (if Re /= Re or else Im /= Im
+         then Number ("nan")
+         elsif Hi = 0.0
+         then 0.0
+         else Hi * Math.Sqrt (1.0 + (Lo / Hi) * (Lo / Hi)));
    end Norm;
    package body Replay is
       Argument_Columns : constant array (1 .. 4) of String (1 .. 2) :=
@@ -176,8 +174,7 @@ package body Fixtures is
                if Got.Fault.Kind /= Invalid_Input
                  or else Cell ("error")
                          /= "InvalidInput:"
-                            & Ada.Characters.Handling.To_Lower
-                                (Argument_Name'Image (Got.Fault.Name))
+                            & To_Lower (Argument_Name'Image (Got.Fault.Name))
                then
                   Result.Failures := Result.Failures + 1;
                end if;
