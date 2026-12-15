@@ -30,3 +30,6 @@ The system-Git rerun passed Rust, C, and WebAssembly again and continues through
 Python package tests passed again; the corrected gate environment is now running the Go checks.
 The gate passed standalone Go, Ada warnings-as-errors build, GNATformat, and all ten AUnit tests; GNATcheck is unavailable. Remaining wrapper checks continue.
 Perl repository and standalone-package tests passed. MATLAB lint checks passed, and Octave tests are running.
+MATLAB replay passed 16075 rows and all 27 Excel custom-function tests passed; final add-in build checks continue.
+Excel build and XLL cross-build/lint checks passed; the XLL harness is running under Wine.
+Wine could not write /run/user/1000/wine. Rerunning the gate with XDG_RUNTIME_DIR under target/, retaining writable caches and system Git.
