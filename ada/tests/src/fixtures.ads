@@ -30,7 +30,6 @@ is
       end record;
       type Report is record
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
-         Worst                              : Long_Float := 0.0;
       end record;
       --  Assert Failures = 0 and the expected counts for routes O and X.
       function Run

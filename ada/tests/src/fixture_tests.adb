@@ -14,7 +14,6 @@ package body Fixture_Tests is
    LF : constant Character := ASCII.LF;
    HT : constant Character := ASCII.HT;
    CR : constant Character := ASCII.CR;
-
    procedure Bad (Text : String; Line : String := "fixture") is
       Data : Fixtures.Table;
    begin
@@ -29,7 +28,6 @@ package body Fixture_Tests is
             > 0,
             "missing line");
    end Bad;
-
    procedure Test_Reader (T : in out Fixture) is
       pragma Unreferenced (T);
       Data : constant Fixtures.Table :=
@@ -58,11 +56,9 @@ package body Fixture_Tests is
       Bad ("# comment" & LF);
       Bad ("# skip" & LF & "a" & HT & "b" & LF & "one", "line 3");
    end Test_Reader;
-
    generic
       type Real is digits <>;
    procedure Check_Replay (Path, Name : String);
-
    procedure Check_Replay (Path, Name : String) is
       package Replay is new Fixtures.Replay (Real);
       Data        : constant Fixtures.Table := Fixtures.Read_File (Path);
@@ -125,7 +121,6 @@ package body Fixture_Tests is
             "replay verdict");
       end loop;
    end Check_Replay;
-
    procedure Replay_Float is new Check_Replay (Float);
    procedure Replay_Long is new Check_Replay (Long_Float);
    procedure Test_Replay (T : in out Fixture) is
@@ -136,7 +131,6 @@ package body Fixture_Tests is
       Replay_Float ("tests/fixtures/values_f32.tsv", "coefficients");
       Replay_Long ("tests/fixtures/values.tsv", "coefficients");
    end Test_Replay;
-
    procedure Add_Tests (Suite : AUnit.Test_Suites.Access_Test_Suite) is
    begin
       Suite.Add_Test (Caller.Create ("Fixture reader", Test_Reader'Access));

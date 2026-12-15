@@ -9,7 +9,6 @@ package body Fixtures is
    use type Ada.Containers.Count_Type;
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-
    function Split
      (Text : String; Separator : Character := ASCII.HT) return Fields
    is
@@ -25,7 +24,6 @@ package body Fixtures is
       Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-
    function Parse (Text : String) return Table is
       Data  : Table;
       Lines : constant Fields := Split (Text, ASCII.LF);
@@ -76,7 +74,6 @@ package body Fixtures is
          end if;
          raise;
    end Read_File;
-
    function Column (Data : Table; Name : String) return Positive is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
@@ -86,21 +83,21 @@ package body Fixtures is
       end loop;
       raise Format_Error with "no column " & Name;
    end Column;
-
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      return
-        (case Lower is
-           when "nan"          => From_Bits (16#7FF8_0000_0000_0000#),
-           when "inf" | "+inf" => From_Bits (16#7FF0_0000_0000_0000#),
-           when "-inf"         => From_Bits (16#FFF0_0000_0000_0000#),
-           when others         => Long_Float'Value (Text));
+      if Lower = "nan" then
+         return From_Bits (16#7FF8_0000_0000_0000#);
+      elsif Lower = "inf" or else Lower = "+inf" then
+         return From_Bits (16#7FF0_0000_0000_0000#);
+      elsif Lower = "-inf" then
+         return From_Bits (16#FFF0_0000_0000_0000#);
+      end if;
+      return Long_Float'Value (Text);
    exception
       when Constraint_Error =>
          raise Format_Error with "bad number: " & Text;
    end Number;
-
    function Norm (Re, Im : Long_Float) return Long_Float is
       Hi : constant Long_Float := Long_Float'Max (abs Re, abs Im);
       Lo : constant Long_Float := Long_Float'Min (abs Re, abs Im);
@@ -115,13 +112,11 @@ package body Fixtures is
         * Ada.Numerics.Long_Elementary_Functions.Sqrt
             (1.0 + (Lo / Hi) * (Lo / Hi));
    end Norm;
-
    package body Replay is
       Argument_Columns : constant array (1 .. 4) of String (1 .. 2) :=
         ("a1", "a2", "a3", "a4");
       Epsilon          : constant Long_Float :=
         2.0**(1 - Real'Machine_Mantissa);
-
       procedure Check_Row
         (Data     : Table;
          Row      : Fields;
@@ -146,9 +141,6 @@ package body Fixtures is
             Diff      : constant Long_Float :=
               Norm (Re - Val ("o_re"), Im - Val ("o_im"));
          begin
-            if Unit_Size > 0.0 then
-               Result.Worst := Long_Float'Max (Result.Worst, Diff / Unit_Size);
-            end if;
             if not (Diff <= Bound) then
                Result.Failures := Result.Failures + 1;
             end if;
@@ -196,7 +188,6 @@ package body Fixtures is
             end if;
          end;
       end Check_Row;
-
       function Run
         (Data     : Table;
          Name     : String;
