@@ -14,3 +14,4 @@ WebAssembly fixture replay matched all 16075 rows bit for bit, and C/JavaScript 
 Python native error tests passed (19 tests); the gate is building the local wheel for its offline installation and replay checks.
 Local wheel checks and all 137 Python package tests passed; the gate is now checking Go.
 The gate stopped because staticcheck's default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ while retaining Go's existing build cache.
+The gate rerun is using the writable task cache; prior code/test results are unchanged and no further implementation edits were made.
