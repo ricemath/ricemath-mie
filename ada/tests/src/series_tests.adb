@@ -20,15 +20,12 @@ package body Series_Tests is
       Data : constant Fixtures.Table := Fixtures.Read_File
         ("tests/fixtures/values" & (if Real'Machine_Mantissa = 24 then "_f32" else "") & ".tsv");
       Mode : Natural := 0;
-      use A.Kernel;
-      use type A.Complex;
+      use A.Kernel; use type A.Complex;
       package F renames A.Kernel.F;
       package Wide is new Ricemath_Mie.Floats (Long_Float);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
       type Reals is array (Positive range <>) of Real;
-      W : A.Complex_Array (1 .. 20_350);
-      U : G.Complex_Array (1 .. 20_350);
-      V : B.Complex_Array (1 .. 20_350);
+      W : A.Complex_Array (1 .. 20_350); U : G.Complex_Array (1 .. 20_350); V : B.Complex_Array (1 .. 20_350);
       function Evaluate (Args : Replay.Arguments; Order : Natural; Part : String)
          return Replay.Value_Result
       is
@@ -47,8 +44,7 @@ package body Series_Tests is
          return (if Mode < 2 then (Z.Re, Z.Im, E) else (Y, 0.0, E));
       end Evaluate;
       function Extra_Table (Path : String) return Fixtures.Table is
-         File : Ada.Text_IO.File_Type;
-         D : Fixtures.Table;
+         File : Ada.Text_IO.File_Type; D : Fixtures.Table;
       begin
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
          while not Ada.Text_IO.End_Of_File (File) loop
@@ -71,12 +67,10 @@ package body Series_Tests is
                declare
                   function Num (I : Positive) return Long_Float is
                     (if Row.Element (I) = "-" then 0.0 else Fixtures.Number (Row.Element (I)));
-                  X : constant Real := Real (Num (2));
-                  M : constant A.Complex := (Real (Num (3)), Real (Num (4)));
+                  X : constant Real := Real (Num (2)); M : constant A.Complex := (Real (Num (3)), Real (Num (4)));
                   Kind : constant String := Row.Element (5);
                   Z : A.Complex := (0.0, 0.0);
-                  Y : Real := 0.0;
-                  E : Error;
+                  Y : Real := 0.0; E : Error;
                   Last : Natural := W'Last;
                begin
                   if Kind = "work" then Last := 0;
@@ -110,9 +104,7 @@ package body Series_Tests is
          end Run;
       begin Run (False); Run (True); end More_Replay;
       procedure Properties is
-         S1, S2, Edge, Dipole : A.Complex;
-         E : Error;
-         N : Natural;
+         S1, S2, Edge, Dipole : A.Complex; E : Error; N : Natural;
          Ext, Sca, Gval, Pressure, Back, Lidar, Optical : Real;
          Pi : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
       begin
