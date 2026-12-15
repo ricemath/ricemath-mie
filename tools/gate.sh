@@ -671,9 +671,7 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/xll/fixture_results.tsv
 # Keep Wine's filesystem links inside the target directory skipped by the Rust example checks.
 mkdir -p target/xll/windows-gnu
-chmod 700 target/xll/windows-gnu
-XDG_RUNTIME_DIR="$PWD/target/xll/windows-gnu" \
-  WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - XLL_START)) s"
 printf '\nGATE GREEN\n'
