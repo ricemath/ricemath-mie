@@ -45,7 +45,9 @@ ricemath-mie = "0.1"
 - Import what you need at the top of your file:
 
 ```rust,ignore
-use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
+use ricemath_mie::{
+    Complex, cross_section, q_ext, size_parameter, work_len,
+};
 ```
 
 The Languages line at the top of this page links to the pages for the other languages.
@@ -76,17 +78,22 @@ Both lengths are in metres, so the cross section is in square metres.
 The program supplies the work buffer.
 
 ```rust
-use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
+use ricemath_mie::{
+    Complex, cross_section, q_ext, size_parameter, work_len,
+};
 
 fn main() {
     let radius = 100e-9_f64; // metres
     let wavelength = 550e-9; // vacuum wavelength, metres
     let x = size_parameter(radius, wavelength, 1.0).unwrap();
-    let m = Complex::new(1.5, 0.0); // sphere index relative to the medium
+    // sphere index relative to the medium
+    let m = Complex::new(1.5, 0.0);
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
     let extinction = q_ext(x, m, &mut work).unwrap();
     let area = cross_section(extinction, radius).unwrap();
-    println!("Q_ext = {extinction}, extinction cross section = {area} m^2");
+    println!(
+        "Q_ext = {extinction}, extinction cross section = {area} m^2"
+    );
 }
 ```
 
@@ -105,7 +112,9 @@ fn main() {
     // A negative radius is not valid input.
     match size_parameter(-100e-9_f64, 550e-9, 1.0) {
         Ok(x) => println!("x = {x}"),
-        Err(Error::InvalidInput { name, reason }) => println!("correct {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("correct {name}: {reason}")
+        }
         Err(error) => println!("no value: {error}"),
     }
 }
@@ -215,9 +224,7 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 
 **Types used:** `Error` is a non-exhaustive enum. `Error::InvalidInput { name: &'static str, reason: &'static str }` names the first bad argument and says what is wrong. `Error::NoValue { reason: &'static str }` says that the result is not a finite number. `Float` is the sealed trait for `f32` and `f64`; its methods have their own sections below.
 
@@ -250,9 +257,7 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 
 **Result:** type `Result<usize, Error>` (`T` is `f32` or `f64`). A `usize` count of complex elements, twice `terms(x)`.
 
@@ -288,12 +293,10 @@ pub fn coefficients<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `a` | `&mut [Complex<T>]` | dimensionless | writable slices of dimensionless complex output values | each needs at least `terms(x)` elements. |
-| `b` | `&mut [Complex<T>]` | dimensionless | writable slices of dimensionless complex output values | each needs at least `terms(x)` elements. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `a`: type `&mut [Complex<T>]`; unit dimensionless; writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
+- `b`: type `&mut [Complex<T>]`; unit dimensionless; writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
 
 **Types used:** `Complex<T>` has two public fields, `re` (real part, type `T`) and `im` (imaginary part, type `T`). Its methods have their own sections below.
 
@@ -336,12 +339,10 @@ pub fn internal_coefficients<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `c` | `&mut [Complex<T>]` | dimensionless | writable slices of dimensionless complex output values | each needs at least `terms(x)` elements. |
-| `d` | `&mut [Complex<T>]` | dimensionless | writable slices of dimensionless complex output values | each needs at least `terms(x)` elements. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `c`: type `&mut [Complex<T>]`; unit dimensionless; writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
+- `d`: type `&mut [Complex<T>]`; unit dimensionless; writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
 
 **Result:** type `Result<usize, Error>` (`T` is `f32` or `f64`). The number of values written to each slice, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure.
 
@@ -373,16 +374,18 @@ println!("{count} {:?} {:?}", c[0], d[0]);
 **Call:**
 
 ```rust,ignore
-pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn q_ext<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless extinction efficiency.
 
@@ -411,16 +414,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn q_sca<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless scattering efficiency.
 
@@ -449,16 +454,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn q_abs<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere.
 
@@ -487,16 +494,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn q_back<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area.
 
@@ -525,16 +534,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn q_pr<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless radiation pressure efficiency.
 
@@ -563,16 +574,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn asymmetry<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless mean cosine of the scattering angle.
 
@@ -601,16 +614,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error>
+pub fn lidar_ratio<T: Float>(
+    x: T,
+    m: Complex<T>,
+    work: &mut [Complex<T>],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Extinction cross section divided by the backward cross section per steradian, in sr.
 
@@ -649,11 +664,9 @@ pub fn single_scattering_albedo<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding.
 
@@ -693,12 +706,10 @@ pub fn mean_q_ext<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xs` | `&[T]` | dimensionless | nonempty slice of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `&[T]` | any one unit, the same for all | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable complex temporary values | at least `work_len(max(xs))` elements. |
+- `xs`: type `&[T]`; unit dimensionless; nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
+- `weights`: type `&[T]`; unit any one unit, the same for all; slice with the same length as `xs`; finite nonnegative weights in any one common unit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable complex temporary values; at least `work_len(max(xs))` elements.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -739,12 +750,10 @@ pub fn mean_q_sca<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xs` | `&[T]` | dimensionless | nonempty slice of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `&[T]` | any one unit, the same for all | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable complex temporary values | at least `work_len(max(xs))` elements. |
+- `xs`: type `&[T]`; unit dimensionless; nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
+- `weights`: type `&[T]`; unit any one unit, the same for all; slice with the same length as `xs`; finite nonnegative weights in any one common unit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable complex temporary values; at least `work_len(max(xs))` elements.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -785,12 +794,10 @@ pub fn mean_q_abs<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `xs` | `&[T]` | dimensionless | nonempty slice of dimensionless size parameters | each must be finite and meet the `x` limit of [2^-20, 1e4]. |
-| `weights` | `&[T]` | any one unit, the same for all | slice with the same length as `xs` | finite nonnegative weights in any one common unit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable complex temporary values | at least `work_len(max(xs))` elements. |
+- `xs`: type `&[T]`; unit dimensionless; nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
+- `weights`: type `&[T]`; unit any one unit, the same for all; slice with the same length as `xs`; finite nonnegative weights in any one common unit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable complex temporary values; at least `work_len(max(xs))` elements.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -831,12 +838,10 @@ pub fn amplitude_s1<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<Complex<T>, Error>` (`T` is `f32` or `f64`). A dimensionless complex amplitude.
 
@@ -876,12 +881,10 @@ pub fn amplitude_s2<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<Complex<T>, Error>` (`T` is `f32` or `f64`). A dimensionless complex amplitude.
 
@@ -920,11 +923,9 @@ pub fn forward_amplitude<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<Complex<T>, Error>` (`T` is `f32` or `f64`). Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction.
 
@@ -963,11 +964,9 @@ pub fn back_amplitude<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<Complex<T>, Error>` (`T` is `f32` or `f64`). Dimensionless complex S1 amplitude; backward S2 has the opposite sign.
 
@@ -1006,11 +1005,9 @@ pub fn q_ext_optical_theorem<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless extinction efficiency.
 
@@ -1050,12 +1047,10 @@ pub fn mueller_s11<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless S11 intensity element.
 
@@ -1095,12 +1090,10 @@ pub fn mueller_s12<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention.
 
@@ -1140,12 +1133,10 @@ pub fn mueller_s33<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless S33 element.
 
@@ -1185,12 +1176,10 @@ pub fn mueller_s34<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption.
 
@@ -1230,12 +1219,10 @@ pub fn phase_function<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light.
 
@@ -1275,12 +1262,10 @@ pub fn linear_polarization<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite, from `2^-20` to `1e4`, inclusive. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
-| `work` | `&mut [Complex<T>]` | dimensionless | writable slice of complex temporary values | at least `work_len(x)` elements; initial values do not matter. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: type `&mut [Complex<T>]`; unit dimensionless; writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane.
 
@@ -1310,15 +1295,16 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error>
+pub fn henyey_greenstein_phase<T: Float>(
+    g: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `T` | dimensionless | dimensionless forward bias | finite and strictly between -1 and 1. |
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+- `g`: type `T`; unit dimensionless; dimensionless forward bias; finite and strictly between -1 and 1.
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Phase function in sr^-1, with integral 1 over all directions.
 
@@ -1344,15 +1330,16 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error>
+pub fn henyey_greenstein_sample<T: Float>(
+    g: T,
+    u: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `g` | `T` | dimensionless | dimensionless forward bias | finite and strictly between -1 and 1. |
-| `u` | `T` | dimensionless | dimensionless uniform sample | finite, from 0 to 1, inclusive. |
+- `g`: type `T`; unit dimensionless; dimensionless forward bias; finite and strictly between -1 and 1.
+- `u`: type `T`; unit dimensionless; dimensionless uniform sample; finite, from 0 to 1, inclusive.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
 
@@ -1383,9 +1370,7 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mu` | `T` | dimensionless | dimensionless cosine of the scattering angle | finite, from -1 to 1, inclusive. |
+- `mu`: type `T`; unit dimensionless; dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Phase function in sr^-1, with integral 1 over all directions.
 
@@ -1416,9 +1401,7 @@ pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u` | `T` | dimensionless | dimensionless uniform sample | finite, from 0 to 1, inclusive. |
+- `u`: type `T`; unit dimensionless; dimensionless uniform sample; finite, from 0 to 1, inclusive.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
 
@@ -1449,10 +1432,8 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless scattering efficiency. Small-size validity is not checked. No work slice is needed.
 
@@ -1485,10 +1466,8 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless absorption efficiency. Small-size validity is not checked. No work slice is needed.
 
@@ -1521,10 +1500,8 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless extinction efficiency. Small-size validity is not checked. No work slice is needed.
 
@@ -1552,15 +1529,16 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+pub fn rayleigh_q_back<T: Float>(
+    x: T,
+    m: Complex<T>,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work slice is needed.
 
@@ -1589,15 +1567,16 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+pub fn rayleigh_q_ext_second_order<T: Float>(
+    x: T,
+    m: Complex<T>,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work slice is needed.
 
@@ -1626,15 +1605,16 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+pub fn anomalous_diffraction_q_ext<T: Float>(
+    x: T,
+    m: Complex<T>,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
@@ -1663,15 +1643,16 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error>
+pub fn anomalous_diffraction_q_abs<T: Float>(
+    x: T,
+    m: Complex<T>,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `m` | `Complex<T>` | dimensionless | dimensionless relative complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: type `Complex<T>`; unit dimensionless; dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
@@ -1700,16 +1681,18 @@ println!("{value:?}");
 **Call:**
 
 ```rust,ignore
-pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result<T, Error>
+pub fn size_parameter<T: Float>(
+    radius: T,
+    wavelength: T,
+    n_medium: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `radius` | `T` | length (one unit for all lengths) | particle radius in your chosen length unit | finite and greater than 0. |
-| `wavelength` | `T` | length (one unit for all lengths) | vacuum wavelength in the same length unit as radius | finite and greater than 0. |
-| `n_medium` | `T` | dimensionless | dimensionless real index of the surrounding medium | finite and greater than 0. |
+- `radius`: type `T`; unit length (one unit for all lengths); particle radius in your chosen length unit; finite and greater than 0.
+- `wavelength`: type `T`; unit length (one unit for all lengths); vacuum wavelength in the same length unit as radius; finite and greater than 0.
+- `n_medium`: type `T`; unit dimensionless; dimensionless real index of the surrounding medium; finite and greater than 0.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless size parameter; the result is not restricted to the Mie input range.
 
@@ -1737,15 +1720,16 @@ println!("{x:?}");
 **Call:**
 
 ```rust,ignore
-pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<Complex<T>, Error>
+pub fn relative_index<T: Float>(
+    m_particle: Complex<T>,
+    n_medium: T,
+) -> Result<Complex<T>, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m_particle` | `Complex<T>` | dimensionless | dimensionless particle complex index | finite nonnegative parts, with modulus greater than 0 and at most 1000. |
-| `n_medium` | `T` | dimensionless | dimensionless real index of the surrounding medium | finite and greater than 0. |
+- `m_particle`: type `Complex<T>`; unit dimensionless; dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `n_medium`: type `T`; unit dimensionless; dimensionless real index of the surrounding medium; finite and greater than 0.
 
 **Result:** type `Result<Complex<T>, Error>` (`T` is `f32` or `f64`). Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call.
 
@@ -1776,10 +1760,8 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `T` | dimensionless | dimensionless efficiency | finite and at least 0. |
-| `radius` | `T` | length (one unit for all lengths) | particle radius in your chosen length unit | finite and greater than 0. |
+- `q`: type `T`; unit dimensionless; dimensionless efficiency; finite and at least 0.
+- `radius`: type `T`; unit length (one unit for all lengths); particle radius in your chosen length unit; finite and greater than 0.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Effective area in your length unit squared.
 
@@ -1805,16 +1787,18 @@ println!("{area:?}");
 **Call:**
 
 ```rust,ignore
-pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) -> Result<T, Error>
+pub fn radius_from_size_parameter<T: Float>(
+    x: T,
+    wavelength: T,
+    n_medium: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `wavelength` | `T` | length (one unit for all lengths) | vacuum wavelength in the same length unit as radius | finite and greater than 0. |
-| `n_medium` | `T` | dimensionless | dimensionless real index of the surrounding medium | finite and greater than 0. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `wavelength`: type `T`; unit length (one unit for all lengths); vacuum wavelength in the same length unit as radius; finite and greater than 0.
+- `n_medium`: type `T`; unit dimensionless; dimensionless real index of the surrounding medium; finite and greater than 0.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Radius in the wavelength length unit; no Mie size-range check is applied.
 
@@ -1840,16 +1824,18 @@ println!("{radius:?}"); // metres
 **Call:**
 
 ```rust,ignore
-pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) -> Result<T, Error>
+pub fn wavelength_from_size_parameter<T: Float>(
+    x: T,
+    radius: T,
+    n_medium: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | dimensionless | dimensionless size parameter | finite and greater than 0; no upper input limit. |
-| `radius` | `T` | length (one unit for all lengths) | particle radius in your chosen length unit | finite and greater than 0. |
-| `n_medium` | `T` | dimensionless | dimensionless real index of the surrounding medium | finite and greater than 0. |
+- `x`: type `T`; unit dimensionless; dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `radius`: type `T`; unit length (one unit for all lengths); particle radius in your chosen length unit; finite and greater than 0.
+- `n_medium`: type `T`; unit dimensionless; dimensionless real index of the surrounding medium; finite and greater than 0.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Vacuum wavelength in the radius length unit; no Mie size-range check is applied.
 
@@ -1859,7 +1845,8 @@ pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) ->
 
 ```rust
 use ricemath_mie::physical::wavelength_from_size_parameter;
-let wavelength = wavelength_from_size_parameter(1.0_f64, 100e-9, 1.0).unwrap();
+let wavelength =
+    wavelength_from_size_parameter(1.0_f64, 100e-9, 1.0).unwrap();
 println!("{wavelength:?}"); // metres
 ```
 
@@ -1875,15 +1862,16 @@ println!("{wavelength:?}"); // metres
 **Call:**
 
 ```rust,ignore
-pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Error>
+pub fn efficiency_from_cross_section<T: Float>(
+    c: T,
+    radius: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `T` | length unit squared | cross section in the radius length unit squared | finite and at least 0. |
-| `radius` | `T` | length (one unit for all lengths) | particle radius in your chosen length unit | finite and greater than 0. |
+- `c`: type `T`; unit length unit squared; cross section in the radius length unit squared; finite and at least 0.
+- `radius`: type `T`; unit length (one unit for all lengths); particle radius in your chosen length unit; finite and greater than 0.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Dimensionless efficiency.
 
@@ -1909,16 +1897,18 @@ println!("{q:?}");
 **Call:**
 
 ```rust,ignore
-pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) -> Result<T, Error>
+pub fn mass_extinction_coefficient<T: Float>(
+    q_ext: T,
+    radius: T,
+    density: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q_ext` | `T` | dimensionless | dimensionless extinction efficiency | finite and at least 0. |
-| `radius` | `T` | length (one unit for all lengths) | particle radius in your chosen length unit | finite and greater than 0. |
-| `density` | `T` | none | particle material mass per volume in units consistent with radius | finite and greater than 0. |
+- `q_ext`: type `T`; unit dimensionless; dimensionless extinction efficiency; finite and at least 0.
+- `radius`: type `T`; unit length (one unit for all lengths); particle radius in your chosen length unit; finite and greater than 0.
+- `density`: type `T`; unit none; particle material mass per volume in units consistent with radius; finite and greater than 0.
 
 **Result:** type `Result<T, Error>` (`T` is `f32` or `f64`). Area per mass; metres and kg/m^3 give m^2/kg.
 
@@ -1949,10 +1939,8 @@ pub const fn new(re: T, im: T) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `T` | any one unit, the same for both | real and imaginary parts in the same unit | any values are accepted. |
-| `im` | `T` | any one unit, the same for both | real and imaginary parts in the same unit | any values are accepted. |
+- `re`: type `T`; unit any one unit, the same for both; real and imaginary parts in the same unit; any values are accepted.
+- `im`: type `T`; unit any one unit, the same for both; real and imaginary parts in the same unit; any values are accepted.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). A complex number with the supplied parts.
 
@@ -1983,9 +1971,7 @@ pub fn real(re: T) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `re` | `T` | none | real part in your chosen unit | any value is accepted. |
+- `re`: type `T`; unit none; real part in your chosen unit; any value is accepted.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). A complex number with imaginary part zero.
 
@@ -2016,9 +2002,7 @@ pub fn conj(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | dimensionless | a complex number | any component values are accepted; units depend on the value you represent. |
+- `self`: unit dimensionless; a complex number; any component values are accepted; units depend on the value you represent.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Complex conjugate in the input unit.
 
@@ -2049,9 +2033,7 @@ pub fn norm_sqr(self) -> T
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | dimensionless | a complex number | any component values are accepted; units depend on the value you represent. |
+- `self`: unit dimensionless; a complex number; any component values are accepted; units depend on the value you represent.
 
 **Result:** type `T` (`T` is `f32` or `f64`). Squared modulus in the input unit squared; large parts can overflow.
 
@@ -2082,9 +2064,7 @@ pub fn abs(self) -> T
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | dimensionless | a complex number | any component values are accepted; units depend on the value you represent. |
+- `self`: unit dimensionless; a complex number; any component values are accepted; units depend on the value you represent.
 
 **Result:** type `T` (`T` is `f32` or `f64`). Nonnegative modulus in the input unit.
 
@@ -2115,10 +2095,8 @@ pub fn scale(self, s: T) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | dimensionless | a complex number | any component values are accepted; units depend on the value you represent. |
-| `s` | `T` | none | real multiplier | any value is accepted; units multiply with the input units. |
+- `self`: unit dimensionless; a complex number; any component values are accepted; units depend on the value you represent.
+- `s`: type `T`; unit none; real multiplier; any value is accepted; units multiply with the input units.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). The scaled complex number.
 
@@ -2149,9 +2127,7 @@ pub fn is_finite(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | dimensionless | a complex number | any component values are accepted; units depend on the value you represent. |
+- `self`: unit dimensionless; a complex number; any component values are accepted; units depend on the value you represent.
 
 **Result:** type `bool` (`T` is `f32` or `f64`). A Boolean: true only when both parts are finite.
 
@@ -2182,9 +2158,7 @@ fn from_f64(v: f64) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `f64` | any unit | f64 value in any unit | any value is accepted. |
+- `v`: type `f64`; unit any unit; f64 value in any unit; any value is accepted.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Value in the target type and input unit; conversion to f32 can round or overflow.
 
@@ -2215,9 +2189,7 @@ fn to_f64(self) -> f64
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
 
 **Result:** type `f64` (`T` is `f32` or `f64`). Exact f64 representation in the input unit for finite f32 and f64 values.
 
@@ -2248,9 +2220,7 @@ fn abs(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Nonnegative magnitude in the input unit.
 
@@ -2281,10 +2251,8 @@ fn min(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
-| `other` | `Self` | any one unit, the same for both | any floating point value in the same unit. | none stated |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
+- `other`: type `Self`; unit any one unit, the same for both; any floating point value in the same unit.; none stated
 
 **Result:** type `Self` (`T` is `f32` or `f64`). The smaller value; returns other when self is NaN, and returns NaN when other is NaN.
 
@@ -2315,10 +2283,8 @@ fn max(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
-| `other` | `Self` | any one unit, the same for both | any floating point value in the same unit. | none stated |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
+- `other`: type `Self`; unit any one unit, the same for both; any floating point value in the same unit.; none stated
 
 **Result:** type `Self` (`T` is `f32` or `f64`). The larger value; returns other when self is NaN, and returns NaN when other is NaN.
 
@@ -2349,9 +2315,7 @@ fn sqrt(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Square root with square-root units; negative inputs give NaN.
 
@@ -2382,9 +2346,7 @@ fn cbrt(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Cube root with cube-root units, including for negative inputs.
 
@@ -2415,9 +2377,7 @@ fn sin(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | angle in radians | any value is accepted; infinite angles give NaN. |
+- `self`: unit none; angle in radians; any value is accepted; infinite angles give NaN.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Dimensionless sine.
 
@@ -2448,9 +2408,7 @@ fn cos(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | angle in radians | any value is accepted; infinite angles give NaN. |
+- `self`: unit none; angle in radians; any value is accepted; infinite angles give NaN.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Dimensionless cosine.
 
@@ -2481,10 +2439,8 @@ fn hypot(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
-| `other` | `Self` | any one unit, the same for both | second component in the same unit | any value is accepted. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
+- `other`: type `Self`; unit any one unit, the same for both; second component in the same unit; any value is accepted.
 
 **Result:** type `Self` (`T` is `f32` or `f64`). Nonnegative distance in the input unit.
 
@@ -2515,9 +2471,7 @@ fn is_nan(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
 
 **Result:** type `bool` (`T` is `f32` or `f64`). A Boolean: true for NaN.
 
@@ -2548,9 +2502,7 @@ fn is_finite(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `` | none | a floating point value | any value is accepted; units follow your quantity. |
+- `self`: unit none; a floating point value; any value is accepted; units follow your quantity.
 
 **Result:** type `bool` (`T` is `f32` or `f64`). A Boolean: false for infinity and NaN.
 
