@@ -1953,3 +1953,54 @@ all doctests ran in 0.87s; merged doctests compilation took 0.84s
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
     Finished `release` profile [optimized] target(s) in 0.04s
 types check: 3 exports, 9 declarations, 95 members match
+wasm replay: 16075 fixture rows with equal bits (f64 8230, f32 7845), 42 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+# Subtest: Given C examples, when compiled and run, then every following output block agrees
+ok 1 - Given C examples, when compiled and run, then every following output block agrees
+  ---
+  duration_ms: 399.231281
+  type: 'test'
+  ...
+# Subtest: Given the C header, when compared with the page, then every declaration is documented
+ok 2 - Given the C header, when compared with the page, then every declaration is documented
+  ---
+  duration_ms: 9.297481
+  type: 'test'
+  ...
+# Subtest: Given JavaScript examples, when run, then every following output block agrees
+ok 3 - Given JavaScript examples, when run, then every following output block agrees
+  ---
+  duration_ms: 4279.420369
+  type: 'test'
+  ...
+# Subtest: Given public declarations, when the page is checked, then every function has all fields
+ok 4 - Given public declarations, when the page is checked, then every function has all fields
+  ---
+  duration_ms: 9.487945
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4868.346799
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+21 files already formatted
+
+== Python: pyo3 module pyrmathmie._native_pyo3 builds; its error tests pass
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathmie-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127739-bf7075729dcf4031a55c6d4510601413/demand-451338597d4b4265b56480bbb27896df-20261214-184102/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 14.97s
+...................                                                      [100%]
+19 passed in 0.37s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
