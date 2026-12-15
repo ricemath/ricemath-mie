@@ -44,11 +44,11 @@ impl core::error::Error for BatchError {}
 /// # Usage
 /// Identifies the backend.
 /// # Precision
-/// Returns `"scalar"`, or `"avx2"` with the feature `simd` on a processor with AVX2. The same
-/// kernel serves f32 and f64.
+/// Returns `"scalar"`, `"avx2"` with `simd` and `std` on a processor with AVX2, or `"neon"`
+/// with `simd` on ARM64. The same kernel serves f32 and f64.
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_mie::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_mie::batch_kernel()));
 /// ```
 /// # See also
 /// [`rayleigh_q_sca_batch`] uses this backend.

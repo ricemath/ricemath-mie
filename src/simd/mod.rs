@@ -1,9 +1,11 @@
 //! Run-time selected SIMD kernels of the batch functions. The scalar kernels are the reference:
-//! a lane has the bits of the scalar function. Only x86-64 with AVX2 and `std` has a kernel.
+//! a lane has the bits of the scalar function. Kernels use AVX2 with `std` or ARM64 NEON.
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use crate::{Complex, Error, Float};
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(all(target_arch = "x86_64", feature = "std"))]
 mod x86_64;
 
@@ -34,7 +36,16 @@ fn avx2() -> bool {
 
 /// The name of the kernel that the next batch call uses.
 pub(crate) fn kernel_name() -> &'static str {
-    if avx2() { "avx2" } else { "scalar" }
+    if FORCE_SCALAR.load(Ordering::Relaxed) {
+        return "scalar";
+    }
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else if avx2() {
+        "avx2"
+    } else {
+        "scalar"
+    }
 }
 
 /// Evaluate a batch of equal length slices with the SIMD kernel. Returns false when no kernel
@@ -46,7 +57,7 @@ pub(crate) fn run<T: Float>(
     out: &mut [Result<T, Error>],
     lane: fn(T, Complex<T>) -> Result<T, Error>,
 ) -> bool {
-    if !avx2() || !matches!(size_of::<T>(), 4 | 8) {
+    if kernel_name() == "scalar" || !matches!(size_of::<T>(), 4 | 8) {
         return false;
     }
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
@@ -54,7 +65,12 @@ pub(crate) fn run<T: Float>(
         x86_64::run(op, xs, ms, out, lane);
         true
     }
-    #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        aarch64::run(op, xs, ms, out, lane);
+        true
+    }
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
     {
         let _ = (op, xs, ms, out, lane);
         false
