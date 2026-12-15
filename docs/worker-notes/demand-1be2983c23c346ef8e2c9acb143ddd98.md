@@ -27,3 +27,4 @@ The launcher git shim emits a corrupted binary archive; /usr/bin/git produces a 
 - 2026-12-15T01:40:03Z launcher: no commit for 61 s; 1111 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
 Direct Perl checks passed 810 assertions across eight test files, including 22-pod.t; changed-file lint and formatting pass. The third gate run uses only environment adaptations and has again passed Rust and C stages.
 - 2026-12-15T01:41:40Z launcher: no commit for 60 s; 1208 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
+Verified the CPAN tarball independently outside the repository: Makefile.PL, distcheck, dist, unpack and make test all pass, including t/22-pod.t. The full gate remains in the wheel stage.
