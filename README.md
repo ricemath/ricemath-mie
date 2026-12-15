@@ -65,7 +65,7 @@ With `std`, x86-64 processors use AVX2 when available.
 ARM64 processors use NEON, including with `no_std`.
 Other targets use the scalar kernel. Without `std`, x86-64 also uses the scalar kernel.
 The feature permits unsafe intrinsics only in the internal SIMD module.
-See [batch measurements and the repeat command](docs/benchmarks.md) for measured speed.
+See [batch measurements and the repeat command](https://github.com/ricemath/ricemath-mie/blob/main/docs/benchmarks.md) for measured speed.
 
 ## Quick start
 
