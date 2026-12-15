@@ -16,6 +16,7 @@ package body Coefficient_Tests is
       use API, API.Kernel;
       subtype Complex is API.Complex;
       subtype Complex_Array is API.Complex_Array;
+      use type API.Complex;
       package F renames API.Kernel.F;
       package Wide is new Ricemath_Mie.Floats (Long_Float);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
