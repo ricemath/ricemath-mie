@@ -11,3 +11,5 @@ New AUnit tests failed as expected because the coefficient package did not exist
 Both precision replays of external coefficients passed on the first execution. Internal fixture values also passed; the asserted total needs to include its error rows.
 
 All nine AUnit cases pass, including every external and internal fixture row in both precisions. Added first-row handling for the headerless internal fixture tables. Started the full gate and now extend edge-case properties.
+
+Added the Rust surface-continuity, subnormal-index, and cross-precision tests; compiling these extra edge cases while the full gate progresses.
