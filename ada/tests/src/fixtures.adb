@@ -1,13 +1,11 @@
 with Ada.Characters.Handling;
 with Ada.Numerics.Long_Elementary_Functions;
-with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Fixtures is
-   use Ada.Strings.Unbounded;
-   use type Interfaces.Unsigned_64;
+   use type Ada.Containers.Count_Type;
    function From_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
 

@@ -16,7 +16,7 @@ package body Fixture_Tests is
          Table : constant Fixtures.Table := Fixtures.Read_File (Name);
       begin
          Assert (Natural (Table.Rows.Length) = Expected, Name & ": row count");
-         Assert (Fixtures.Column (Table, "function") > 0, "column lookup");
+         Assert (Fixtures.Column (Table, "function") = 1, "column lookup");
       end Check;
    begin
       --  Given each table, reading it gives the Go TestFixtureTables count.
@@ -31,6 +31,7 @@ package body Fixture_Tests is
       --  Given a bad row, parsing reports its physical line number.
       Table := Fixtures.Parse ("# comment" & ASCII.LF & "a" & ASCII.HT & "b"
                               & ASCII.LF & "one");
+      Assert (Table.Rows.Is_Empty, "bad row accepted");
       Assert (False, "bad row accepted");
    exception
       when E : Fixtures.Format_Error =>
