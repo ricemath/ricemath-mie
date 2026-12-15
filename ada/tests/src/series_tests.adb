@@ -26,8 +26,8 @@ package body Series_Tests is
       begin
          case Mode is
             when 0 => A.Amplitude_S1 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E);
-            when 1 => A.Amplitude_S2 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E); when 2 => G.Asymmetry (Args (1), (Args (2), Args (3)), U, Y, E);
-            when 3 => G.Q_Pr (Args (1), (Args (2), Args (3)), U, Y, E); when others => B.Q_Back (Args (1), (Args (2), Args (3)), V, Y, E);
+            when 1 => A.Amplitude_S2 (Args (1), (Args (2), Args (3)), Args (4), W, Z, E); when 2 => G.Asymmetry (Args (1), G.Complex'(Args (2), Args (3)), U, Y, E);
+            when 3 => G.Q_Pr (Args (1), G.Complex'(Args (2), Args (3)), U, Y, E); when others => B.Q_Back (Args (1), (Args (2), Args (3)), V, Y, E);
          end case;
          return (if Mode < 2 then (Z.Re, Z.Im, E) else (Y, 0.0, E));
       end Evaluate;
@@ -89,19 +89,19 @@ package body Series_Tests is
          --  Given real and absorbing spheres, when evaluated, then g is bounded and backscatter is positive.
          for X of Reals'[0.001, 0.5, 5.0, 50.0, 500.0] loop
             for M of A.Complex_Array'[(1.33, 0.0), (1.5, 0.01), (0.2, 3.0), (10.0, 10.0)] loop
-               G.Asymmetry (X, (M.Re, M.Im), U, Gval, E);
+               G.Asymmetry (X, G.Complex'(M.Re, M.Im), U, Gval, E);
                Assert (E.Kind = Ok and Gval >= -1.0 and Gval <= 1.0, "g bounds");
                B.Q_Back (X, (M.Re, M.Im), V, Back, E);
                Assert (E.Kind = Ok and Back >= 0.0, "back bounds");
             end loop;
          end loop;
-         G.Asymmetry (100.0, (1.33, 0.0), U, Gval, E);
+         G.Asymmetry (100.0, G.Complex'(1.33, 0.0), U, Gval, E);
          Assert (E.Kind = Ok and Gval > 0.5 and Gval < 1.0, "forward peak");
          --  Given endpoints, when amplitudes run, then S1=mu*S2 and angle-free sums agree.
          for X of Reals'[0.5, 5.0, 50.0] loop
             for M of A.Complex_Array'[(1.33, 0.0), (0.2, 3.0), (1.5, 0.01)] loop
                for Mu of Reals'[1.0, -1.0] loop
-                  A.Amplitudes (X, M, Mu, W, S1, S2, E); Assert (E.Kind = Ok, "angles");
+                  A.Shared.Amplitudes (X, M, Mu, W, S1, S2, E); Assert (E.Kind = Ok, "angles");
                   Assert (Modulus (S1 - Scale (S2, Mu)) <= 4.0 * F.Epsilon * Modulus (S1), "endpoints");
                   if Mu = 1.0 then A.Forward_Amplitude (X, M, W, Edge, E);
                   else A.Back_Amplitude (X, M, W, Edge, E); end if;
@@ -116,8 +116,8 @@ package body Series_Tests is
                Ext := 2.0 * Ext / (X * X); Sca := 2.0 * Sca / (X * X);
                A.Q_Ext_Optical_Theorem (X, M, W, Optical, E); Assert (E.Kind = Ok, "optical");
                Assert (abs (Optical - Ext) <= 64.0 * F.Epsilon * abs (Ext), "optical identity");
-               G.Asymmetry (X, (M.Re, M.Im), U, Gval, E); Assert (E.Kind = Ok, "g");
-               G.Q_Pr (X, (M.Re, M.Im), U, Pressure, E); Assert (E.Kind = Ok, "pressure");
+               G.Asymmetry (X, G.Complex'(M.Re, M.Im), U, Gval, E); Assert (E.Kind = Ok, "g");
+               G.Q_Pr (X, G.Complex'(M.Re, M.Im), U, Pressure, E); Assert (E.Kind = Ok, "pressure");
                Assert (abs (Pressure - (Ext - Gval * Sca)) <= 64.0 * F.Epsilon * Ext, "pressure identity");
                B.Q_Back (X, (M.Re, M.Im), V, Back, E); Assert (E.Kind = Ok, "back");
                Assert (abs (4.0 * Norm_Sqr (Edge) / (X * X) - Back)
@@ -127,18 +127,18 @@ package body Series_Tests is
             end loop;
          end loop;
          --  Given a small transparent sphere, when evaluated, then dipole limits hold.
-         A.Fill_Work (0.001, (1.5, 0.0), W, N, E); Assert (E.Kind = Ok, "dipole coefficients");
+         A.Shared.Fill_Work (0.001, (1.5, 0.0), W, N, E); Assert (E.Kind = Ok, "dipole coefficients");
          Dipole := Scale (W (1), 1.5); Sca := 0.0;
          for I in 1 .. N loop Sca := Sca + Real (2 * I + 1)
            * (Norm_Sqr (W (I)) + Norm_Sqr (W (N + I))); end loop;
          Sca := 2.0 / (Real'(0.001) * 0.001) * Sca;
          for Mu of Reals'[0.5, 0.0, -0.5] loop
-            A.Amplitudes (0.001, (1.5, 0.0), Mu, W, S1, S2, E); Assert (E.Kind = Ok, "dipole");
+            A.Shared.Amplitudes (0.001, (1.5, 0.0), Mu, W, S1, S2, E); Assert (E.Kind = Ok, "dipole");
             Assert (Modulus (S1 - Dipole) <= 1.0E-5 * Modulus (Dipole), "dipole S1");
             Assert (Modulus (S2 - Scale (Dipole, Mu)) <= 1.0E-5
               * Modulus (Dipole) * (if Mu = 0.0 then 1.0 else abs Mu), "dipole S2");
          end loop;
-         G.Asymmetry (0.001, (1.5, 0.0), U, Gval, E);
+         G.Asymmetry (0.001, G.Complex'(1.5, 0.0), U, Gval, E);
          Assert (E.Kind = Ok and abs Gval < 1.0E-5, "dipole g");
          B.Q_Back (0.001, (1.5, 0.0), V, Back, E);
          Assert (E.Kind = Ok and abs (Back / Sca - 1.5) < 1.0E-4, "dipole back");
@@ -189,8 +189,8 @@ package body Series_Tests is
                if Id /= 2 then
                   for Mode in 0 .. 6 loop
                      case Mode is
-                        when 0 => G.Asymmetry (X, (M.Re, M.Im), U (1 .. Last), Y, E);
-                        when 1 => G.Q_Pr (X, (M.Re, M.Im), U (1 .. Last), Y, E);
+                        when 0 => G.Asymmetry (X, G.Complex'(M.Re, M.Im), U (1 .. Last), Y, E);
+                        when 1 => G.Q_Pr (X, G.Complex'(M.Re, M.Im), U (1 .. Last), Y, E);
                         when 2 => B.Q_Back (X, (M.Re, M.Im), V (1 .. Last), Y, E);
                         when 3 => B.Lidar_Ratio (X, (M.Re, M.Im), V (1 .. Last), Y, E);
                         when 4 => A.Forward_Amplitude (X, M, W (1 .. Last), Z, E);
@@ -202,10 +202,10 @@ package body Series_Tests is
             end;
          end loop;
          B.Lidar_Ratio (1.0, (1.0, 0.0), V, Y, E); Assert (E.Kind = No_Value, "matched lidar");
-         G.Asymmetry (1.0, (1.0, 0.0), U, Y, E);
+         G.Asymmetry (1.0, G.Complex'(1.0, 0.0), U, Y, E);
          Assert (E.Kind = No_Value or else (E.Kind = Ok and then F.Is_Finite (Y)), "matched g");
-         E := A.Scalar_Value (F.NaN); Assert (E.Kind = No_Value, "nonfinite scalar");
-         A.Fill_Work (1.0, (1.5, 0.0), W (7 .. 100), N, E);
+         E := A.Shared.Scalar_Value (F.NaN); Assert (E.Kind = No_Value, "nonfinite scalar");
+         A.Shared.Fill_Work (1.0, (1.5, 0.0), W (7 .. 100), N, E);
          Assert (E.Kind = Ok and W (6) = A.Complex'(7.0, 7.0)
            and W (7 + 2 * N) = A.Complex'(7.0, 7.0), "slice origin and tail");
       end Inputs;
