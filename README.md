@@ -56,7 +56,7 @@ The optional `simd` feature is off by default. To turn it on, use:
 ricemath-mie = { version = "0.1", features = ["simd"] }
 ```
 
-It speeds up `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch`, and `rayleigh_q_ext_batch`.
+It provides SIMD kernels for `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch`, and `rayleigh_q_ext_batch`.
 These functions accept slices of `f32` or `f64` inputs and caller-owned output slices.
 Results have the same bits as the scalar functions, including each lane's errors.
 The kernels keep the scalar operation order and do not fuse multiply and add.
