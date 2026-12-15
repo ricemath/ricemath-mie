@@ -2101,3 +2101,41 @@ perl/t/00-dist.t .... ok
 perl/t/01-smoke.t ... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pages.t ... ok
+All tests successful.
+Files=8, Tests=618,  9 wallclock secs ( 0.13 usr  0.03 sys +  8.19 cusr  1.02 csys =  9.37 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+cp lib/Math/RiceMath/Mie.pm blib/lib/Math/RiceMath/Mie.pm
+cp lib/Math/RiceMath/Mie/Error.pm blib/lib/Math/RiceMath/Mie/Error.pm
+cp lib/Math/RiceMath/Mie/FFI.pm blib/lib/Math/RiceMath/Mie/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pages.t ... skipped: repository checkout required
+All tests successful.
+Files=8, Tests=461,  2 wallclock secs ( 0.10 usr  0.03 sys +  1.44 cusr  0.23 csys =  1.80 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2097 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
