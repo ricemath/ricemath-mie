@@ -6,3 +6,4 @@ Read the current coefficients, recurrence helpers, fixture replay, and Rust prop
 Replaced duplicate input wrappers with one coefficient entry path and kept the direct complex recurrence; checking all existing tests before test consolidation.
 The original focused AUnit suite passed. Consolidation is in progress; no fixture or generator changes are needed.
 Consolidated property test setup and input-order cases; the shared recurrence remains independent of the reference fixtures.
+Public-function tests now share their typed buffers and input-order driver; continuing to reduce duplication and checking compilation.

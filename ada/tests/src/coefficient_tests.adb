@@ -1,3 +1,4 @@
+with Ricemath_Mie.Floats;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller, AUnit.Test_Fixtures, Fixtures;
 with Ada.Numerics.Generic_Elementary_Functions;
@@ -13,13 +14,15 @@ package body Coefficient_Tests is
       pragma Unreferenced (T);
       package API is new Ricemath_Mie.Coefficients (Real);
       use API, API.Kernel;
+      subtype Complex is API.Complex;
+      subtype Complex_Array is API.Complex_Array;
       package F renames API.Kernel.F;
-      package Wide renames API.Kernel.Wide;
+      package Wide is new Ricemath_Mie.Floats (Long_Float);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       package Replay is new Fixtures.Replay (Real);
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
       P, Q : Complex_Array (1 .. 10_176) := [others => (7.0, 7.0)];
-      N : Natural;
+      N, L : Natural;
       E : Error;
       Mode : Natural;
       type Reals is array (Positive range <>) of Real;
@@ -105,7 +108,7 @@ package body Coefficient_Tests is
                Assert (E.Kind = Ok, "matched call");
                for I in 1 .. N loop
                   for C of Complex_Array'[P (I), Q (I)] loop
-                     Assert (Modulus (C - Complex'(Boolean'Pos (Internal), 0.0))
+                     Assert (Modulus (C - Complex'(Real (Boolean'Pos (Internal)), 0.0))
                        <= (if Internal then 64.0 else 512.0) * F.Epsilon, "matched");
                   end loop;
                end loop;
@@ -115,10 +118,6 @@ package body Coefficient_Tests is
       procedure Inputs is
       begin
          --  Given simultaneous errors, when called, then argument order holds and buffers do not change.
-         for Name in Argument_Name range X .. D loop
-            exit when Name = Mu;
-            null;
-         end loop;
          for Internal in Boolean loop
             P := [others => (7.0, 7.0)]; Q := P;
             for Case_Id in 0 .. 3 loop
@@ -148,3 +147,93 @@ package body Coefficient_Tests is
             end loop;
          end loop;
       end Inputs;
+      procedure Surface is
+         A, B : Complex_Array (1 .. 150);
+      begin
+         --  Given both fields, when evaluated, then their surface values and derivatives agree.
+         for M of Complex_Array'[(1.33, 0.0), (1.5, 0.01), (0.2, 3.0)] loop
+            Internal_Coefficients (0.001, M, P, Q, N, E);
+            Assert (E.Kind = Ok and Modulus (Q (1) - Complex'(3.0, 0.0)
+              / (M * M + Complex'(2.0, 0.0))) < 1.0E-4, "internal dipole");
+            for X of Reals'[1.0, 3.0, 10.0] loop
+               Internal_Coefficients (X, M, P, Q, N, E); Assert (E.Kind = Ok, "internal surface");
+               API.Coefficients (X, M, A, B, L, E); Assert (E.Kind = Ok and L = N, "external surface");
+               declare
+                  Z : constant Complex := Scale (M, X);
+                  PM0 : Complex := (F.Sin (Z.Re) * Math.Cosh (Z.Im), F.Cos (Z.Re) * Math.Sinh (Z.Im));
+                  PM : Complex := PM0 / Z - Complex'(F.Cos (Z.Re) * Math.Cosh (Z.Im), -F.Sin (Z.Re) * Math.Sinh (Z.Im));
+                  P0 : Real := F.Sin (X); H0 : Real := F.Cos (X);
+                  PV : Real := P0 / X - H0; HV : Real := H0 / X + P0;
+                  Xi, DX, DPM, Old_PM : Complex; DP, Old : Real;
+               begin
+                  for I in 1 .. 3 loop
+                     Xi := (PV, -HV); DX := Complex'(P0, -H0) - Scale (Xi, Real (I) / X);
+                     DP := P0 - Real (I) / X * PV; DPM := PM0 - Scale (PM / Z, Real (I));
+                     declare
+                        Left : constant Complex_Array := [P (I) * PM, Q (I) * PM, P (I) * DPM, Q (I) * DPM];
+                        Right : constant Complex_Array := [(Complex'(PV, 0.0) - B (I) * Xi) * M,
+                          Complex'(PV, 0.0) - A (I) * Xi, Complex'(DP, 0.0) - B (I) * DX,
+                          (Complex'(DP, 0.0) - A (I) * DX) * M];
+                     begin
+                        for J in 1 .. 4 loop
+                           Assert (Modulus (Left (J) - Right (J)) <= 1.0E3 * F.Epsilon
+                             * F.Max (1.0, F.Max (Modulus (Left (J)), Modulus (Right (J)))), "surface");
+                        end loop;
+                     end;
+                     Old_PM := PM; PM := Scale (PM / Z, Real (2 * I + 1)) - PM0; PM0 := Old_PM;
+                     Old := PV; PV := Real (2 * I + 1) / X * PV - P0; P0 := Old;
+                     Old := HV; HV := Real (2 * I + 1) / X * HV - H0; H0 := Old;
+                  end loop;
+                  Assert (P (N + 1) = Complex'(7.0, 7.0) and Q (N + 1) = P (N + 1), "surface tail");
+               end;
+            end loop;
+         end loop;
+      end Surface;
+   begin
+      --  Given both precisions, when all fixture rows replay, then bounds and error names pass.
+      for M in 0 .. 2 loop
+         Mode := M;
+         declare
+            Name : constant String := (if M = 0 then "terms" elsif M = 1 then "work_len" else "coefficients");
+            R : constant Replay.Report := Replay.Run (Fixtures.Read_File
+              ("tests/fixtures/values" & Suffix & ".tsv"), Name, Evaluate'Access);
+         begin
+            Assert (R.Failures = 0 and R.Rows = (if M < 2 then 20
+              elsif Real'Machine_Mantissa = 24 then 1275 else 1542)
+              and R.Error_Rows = (if M < 2 then 6 else 12), Name);
+         end;
+      end loop;
+      Internal_Replay; Properties; Inputs;
+      P := [others => (7.0, 7.0)]; Q := P;
+      Surface;
+   end Check;
+   procedure Single is new Check (Float);
+   procedure Double is new Check (Long_Float);
+   procedure Cross (T : in out Fixture) is
+      pragma Unreferenced (T);
+      package S is new Ricemath_Mie.Coefficients (Float);
+      package D is new Ricemath_Mie.Coefficients (Long_Float);
+      use D.Kernel;
+      P, Q : S.Complex_Array (1 .. 60); U, V : D.Complex_Array (1 .. 60);
+      N, L : Natural; E : Error;
+      type Sizes is array (Positive range <>) of Float;
+      M : constant S.Complex := (1.5, 0.01);
+   begin
+      --  Given equal rounded inputs, when both precisions run, then coefficients agree within the Rust bound.
+      for X of Sizes'[0.1, 2.0, 30.0] loop
+         S.Coefficients (X, M, P, Q, N, E); Assert (E.Kind = Ok, "f32");
+         D.Coefficients (Long_Float (X), (Long_Float (M.Re), Long_Float (M.Im)), U, V, L, E);
+         Assert (E.Kind = Ok and L = N, "f64");
+         for I in 1 .. N loop
+            Assert (Modulus (D.Complex'(Long_Float (P (I).Re), Long_Float (P (I).Im)) - U (I))
+              <= 1.0E-4 * Modulus (U (I)) + 1.0E-5 * Modulus (U (1)), "precision");
+         end loop;
+      end loop;
+   end Cross;
+   procedure Add_To (Suite : AUnit.Test_Suites.Access_Test_Suite) is
+   begin
+      Suite.Add_Test (Caller.Create ("Coefficients Float", Single'Access));
+      Suite.Add_Test (Caller.Create ("Coefficients Long_Float", Double'Access));
+      Suite.Add_Test (Caller.Create ("Coefficient cross precision", Cross'Access));
+   end Add_To;
+end Coefficient_Tests;

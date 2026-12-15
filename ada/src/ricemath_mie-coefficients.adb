@@ -7,6 +7,7 @@ package body Ricemath_Mie.Coefficients is
    package Wide is new Ricemath_Mie.Floats (Long_Float);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
+   function Finite (V : Complex) return Complex;
    procedure Fill
      (X        : Real;
       M        : Complex;
@@ -125,7 +126,6 @@ package body Ricemath_Mie.Coefficients is
          --  Ada math signals overflow; Rust produces a nonfinite result.
          Fault := (No_Value, Not_Finite_Result);
    end Fill;
-   function Finite (V : Complex) return Complex;
    function Finite (V : Complex) return Complex is
    begin
       if not Is_Finite (V) then
