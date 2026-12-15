@@ -21,3 +21,5 @@ The gate rerun uses writable tool caches; no implementation changes are pending.
 The rerun passed the Rust, C, and WebAssembly checks again; awaiting the remaining language bindings.
 Python native tests and wheel build passed again; waiting for Go checks with the writable cache.
 Go staticcheck and golangci-lint passed with zero issues using target/ caches; race tests are running.
+Go race tests and benchmark checks passed; cross-platform builds are running before the Ada gate steps.
+Go cross builds passed, but the standalone-Go step failed because git archive did not emit a tar archive. Investigating the checkout tool behavior; Ada verification is already green.
