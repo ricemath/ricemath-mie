@@ -241,15 +241,19 @@ FORBID_LINES = (
     '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
     '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
 )
-SIMD_DECL = (
-    '#[cfg(feature = "simd")]\n'
-    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-    + "exp"
-    + 'ect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
-    + 'scalar kernels are the reference"))]\n'
-    + "mod simd;"
-)
 UNSAFE_EXPECT = "exp" + "ect(unsafe_code"
+SIMD_DECL = "\n".join(
+    [
+        '#[cfg(feature = "simd")]',
+        (
+            '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+            f'{UNSAFE_EXPECT}, reason = "SIMD kernels: std::arch intrinsics, '
+            'scalar kernels are the reference"))]'
+        ),
+        "mod simd;",
+    ]
+)
+
 
 
 def check_forbid(root: Path) -> list[str]:
