@@ -3,19 +3,6 @@ with Ada.Numerics;
 package body Ricemath_Mie.Backscatter is
    use Kernel;
    package F renames Kernel.F;
-   procedure Angular
-     (X     : Real;
-      M     : Complex;
-      Mu    : Real;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error)
-   is
-      S1, S2 : Complex;
-   begin
-      Amplitudes (X, M, Mu, Work, S1, S2, Fault);
-      Value := (if Second then S2 else S1);
-   end Angular;
    procedure Amplitudes
      (X      : Real;
       M      : Complex;
@@ -57,6 +44,19 @@ package body Ricemath_Mie.Backscatter is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Amplitudes;
+   procedure Angular
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Complex;
+      Fault : out Error)
+   is
+      S1, S2 : Complex;
+   begin
+      Amplitudes (X, M, Mu, Work, S1, S2, Fault);
+      Value := (if Second then S2 else S1);
+   end Angular;
    procedure Edge
      (X     : Real;
       M     : Complex;
@@ -197,13 +197,6 @@ package body Ricemath_Mie.Backscatter is
    end Scalar;
    procedure Back_Value is new Scalar (Backscatter);
    procedure Lidar_Value is new Scalar (Lidar);
-   procedure Q_Back
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Real;
-      Fault : out Error)
-   renames Back_Value;
    procedure Lidar_Ratio
      (X     : Real;
       M     : Complex;
@@ -211,4 +204,11 @@ package body Ricemath_Mie.Backscatter is
       Value : out Real;
       Fault : out Error)
    renames Lidar_Value;
+   procedure Q_Back
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   renames Back_Value;
 end Ricemath_Mie.Backscatter;
