@@ -65,6 +65,18 @@ pub fn batch_kernel() -> &'static str {
 #[doc(hidden)]
 pub mod test_hook {
     /// Force the scalar kernel (`true`) or allow the run-time choice (`false`).
+    /// # Usage
+    /// Select the scalar backend for tests. This setting applies to all threads.
+    /// Restore the run-time choice after the test.
+    /// # Examples
+    /// ```
+    /// use ricemath_mie::batch::test_hook::force_scalar_kernel;
+    /// force_scalar_kernel(true);
+    /// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
+    /// force_scalar_kernel(false);
+    /// ```
+    /// # See also
+    /// [`crate::batch_kernel`] reports the selected backend.
     pub fn force_scalar_kernel(on: bool) {
         crate::simd::force_scalar(on);
     }
