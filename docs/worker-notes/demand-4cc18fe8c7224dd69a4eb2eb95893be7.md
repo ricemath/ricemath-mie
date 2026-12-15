@@ -11,3 +11,4 @@ The focused suite exposed a test setup error in the surface-tail assertion; rese
 All 10 AUnit tests pass in 1.1 seconds; the cumulative change is below 400 added lines, with fixtures and Rust property coverage retained.
 Formatting and diff checks pass. The full gate has passed Rust tests, doctests, documentation, and the no_std target build; remaining gate stages are running.
 - 2026-12-15T05:16:32Z launcher: no commit for 61 s; 647 s elapsed. Files changed so far: ada/src/ricemath_mie-bessel.adb, ada/src/ricemath_mie-bessel.ads, ada/src/ricemath_mie-coefficients.adb, ada/src/ricemath_mie-coefficients.ads, ada/src/ricemath_mie.adb, ada/src/ricemath_mie.ads, ada/tests/src/coefficient_tests.adb, ada/tests/src/coefficient_tests.ads, ada/tests/src/run_tests.adb, docs/worker-notes/demand-4cc18fe8c7224dd69a4eb2eb95893be7.md.
+The gate stopped at Go staticcheck because its default cache is read-only; rerun with process-local cache paths under target/.
