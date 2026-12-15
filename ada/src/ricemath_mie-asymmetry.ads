@@ -7,6 +7,7 @@ package Ricemath_Mie.Asymmetry with SPARK_Mode => Off is
    package Shared is new Ricemath_Mie.Amplitude (Real);
    subtype Complex is Shared.Complex;
    subtype Complex_Array is Shared.Complex_Array;
+   --  s_sca=sum (2n+1)*(|a|^2+|b|^2); s_ext=sum (2n+1)*Re(a+b).
    --  g=2*G/s_sca, the dimensionless mean scattering cosine.
    --  Invalid_Input checks x, m, work in order; No_Value if nonfinite.
    --  G sums n(n+2)/(n+1)*Re(a*conj(a_next)+b*conj(b_next))

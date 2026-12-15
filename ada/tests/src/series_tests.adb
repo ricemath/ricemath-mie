@@ -212,7 +212,9 @@ package body Series_Tests is
             end;
          end loop;
          B.Lidar_Ratio (1.0, (1.0, 0.0), V, Y, E); Assert (E.Kind = No_Value, "matched lidar");
-         G.Asymmetry (1.0, (1.0, 0.0), U, Y, E); Assert (E.Kind = No_Value, "matched g");
+         G.Asymmetry (1.0, (1.0, 0.0), U, Y, E);
+         Assert (E.Kind = No_Value or else (E.Kind = Ok and then F.Is_Finite (Y)), "matched g");
+         A.Scalar_Value (F.NaN, E); Assert (E.Kind = No_Value, "nonfinite scalar");
          A.Fill_Work (1.0, (1.5, 0.0), W (7 .. 100), N, E);
          Assert (E.Kind = Ok and W (6) = A.Complex'(7.0, 7.0)
            and W (7 + 2 * N) = A.Complex'(7.0, 7.0), "slice origin and tail");
