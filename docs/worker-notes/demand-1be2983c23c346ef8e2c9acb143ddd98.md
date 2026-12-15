@@ -17,3 +17,4 @@ Perl lint and formatting passed. Repository tests passed 813 assertions; standal
 MATLAB tests and all Excel Node tests passed. The gate has reached the final Windows XLL build and harness.
 All gate checks through XLL build and lint passed; Wine could not create its runtime directory on the read-only filesystem. Rerun with a writable XDG_RUNTIME_DIR as well as the isolated build and cache directories.
 The rerun with writable cache and runtime directories passed Rust and C checks and has reached the binding checks again.
+The final rerun passed Python native tests and wheel build. Waiting for the remaining binding tests and XLL harness.
