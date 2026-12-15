@@ -147,4 +147,3 @@ fn kernels_equal_bits() {
         assert_eq!(batch_kernel(), "avx2");
     }
 }
-
