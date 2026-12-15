@@ -9,9 +9,10 @@ package body Series_Tests is
    package Caller is new AUnit.Test_Caller (Fixture);
    generic
       type Real is digits <>;
-   procedure Check (T : in out Fixture);
-   procedure Check (T : in out Fixture) is
-      pragma Unreferenced (T);
+   package Checks is
+      procedure Check (T : in out Fixture);
+   end Checks;
+   package body Checks is
       package A is new Ricemath_Mie.Amplitude (Real);
       package G is new Ricemath_Mie.Asymmetry (Real);
       package B is new Ricemath_Mie.Backscatter (Real);
@@ -180,14 +181,15 @@ package body Series_Tests is
                A.Amplitude_S2 (X, M, Mu, W (1 .. Last), Z, E);
                Assert (E.Kind = Invalid_Input and then E.Name = Want, "S2 order");
                if Id /= 2 then
-                  for Mode in 0 .. 5 loop
+                  for Mode in 0 .. 6 loop
                      case Mode is
                         when 0 => G.Asymmetry (X, (M.Re, M.Im), U (1 .. Last), Y, E);
                         when 1 => G.Q_Pr (X, (M.Re, M.Im), U (1 .. Last), Y, E);
                         when 2 => B.Q_Back (X, (M.Re, M.Im), V (1 .. Last), Y, E);
                         when 3 => B.Lidar_Ratio (X, (M.Re, M.Im), V (1 .. Last), Y, E);
                         when 4 => A.Forward_Amplitude (X, M, W (1 .. Last), Z, E);
-                        when others => A.Back_Amplitude (X, M, W (1 .. Last), Z, E);
+                        when 5 => A.Back_Amplitude (X, M, W (1 .. Last), Z, E);
+                        when others => A.Q_Ext_Optical_Theorem (X, M, W (1 .. Last), Y, E);
                      end case;
                      Assert (E.Kind = Invalid_Input and then E.Name = Want, "series order");
                   end loop;
@@ -201,7 +203,9 @@ package body Series_Tests is
          Assert (E.Kind = Ok and W (6) = A.Complex'(7.0, 7.0)
            and W (7 + 2 * N) = A.Complex'(7.0, 7.0), "slice origin and tail");
       end Inputs;
-   begin
+      procedure Check (T : in out Fixture) is
+         pragma Unreferenced (T);
+      begin
       --  Given all fixture rows, when each precision replays, then O/X bounds and error names pass.
       for I in 0 .. 4 loop
          Mode := I;
@@ -217,12 +221,13 @@ package body Series_Tests is
          end;
       end loop;
       More_Replay; Properties; Inputs;
-   end Check;
-   procedure Single is new Check (Float);
-   procedure Double is new Check (Long_Float);
+      end Check;
+   end Checks;
+   package Single is new Checks (Float);
+   package Double is new Checks (Long_Float);
    procedure Add_To (Suite : AUnit.Test_Suites.Access_Test_Suite) is
    begin
-      Suite.Add_Test (Caller.Create ("Series Float", Single'Access));
-      Suite.Add_Test (Caller.Create ("Series Long_Float", Double'Access));
+      Suite.Add_Test (Caller.Create ("Series Float", Single.Check'Access));
+      Suite.Add_Test (Caller.Create ("Series Long_Float", Double.Check'Access));
    end Add_To;
 end Series_Tests;
