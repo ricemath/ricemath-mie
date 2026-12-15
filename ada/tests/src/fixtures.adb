@@ -26,7 +26,7 @@ package body Fixtures is
    end Split;
 
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
-      Row : Fields;
+      Row  : Fields;
       Last : Integer := Text'Last;
    begin
       if Text'Length > 0 and then Text (Text'First) = '#' then
@@ -46,10 +46,10 @@ package body Fixtures is
    end Add_Line;
 
    function Parse (Text : String) return Table is
-      Data : Table;
+      Data  : Table;
       Start : Positive := Text'First;
-      Line : Positive := 1;
-      Stop : Natural;
+      Line  : Positive := 1;
+      Stop  : Natural;
    begin
       while Start <= Text'Last loop
          Stop := Ada.Strings.Fixed.Index (Text, String'(1 => ASCII.LF), Start);
@@ -115,7 +115,7 @@ package body Fixtures is
       Hi : constant Long_Float := Long_Float'Max (abs Re, abs Im);
       Lo : constant Long_Float := Long_Float'Min (abs Re, abs Im);
    begin
-      if Hi /= Hi or else Lo /= Lo then
+      if Re /= Re or else Im /= Im then
          return Number ("nan");
       elsif Hi = 0.0 then
          return 0.0;
@@ -129,57 +129,6 @@ package body Fixtures is
    package body Replay is
       Epsilon : constant Long_Float := 2.0**(1 - Real'Machine_Mantissa);
 
-      function Field (Data : Table; Row : Fields; Key : String) return String
-      is (Row.Element (Column (Data, Key)));
-
-      function Opt (Data : Table; Row : Fields; Key : String) return Long_Float
-      is
-         Text : constant String := Field (Data, Row, Key);
-      begin
-         return (if Text = "-" then 0.0 else Number (Text));
-      end Opt;
-
-      procedure Check_Value
-        (Data   : Table;
-         Row    : Fields;
-         Got    : Value_Result;
-         Result : in out Report)
-      is
-         O_Re      : constant Long_Float := Number (Field (Data, Row, "o_re"));
-         O_Im      : constant Long_Float := Opt (Data, Row, "o_im");
-         Y_Re      : constant Long_Float := Long_Float (Got.Re);
-         Y_Im      : constant Long_Float :=
-           (if Field (Data, Row, "o_im") = "-"
-            then 0.0
-            else Long_Float (Got.Im));
-         Unit_Size : constant Long_Float :=
-           Epsilon * Number (Field (Data, Row, "scale"));
-         Bound     : constant Long_Float :=
-           Number (Field (Data, Row, "k")) * Unit_Size;
-         Diff      : constant Long_Float := Norm (Y_Re - O_Re, Y_Im - O_Im);
-      begin
-         if Unit_Size > 0.0 then
-            Result.Worst := Long_Float'Max (Result.Worst, Diff / Unit_Size);
-         end if;
-         if not (Diff <= Bound) then
-            Result.Failures := Result.Failures + 1;
-         end if;
-         if Field (Data, Row, "x_re") /= "-" then
-            Result.X_Rows := Result.X_Rows + 1;
-            declare
-               X_Re : constant Long_Float :=
-                 Number (Field (Data, Row, "x_re"));
-               X_Im : constant Long_Float := Opt (Data, Row, "x_im");
-            begin
-               if not (Norm (Y_Re - X_Re, Y_Im - X_Im)
-                    <= Bound + Norm (X_Re - O_Re, X_Im - O_Im))
-               then
-                  Result.Failures := Result.Failures + 1;
-               end if;
-            end;
-         end if;
-      end Check_Value;
-
       procedure Check_Row
         (Data     : Table;
          Row      : Fields;
@@ -189,34 +138,63 @@ package body Fixtures is
              (Args : Arguments; Order : Natural; Part : String)
               return Value_Result)
       is
-         Args  : Arguments (1 .. 4);
-         Count : Natural := 0;
-         Order : Natural := 0;
+         Args         : Arguments (1 .. 4);
+         Count, Order : Natural := 0;
+         function Cell (Key : String) return String
+         is (Row.Element (Column (Data, Key)));
+         function Val (Key : String) return Long_Float
+         is (if Cell (Key) = "-" then 0.0 else Number (Cell (Key)));
+         procedure Check_Value (Got : Value_Result) is
+            Re        : constant Long_Float := Long_Float (Got.Re);
+            Im        : constant Long_Float :=
+              (if Cell ("o_im") = "-" then 0.0 else Long_Float (Got.Im));
+            Unit_Size : constant Long_Float := Epsilon * Val ("scale");
+            Bound     : constant Long_Float := Val ("k") * Unit_Size;
+            Diff      : constant Long_Float :=
+              Norm (Re - Val ("o_re"), Im - Val ("o_im"));
+         begin
+            if Unit_Size > 0.0 then
+               Result.Worst := Long_Float'Max (Result.Worst, Diff / Unit_Size);
+            end if;
+            if not (Diff <= Bound) then
+               Result.Failures := Result.Failures + 1;
+            end if;
+            if Cell ("x_re") /= "-" then
+               Result.X_Rows := Result.X_Rows + 1;
+               if not (Norm (Re - Val ("x_re"), Im - Val ("x_im"))
+                       <= Bound
+                          + Norm
+                              (Val ("x_re") - Val ("o_re"),
+                               Val ("x_im") - Val ("o_im")))
+               then
+                  Result.Failures := Result.Failures + 1;
+               end if;
+            end if;
+         end Check_Value;
+         use Ricemath_Mie;
       begin
          for I in 1 .. 4 loop
             declare
                Key : constant String :=
                  "a" & Character'Val (Character'Pos ('0') + I);
             begin
-               if Field (Data, Row, Key) /= "-" then
+               if Cell (Key) /= "-" then
                   Count := Count + 1;
-                  Args (Count) := Real (Number (Field (Data, Row, Key)));
+                  Args (Count) := Real (Val (Key));
                end if;
             end;
          end loop;
-         if Field (Data, Row, "n") /= "-" then
-            Order := Natural'Value (Field (Data, Row, "n"));
+         if Cell ("n") /= "-" then
+            Order := Natural'Value (Cell ("n"));
          end if;
          declare
-            Got      : constant Value_Result :=
-              Evaluate (Args (1 .. Count), Order, Field (Data, Row, "part"));
-            Expected : constant String := Field (Data, Row, "error");
-            use Ricemath_Mie;
+            Got : constant Value_Result :=
+              Evaluate (Args (1 .. Count), Order, Cell ("part"));
          begin
-            if Expected /= "-" then
+            if Cell ("error") /= "-" then
                Result.Error_Rows := Result.Error_Rows + 1;
                if Got.Fault.Kind /= Invalid_Input
-                 or else Expected
+                 or else Cell ("error")
                          /= "InvalidInput:"
                             & Ada.Characters.Handling.To_Lower
                                 (Argument_Name'Image (Got.Fault.Name))
@@ -226,7 +204,7 @@ package body Fixtures is
             elsif Got.Fault.Kind /= Ok then
                Result.Failures := Result.Failures + 1;
             else
-               Check_Value (Data, Row, Got, Result);
+               Check_Value (Got);
             end if;
          end;
       end Check_Row;
@@ -242,7 +220,7 @@ package body Fixtures is
          Result : Report;
       begin
          for Row of Data.Rows loop
-            if Field (Data, Row, "function") = Name then
+            if Row.Element (Column (Data, "function")) = Name then
                Result.Rows := Result.Rows + 1;
                Check_Row (Data, Row, Result, Evaluate);
             end if;
