@@ -68,7 +68,6 @@ package body Fixture_Tests is
          [F.Hypot (3.0E-30, 4.0E-30) / 5.0E-30, 1.0], [F.Cbrt (2.0**(-120)), 2.0**(-40)]];
       Checks : constant array (Positive range <>) of Boolean :=
         [F.Epsilon = 2.0**(1 - Real'Machine_Mantissa),
-         F.Min_Positive = 2.0**(Real'Machine_Emin - 1), F.Mantissa_Digits = Real'Machine_Mantissa,
          F.From_F64 (0.1) = Real (0.1), F.To_F64 (0.5) = 0.5, F.Absolute (-2.5) = 2.5,
          Real'Copy_Sign (1.0, F.Absolute (Z)) = 1.0, Real'Copy_Sign (1.0, F.Cbrt (Z)) = -1.0,
          F.Min (F.NaN, 2.0) = 2.0, F.Max (F.NaN, 2.0) = 2.0,

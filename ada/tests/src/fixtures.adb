@@ -1,9 +1,7 @@
 with Ada.Characters.Handling; use Ada.Characters.Handling;
 with Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Ada.Unchecked_Conversion;
-with Interfaces;
-with Ricemath_Mie.Floats;
+with Ada.Unchecked_Conversion, Interfaces, Ricemath_Mie.Floats;
 
 package body Fixtures is
    use type Ada.Containers.Count_Type;
@@ -16,13 +14,12 @@ package body Fixtures is
       Result : Fields;
       Start : Positive := Text'First;
    begin
-      for I in Text'Range loop
-         if Text (I) = Separator then
+      for I in Text'First .. Text'Last + 1 loop
+         if I > Text'Last or else Text (I) = Separator then
             Result.Append (Text (Start .. I - 1));
             Start := I + 1;
          end if;
       end loop;
-      Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
    function Parse (Text : String) return Table is
@@ -77,8 +74,7 @@ package body Fixtures is
       Lower : constant String := To_Lower (Text);
    begin
       return (if Lower = "nan" then F.NaN
-              elsif Lower = "inf" or else Lower = "+inf"
-              then From_Bits (16#7FF0_0000_0000_0000#)
+              elsif Lower = "inf" or else Lower = "+inf" then From_Bits (16#7FF0_0000_0000_0000#)
               elsif Lower = "-inf" then From_Bits (16#FFF0_0000_0000_0000#)
               else Long_Float'Value (Text));
    exception
