@@ -18,3 +18,4 @@ The gate rerun is using the writable task cache; prior code/test results are unc
 The full gate rerun has repeated the workflow and Rust checks successfully so far; waiting to confirm Go lint and the final binding checks with the writable cache.
 The cache-adjusted gate rerun passed Rust, C, and WebAssembly again and advanced through Python wheel validation; awaiting remaining language checks.
 Python checks passed again and the gate reached Go checks; waiting for staticcheck to confirm the writable-cache workaround.
+Staticcheck and golangci-lint passed with the writable cache; Go race tests and benchmarks are running next.
