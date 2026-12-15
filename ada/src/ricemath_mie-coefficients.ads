@@ -35,4 +35,37 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
       Fault    : out Error;
       Internal : Boolean := True)
    renames Coefficients;
+   generic
+      Second : Boolean;
+   procedure Angular
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Complex;
+      Fault : out Error);
+   generic
+      Back : Boolean;
+   procedure Edge
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Complex;
+      Fault : out Error);
+   type Observable is (Optical, Mean_Cosine, Pressure, Backscatter, Lidar);
+   generic
+      Kind : Observable;
+   procedure Scalar
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error);
+   procedure Fill_Work
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error;
+      Mu    : Real := 0.0);
 end Ricemath_Mie.Coefficients;
