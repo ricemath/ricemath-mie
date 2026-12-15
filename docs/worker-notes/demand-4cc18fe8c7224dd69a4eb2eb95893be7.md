@@ -20,3 +20,5 @@ AUnit finished in 1.02 seconds and GNATformat check passed. No numerical toleran
 - 2026-12-15T04:27:07Z launcher: no commit for 61 s; 518 s elapsed. Files changed so far: ada/src/ricemath_mie-bessel.adb, ada/src/ricemath_mie-bessel.ads, ada/src/ricemath_mie-coefficients.adb, ada/src/ricemath_mie-coefficients.ads, ada/src/ricemath_mie.adb, ada/src/ricemath_mie.ads, ada/tests/src/coefficient_tests.adb, ada/tests/src/coefficient_tests.ads, ada/tests/src/run_tests.adb, docs/worker-notes/demand-4cc18fe8c7224dd69a4eb2eb95893be7.md.
 
 The full gate passed the standard Rust tests and is building the no_std test configuration; Ada implementation and focused tests remain complete.
+
+Waiting on the unchanged no_std gate build. Focused Ada replay, properties, warnings-as-errors build, and formatting have passed.
