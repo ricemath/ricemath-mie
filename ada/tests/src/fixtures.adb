@@ -27,11 +27,15 @@ package body Fixtures is
 
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       Row : Fields;
+      Last : Integer := Text'Last;
    begin
       if Text'Length > 0 and then Text (Text'First) = '#' then
          return;
       end if;
-      Row := Split (Text);
+      if Last >= Text'First and then Text (Last) = ASCII.CR then
+         Last := Last - 1;
+      end if;
+      Row := Split (Text (Text'First .. Last));
       if Data.Columns.Is_Empty then
          Data.Columns := Row;
       elsif Row.Length /= Data.Columns.Length then
