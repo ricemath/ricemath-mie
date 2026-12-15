@@ -202,9 +202,10 @@ procedure Run_Tests with SPARK_Mode => Off is
    procedure Replay_Long is new Check_Fixtures (Long_Float);
    generic
       type Real is digits <>;
-   procedure Series_Check (T : in out Fixture);
-   procedure Series_Check (T : in out Fixture) is
-      pragma Unreferenced (T);
+   package Series is
+      procedure Check (T : in out Fixture);
+   end Series;
+   package body Series is
       package A is new Ricemath_Mie.Amplitude (Real); package G is new Ricemath_Mie.Asymmetry (Real); package B is new Ricemath_Mie.Backscatter (Real);
       package R is new Fixtures.Replay (Real); use A.Kernel; package F renames A.Kernel.F;
       Suffix : constant String := (if Real'Machine_Mantissa = 24 then "_f32" else "");
@@ -237,7 +238,9 @@ procedure Run_Tests with SPARK_Mode => Off is
       begin Assert (Modulus (P - Q) <= Bound, "series identity"); end Close;
       File : Ada.Text_IO.File_Type; Got : R.Value_Result; N : Natural; E : Error;
       Ext, Sca, Back, Pi : Real; S1, S2, Edge, Dipole : A.Complex;
-   begin
+      procedure Check (T : in out Fixture) is
+         pragma Unreferenced (T);
+      begin
       --  Given all generated rows, when both precisions replay, then O/X bounds and error names pass.
       for Id in 0 .. 4 loop
          Mode := Id;
@@ -253,8 +256,7 @@ procedure Run_Tests with SPARK_Mode => Off is
                if Cell ("function") = "q_ext" and then Cell ("error") = "-" and then Num ("a1") in 0.5 .. 100.0 then
                   Close ((4.0 * Value (0, Num ("a1"), Num ("a2"), Num ("a3"), 1.0).Re / (Num ("a1") * Num ("a1")), 0.0), (Num ("o_re"), 0.0), 1.0E-10 * abs Num ("o_re"));
                end if;
-            end;
-         end loop;
+            end; end loop;
       end if;
       --  Given supplemental rows, when angle-free and lidar functions run, then each row meets its bound or named error.
       for Lidar in Boolean loop
@@ -276,8 +278,7 @@ procedure Run_Tests with SPARK_Mode => Off is
                         Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = Argument_Name'Value ((if Lidar then Kind (Kind'First + 13 .. Kind'Last) else Kind)), "extra error"); end if;
                   end;
                end if;
-            end;
-         end loop; Ada.Text_IO.Close (File);
+            end; end loop; Ada.Text_IO.Close (File);
       end loop; Last := W'Last; Pi := Real (Long_Float'(Ada.Numerics.Pi));
       --  Given real and absorbing spheres, when evaluated, then bounds, angular endpoints, pressure and optical identities hold.
       for X of Reals'[0.001, 0.5, 5.0, 50.0, 500.0] loop
@@ -296,8 +297,7 @@ procedure Run_Tests with SPARK_Mode => Off is
             Close ((4.0 * Norm_Sqr (Edge) / (X * X), 0.0), (Back, 0.0), 64.0 * F.Epsilon * Back);
             Close (Value (8, X, M.Re, M.Im), (4.0 * Pi * Ext / Back, 0.0), 64.0 * F.Epsilon * Value (8, X, M.Re, M.Im).Re);
             end if;
-         end loop;
-      end loop;
+         end loop; end loop;
       --  Given a dipole sphere, when evaluated, then the amplitude and efficiency limits hold.
       A.Shared.Fill_Work (0.001, (1.5, 0.0), W, N, E); Dipole := Scale (W (1), 1.5); Sca := 0.0;
       for I in 1 .. N loop Sca := Sca + Real (2 * I + 1) * (Norm_Sqr (W (I)) + Norm_Sqr (W (N + I))); end loop; Sca := 2.0 * Sca / (Real'(0.001) * 0.001);
@@ -311,9 +311,10 @@ procedure Run_Tests with SPARK_Mode => Off is
             Assert (Got.Fault.Kind = Invalid_Input and then Got.Fault.Name = (if Fault = 0 then X elsif Fault = 1 then M elsif Fault = 2 and Id < 2 then Mu else Work) and then W (1).Re = 7.0, "error order");
          end loop;
       end loop;
-   end Series_Check;
-   procedure Series_Float is new Series_Check (Float);
-   procedure Series_Long is new Series_Check (Long_Float);
+      end Check;
+   end Series;
+   package Series_Float is new Series (Float);
+   package Series_Long is new Series (Long_Float);
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -325,8 +326,8 @@ procedure Run_Tests with SPARK_Mode => Off is
       S.Add_Test (Caller.Create ("Constants for Long_Float", Test_Long'Access));
       S.Add_Test (Caller.Create ("Replay and helpers Float", Replay_Float'Access));
       S.Add_Test (Caller.Create ("Replay and helpers Long_Float", Replay_Long'Access));
-      S.Add_Test (Caller.Create ("Series Float", Series_Float'Access));
-      S.Add_Test (Caller.Create ("Series Long_Float", Series_Long'Access));
+      S.Add_Test (Caller.Create ("Series Float", Series_Float.Check'Access));
+      S.Add_Test (Caller.Create ("Series Long_Float", Series_Long.Check'Access));
       Coefficient_Tests.Add_To (S);
       return S;
    end Suite;
