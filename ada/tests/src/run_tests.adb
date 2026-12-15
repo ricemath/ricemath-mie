@@ -203,7 +203,6 @@ procedure Run_Tests with SPARK_Mode => Off is
    end Check_Fixtures;
    procedure Replay_Float is new Check_Fixtures (Float);
    procedure Replay_Long is new Check_Fixtures (Long_Float);
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;

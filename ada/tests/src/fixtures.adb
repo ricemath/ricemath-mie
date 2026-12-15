@@ -1,7 +1,6 @@
 with Ada.Characters.Handling, Ada.Text_IO, Ada.Strings.Unbounded;
 use Ada.Characters.Handling, Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion, Interfaces, Ricemath_Mie.Floats;
-
 package body Fixtures is
    use type Ada.Containers.Count_Type;
    package F is new Ricemath_Mie.Floats (Long_Float);
