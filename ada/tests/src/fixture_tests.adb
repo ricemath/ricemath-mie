@@ -103,7 +103,7 @@ package body Fixture_Tests is
          "Go row count");
       Assert (Fixtures.Column (Data, "function") = 1, "column lookup");
       --  Given both precisions, replay accepts oracle values and rejects mutations.
-      for Mutation in 0 .. 3 loop
+      for Mutation in 0 .. (if Name = "coefficients" then 5 else 3) loop
          Mode := Mutation;
          Index := 0;
          Result := Replay.Run (Data, Name, Evaluate'Access);
