@@ -34,7 +34,7 @@ package body Ricemath_Mie.Rayleigh is
      (X : Real; M : Complex; Value : out Real; Fault : out Error)
    is
       K, M2, M4, Num, Den, Corr, Lead, Sq : Complex;
-      Scat, Absorb, X2          : Real;
+      Scat, Absorb, X2                    : Real;
    begin
       Value := 0.0;
       Polar (X, M, K, M2, Fault);
@@ -45,14 +45,18 @@ package body Ricemath_Mie.Rayleigh is
       Scat := Real (C_Eight_Thirds) * (X * X) * (X * X) * Norm_Sqr (K);
       Absorb := 4.0 * X * K.Im;
       case Kind is
-         when Sca =>
+         when Sca    =>
             Finish (Scat, Value, Fault);
-         when Ab =>
+
+         when Ab     =>
             Finish (Absorb, Value, Fault);
-         when Ext =>
+
+         when Ext    =>
             Finish (Scat + Absorb, Value, Fault);
-         when Back =>
+
+         when Back   =>
             Finish (4.0 * X2 * X2 * Norm_Sqr (K), Value, Fault);
+
          when Second =>
             M4 := M2 * M2;
             Num := K * (M4 + Scale (M2, 27.0) + (38.0, 0.0));
@@ -61,7 +65,8 @@ package body Ricemath_Mie.Rayleigh is
             Lead := K * Corr;
             Sq := K * K;
             Finish
-              (Lead.Im * (4.0 * X)
+              (Lead.Im
+               * (4.0 * X)
                + Sq.Re * (Real (C_Eight_Thirds) * (X * X) * (X * X)),
                Value,
                Fault);
@@ -94,14 +99,11 @@ package body Ricemath_Mie.Rayleigh is
    procedure Q_Back_Impl is new Formula (Back);
    procedure Q_Second_Impl is new Formula (Second);
 
-   procedure Q_Sca
-     (X : Real; M : Complex; Value : out Real; Fault : out Error)
+   procedure Q_Sca (X : Real; M : Complex; Value : out Real; Fault : out Error)
    renames Q_Sca_Impl;
-   procedure Q_Abs
-     (X : Real; M : Complex; Value : out Real; Fault : out Error)
+   procedure Q_Abs (X : Real; M : Complex; Value : out Real; Fault : out Error)
    renames Q_Abs_Impl;
-   procedure Q_Ext
-     (X : Real; M : Complex; Value : out Real; Fault : out Error)
+   procedure Q_Ext (X : Real; M : Complex; Value : out Real; Fault : out Error)
    renames Q_Ext_Impl;
    procedure Q_Back
      (X : Real; M : Complex; Value : out Real; Fault : out Error)
