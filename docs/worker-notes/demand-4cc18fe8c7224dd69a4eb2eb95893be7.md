@@ -11,3 +11,4 @@ Bessel expression functions compile with warnings as errors. The gate has passed
 Generic wrapper instances in the same spec fail Ada elaboration, so I removed that attempt. The gate hit a read-only Go cache; the retry will use writable XDG cache and runtime directories without changing gate files.
 The public API is preserved. Buffer validation now uses one pair-kind mapping, and Terms supplies the shared x check and count. The next build verifies error ordering after this consolidation.
 I retained the original Count behavior on invalid m, and factored the internal oracle/X comparison into one assertion helper. All Rust property ports remain present; the unresolved work is the stricter total-line budget.
+AUnit still passes all 10 tests and library formatting is clean. I kept the original replay assertions because the helper did not reduce total lines. The cache-adjusted full gate is still running.
