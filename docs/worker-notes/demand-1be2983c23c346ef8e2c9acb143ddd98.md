@@ -12,3 +12,4 @@ The gate is still on the existing README example test. Its test compiles and run
 Full-gate verification is still pending on an existing documentation-example test; the POD change and its 194-assertion test are complete.
 Still waiting for the full gate; no new failures or source changes. The repaired task remains below the line budget.
 - 2026-12-15T02:03:17Z launcher: no commit for 60 s; 620 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
+Stopped the stalled gate. The first isolated rerun could not start because the sandbox reported a missing mount; retrying the same command.
