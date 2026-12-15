@@ -9,40 +9,6 @@ package body Ricemath_Mie.Coefficients is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
    function Finite (V : Complex) return Complex;
-   procedure Edge
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error)
-   is
-      Count : Natural;
-      C     : Real;
-      Pair  : Complex;
-   begin
-      Value := (0.0, 0.0);
-      Fill_Work (X, M, Work, Count, Fault);
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      for N in reverse 1 .. Count loop
-         C := Real (2 * N + 1) * 0.5;
-         Pair := Work (Work'First + N - 1);
-         if Back then
-            C := (if N mod 2 = 0 then -C else C);
-            Pair := Pair - Work (Work'First + Count + N - 1);
-         else
-            Pair := Pair + Work (Work'First + Count + N - 1);
-         end if;
-         Value := Value + Scale (Pair, C);
-      end loop;
-      if not Is_Finite (Value) then
-         Fault := (No_Value, Not_Finite_Result);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Edge;
    procedure Fill
      (X        : Real;
       M        : Complex;
@@ -134,6 +100,40 @@ package body Ricemath_Mie.Coefficients is
             Fault);
       end if;
    end Coefficients;
+   procedure Edge
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Complex;
+      Fault : out Error)
+   is
+      Count : Natural;
+      C     : Real;
+      Pair  : Complex;
+   begin
+      Value := (0.0, 0.0);
+      Fill_Work (X, M, Work, Count, Fault);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      for N in reverse 1 .. Count loop
+         C := Real (2 * N + 1) * 0.5;
+         Pair := Work (Work'First + N - 1);
+         if Back then
+            C := (if N mod 2 = 0 then -C else C);
+            Pair := Pair - Work (Work'First + Count + N - 1);
+         else
+            Pair := Pair + Work (Work'First + Count + N - 1);
+         end if;
+         Value := Value + Scale (Pair, C);
+      end loop;
+      if not Is_Finite (Value) then
+         Fault := (No_Value, Not_Finite_Result);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Edge;
    procedure Fill
      (X        : Real;
       M        : Complex;
