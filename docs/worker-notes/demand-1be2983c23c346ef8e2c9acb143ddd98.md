@@ -9,3 +9,4 @@ The full gate is still running. Focused tests, POD lint, formatting and unchange
 The gate has reached Rust documentation-example tests; one existing README example test reports more than 60 seconds. The new POD test remains below one second of CPU time.
 No source changes since the focused checks. Waiting for the existing full-gate documentation tests to complete.
 The gate is still on the existing README example test. Its test compiles and runs all README snippets; no failure has been reported.
+Full-gate verification is still pending on an existing documentation-example test; the POD change and its 194-assertion test are complete.
