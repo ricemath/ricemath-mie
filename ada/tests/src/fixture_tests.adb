@@ -6,6 +6,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Fixtures;
+with Ricemath_Mie.Floats;
 with Ricemath_Mie;     use Ricemath_Mie;
 
 package body Fixture_Tests is
@@ -125,8 +126,66 @@ package body Fixture_Tests is
       Replay_Float ("tests/fixtures/values_f32.tsv", "coefficients");
       Replay_Long ("tests/fixtures/values.tsv", "coefficients");
    end Test_Replay;
+   generic
+      type Real is digits <>;
+   procedure Check_Helpers;
+   procedure Check_Helpers is
+      package F is new Ricemath_Mie.Floats (Real);
+      procedure Near (Got, Want : Real) is
+      begin
+         Assert (abs (Got - Want) <= 16.0 * F.Epsilon * abs Want,
+                 "elementary helper differs from Go test value");
+      end Near;
+      Neg_Zero : constant Real := Real'Copy_Sign (0.0, -1.0);
+   begin
+      --  Given Go helper inputs, both Ada precisions give the expected values.
+      Assert (F.Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
+      Assert (F.Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
+      Assert (F.Min_Positive = 2.0**(Real'Machine_Emin - 1), "normal minimum");
+      Assert (F.From_F64 (0.1) = Real (0.1), "narrowing");
+      Assert (F.To_F64 (0.5) = 0.5, "widening");
+      Near (F.Sqrt (4.0), 2.0);
+      Near (F.Cbrt (27.0), 3.0);
+      Near (F.Cbrt (-27.0), -3.0);
+      Near (F.Sin (0.0), 0.0);
+      Near (F.Cos (0.0), 1.0);
+      Near (F.Hypot (3.0, 4.0), 5.0);
+      Near (F.Hypot (3.0E30, 4.0E30) / 5.0E30, 1.0);
+      Near (F.Hypot (3.0E-30, 4.0E-30) / 5.0E-30, 1.0);
+      Near (F.Cbrt (Real'Last) / F.Cbrt (Real'Last), 1.0);
+      Assert (F.Absolute (-2.5) = 2.5, "absolute value");
+      Assert (Real'Copy_Sign (1.0, F.Absolute (Neg_Zero)) = 1.0,
+              "absolute negative zero");
+      Assert (F.Min (F.NaN, 2.0) = 2.0, "min NaN first");
+      Assert (F.Max (F.NaN, 2.0) = 2.0, "max NaN first");
+      Assert (F.Is_NaN (F.Min (2.0, F.NaN)), "min NaN second");
+      Assert (F.Is_NaN (F.Max (2.0, F.NaN)), "max NaN second");
+      Assert (Real'Copy_Sign (1.0, F.Min (0.0, Neg_Zero)) = -1.0,
+              "min equal returns second");
+      Assert (Real'Copy_Sign (1.0, F.Max (0.0, Neg_Zero)) = -1.0,
+              "max equal returns second");
+      Assert (F.Min (1.0, 2.0) = 1.0 and F.Max (1.0, 2.0) = 2.0,
+              "ordered min/max");
+      Assert (F.Is_Finite (1.0) and not F.Is_Finite (F.NaN), "flags");
+      Assert (F.Is_NaN (F.Sqrt (-1.0)), "sqrt domain");
+      Assert (F.Is_NaN (F.Sin (Real (Fixtures.Number ("inf")))),
+              "sine infinity");
+      Assert (not F.Is_Finite (Real (Fixtures.Number ("inf"))),
+              "infinity flag");
+      Assert (F.Hypot (Real (Fixtures.Number ("inf")), F.NaN)
+              > Real'Last, "hypot infinity before NaN");
+   end Check_Helpers;
+   procedure Helpers_Float is new Check_Helpers (Float);
+   procedure Helpers_Long is new Check_Helpers (Long_Float);
+   procedure Test_Helpers (T : in out Fixture) is
+      pragma Unreferenced (T);
+   begin
+      Helpers_Float;
+      Helpers_Long;
+   end Test_Helpers;
    procedure Add_Tests (Suite : AUnit.Test_Suites.Access_Test_Suite) is
    begin
+      Suite.Add_Test (Caller.Create ("Float helpers", Test_Helpers'Access));
       Suite.Add_Test (Caller.Create ("Fixture reader", Test_Reader'Access));
       Suite.Add_Test
         (Caller.Create ("Replay both precisions", Test_Replay'Access));
