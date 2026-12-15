@@ -7,3 +7,4 @@ Corrected a job-boundary extraction error exposed by the positive test; all 89 N
 The offline gate passed prerequisite tests, pinned-action checks, fixture/spec checks, and Rust clippy; remaining language and build checks are running with the gate's CPU limits.
 The gate continues through repository tests and builds; no additional code changes are needed after the passing release regression suite.
 Waiting for the existing Rust test build in the full gate; the gate has not reported a failure and the focused tests remain green.
+Standard Rust tests and validation-report comparison passed; the gate is building and running the no_std suite next.
