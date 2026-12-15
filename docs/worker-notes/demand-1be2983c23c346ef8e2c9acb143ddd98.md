@@ -21,3 +21,4 @@ The final rerun passed Python native tests and wheel build. Waiting for the rema
 Go checks passed again, including the standalone archive. The final rerun has reached Perl syntax and lint checks.
 Perl repository and tarball tests passed again. MATLAB and Excel checks are running before the Wine harness with its writable runtime directory.
 MATLAB and Excel checks passed again. The gate is on the final XLL build, lint and Wine harness.
+About five minutes remain. The full gate passed all steps before Wine; Wine still uses read-only /run/user/1000 despite the runtime override. The requested POD and tarball tests passed; recording the environment limitation and final scope checks.
