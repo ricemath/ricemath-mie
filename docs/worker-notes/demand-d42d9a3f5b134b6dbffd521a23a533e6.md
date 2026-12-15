@@ -4,3 +4,4 @@ Will first demonstrate failing release-workflow coverage, then run the focused t
 Will limit edits to the release workflow, its test, and this required work record.
 Updated the release-workflow assertions first and confirmed both new tests failed on OIDC; now changed only the requested workflow lines and will run the full Node suite and gate.
 Corrected a job-boundary extraction error exposed by the positive test; all 89 Node prerequisite tests now pass, including both misplaced-token cases. The offline gate has passed workflow checks and reached Rust linting.
+The offline gate passed prerequisite tests, pinned-action checks, fixture/spec checks, and Rust clippy; remaining language and build checks are running with the gate's CPU limits.
