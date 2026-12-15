@@ -39,3 +39,4 @@ Joined another twelve prose line wraps with identical rendered POD to keep the t
 - 2026-12-15T01:49:59Z launcher: no commit for 60 s; 1706 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
 The final gate run is still active with runtime overrides. Wine remains the only known blocker; task implementation, lint, in-repository Perl tests and standalone CPAN tests are complete.
 - 2026-12-15T01:51:36Z launcher: no commit for 60 s; 1803 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
+The runtime-override rerun stalled in prerequisite regression tests before reaching Perl. Investigating that environment interaction; the previous full gate had already passed every stage through the final Wine harness.
