@@ -74,7 +74,7 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
 
 #[test]
 fn fixture_bits_f64() {
-    assert!(["scalar", "avx2"].contains(&batch_kernel()));
+    assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));
     assert!(common::close(1.0_f64, 1.0, 0.0));
     assert_eq!(common::work(f64::NAN), []);
     fixtures::<f64>(f64::to_bits);
@@ -84,7 +84,7 @@ fn fixture_bits_f32() {
     fixtures::<f32>(|v| u64::from(v.to_bits()));
 }
 
-// Given a processor with AVX2 and the feature, when the batch runs with each kernel, then every
+// Given a processor with AVX2 or NEON and the feature, when the batch runs with each kernel, then every
 // result has the bits of the scalar function. Forced scalar must also pass.
 #[cfg(feature = "simd")]
 fn both_kernels<T: Float>(bits: fn(T) -> u64) {
@@ -119,7 +119,7 @@ fn both_kernels<T: Float>(bits: fn(T) -> u64) {
     for (name, scalar, batch) in functions::<T>() {
         for force in [true, false] {
             ricemath_mie::batch::test_hook::force_scalar_kernel(force);
-            for len in [0, 1, 3, 4, 7, 8, 9, xs.len()] {
+            for len in [0, 1, 2, 3, 4, 5, 7, 8, 9, xs.len()] {
                 let mut out = vec![Ok(T::NAN); len];
                 assert_eq!(batch(&xs[..len], &ms[..len], &mut out), Ok(()), "{name}");
                 for ((x, m), got) in xs.iter().zip(&ms).zip(out) {
@@ -139,8 +139,12 @@ fn kernels_equal_bits() {
     ricemath_mie::batch::test_hook::force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     ricemath_mie::batch::test_hook::force_scalar_kernel(false);
+    // Given ARM64 and simd, when dispatch is enabled, then NEON is selected.
+    #[cfg(target_arch = "aarch64")]
+    assert_eq!(batch_kernel(), "neon");
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     if std::arch::is_x86_feature_detected!("avx2") {
         assert_eq!(batch_kernel(), "avx2");
     }
 }
+
