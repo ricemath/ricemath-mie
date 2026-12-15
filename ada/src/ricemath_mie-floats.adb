@@ -1,8 +1,6 @@
 package body Ricemath_Mie.Floats is
-
    function NaN return Real
    is (Real (From_Bits (16#7FF8_0000_0000_0000#)));
-
    function Cbrt (Value : Real) return Real is
       C_Third : constant Long_Float := 1.0 / 3.0;
       Power   : Integer;
@@ -19,10 +17,8 @@ package body Ricemath_Mie.Floats is
            Real (C_Third));
       return Real'Copy_Sign (Real'Scaling (Root, Power / 3), Value);
    end Cbrt;
-
    function Cos (Value : Real) return Real
    is (if Is_Finite (Value) then Math.Cos (Value) else NaN);
-
    function Hypot (Left, Right : Real) return Real is
       A             : constant Real := abs Left;
       B             : constant Real := abs Right;
@@ -43,14 +39,12 @@ package body Ricemath_Mie.Floats is
       Ratio := Lo / Hi;
       return Hi * Math.Sqrt (1.0 + Ratio * Ratio);
    end Hypot;
-
    function Sin (Value : Real) return Real
    is (if not Is_Finite (Value)
        then NaN
        elsif Value = 0.0
        then Value
        else Math.Sin (Value));
-
    function Sqrt (Value : Real) return Real
    is (if Is_NaN (Value) or else Value < 0.0
        then NaN

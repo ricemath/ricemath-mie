@@ -15,7 +15,6 @@ package Ricemath_Mie.Floats with SPARK_Mode => Off is
    Epsilon         : constant Real := 2.0**(1 - Real'Machine_Mantissa);
    Min_Positive    : constant Real := 2.0**(Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-
    function From_F64 (Value : Long_Float) return Real
    is (Real (Value));
    function To_F64 (Value : Real) return Long_Float
@@ -37,7 +36,6 @@ package Ricemath_Mie.Floats with SPARK_Mode => Off is
    function Is_Finite (Value : Real) return Boolean
    is (Value >= Real'First and then Value <= Real'Last);
    function NaN return Real;
-
 private
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function From_Bits is new

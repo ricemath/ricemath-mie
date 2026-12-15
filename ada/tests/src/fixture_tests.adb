@@ -1,11 +1,7 @@
-with Ada.Exceptions;
-with Ada.Containers; use type Ada.Containers.Count_Type;
-with Ada.Strings.Fixed;
+with Ada.Exceptions, Ada.Containers, Ada.Strings.Fixed;
+use type Ada.Containers.Count_Type;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Caller;
-with AUnit.Test_Fixtures;
-with Fixtures;
-with Ricemath_Mie.Floats;
+with AUnit.Test_Caller, AUnit.Test_Fixtures, Fixtures, Ricemath_Mie.Floats;
 with Ricemath_Mie; use Ricemath_Mie;
 package body Fixture_Tests is
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
@@ -21,9 +17,9 @@ package body Fixture_Tests is
       Assert (Data.Rows.First_Element.Element (2) = "", "empty field");
       Assert (Fixtures.Number ("1.25") = 1.25, "decimal parsing");
       declare
-         Bad : constant Fixtures.Table := Fixtures.Parse
-           ("# skip" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF & "one");
+         Bad : Fixtures.Table;
       begin
+         Bad := Fixtures.Parse ("# skip" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF & "one");
          Assert (Bad.Rows.Is_Empty, "bad row accepted");
          Assert (False, "bad row accepted");
       exception
@@ -54,7 +50,7 @@ package body Fixture_Tests is
          end loop;
          if Cell ("error") /= "-" then
             return (0.0, 0.0, (if Mode = 2 then (Kind => Ok) else
-              (Invalid_Input, Argument_Name'Value (Cell ("error") (14 .. Cell ("error")'Last)),
+              (Invalid_Input, Argument_Name'Value (Cell ("error") (Cell ("error")'First + 13 .. Cell ("error")'Last)),
                Bad_Size)));
          end if;
          return ((if Mode = 3 then F.NaN else Real (Fixtures.Number (Cell ("o_re")))
