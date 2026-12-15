@@ -27,3 +27,4 @@ Relocating the generated Wine prefix immediately unblocked the existing README t
 Wine ignores both long and short XDG runtime overrides and still needs read-only /run/user/1000/wine. The remaining gate limitation is environmental; all Ada work and tests are complete.
 Confirmed the Wine harness is the last gate step. Ada build, formatting, and all ten AUnit tests passed; the final gate rerun is still progressing toward Wine.
 The current run passed Go and Ada again, including all new coefficient tests. Perl and wrapper checks continue before the final Wine step.
+Perl and MATLAB lint passed again; Octave and Excel checks precede the final XLL harness.
