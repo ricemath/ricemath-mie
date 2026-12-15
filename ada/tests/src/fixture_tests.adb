@@ -92,6 +92,10 @@ package body Fixture_Tests is
                Got.Re := Got.Re + 1.0;
             elsif Mode = 3 then
                Got.Re := Real (Fixtures.Number ("nan"));
+            elsif Mode = 4 then
+               Got.Im := Got.Im + 1.0;
+            elsif Mode = 5 then
+               Got.Fault := (No_Value, Not_Finite_Result);
             end if;
          end if;
          return Got;
