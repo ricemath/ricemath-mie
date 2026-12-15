@@ -1,7 +1,6 @@
 with Ada.Characters.Handling;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
-with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
 with Interfaces;
@@ -11,12 +10,14 @@ package body Fixtures is
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
-   function Split (Text : String) return Fields is
+   function Split
+     (Text : String; Separator : Character := ASCII.HT) return Fields
+   is
       Result : Fields;
       Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
-         if Text (I) = ASCII.HT then
+         if Text (I) = Separator then
             Result.Append (Text (Start .. I - 1));
             Start := I + 1;
          end if;
@@ -47,17 +48,12 @@ package body Fixtures is
 
    function Parse (Text : String) return Table is
       Data  : Table;
-      Start : Positive := Text'First;
+      Lines : constant Fields := Split (Text, ASCII.LF);
       Line  : Positive := 1;
-      Stop  : Natural;
    begin
-      while Start <= Text'Last loop
-         Stop := Ada.Strings.Fixed.Index (Text, String'(1 => ASCII.LF), Start);
-         if Stop = 0 then
-            Stop := Text'Last + 1;
-         end if;
-         Add_Line (Data, Text (Start .. Stop - 1), Line);
-         Start := Stop + 1;
+      for Text_Line of Lines loop
+         exit when Text_Line'Length = 0 and then Line = Natural (Lines.Length);
+         Add_Line (Data, Text_Line, Line);
          Line := Line + 1;
       end loop;
       if Data.Columns.Is_Empty then

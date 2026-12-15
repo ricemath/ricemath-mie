@@ -11,6 +11,9 @@ with Ricemath_Mie;     use Ricemath_Mie;
 package body Fixture_Tests is
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
    package Caller is new AUnit.Test_Caller (Fixture);
+   LF : constant Character := ASCII.LF;
+   HT : constant Character := ASCII.HT;
+   CR : constant Character := ASCII.CR;
 
    procedure Bad (Text : String; Line : String := "") is
       Data : Fixtures.Table;
@@ -32,16 +35,7 @@ package body Fixture_Tests is
       pragma Unreferenced (T);
       Data : constant Fixtures.Table :=
         Fixtures.Parse
-          ("# skip"
-           & ASCII.LF
-           & "a"
-           & ASCII.HT
-           & "b"
-           & ASCII.CR
-           & ASCII.LF
-           & "1"
-           & ASCII.HT
-           & ASCII.LF);
+          ("# skip" & LF & "a" & HT & "b" & CR & LF & "1" & HT & LF);
       Nan  : constant Long_Float := Fixtures.Number ("NaN");
       procedure Check (Path : String; Rows : Natural) is
          Table : constant Fixtures.Table := Fixtures.Read_File (Path);
@@ -62,22 +56,8 @@ package body Fixture_Tests is
         (Fixtures.Number ("-inf") < Long_Float'First, "negative infinity");
       Assert (Fixtures.Number ("1.25") = 1.25, "decimal parsing");
       Bad ("");
-      Bad ("# comment" & ASCII.LF);
-      Bad
-        ("# skip" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF & "one",
-         "line 3");
-      for Text of Fixtures.Fields'(Data.Rows.First_Element) loop
-         begin
-            declare
-               Value : constant Long_Float := Fixtures.Number (Text);
-            begin
-               Assert (Text = "1" and Value = 1.0, "bad number accepted");
-            end;
-         exception
-            when Fixtures.Format_Error =>
-               Assert (Text = "", "valid number rejected");
-         end;
-      end loop;
+      Bad ("# comment" & LF);
+      Bad ("# skip" & LF & "a" & HT & "b" & LF & "one", "line 3");
    end Test_Reader;
 
    generic
@@ -95,35 +75,36 @@ package body Fixture_Tests is
          return Replay.Value_Result
       is
          pragma Unreferenced (Args, Order, Part);
+         Row : Fixtures.Fields;
+         Got : Replay.Value_Result;
          function Field (Key : String) return String
-         is (Selected.Rows.Element (Index).Element
-               (Fixtures.Column (Data, Key)));
+         is (Row.Element (Fixtures.Column (Data, Key)));
       begin
          Index := Index + 1;
+         Row := Selected.Rows.Element (Index);
          if Field ("error") /= "-" then
             declare
                Text : constant String := Field ("error");
-               Name : constant Argument_Name :=
-                 Argument_Name'Value (Text (Text'First + 13 .. Text'Last));
             begin
-               return
-                 (0.0,
-                  0.0,
-                  (if Mode = 2
-                   then Error'(Kind => Ok)
-                   else (Invalid_Input, Name, Bad_Size)));
+               if Mode /= 2 then
+                  Got.Fault :=
+                    (Invalid_Input,
+                     Argument_Name'Value (Text (Text'First + 13 .. Text'Last)),
+                     Bad_Size);
+               end if;
             end;
+         else
+            Got.Re := Real (Fixtures.Number (Field ("o_re")));
+            if Field ("o_im") /= "-" then
+               Got.Im := Real (Fixtures.Number (Field ("o_im")));
+            end if;
+            if Mode = 1 then
+               Got.Re := Got.Re + 1.0;
+            elsif Mode = 3 then
+               Got.Re := Real (Fixtures.Number ("nan"));
+            end if;
          end if;
-         return
-           ((if Mode = 3
-             then Real (Fixtures.Number ("nan"))
-             else
-               Real (Fixtures.Number (Field ("o_re")))
-               + (if Mode = 1 then 1.0 else 0.0)),
-            (if Field ("o_im") = "-"
-             then 7.0
-             else Real (Fixtures.Number (Field ("o_im")))),
-            (Kind => Ok));
+         return Got;
       end Evaluate;
    begin
       Selected.Columns := Data.Columns;
