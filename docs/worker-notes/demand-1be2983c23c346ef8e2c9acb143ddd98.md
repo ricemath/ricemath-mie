@@ -31,3 +31,4 @@ Verified the CPAN tarball independently outside the repository: Makefile.PL, dis
 The independent unpacked CPAN distribution passed 656 assertions, including the POD test and live SYNOPSIS. The full gate passed Python again and is running Go race tests with both environment fixes active.
 The full gate passed all Perl stages: syntax, podchecker, perlcritic, perltidy, full replay tests and the unpacked CPAN tarball test with 22-pod.t. Native git resolved the archive failure. MATLAB and Excel stages remain.
 - 2026-12-15T01:45:35Z launcher: no commit for 61 s; 1443 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
+MATLAB checks and Excel validation, tests and add-in build passed. The gate is building the Windows XLL; all task-specific criteria have already passed in the gate.
