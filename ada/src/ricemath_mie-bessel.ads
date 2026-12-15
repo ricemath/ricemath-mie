@@ -1,4 +1,5 @@
 with Ricemath_Mie.Floats;
+
 generic
    type Real is digits <>;
 package Ricemath_Mie.Bessel with SPARK_Mode => Off is
@@ -17,7 +18,8 @@ package Ricemath_Mie.Bessel with SPARK_Mode => Off is
    --  D_(n-1) = n/z - 1/(D_n+n/z); z and D are dimensionless.
    --  Internal helpers require valid z and caller-owned buffers; no input errors.
    procedure Log_Derivative (Z : Complex; Output : out Complex_Array);
-   procedure Log_Derivative_Real (X : Real; Low : Natural; Output : in out Complex_Array);
+   procedure Log_Derivative_Real
+     (X : Real; Low : Natural; Output : in out Complex_Array);
 private
    package F is new Ricemath_Mie.Floats (Real);
 end Ricemath_Mie.Bessel;

@@ -10,9 +10,10 @@ package body Coefficient_Tests is
    package Caller is new AUnit.Test_Caller (Fixture);
    generic
       type Real is digits <>;
-   procedure Check (T : in out Fixture);
-   procedure Check (T : in out Fixture) is
-      pragma Unreferenced (T);
+   package Typed_Tests is
+      procedure Check (T : in out Fixture);
+   end Typed_Tests;
+   package body Typed_Tests is
       package API is new Ricemath_Mie.Coefficients (Real);
       use API;
       use API.Kernel;
@@ -44,10 +45,11 @@ package body Coefficient_Tests is
          return (Real (N), 0.0, E);
       end Evaluate;
       procedure Internal_Replay is
-         Rows : constant Fixtures.Table := Fixtures.Read_File
+         Rows : Fixtures.Table := Fixtures.Read_File
            ("tests/data/internal_coefficients" & Suffix & ".tsv");
          Count : Natural := 0;
       begin
+         Rows.Rows.Prepend (Rows.Columns);
          for Row of Rows.Rows loop
             declare
                function V (I : Positive) return Real is (Real (Fixtures.Number (Row.Element (I))));
@@ -98,7 +100,8 @@ package body Coefficient_Tests is
          Assert (E = Error'(Invalid_Input, Name, (if Name = X then Bad_Size
                  elsif Name = M then Bad_Index else Work_Too_Short)), "error order");
       end Expect;
-   begin
+      procedure Replay_All is
+      begin
       --  Given each fixture precision, replay all O, X and error rows through the API.
       for Mode in 0 .. 2 loop
          Selected := Mode;
@@ -114,6 +117,9 @@ package body Coefficient_Tests is
          end;
       end loop;
       Internal_Replay;
+      end Replay_All;
+      procedure Inputs_And_Work is
+      begin
       --  Given invalid arguments together, checks report the first input and preserve buffers.
       API.Coefficients (F.NaN, (-1.0, 0.0), P (4 .. 5), Q, N, E); Expect (X);
       API.Coefficients (1.0, (-1.0, 0.0), P (4 .. 5), Q, N, E); Expect (M);
@@ -132,6 +138,9 @@ package body Coefficient_Tests is
       for I in 1 .. N loop
          Assert (W (I) = P (I + 3) and W (N + I) = Q (I + 3), "work layout");
       end loop;
+      end Inputs_And_Work;
+      procedure Energy is
+      begin
       --  Given real or absorbing indices, each coefficient satisfies the energy bound.
       for Size of Sizes loop
          for Index of Indices loop
@@ -151,6 +160,9 @@ package body Coefficient_Tests is
                     and Modulus (Q (I) - API.Complex'(1.0, 0.0)) <= 64.0 * F.Epsilon, "matched");
          end loop;
       end loop;
+      end Energy;
+      procedure Dipole_And_Matched is
+      begin
       --  Given a small sphere, the first coefficients approach the dipole formula.
       for Index of Indices loop
          declare
@@ -174,12 +186,21 @@ package body Coefficient_Tests is
                     and Modulus (Q (I)) <= 512.0 * F.Epsilon, "no scattering");
          end loop;
       end loop;
-   end Check;
-   procedure Check_Float is new Check (Float);
-   procedure Check_Long is new Check (Long_Float);
+      end Dipole_And_Matched;
+      procedure Check (T : in out Fixture) is
+         pragma Unreferenced (T);
+      begin
+         Replay_All;
+         Inputs_And_Work;
+         Energy;
+         Dipole_And_Matched;
+      end Check;
+   end Typed_Tests;
+   package Single is new Typed_Tests (Float);
+   package Double is new Typed_Tests (Long_Float);
    procedure Add_To (Suite : AUnit.Test_Suites.Access_Test_Suite) is
    begin
-      Suite.Add_Test (Caller.Create ("Coefficient replay and properties Float", Check_Float'Access));
-      Suite.Add_Test (Caller.Create ("Coefficient replay and properties Long_Float", Check_Long'Access));
+      Suite.Add_Test (Caller.Create ("Coefficient replay and properties Float", Single.Check'Access));
+      Suite.Add_Test (Caller.Create ("Coefficient replay and properties Long_Float", Double.Check'Access));
    end Add_To;
 end Coefficient_Tests;

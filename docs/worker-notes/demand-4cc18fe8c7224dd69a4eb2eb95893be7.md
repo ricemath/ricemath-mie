@@ -9,3 +9,5 @@ Read the Ada helpers, Rust recurrence, coefficient fixtures, and Go replay; next
 New AUnit tests failed as expected because the coefficient package did not exist. Added the recurrence and coefficient implementation; next compile and resolve Ada diagnostics.
 
 Both precision replays of external coefficients passed on the first execution. Internal fixture values also passed; the asserted total needs to include its error rows.
+
+All nine AUnit cases pass, including every external and internal fixture row in both precisions. Added first-row handling for the headerless internal fixture tables. Started the full gate and now extend edge-case properties.

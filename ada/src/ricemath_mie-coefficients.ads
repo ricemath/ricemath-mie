@@ -1,4 +1,5 @@
 with Ricemath_Mie.Bessel;
+
 generic
    type Real is digits <>;
 package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
@@ -16,19 +17,28 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
    --  Short buffers give Invalid_Input; nonfinite coefficients give No_Value.
    --  Only the first Count elements change, including on No_Value.
    procedure Coefficients
-     (X : Real; M : Complex; A, B : in out Complex_Array;
-      Count : out Natural; Fault : out Error);
+     (X     : Real;
+      M     : Complex;
+      A, B  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error);
    --  c=i*m/[psi(mx)*(xi'-m*D*xi)], d=i*m/[psi(mx)*(m*xi'-D*xi)].
    --  All quantities are dimensionless. Check x, m, c, d in order.
    --  Short buffers give Invalid_Input; nonfinite intermediates give No_Value.
    --  Only the first Count elements change, including on No_Value.
    procedure Internal_Coefficients
-     (X : Real; M : Complex; C, D : in out Complex_Array;
-      Count : out Natural; Fault : out Error);
+     (X     : Real;
+      M     : Complex;
+      C, D  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error);
    --  Internal layout: a then b, each Terms(x) elements; dimensionless.
    --  Check x, m, work in order; short work gives Invalid_Input.
    --  Nonfinite coefficients give No_Value, as Coefficients.
    procedure Fill_Work
-     (X : Real; M : Complex; Work : in out Complex_Array;
-      Count : out Natural; Fault : out Error);
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error);
 end Ricemath_Mie.Coefficients;
