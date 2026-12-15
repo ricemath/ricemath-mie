@@ -15,3 +15,4 @@ WebAssembly replay passed all 16,075 rows and wrapper checks. The gate is now ch
 Python native and wheel checks passed. The full gate continues; no changes to executable library code or fixtures.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME inside target/pod-check; no source fix is needed.
 The cache-adjusted gate is repeating the successful Rust checks using the warm isolated target. No new source changes.
+The rerun has again passed Rust, C and WebAssembly checks and is at Python validation. The writable cache override remains active for Go lint.
