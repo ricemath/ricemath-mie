@@ -8,3 +8,4 @@ The original focused AUnit suite passed. Consolidation is in progress; no fixtur
 Consolidated property test setup and input-order cases; the shared recurrence remains independent of the reference fixtures.
 Public-function tests now share their typed buffers and input-order driver; continuing to reduce duplication and checking compilation.
 The focused suite exposed a test setup error in the surface-tail assertion; reset the sentinel buffers before each surface case and rerun all tests.
+All 10 AUnit tests pass in 1.1 seconds; the cumulative change is below 400 added lines, with fixtures and Rust property coverage retained.
