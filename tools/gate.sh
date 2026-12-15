@@ -298,6 +298,9 @@ step "cargo test --features simd (AVX2 kernels and the forced scalar kernel)"
 cargo test --offline --locked $J --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 
+step "ARM64 SIMD prerequisite regression tests"
+node --test tests/gate_neon.mjs
+
 step "ARM64 SIMD prerequisites"
 ARM64_QEMU=qemu-aarch64
 if ! command -v "$ARM64_QEMU" >/dev/null 2>&1; then
