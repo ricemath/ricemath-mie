@@ -10,3 +10,4 @@ Waiting for the existing Rust test build in the full gate; the gate has not repo
 Standard Rust tests and validation-report comparison passed; the gate is building and running the no_std suite next.
 The no_std test build is still running without a reported failure; waiting for the remaining mandatory gate checks.
 Rust standard/no_std tests, documentation, microcontroller builds, and C smoke checks passed; the gate is now checking WebAssembly and language bindings.
+WebAssembly fixture replay matched all 16075 rows bit for bit, and C/JavaScript documentation checks passed; Python binding checks are running next.
