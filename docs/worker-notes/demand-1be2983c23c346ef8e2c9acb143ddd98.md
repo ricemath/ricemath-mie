@@ -21,3 +21,5 @@ The rerun with a writable cache has again passed Rust, C and WebAssembly checks.
 Python extension tests passed again; the gate is testing the wheel. Joined twelve prose line wraps without changing rendered POD to leave room for required progress notes within the row line budget.
 The writable-cache rerun passed Go staticcheck and golangci-lint, resolving the environment failure. Go race tests are running; the Perl stage is next.
 - 2026-12-15T01:38:00Z launcher: no commit for 60 s; 987 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
+Go race tests passed. The gate is cross-building Go targets before its Perl stage; no additional failures or changes.
+The gate stopped before Perl: the standalone Go copy received an invalid tar archive. Investigating the declared gate command and available tools; task files and focused POD checks remain complete.
