@@ -5,53 +5,15 @@ package body Ricemath_Mie.Coefficients is
    package F is new Ricemath_Mie.Floats (Real);
    package Wide is new Ricemath_Mie.Floats (Long_Float);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   function N_Max (X : Real) return Natural is
-      V : constant Long_Float := Long_Float (X);
-   begin
-      return Natural (Long_Float'Floor (V + 8.0 * Wide.Cbrt (V) + 3.0));
-   end N_Max;
-   function Check_X (X : Real) return Error
-   is (if not F.Is_Finite (X) or else X < Kernel.Values.Min_Size_Parameter
-       or else X > Kernel.Values.Max_Size_Parameter then (Invalid_Input, Ricemath_Mie.X, Bad_Size)
-       else (Kind => Ok));
-   function Check_M (M : Complex) return Error
-   is (if not Is_Finite (M) or else M.Re < 0.0 or else M.Im < 0.0
-       or else Modulus (M) = 0.0 or else Modulus (M) > 1_000.0
-       then (Invalid_Input, Ricemath_Mie.M, Bad_Index) else (Kind => Ok));
-   procedure Terms (X : Real; Count : out Natural; Fault : out Error) is
-   begin
-      Count := 0;
-      Fault := Check_X (X);
-      if Fault.Kind = Ok then
-         Count := N_Max (X);
-      end if;
-   end Terms;
-   procedure Work_Len (X : Real; Count : out Natural; Fault : out Error) is
-   begin
-      Terms (X, Count, Fault);
-      Count := 2 * Count;
-   end Work_Len;
+   function N_Max (X : Real) return Natural;
    procedure Inputs
      (X : Real; M : Complex; First, Second : Argument_Name; Len_A, Len_B : Natural;
-      Count : out Natural; Fault : out Error)
-   is
-   begin
-      Count := 0;
-      Fault := Check_X (X);
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      Fault := Check_M (M);
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      Count := N_Max (X);
-      if Len_A < Count then
-         Fault := (Invalid_Input, First, Work_Too_Short);
-      elsif Len_B < Count then
-         Fault := (Invalid_Input, Second, Work_Too_Short);
-      end if;
-   end Inputs;
+      Count : out Natural; Fault : out Error);
+   procedure Advance
+     (X : Real; N, Up : Natural; Derivative : Real; P0, P1, H0, H1 : in out Real);
+   procedure Fill (X : Real; M : Complex; A, B : in out Complex_Array; Fault : out Error);
+   procedure Internal_Fill
+     (X : Real; M : Complex; C, D : in out Complex_Array; Fault : out Error);
    procedure Advance
      (X : Real; N, Up : Natural; Derivative : Real; P0, P1, H0, H1 : in out Real)
    is
@@ -69,6 +31,25 @@ package body Ricemath_Mie.Coefficients is
          P1 := P0 / (Derivative + 1.0 / X);
       end if;
    end Advance;
+   function Check_M (M : Complex) return Error
+   is (if not Is_Finite (M) or else M.Re < 0.0 or else M.Im < 0.0
+       or else Modulus (M) = 0.0 or else Modulus (M) > 1_000.0
+       then (Invalid_Input, Ricemath_Mie.M, Bad_Index) else (Kind => Ok));
+   function Check_X (X : Real) return Error
+   is (if not F.Is_Finite (X) or else X < Kernel.Values.Min_Size_Parameter
+       or else X > Kernel.Values.Max_Size_Parameter then (Invalid_Input, Ricemath_Mie.X, Bad_Size)
+       else (Kind => Ok));
+   procedure Coefficients
+     (X : Real; M : Complex; A, B : in out Complex_Array;
+      Count : out Natural; Fault : out Error)
+   is
+   begin
+      Inputs (X, M, Ricemath_Mie.A, Ricemath_Mie.B, A'Length, B'Length, Count, Fault);
+      if Fault.Kind = Ok then
+         Fill (X, M, A (A'First .. A'First + Count - 1),
+               B (B'First .. B'First + Count - 1), Fault);
+      end if;
+   end Coefficients;
    procedure Fill (X : Real; M : Complex; A, B : in out Complex_Array; Fault : out Error) is
       Up : constant Natural := Natural (Long_Float'Floor (Long_Float (X)));
       S : constant Real := F.Sin (X);
@@ -102,17 +83,6 @@ package body Ricemath_Mie.Coefficients is
          end if;
       end loop;
    end Fill;
-   procedure Coefficients
-     (X : Real; M : Complex; A, B : in out Complex_Array;
-      Count : out Natural; Fault : out Error)
-   is
-   begin
-      Inputs (X, M, Ricemath_Mie.A, Ricemath_Mie.B, A'Length, B'Length, Count, Fault);
-      if Fault.Kind = Ok then
-         Fill (X, M, A (A'First .. A'First + Count - 1),
-               B (B'First .. B'First + Count - 1), Fault);
-      end if;
-   end Coefficients;
    procedure Fill_Work
      (X : Real; M : Complex; Work : in out Complex_Array;
       Count : out Natural; Fault : out Error)
@@ -125,6 +95,38 @@ package body Ricemath_Mie.Coefficients is
                Work (Work'First + Count .. Work'First + 2 * Count - 1), Fault);
       end if;
    end Fill_Work;
+   procedure Inputs
+     (X : Real; M : Complex; First, Second : Argument_Name; Len_A, Len_B : Natural;
+      Count : out Natural; Fault : out Error)
+   is
+   begin
+      Count := 0;
+      Fault := Check_X (X);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      Fault := Check_M (M);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      Count := N_Max (X);
+      if Len_A < Count then
+         Fault := (Invalid_Input, First, Work_Too_Short);
+      elsif Len_B < Count then
+         Fault := (Invalid_Input, Second, Work_Too_Short);
+      end if;
+   end Inputs;
+   procedure Internal_Coefficients
+     (X : Real; M : Complex; C, D : in out Complex_Array;
+      Count : out Natural; Fault : out Error)
+   is
+   begin
+      Inputs (X, M, Ricemath_Mie.C, Ricemath_Mie.D, C'Length, D'Length, Count, Fault);
+      if Fault.Kind = Ok then
+         Internal_Fill (X, M, C (C'First .. C'First + Count - 1),
+                        D (D'First .. D'First + Count - 1), Fault);
+      end if;
+   end Internal_Coefficients;
    procedure Internal_Fill
      (X : Real; M : Complex; C, D : in out Complex_Array; Fault : out Error)
    is
@@ -177,15 +179,22 @@ package body Ricemath_Mie.Coefficients is
          --  Ada elementary functions signal overflow; Rust returns a nonfinite value.
          Fault := (No_Value, Not_Finite_Result);
    end Internal_Fill;
-   procedure Internal_Coefficients
-     (X : Real; M : Complex; C, D : in out Complex_Array;
-      Count : out Natural; Fault : out Error)
-   is
+   function N_Max (X : Real) return Natural is
+      V : constant Long_Float := Long_Float (X);
    begin
-      Inputs (X, M, Ricemath_Mie.C, Ricemath_Mie.D, C'Length, D'Length, Count, Fault);
+      return Natural (Long_Float'Floor (V + 8.0 * Wide.Cbrt (V) + 3.0));
+   end N_Max;
+   procedure Terms (X : Real; Count : out Natural; Fault : out Error) is
+   begin
+      Count := 0;
+      Fault := Check_X (X);
       if Fault.Kind = Ok then
-         Internal_Fill (X, M, C (C'First .. C'First + Count - 1),
-                        D (D'First .. D'First + Count - 1), Fault);
+         Count := N_Max (X);
       end if;
-   end Internal_Coefficients;
+   end Terms;
+   procedure Work_Len (X : Real; Count : out Natural; Fault : out Error) is
+   begin
+      Terms (X, Count, Fault);
+      Count := 2 * Count;
+   end Work_Len;
 end Ricemath_Mie.Coefficients;

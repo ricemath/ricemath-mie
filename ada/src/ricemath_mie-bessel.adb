@@ -1,12 +1,13 @@
 package body Ricemath_Mie.Bessel is
    package Wide is new Ricemath_Mie.Floats (Long_Float);
+   function Start_Index (Count : Natural; Size : Long_Float) return Natural;
+   function "*" (Left, Right : Complex) return Complex
+   is ((Left.Re * Right.Re - Left.Im * Right.Im,
+        Left.Re * Right.Im + Left.Im * Right.Re));
    function "+" (Left, Right : Complex) return Complex
    is ((Left.Re + Right.Re, Left.Im + Right.Im));
    function "-" (Left, Right : Complex) return Complex
    is ((Left.Re - Right.Re, Left.Im - Right.Im));
-   function "*" (Left, Right : Complex) return Complex
-   is ((Left.Re * Right.Re - Left.Im * Right.Im,
-        Left.Re * Right.Im + Left.Im * Right.Re));
    function "/" (Left, Right : Complex) return Complex is
       Ratio, Denom : Real;
    begin
@@ -22,17 +23,8 @@ package body Ricemath_Mie.Bessel is
                  (Left.Im * Ratio - Left.Re) / Denom);
       end if;
    end "/";
-   function Scale (Value : Complex; Factor : Real) return Complex
-   is ((Value.Re * Factor, Value.Im * Factor));
-   function Norm_Sqr (Value : Complex) return Real
-   is (Value.Re * Value.Re + Value.Im * Value.Im);
-   function Modulus (Value : Complex) return Real
-   is (F.Hypot (Value.Re, Value.Im));
    function Is_Finite (Value : Complex) return Boolean
    is (F.Is_Finite (Value.Re) and then F.Is_Finite (Value.Im));
-   function Start_Index (Count : Natural; Size : Long_Float) return Natural
-   is (Natural'Max (Count, Natural (Long_Float'Ceiling (Size)))
-       + Natural (Long_Float'Ceiling (8.0 * Wide.Cbrt (Size))) + 16);
    procedure Log_Derivative (Z : Complex; Output : out Complex_Array) is
       D : Complex := (0.0, 0.0);
       NX : Complex;
@@ -82,4 +74,13 @@ package body Ricemath_Mie.Bessel is
          D := NX - 1.0 / (D + NX);
       end loop;
    end Log_Derivative_Real;
+   function Modulus (Value : Complex) return Real
+   is (F.Hypot (Value.Re, Value.Im));
+   function Norm_Sqr (Value : Complex) return Real
+   is (Value.Re * Value.Re + Value.Im * Value.Im);
+   function Scale (Value : Complex; Factor : Real) return Complex
+   is ((Value.Re * Factor, Value.Im * Factor));
+   function Start_Index (Count : Natural; Size : Long_Float) return Natural
+   is (Natural'Max (Count, Natural (Long_Float'Ceiling (Size)))
+       + Natural (Long_Float'Ceiling (8.0 * Wide.Cbrt (Size))) + 16);
 end Ricemath_Mie.Bessel;

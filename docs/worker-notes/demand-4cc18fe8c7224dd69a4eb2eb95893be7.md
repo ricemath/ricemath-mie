@@ -7,3 +7,5 @@ Read the Ada helpers, Rust recurrence, coefficient fixtures, and Go replay; next
 - 2026-12-15T04:21:31Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: ada/tests/src/coefficient_tests.adb, ada/tests/src/coefficient_tests.ads, ada/tests/src/run_tests.adb, docs/worker-notes/demand-4cc18fe8c7224dd69a4eb2eb95893be7.md.
 
 New AUnit tests failed as expected because the coefficient package did not exist. Added the recurrence and coefficient implementation; next compile and resolve Ada diagnostics.
+
+Both precision replays of external coefficients passed on the first execution. Internal fixture values also passed; the asserted total needs to include its error rows.
