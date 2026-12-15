@@ -29,3 +29,5 @@ Confirmed the Wine harness is the last gate step. Ada build, formatting, and all
 The current run passed Go and Ada again, including all new coefficient tests. Perl and wrapper checks continue before the final Wine step.
 Perl and MATLAB lint passed again; Octave and Excel checks precede the final XLL harness.
 Octave replay passed all 16075 rows again. Excel metadata and type checks are running near the end of the gate.
+About five minutes remain. All implementation work is complete; the final gate run is at XLL lint and the known Wine runtime restriction.
+Finished: Ada coefficient APIs, recurrence, documentation, and all 3325 coefficient/count fixture rows pass in both precisions; all ten AUnit tests pass. Full gate passed every preceding step but cannot reach GATE GREEN because the final Wine harness needs read-only /run/user/1000/wine. GNATcheck is unavailable. Moved the generated Wine prefix out of target/ to avoid recursive traversal on later gate runs.
