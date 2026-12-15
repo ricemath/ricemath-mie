@@ -22,3 +22,4 @@ Go checks passed again, including the standalone archive. The final rerun has re
 Perl repository and tarball tests passed again. MATLAB and Excel checks are running before the Wine harness with its writable runtime directory.
 MATLAB and Excel checks passed again. The gate is on the final XLL build, lint and Wine harness.
 About five minutes remain. The full gate passed all steps before Wine; Wine still uses read-only /run/user/1000 despite the runtime override. The requested POD and tarball tests passed; recording the environment limitation and final scope checks.
+Finished: 398 net added lines including these notes (373 excluding notes); executable Perl unchanged. POD test: 194 assertions; repository Perl tests: 813; tarball tests: 656. Full gate passed all preceding checks but cannot finish the XLL Wine harness because /run/user/1000 is read-only.
