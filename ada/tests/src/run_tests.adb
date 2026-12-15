@@ -6,6 +6,7 @@ with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 with GNAT.OS_Lib;
+with Fixture_Tests;
 with Ricemath_Mie;     use Ricemath_Mie;
 
 procedure Run_Tests is
@@ -112,6 +113,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Batch error text", Test_Batch'Access));
       S.Add_Test (Caller.Create ("Constants for Float", Test_Float'Access));
       S.Add_Test (Caller.Create ("Constants for Long_Float", Test_Long'Access));
+      Fixture_Tests.Add_Tests (S);
       return S;
    end Suite;
 
