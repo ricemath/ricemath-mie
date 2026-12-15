@@ -18,6 +18,10 @@ pub(super) fn scalar<T: Float>(
             });
         }
     }
+    #[cfg(feature = "simd")]
+    if crate::simd::run(op, xs, ms, out, lane) {
+        return Ok(());
+    }
     for ((xs, ms), out) in xs.chunks(64).zip(ms.chunks(64)).zip(out.chunks_mut(64)) {
         let mut values = [Ok(T::ZERO); 64];
         for ((x, m), value) in xs.iter().zip(ms).zip(&mut values) {

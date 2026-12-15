@@ -74,7 +74,7 @@ fn fixtures<T: Float>(bits: fn(T) -> u64) {
 
 #[test]
 fn fixture_bits_f64() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert!(["scalar", "avx2"].contains(&batch_kernel()));
     assert!(common::close(1.0_f64, 1.0, 0.0));
     assert_eq!(common::work(f64::NAN), []);
     fixtures::<f64>(f64::to_bits);
@@ -82,4 +82,49 @@ fn fixture_bits_f64() {
 #[test]
 fn fixture_bits_f32() {
     fixtures::<f32>(|v| u64::from(v.to_bits()));
+}
+
+// Given a processor with AVX2 and the feature, when the batch runs with each kernel, then every
+// result has the bits of the scalar function. Forced scalar must also pass.
+#[cfg(feature = "simd")]
+fn both_kernels<T: Float>(bits: fn(T) -> u64) {
+    let steps = [0.0, 0.3, 1.0, 1.4142135623730951, 2.5, 7.0, 40.0, 999.0, 1000.0, 2000.0];
+    let mut inputs = Vec::new();
+    for (i, re) in steps.iter().enumerate() {
+        for im in steps.iter().rev() {
+            let x = [1e-3, 0.5, 2.0, 1e150, 0.0, -1.0, f64::NAN, 1e-300][i % 8];
+            inputs.push((T::from_f64(x), Complex::new(T::from_f64(*re), T::from_f64(*im))));
+        }
+    }
+    inputs.push((T::from_f64(0.1), Complex::new(T::ZERO, T::from_f64(2.0_f64.sqrt()))));
+    let xs: Vec<T> = inputs.iter().map(|p| p.0).collect();
+    let ms: Vec<Complex<T>> = inputs.iter().map(|p| p.1).collect();
+    for (name, scalar, batch) in functions::<T>() {
+        for force in [true, false] {
+            ricemath_mie::batch::force_scalar_kernel(force);
+            assert_eq!(batch_kernel() == "scalar", force || batch_kernel() == "scalar");
+            for len in [0, 1, 3, 4, 7, 8, 9, xs.len()] {
+                let mut out = vec![Ok(T::NAN); len];
+                assert_eq!(batch(&xs[..len], &ms[..len], &mut out), Ok(()), "{name}");
+                for ((x, m), got) in xs.iter().zip(&ms).zip(out) {
+                    assert_eq!(got.map(bits), scalar(*x, *m).map(bits), "{name} {x} {m:?}");
+                }
+            }
+        }
+    }
+    ricemath_mie::batch::force_scalar_kernel(false);
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn kernels_equal_bits() {
+    both_kernels::<f64>(f64::to_bits);
+    both_kernels::<f32>(|v| u64::from(v.to_bits()));
+    ricemath_mie::batch::force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    ricemath_mie::batch::force_scalar_kernel(false);
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        assert_eq!(batch_kernel(), "avx2");
+    }
 }
