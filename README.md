@@ -18,7 +18,7 @@ It is for engineers and scientists who use Rust.
 
 - `no_std`: the crate works without the default feature `std`.
 - No allocation: the caller supplies the work buffer.
-- No unsafe code: the crate uses `#![forbid(unsafe_code)]`.
+- No unsafe code with default features: the crate uses `#![forbid(unsafe_code)]`.
 - `f32` and `f64`: all numerical functions accept the two types.
 - Same bits on every platform: all transcendental operations use `libm`.
 
@@ -47,6 +47,25 @@ use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
 ```
 
 The Languages line at the top of this page links to the pages for the other languages.
+
+## SIMD batches
+
+The optional `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-mie = { version = "0.1", features = ["simd"] }
+```
+
+It speeds up `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch`, and `rayleigh_q_ext_batch`.
+These functions accept slices of `f32` or `f64` inputs and caller-owned output slices.
+Results have the same bits as the scalar functions, including each lane's errors.
+The kernels keep the scalar operation order and do not fuse multiply and add.
+
+With `std`, x86-64 processors use AVX2 when available.
+ARM64 processors use NEON, including with `no_std`.
+Other targets use the scalar kernel. Without `std`, x86-64 also uses the scalar kernel.
+The feature permits unsafe intrinsics only in the internal SIMD module.
+See [batch measurements and the repeat command](docs/benchmarks.md) for measured speed.
 
 ## Quick start
 

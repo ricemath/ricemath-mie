@@ -294,6 +294,9 @@ step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "cargo test --features simd (AVX2 kernels and the forced scalar kernel)"
 cargo test --offline --locked $J --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
