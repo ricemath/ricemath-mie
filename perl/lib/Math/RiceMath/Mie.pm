@@ -141,7 +141,7 @@ Tells you how many wave contributions the calculation needs. Call: C<< terms( $x
 
 =head2 terms_f32
 
-Single-precision form of L</terms>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< terms_f32( $x ) >>.
+Single-precision form of L</terms>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< terms_f32( 5.71198664289053 ) >>.
 
 =head2 work_len
 
@@ -149,7 +149,7 @@ Tells you how much temporary memory a full scattering calculation needs. Call: C
 
 =head2 work_len_f32
 
-Single-precision form of L</work_len>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< work_len_f32( $x ) >>.
+Single-precision form of L</work_len>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< work_len_f32( 5.71198664289053 ) >>.
 
 =head2 coefficients
 
@@ -157,7 +157,7 @@ Gives the separate wave contributions outside the particle. Use them when you ne
 
 =head2 coefficients_f32
 
-Single-precision form of L</coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< coefficients_f32( $x, $m ) >>.
+Single-precision form of L</coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< coefficients_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 internal_coefficients
 
@@ -165,7 +165,7 @@ Gives the separate wave contributions inside the particle. Use them to study the
 
 =head2 internal_coefficients_f32
 
-Single-precision form of L</internal_coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< internal_coefficients_f32( $x, $m ) >>.
+Single-precision form of L</internal_coefficients>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< internal_coefficients_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_ext
 
@@ -173,7 +173,7 @@ Tells you how much light the particle removes from the original beam. Call: C<< 
 
 =head2 q_ext_f32
 
-Single-precision form of L</q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_ext_f32( $x, $m ) >>.
+Single-precision form of L</q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< q_ext_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_sca
 
@@ -181,7 +181,7 @@ Tells you how much light the particle sends into other directions. Call: C<< q_s
 
 =head2 q_sca_f32
 
-Single-precision form of L</q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_sca_f32( $x, $m ) >>.
+Single-precision form of L</q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< q_sca_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_abs
 
@@ -189,7 +189,7 @@ Tells you how much light energy the particle takes in. Call: C<< q_abs( $x, $m, 
 
 =head2 q_abs_f32
 
-Single-precision form of L</q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_abs_f32( $x, $m ) >>.
+Single-precision form of L</q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< q_abs_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_back
 
@@ -197,7 +197,7 @@ Tells you how strongly the particle returns light toward its source. Call: C<< q
 
 =head2 q_back_f32
 
-Single-precision form of L</q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_back_f32( $x, $m ) >>.
+Single-precision form of L</q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< q_back_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_pr
 
@@ -205,7 +205,7 @@ Tells you how strongly light pushes the particle along the incoming beam. Call: 
 
 =head2 q_pr_f32
 
-Single-precision form of L</q_pr>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_pr_f32( $x, $m ) >>.
+Single-precision form of L</q_pr>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< q_pr_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 asymmetry
 
@@ -213,7 +213,7 @@ Tells you whether scattered light mostly goes forward or backward. Call: C<< asy
 
 =head2 asymmetry_f32
 
-Single-precision form of L</asymmetry>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< asymmetry_f32( $x, $m ) >>.
+Single-precision form of L</asymmetry>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< asymmetry_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 lidar_ratio
 
@@ -221,7 +221,7 @@ Tells you how beam loss compares with the light returned to its source. Call: C<
 
 =head2 lidar_ratio_f32
 
-Single-precision form of L</lidar_ratio>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< lidar_ratio_f32( $x, $m ) >>.
+Single-precision form of L</lidar_ratio>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< lidar_ratio_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 single_scattering_albedo
 
@@ -229,7 +229,7 @@ Tells you what share of the removed light is redirected rather than taken in. Ca
 
 =head2 single_scattering_albedo_f32
 
-Single-precision form of L</single_scattering_albedo>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< single_scattering_albedo_f32( $x, $m ) >>.
+Single-precision form of L</single_scattering_albedo>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< single_scattering_albedo_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mean_q_ext
 
@@ -237,7 +237,7 @@ Tells you the mean efficiency for light removed from the beam by particles of di
 
 =head2 mean_q_ext_f32
 
-Single-precision form of L</mean_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mean_q_ext_f32( $xs, $weights, $m ) >>.
+Single-precision form of L</mean_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mean_q_ext_f32( [ 4.0, 5.0, 6.0 ], [ 0.2, 0.5, 0.3 ], { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mean_q_sca
 
@@ -245,7 +245,7 @@ Tells you the mean efficiency for light redirected by particles of different siz
 
 =head2 mean_q_sca_f32
 
-Single-precision form of L</mean_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mean_q_sca_f32( $xs, $weights, $m ) >>.
+Single-precision form of L</mean_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mean_q_sca_f32( [ 4.0, 5.0, 6.0 ], [ 0.2, 0.5, 0.3 ], { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mean_q_abs
 
@@ -253,7 +253,7 @@ Tells you the mean efficiency for light taken in by particles of different sizes
 
 =head2 mean_q_abs_f32
 
-Single-precision form of L</mean_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mean_q_abs_f32( $xs, $weights, $m ) >>.
+Single-precision form of L</mean_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mean_q_abs_f32( [ 4.0, 5.0, 6.0 ], [ 0.2, 0.5, 0.3 ], { re => 1.33, im => 0.01 } ) >>.
 
 =head2 amplitude_s1
 
@@ -261,7 +261,7 @@ Tells you the scattered wave strength and timing for light polarized perpendicul
 
 =head2 amplitude_s1_f32
 
-Single-precision form of L</amplitude_s1>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< amplitude_s1_f32( $x, $m, $mu ) >>.
+Single-precision form of L</amplitude_s1>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< amplitude_s1_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 amplitude_s2
 
@@ -269,7 +269,7 @@ Tells you the scattered wave strength and timing for light polarized parallel to
 
 =head2 amplitude_s2_f32
 
-Single-precision form of L</amplitude_s2>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< amplitude_s2_f32( $x, $m, $mu ) >>.
+Single-precision form of L</amplitude_s2>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< amplitude_s2_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 forward_amplitude
 
@@ -277,7 +277,7 @@ Tells you the wave strength and timing straight ahead. Call: C<< forward_amplitu
 
 =head2 forward_amplitude_f32
 
-Single-precision form of L</forward_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< forward_amplitude_f32( $x, $m ) >>.
+Single-precision form of L</forward_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< forward_amplitude_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 back_amplitude
 
@@ -285,7 +285,7 @@ Tells you the wave strength and timing straight back toward the source. Call: C<
 
 =head2 back_amplitude_f32
 
-Single-precision form of L</back_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< back_amplitude_f32( $x, $m ) >>.
+Single-precision form of L</back_amplitude>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< back_amplitude_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 q_ext_optical_theorem
 
@@ -293,7 +293,7 @@ Tells you the beam loss from the wave that travels straight ahead. Call: C<< q_e
 
 =head2 q_ext_optical_theorem_f32
 
-Single-precision form of L</q_ext_optical_theorem>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< q_ext_optical_theorem_f32( $x, $m ) >>.
+Single-precision form of L</q_ext_optical_theorem>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< q_ext_optical_theorem_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 mueller_s11
 
@@ -301,7 +301,7 @@ Tells you the scattered intensity factor for light with no preferred polarizatio
 
 =head2 mueller_s11_f32
 
-Single-precision form of L</mueller_s11>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s11_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s11>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mueller_s11_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s12
 
@@ -309,7 +309,7 @@ Tells you how two perpendicular linear polarizations differ in intensity. Call: 
 
 =head2 mueller_s12_f32
 
-Single-precision form of L</mueller_s12>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s12_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s12>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mueller_s12_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s33
 
@@ -317,7 +317,7 @@ Tells you how scattering keeps part of the relation between two polarization dir
 
 =head2 mueller_s33_f32
 
-Single-precision form of L</mueller_s33>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s33_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s33>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mueller_s33_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 mueller_s34
 
@@ -325,7 +325,7 @@ Tells you how scattering transfers between tilted linear and circular polarizati
 
 =head2 mueller_s34_f32
 
-Single-precision form of L</mueller_s34>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mueller_s34_f32( $x, $m, $mu ) >>.
+Single-precision form of L</mueller_s34>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mueller_s34_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 phase_function
 
@@ -333,7 +333,7 @@ Tells you which directions scattered light is likely to take. Call: C<< phase_fu
 
 =head2 phase_function_f32
 
-Single-precision form of L</phase_function>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< phase_function_f32( $x, $m, $mu ) >>.
+Single-precision form of L</phase_function>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< phase_function_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 linear_polarization
 
@@ -341,7 +341,7 @@ Tells you how strongly scattered light prefers one linear polarization direction
 
 =head2 linear_polarization_f32
 
-Single-precision form of L</linear_polarization>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< linear_polarization_f32( $x, $m, $mu ) >>.
+Single-precision form of L</linear_polarization>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< linear_polarization_f32( 5.71198664289053, { re => 1.33, im => 0.01 }, 0.5 ) >>.
 
 =head2 henyey_greenstein_phase
 
@@ -349,7 +349,7 @@ Gives a simple estimate of the chance of scattering in a direction. Call: C<< he
 
 =head2 henyey_greenstein_phase_f32
 
-Single-precision form of L</henyey_greenstein_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< henyey_greenstein_phase_f32( $g, $mu ) >>.
+Single-precision form of L</henyey_greenstein_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< henyey_greenstein_phase_f32( 0.7, 0.5 ) >>.
 
 =head2 henyey_greenstein_sample
 
@@ -357,7 +357,7 @@ Chooses a scattering direction from a random number and a forward bias. Call: C<
 
 =head2 henyey_greenstein_sample_f32
 
-Single-precision form of L</henyey_greenstein_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< henyey_greenstein_sample_f32( $g, $u ) >>.
+Single-precision form of L</henyey_greenstein_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< henyey_greenstein_sample_f32( 0.7, 0.25 ) >>.
 
 =head2 rayleigh_phase
 
@@ -365,7 +365,7 @@ Gives the relative chance of each direction for scattering by a very small spher
 
 =head2 rayleigh_phase_f32
 
-Single-precision form of L</rayleigh_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_phase_f32( $mu ) >>.
+Single-precision form of L</rayleigh_phase>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_phase_f32( 0.5 ) >>.
 
 =head2 rayleigh_phase_sample
 
@@ -373,7 +373,7 @@ Chooses a scattering direction for a very small sphere from a random number. Cal
 
 =head2 rayleigh_phase_sample_f32
 
-Single-precision form of L</rayleigh_phase_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_phase_sample_f32( $u ) >>.
+Single-precision form of L</rayleigh_phase_sample>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_phase_sample_f32( 0.25 ) >>.
 
 =head2 rayleigh_q_sca
 
@@ -381,7 +381,7 @@ Estimates how much light a very small sphere redirects. Call: C<< rayleigh_q_sca
 
 =head2 rayleigh_q_sca_f32
 
-Single-precision form of L</rayleigh_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_sca_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_sca>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_q_sca_f32( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_abs
 
@@ -389,7 +389,7 @@ Estimates how much light energy a very small sphere takes in. Call: C<< rayleigh
 
 =head2 rayleigh_q_abs_f32
 
-Single-precision form of L</rayleigh_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_abs_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_q_abs_f32( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_ext
 
@@ -397,7 +397,7 @@ Estimates how much light a very small sphere removes from a beam. Call: C<< rayl
 
 =head2 rayleigh_q_ext_f32
 
-Single-precision form of L</rayleigh_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_ext_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_q_ext_f32( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_back
 
@@ -405,7 +405,7 @@ Estimates how much light a very small sphere returns toward its source. Call: C<
 
 =head2 rayleigh_q_back_f32
 
-Single-precision form of L</rayleigh_q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_back_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_back>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_q_back_f32( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 rayleigh_q_ext_second_order
 
@@ -413,7 +413,7 @@ Estimates beam loss with a correction to the simplest small-sphere model. Call: 
 
 =head2 rayleigh_q_ext_second_order_f32
 
-Single-precision form of L</rayleigh_q_ext_second_order>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< rayleigh_q_ext_second_order_f32( $x, $m ) >>.
+Single-precision form of L</rayleigh_q_ext_second_order>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< rayleigh_q_ext_second_order_f32( 0.1, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 anomalous_diffraction_q_ext
 
@@ -421,7 +421,7 @@ Estimates how much light a large sphere removes from the beam. Call: C<< anomalo
 
 =head2 anomalous_diffraction_q_ext_f32
 
-Single-precision form of L</anomalous_diffraction_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< anomalous_diffraction_q_ext_f32( $x, $m ) >>.
+Single-precision form of L</anomalous_diffraction_q_ext>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< anomalous_diffraction_q_ext_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 anomalous_diffraction_q_abs
 
@@ -429,7 +429,7 @@ Estimates how much light a large sphere takes in. Call: C<< anomalous_diffractio
 
 =head2 anomalous_diffraction_q_abs_f32
 
-Single-precision form of L</anomalous_diffraction_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< anomalous_diffraction_q_abs_f32( $x, $m ) >>.
+Single-precision form of L</anomalous_diffraction_q_abs>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< anomalous_diffraction_q_abs_f32( 5.71198664289053, { re => 1.33, im => 0.01 } ) >>.
 
 =head2 size_parameter
 
@@ -437,7 +437,7 @@ Compares the particle size with the light wavelength in its surroundings. Call: 
 
 =head2 size_parameter_f32
 
-Single-precision form of L</size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< size_parameter_f32( $radius, $wavelength, $n_medium ) >>.
+Single-precision form of L</size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< size_parameter_f32( 0.5, 0.55, 1.0 ) >>.
 
 =head2 relative_index
 
@@ -445,7 +445,7 @@ Compares the optical material of the particle with its surroundings. Call: C<< r
 
 =head2 relative_index_f32
 
-Single-precision form of L</relative_index>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< relative_index_f32( $m_particle, $n_medium ) >>.
+Single-precision form of L</relative_index>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< relative_index_f32( { re => 1.33, im => 0.01 }, 1.0 ) >>.
 
 =head2 cross_section
 
@@ -453,7 +453,7 @@ Turns an efficiency into an effective area. Call: C<< cross_section( $q, $radius
 
 =head2 cross_section_f32
 
-Single-precision form of L</cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< cross_section_f32( $q, $radius ) >>.
+Single-precision form of L</cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< cross_section_f32( 3.9, 0.5 ) >>.
 
 =head2 radius_from_size_parameter
 
@@ -461,7 +461,7 @@ Tells you the particle radius for a chosen optical size. Call: C<< radius_from_s
 
 =head2 radius_from_size_parameter_f32
 
-Single-precision form of L</radius_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< radius_from_size_parameter_f32( $x, $wavelength, $n_medium ) >>.
+Single-precision form of L</radius_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< radius_from_size_parameter_f32( 5.71198664289053, 0.55, 1.0 ) >>.
 
 =head2 wavelength_from_size_parameter
 
@@ -469,7 +469,7 @@ Tells you which vacuum wavelength gives a chosen optical size. Call: C<< wavelen
 
 =head2 wavelength_from_size_parameter_f32
 
-Single-precision form of L</wavelength_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< wavelength_from_size_parameter_f32( $x, $radius, $n_medium ) >>.
+Single-precision form of L</wavelength_from_size_parameter>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< wavelength_from_size_parameter_f32( 5.71198664289053, 0.5, 1.0 ) >>.
 
 =head2 efficiency_from_cross_section
 
@@ -477,7 +477,7 @@ Turns an effective area into an efficiency. Call: C<< efficiency_from_cross_sect
 
 =head2 efficiency_from_cross_section_f32
 
-Single-precision form of L</efficiency_from_cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< efficiency_from_cross_section_f32( $c, $radius ) >>.
+Single-precision form of L</efficiency_from_cross_section>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< efficiency_from_cross_section_f32( 3.0, 0.5 ) >>.
 
 =head2 mass_extinction_coefficient
 
@@ -485,7 +485,7 @@ Tells you the beam loss per unit mass of particles. Call: C<< mass_extinction_co
 
 =head2 mass_extinction_coefficient_f32
 
-Single-precision form of L</mass_extinction_coefficient>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example call with the same inputs: C<< mass_extinction_coefficient_f32( $q_ext, $radius, $density ) >>.
+Single-precision form of L</mass_extinction_coefficient>. The same arguments, limits, return structure and errors apply. See L</NUMBER TYPES AND ACCURACY>. Example: C<< mass_extinction_coefficient_f32( 3.9, 0.5, 1000.0 ) >>.
 
 =head1 ERRORS
 
