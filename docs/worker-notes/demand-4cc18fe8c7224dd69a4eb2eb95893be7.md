@@ -17,3 +17,4 @@ The git output shim corrupts the binary archive stream. Verified /usr/bin/git ar
 MATLAB/Octave and Excel add-in checks passed. The gate is running the final XLL lint, build, and harness checks.
 The final Wine harness stopped because /run/user/1000 is read-only; rerun the unchanged gate with XDG_RUNTIME_DIR set to a private target/runtime directory.
 The Wine harness still selects /run/user/1000 despite XDG_RUNTIME_DIR; inspect executable resolution before the gate reaches that step.
+Wine also ignores TMPDIR and still requires the protected /run/user/1000 path. The Ada code and tests are complete; the remaining full-gate limitation is the machine Wine runtime.
