@@ -68,8 +68,16 @@ else {
         'The CPAN workflow accepts v* tags'
     );
     like( $workflow_text, qr/\bperl-v\*/xms, 'The CPAN workflow accepts perl-v* tags' );
-    like( $workflow_text, qr/^\s+workflow_dispatch:\s*$/xms, 'The CPAN workflow supports manual runs' );
-    like( $workflow_text, qr/^\s+environment:\s+cpan\s*$/xms, 'Publishing uses the cpan environment' );
+    like(
+        $workflow_text,
+        qr/^\s+workflow_dispatch:\s*$/xms,
+        'The CPAN workflow supports manual runs'
+    );
+    like(
+        $workflow_text,
+        qr/^\s+environment:\s+cpan\s*$/xms,
+        'Publishing uses the cpan environment'
+    );
     like(
         $workflow_text,
         qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
