@@ -25,3 +25,4 @@ System Git produced a valid archive before the final rerun; the unchanged gate h
 The final rerun is completing the local Python wheel checks; no additional source edits or gate failures have occurred.
 Go lint, race tests, and cross builds passed again; the gate reached the isolated Go module test using the verified system Git archive.
 The isolated Go module check and Ada build, format, analysis, and AUnit checks passed; Perl checks are now running.
+Perl and its standalone distribution checks passed; MATLAB generated-file, lint, MEX, and Octave checks are in progress.
