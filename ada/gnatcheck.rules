@@ -1,0 +1,5 @@
+-- Rules for gnatcheck. A rule exception needs a comment with a reason.
++RGoto_Statements
++RAbort_Statements
++RRecursive_Subprograms
++RMetrics_Cyclomatic_Complexity : 20
