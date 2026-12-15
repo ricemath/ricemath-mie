@@ -120,8 +120,9 @@ package body Fixture_Tests is
             end;
          end if;
          return
-           (Real (Fixtures.Number (Field ("o_re")))
-            + (if Mutate = 1 then 1.0 else 0.0),
+           ((if Mutate = 3 then Real (Fixtures.Number ("nan"))
+             else Real (Fixtures.Number (Field ("o_re")))
+               + (if Mutate = 1 then 1.0 else 0.0)),
             (if Field ("o_im") = "-"
              then 7.0
              else Real (Fixtures.Number (Field ("o_im")))),
