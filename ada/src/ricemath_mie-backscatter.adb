@@ -8,6 +8,54 @@ package body Ricemath_Mie.Backscatter is
       Work  : in out Complex_Array;
       Back  : out Complex;
       Ext   : out Real;
+      Fault : out Error);
+   procedure Lidar_Ratio
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   is
+      Back : Complex;
+      Ext  : Real;
+      Pi64 : constant Long_Float := Ada.Numerics.Pi;
+   begin
+      Value := 0.0;
+      Sums (X, M, Work, Back, Ext, Fault);
+      if Fault.Kind = Ok then
+         Value := 8.0 * Real (Pi64) * Ext / Norm_Sqr (Back);
+         Shared.Scalar_Value (Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Lidar_Ratio;
+   procedure Q_Back
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   is
+      Back : Complex;
+      Ext  : Real;
+   begin
+      Value := 0.0;
+      Sums (X, M, Work, Back, Ext, Fault);
+      if Fault.Kind = Ok then
+         Value := Norm_Sqr (Back) / (X * X);
+         Shared.Scalar_Value (Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Q_Back;
+   procedure Sums
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Back  : out Complex;
+      Ext   : out Real;
       Fault : out Error)
    is
       Count   : Natural;
@@ -32,45 +80,4 @@ package body Ricemath_Mie.Backscatter is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Sums;
-   procedure Q_Back
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Real;
-      Fault : out Error)
-   is
-      Back : Complex;
-      Ext  : Real;
-   begin
-      Value := 0.0;
-      Sums (X, M, Work, Back, Ext, Fault);
-      if Fault.Kind = Ok then
-         Value := Norm_Sqr (Back) / (X * X);
-         Shared.Scalar_Value (Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Q_Back;
-   procedure Lidar_Ratio
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Real;
-      Fault : out Error)
-   is
-      Back : Complex;
-      Ext  : Real;
-      Pi64 : constant Long_Float := Ada.Numerics.Pi;
-   begin
-      Value := 0.0;
-      Sums (X, M, Work, Back, Ext, Fault);
-      if Fault.Kind = Ok then
-         Value := 8.0 * Real (Pi64) * Ext / Norm_Sqr (Back);
-         Shared.Scalar_Value (Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Lidar_Ratio;
 end Ricemath_Mie.Backscatter;

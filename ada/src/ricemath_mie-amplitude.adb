@@ -1,52 +1,37 @@
 package body Ricemath_Mie.Amplitude is
    use Kernel;
    package F renames Kernel.F;
-   procedure Inputs
-     (X : Real; M : Complex; Count : out Natural; Fault : out Error) is
-   begin
-      Coeff.Terms (X, Count, Fault);
-      if Fault.Kind = Ok
-        and then (not Is_Finite (M)
-                  or else M.Re < 0.0
-                  or else M.Im < 0.0
-                  or else Modulus (M) = 0.0
-                  or else Modulus (M) > 1_000.0)
-      then
-         Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
-      end if;
-   end Inputs;
-   procedure Fill_Work
+   procedure Edge
      (X     : Real;
       M     : Complex;
       Work  : in out Complex_Array;
-      Count : out Natural;
+      Back  : Boolean;
+      Value : out Complex;
+      Fault : out Error);
+   procedure Amplitude_S1
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Complex;
       Fault : out Error)
    is
-      N : Natural;
+      Other : Complex;
    begin
-      Inputs (X, M, Count, Fault);
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      if Work'Length < 2 * Count then
-         Fault := (Invalid_Input, Ricemath_Mie.Work, Work_Too_Short);
-         return;
-      end if;
-      Coeff.Coefficients
-        (X,
-         M,
-         Work (Work'First .. Work'First + Count - 1),
-         Work (Work'First + Count .. Work'First + 2 * Count - 1),
-         N,
-         Fault);
-   end Fill_Work;
-   procedure Scalar_Value (Value : Real; Fault : out Error) is
+      Amplitudes (X, M, Mu, Work, Value, Other, Fault);
+   end Amplitude_S1;
+   procedure Amplitude_S2
+     (X     : Real;
+      M     : Complex;
+      Mu    : Real;
+      Work  : in out Complex_Array;
+      Value : out Complex;
+      Fault : out Error)
+   is
+      Other : Complex;
    begin
-      Fault :=
-        (if F.Is_Finite (Value)
-         then (Kind => Ok)
-         else (No_Value, Not_Finite_Result));
-   end Scalar_Value;
+      Amplitudes (X, M, Mu, Work, Other, Value, Fault);
+   end Amplitude_S2;
    procedure Amplitudes
      (X      : Real;
       M      : Complex;
@@ -96,30 +81,15 @@ package body Ricemath_Mie.Amplitude is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Amplitudes;
-   procedure Amplitude_S1
+   procedure Back_Amplitude
      (X     : Real;
       M     : Complex;
-      Mu    : Real;
       Work  : in out Complex_Array;
       Value : out Complex;
-      Fault : out Error)
-   is
-      Other : Complex;
+      Fault : out Error) is
    begin
-      Amplitudes (X, M, Mu, Work, Value, Other, Fault);
-   end Amplitude_S1;
-   procedure Amplitude_S2
-     (X     : Real;
-      M     : Complex;
-      Mu    : Real;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error)
-   is
-      Other : Complex;
-   begin
-      Amplitudes (X, M, Mu, Work, Other, Value, Fault);
-   end Amplitude_S2;
+      Edge (X, M, Work, True, Value, Fault);
+   end Back_Amplitude;
    procedure Edge
      (X     : Real;
       M     : Complex;
@@ -156,6 +126,31 @@ package body Ricemath_Mie.Amplitude is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Edge;
+   procedure Fill_Work
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error)
+   is
+      N : Natural;
+   begin
+      Inputs (X, M, Count, Fault);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      if Work'Length < 2 * Count then
+         Fault := (Invalid_Input, Ricemath_Mie.Work, Work_Too_Short);
+         return;
+      end if;
+      Coeff.Coefficients
+        (X,
+         M,
+         Work (Work'First .. Work'First + Count - 1),
+         Work (Work'First + Count .. Work'First + 2 * Count - 1),
+         N,
+         Fault);
+   end Fill_Work;
    procedure Forward_Amplitude
      (X     : Real;
       M     : Complex;
@@ -165,15 +160,20 @@ package body Ricemath_Mie.Amplitude is
    begin
       Edge (X, M, Work, False, Value, Fault);
    end Forward_Amplitude;
-   procedure Back_Amplitude
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error) is
+   procedure Inputs
+     (X : Real; M : Complex; Count : out Natural; Fault : out Error) is
    begin
-      Edge (X, M, Work, True, Value, Fault);
-   end Back_Amplitude;
+      Coeff.Terms (X, Count, Fault);
+      if Fault.Kind = Ok
+        and then (not Is_Finite (M)
+                  or else M.Re < 0.0
+                  or else M.Im < 0.0
+                  or else Modulus (M) = 0.0
+                  or else Modulus (M) > 1_000.0)
+      then
+         Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
+      end if;
+   end Inputs;
    procedure Q_Ext_Optical_Theorem
      (X     : Real;
       M     : Complex;
@@ -193,4 +193,11 @@ package body Ricemath_Mie.Amplitude is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Q_Ext_Optical_Theorem;
+   procedure Scalar_Value (Value : Real; Fault : out Error) is
+   begin
+      Fault :=
+        (if F.Is_Finite (Value)
+         then (Kind => Ok)
+         else (No_Value, Not_Finite_Result));
+   end Scalar_Value;
 end Ricemath_Mie.Amplitude;

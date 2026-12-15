@@ -5,6 +5,50 @@ package body Ricemath_Mie.Asymmetry is
       M           : Complex;
       Work        : in out Complex_Array;
       Ext, Sca, G : out Real;
+      Fault       : out Error);
+   procedure Asymmetry
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   is
+      Ext, Sca, G : Real;
+   begin
+      Value := 0.0;
+      Sums (X, M, Work, Ext, Sca, G, Fault);
+      if Fault.Kind = Ok then
+         Value := 2.0 * G / Sca;
+         Shared.Scalar_Value (Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Asymmetry;
+   procedure Q_Pr
+     (X     : Real;
+      M     : Complex;
+      Work  : in out Complex_Array;
+      Value : out Real;
+      Fault : out Error)
+   is
+      Ext, Sca, G : Real;
+   begin
+      Value := 0.0;
+      Sums (X, M, Work, Ext, Sca, G, Fault);
+      if Fault.Kind = Ok then
+         Value := 2.0 * (Ext - 2.0 * G) / (X * X);
+         Shared.Scalar_Value (Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Q_Pr;
+   procedure Sums
+     (X           : Real;
+      M           : Complex;
+      Work        : in out Complex_Array;
+      Ext, Sca, G : out Real;
       Fault       : out Error)
    is
       Count                : Natural;
@@ -44,42 +88,4 @@ package body Ricemath_Mie.Asymmetry is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Sums;
-   procedure Asymmetry
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Real;
-      Fault : out Error)
-   is
-      Ext, Sca, G : Real;
-   begin
-      Value := 0.0;
-      Sums (X, M, Work, Ext, Sca, G, Fault);
-      if Fault.Kind = Ok then
-         Value := 2.0 * G / Sca;
-         Shared.Scalar_Value (Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Asymmetry;
-   procedure Q_Pr
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Real;
-      Fault : out Error)
-   is
-      Ext, Sca, G : Real;
-   begin
-      Value := 0.0;
-      Sums (X, M, Work, Ext, Sca, G, Fault);
-      if Fault.Kind = Ok then
-         Value := 2.0 * (Ext - 2.0 * G) / (X * X);
-         Shared.Scalar_Value (Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Q_Pr;
 end Ricemath_Mie.Asymmetry;
