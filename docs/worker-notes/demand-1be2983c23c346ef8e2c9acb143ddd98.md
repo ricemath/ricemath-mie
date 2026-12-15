@@ -3,3 +3,4 @@ I will reduce the task diff to the 400-line budget while preserving the required
 I will run the focused Perl checks and the declared project gate without changing executable library code.
 Combined function documentation paragraphs and kept all export headings, call examples, domains and error notes; next run focused checks.
 Focused POD test passed all 194 assertions; perlcritic and perltidy passed. Removed repeated precision prose by linking to the shared accuracy section. Full gate is running.
+Confirmed the change is below 400 net lines and the executable Perl matches the authorized base byte for byte. The focused POD checks still pass after precision-text reuse; waiting for the full gate.
