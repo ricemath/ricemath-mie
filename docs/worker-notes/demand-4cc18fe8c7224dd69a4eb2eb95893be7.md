@@ -20,3 +20,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only. 
 The gate rerun uses writable tool caches; no implementation changes are pending.
 The rerun passed the Rust, C, and WebAssembly checks again; awaiting the remaining language bindings.
 Python native tests and wheel build passed again; waiting for Go checks with the writable cache.
+Go staticcheck and golangci-lint passed with zero issues using target/ caches; race tests are running.
