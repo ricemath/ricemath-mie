@@ -7,6 +7,7 @@ pub(super) fn scalar<T: Float>(
     ms: &[Complex<T>],
     out: &mut [Result<T, Error>],
     lane: fn(T, Complex<T>) -> Result<T, Error>,
+    #[cfg(feature = "simd")] op: crate::simd::Op,
 ) -> Result<(), BatchError> {
     for (name, actual) in [("m", ms.len()), ("out", out.len())] {
         if actual != xs.len() {
@@ -16,6 +17,10 @@ pub(super) fn scalar<T: Float>(
                 actual,
             });
         }
+    }
+    #[cfg(feature = "simd")]
+    if crate::simd::run(op, xs, ms, out, lane) {
+        return Ok(());
     }
     for ((xs, ms), out) in xs.chunks(64).zip(ms.chunks(64)).zip(out.chunks_mut(64)) {
         let mut values = [Ok(T::ZERO); 64];

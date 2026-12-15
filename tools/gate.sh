@@ -294,6 +294,36 @@ step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
 
+step "cargo test --features simd (AVX2 kernels and the forced scalar kernel)"
+cargo test --offline --locked $J --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
+step "ARM64 SIMD prerequisite regression tests"
+node --test tests/gate_neon.mjs
+
+step "ARM64 SIMD prerequisites"
+ARM64_QEMU=qemu-aarch64
+if ! command -v "$ARM64_QEMU" >/dev/null 2>&1; then
+  ARM64_QEMU=qemu-aarch64-static
+fi
+for tool in "$ARM64_QEMU" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+ARM64_SYSROOT=$(aarch64-linux-gnu-gcc -print-sysroot)
+if [ "$ARM64_SYSROOT" = / ]; then
+  ARM64_SYSROOT=/usr/aarch64-linux-gnu
+fi
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$ARM64_QEMU -L $ARM64_SYSROOT"
+step "ARM64 NEON clippy and batch tests"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -421,7 +451,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
   test "$(go list -m)" = ricemath.com/mie &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
