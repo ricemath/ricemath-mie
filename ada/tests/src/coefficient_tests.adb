@@ -154,10 +154,10 @@ package body Coefficient_Tests is
             API.Coefficients (Size, Index, P, Q, N, E);
             Assert (E.Kind = Ok, "energy computation");
             for I in 4 .. N + 3 loop
-               Assert ((if Index.Im = 0.0 then abs (P (I).Re - Norm_Sqr (P (I)))
-                        else Norm_Sqr (P (I)) - P (I).Re) <= 64.0 * F.Epsilon, "energy a");
-               Assert ((if Index.Im = 0.0 then abs (Q (I).Re - Norm_Sqr (Q (I)))
-                        else Norm_Sqr (Q (I)) - Q (I).Re) <= 64.0 * F.Epsilon, "energy b");
+               for Value of API.Complex_Array'[P (I), Q (I)] loop
+                  Assert ((if Index.Im = 0.0 then abs (Value.Re - Norm_Sqr (Value))
+                    else Norm_Sqr (Value) - Value.Re) <= 64.0 * F.Epsilon, "energy");
+               end loop;
             end loop;
          end loop;
          end loop;
