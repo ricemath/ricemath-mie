@@ -2037,3 +2037,33 @@ Successfully installed pyrmathmie-0.1.1
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/mie	21.011s
+ok  	ricemath.com/mie/cgo	8.748s
+?   	ricemath.com/mie/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/mie	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/mie/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkSizeParameterGo-88     	       1	      2010 ns/op
+BenchmarkSizeParameterCgo-88    	       1	     28539 ns/op
+BenchmarkTermsGo-88             	       1	      2919 ns/op
+BenchmarkTermsCgo-88            	       1	     32782 ns/op
+PASS
+ok  	ricemath.com/mie/cgo	0.062s
+?   	ricemath.com/mie/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/mie	9.331s
+?   	ricemath.com/mie/cgo	[no test files]
+?   	ricemath.com/mie/internal/fixture	[no test files]
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Mie/Error.pm syntax OK
+perl/lib/Math/RiceMath/Mie/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Mie.pm syntax OK
+perl/Makefile.PL syntax OK
