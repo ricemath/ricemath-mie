@@ -92,7 +92,7 @@ package body Fixture_Tests is
       package Replay is new Fixtures.Replay (Real);
       Data     : constant Fixtures.Table := Fixtures.Read_File (Path);
       Selected : Fixtures.Table;
-      Mutate   : Boolean := False;
+      Mutate   : Natural := 0;
       Index    : Natural := 0;
       Result   : Replay.Report;
       function Evaluate
@@ -113,12 +113,15 @@ package body Fixture_Tests is
                Name : constant Argument_Name :=
                  Argument_Name'Value (Text (Text'First + 13 .. Text'Last));
             begin
+               if Mutate = 2 then
+                  return (0.0, 0.0, (Kind => Ok));
+               end if;
                return (0.0, 0.0, (Invalid_Input, Name, Bad_Size));
             end;
          end if;
          return
            (Real (Fixtures.Number (Field ("o_re")))
-            + (if Mutate then 1.0 else 0.0),
+            + (if Mutate = 1 then 1.0 else 0.0),
             (if Field ("o_im") = "-"
              then 7.0
              else Real (Fixtures.Number (Field ("o_im")))),
@@ -137,10 +140,16 @@ package body Fixture_Tests is
         (Result.Rows > 0 and Result.Error_Rows > 0 and Result.X_Rows > 0,
          "missing replay routes");
       Assert (Result.Failures = 0, "oracle replay rejected");
-      Mutate := True;
+      Mutate := 1;
       Index := 0;
       Result := Replay.Run (Selected, Name, Evaluate'Access);
       Assert (Result.Failures > 0, "replay accepted wrong output");
+      Mutate := 2;
+      Index := 0;
+      Result := Replay.Run (Selected, Name, Evaluate'Access);
+      Assert
+        (Result.Failures = Result.Error_Rows,
+         "replay accepted missing input errors");
    end Check_Replay;
 
    procedure Replay_Float is new Check_Replay (Float);
