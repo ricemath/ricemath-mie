@@ -60,32 +60,6 @@ package body Ricemath_Mie.Coefficients is
          P1 := P0 / (Derivative + 1.0 / X);
       end if;
    end Advance;
-   procedure Coefficients
-     (X     : Real;
-      M     : Complex;
-      A, B  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error) is
-   begin
-      Inputs
-        (X,
-         M,
-         Ricemath_Mie.A,
-         Ricemath_Mie.B,
-         A'Length,
-         B'Length,
-         Count,
-         Fault);
-      if Fault.Kind = Ok then
-         Fill
-           (X,
-            M,
-            A (A'First .. A'First + Count - 1),
-            B (B'First .. B'First + Count - 1),
-            False,
-            Fault);
-      end if;
-   end Coefficients;
    procedure Fill
      (X        : Real;
       M        : Complex;
@@ -205,37 +179,29 @@ package body Ricemath_Mie.Coefficients is
          Fault := (Invalid_Input, Second, Work_Too_Short);
       end if;
    end Inputs;
-   procedure Internal_Coefficients
-     (X     : Real;
-      M     : Complex;
-      C, D  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error) is
-   begin
-      Inputs
-        (X,
-         M,
-         Ricemath_Mie.C,
-         Ricemath_Mie.D,
-         C'Length,
-         D'Length,
-         Count,
-         Fault);
-      if Fault.Kind = Ok then
-         Fill
-           (X,
-            M,
-            C (C'First .. C'First + Count - 1),
-            D (D'First .. D'First + Count - 1),
-            True,
-            Fault);
-      end if;
-   end Internal_Coefficients;
    function N_Max (X : Real) return Natural is
       V : constant Long_Float := Long_Float (X);
    begin
       return Natural (Long_Float'Floor (V + 8.0 * Wide.Cbrt (V) + 3.0));
    end N_Max;
+   procedure Pair
+     (X     : Real;
+      M     : Complex;
+      A, B  : in out Complex_Array;
+      Count : out Natural;
+      Fault : out Error) is
+   begin
+      Inputs (X, M, First, Second, A'Length, B'Length, Count, Fault);
+      if Fault.Kind = Ok then
+         Fill
+           (X,
+            M,
+            A (A'First .. A'First + Count - 1),
+            B (B'First .. B'First + Count - 1),
+            Internal,
+            Fault);
+      end if;
+   end Pair;
    procedure Terms (X : Real; Count : out Natural; Fault : out Error) is
    begin
       Count := 0;

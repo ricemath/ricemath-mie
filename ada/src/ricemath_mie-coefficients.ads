@@ -12,26 +12,25 @@ package Ricemath_Mie.Coefficients with SPARK_Mode => Off is
    procedure Terms (X : Real; Count : out Natural; Fault : out Error);
    --  2*Terms(x) complex elements; x is dimensionless; errors as Terms.
    procedure Work_Len (X : Real; Count : out Natural; Fault : out Error);
+   --  Build one coefficient pair in caller buffers. All quantities are dimensionless.
    --  a=((D/m+n/x)psi-psi_prev)/((D/m+n/x)xi-xi_prev); b uses m*D.
-   --  x, m, a, b are dimensionless. Check x, m, a, b in order.
-   --  Short buffers give Invalid_Input; nonfinite coefficients give No_Value.
+   --  For internal fields, c=i*m/[psi(mx)*(xi'-m*D*xi)],
+   --  d=i*m/[psi(mx)*(m*xi'-D*xi)]. Check x, m, First, Second in order.
+   --  Short buffers give Invalid_Input; nonfinite results give No_Value.
    --  Only the first Terms(x) elements can change, including on No_Value.
-   procedure Coefficients
+   generic
+      First, Second : Argument_Name;
+      Internal : Boolean;
+   procedure Pair
      (X     : Real;
       M     : Complex;
       A, B  : in out Complex_Array;
       Count : out Natural;
       Fault : out Error);
-   --  c=i*m/[psi(mx)*(xi'-m*D*xi)], d=i*m/[psi(mx)*(m*xi'-D*xi)].
-   --  All quantities are dimensionless. Check x, m, c, d in order.
-   --  Short buffers give Invalid_Input; nonfinite intermediates give No_Value.
-   --  Only the first Terms(x) elements can change, including on No_Value.
-   procedure Internal_Coefficients
-     (X     : Real;
-      M     : Complex;
-      C, D  : in out Complex_Array;
-      Count : out Natural;
-      Fault : out Error);
+   --  External a, b: formula, units and errors as Pair, checked as x, m, a, b.
+   procedure Coefficients is new Pair (A, B, False);
+   --  Internal c, d: formula, units and errors as Pair, checked as x, m, c, d.
+   procedure Internal_Coefficients is new Pair (C, D, True);
    --  Internal layout: a then b, each Terms(x) elements; dimensionless.
    --  Check x, m, work in order; short work gives Invalid_Input.
    --  Nonfinite coefficients give No_Value, as Coefficients.
