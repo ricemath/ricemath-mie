@@ -23,3 +23,4 @@ Go lint, race tests, benchmarks, and cross builds passed. The isolated-module ch
 The final gate rerun uses only environment adjustments for sandbox cache permissions and the archive-capable Git binary; the implementation remains unchanged.
 System Git produced a valid archive before the final rerun; the unchanged gate has passed Rust and C again and is progressing through the bindings.
 The final rerun is completing the local Python wheel checks; no additional source edits or gate failures have occurred.
+Go lint, race tests, and cross builds passed again; the gate reached the isolated Go module test using the verified system Git archive.
