@@ -118,7 +118,7 @@ fn both_kernels<T: Float>(bits: fn(T) -> u64) {
     let ms: Vec<Complex<T>> = inputs.iter().map(|p| p.1).collect();
     for (name, scalar, batch) in functions::<T>() {
         for force in [true, false] {
-            ricemath_mie::batch::force_scalar_kernel(force);
+            ricemath_mie::batch::test_hook::force_scalar_kernel(force);
             for len in [0, 1, 3, 4, 7, 8, 9, xs.len()] {
                 let mut out = vec![Ok(T::NAN); len];
                 assert_eq!(batch(&xs[..len], &ms[..len], &mut out), Ok(()), "{name}");
@@ -128,7 +128,7 @@ fn both_kernels<T: Float>(bits: fn(T) -> u64) {
             }
         }
     }
-    ricemath_mie::batch::force_scalar_kernel(false);
+    ricemath_mie::batch::test_hook::force_scalar_kernel(false);
 }
 
 #[cfg(feature = "simd")]
@@ -136,9 +136,9 @@ fn both_kernels<T: Float>(bits: fn(T) -> u64) {
 fn kernels_equal_bits() {
     both_kernels::<f64>(f64::to_bits);
     both_kernels::<f32>(|v| u64::from(v.to_bits()));
-    ricemath_mie::batch::force_scalar_kernel(true);
+    ricemath_mie::batch::test_hook::force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
-    ricemath_mie::batch::force_scalar_kernel(false);
+    ricemath_mie::batch::test_hook::force_scalar_kernel(false);
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     if std::arch::is_x86_feature_detected!("avx2") {
         assert_eq!(batch_kernel(), "avx2");

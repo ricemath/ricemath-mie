@@ -60,22 +60,14 @@ pub fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-/// Force the scalar kernel (`true`) or allow the run-time choice (`false`).
-/// # Usage
-/// A test hook. Results keep the same bits with either kernel.
-/// # Precision
-/// Not applicable: it changes no result.
-/// # Examples
-/// ```
-/// ricemath_mie::batch::force_scalar_kernel(true);
-/// assert_eq!(ricemath_mie::batch_kernel(), "scalar");
-/// ricemath_mie::batch::force_scalar_kernel(false);
-/// ```
-/// # See also
-/// [`batch_kernel`] names the kernel in use.
+/// Test hook: force the scalar kernel. It changes no result bits.
 #[cfg(feature = "simd")]
-pub fn force_scalar_kernel(on: bool) {
-    crate::simd::force_scalar(on);
+#[doc(hidden)]
+pub mod test_hook {
+    /// Force the scalar kernel (`true`) or allow the run-time choice (`false`).
+    pub fn force_scalar_kernel(on: bool) {
+        crate::simd::force_scalar(on);
+    }
 }
 
 /// Batch scattering efficiency in the Rayleigh limit.
