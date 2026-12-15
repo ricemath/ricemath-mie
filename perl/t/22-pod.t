@@ -87,15 +87,24 @@ my @calls = grep { $code =~ /\b\Q$_\E\s*\(/xms } @Math::RiceMath::Mie::EXPORT_OK
 ok( @calls >= 2, 'The SYNOPSIS calls representative functions' );
 my $native = eval { Math::RiceMath::Mie::FFI::library_path() };
 SKIP: {
-    skip 'No native library on this machine', 2
+    skip 'No native library on this machine', 2 + 2 * scalar keys %examples
         if !defined $native && !( $ENV{RICEMATH_MIE_LIB} // q{} );
-    my ( $handle, $file ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-    print {$handle} $code, "\n" or croak "Cannot write SYNOPSIS: $!";
+    check_program( $code, 'The extracted SYNOPSIS' );
+    for my $name ( sort keys %examples ) {
+        check_program( "use strict;\nuse warnings;\n" . $examples{$name}, "$name example" );
+    }
+}
+
+sub check_program {
+    my ( $program, $label ) = @_;
+    my ( $handle,  $file )  = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$handle} $program, "\n" or croak "Cannot write SYNOPSIS: $!";
     close $handle or croak "Cannot close SYNOPSIS: $!";
     open my $pipe, '-|', $^X, "-I$lib", $file or croak "Cannot run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$pipe> };
-    ok( close($pipe), 'The extracted SYNOPSIS exits with zero' );
-    like( $output // q{}, qr/\S/xms, 'The extracted SYNOPSIS prints results' );
+    ok( close($pipe), "$label exits with zero" );
+    like( $output // q{}, qr/\S/xms, "$label prints results" );
+    return;
 }
 
 # Given Changes, when the current version is checked, then its release is recorded.
