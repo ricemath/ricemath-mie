@@ -2,3 +2,4 @@ Will update the crates.io release workflow to use the organization token in its 
 Will preserve existing workflow safeguards and add a negative check for token placement.
 Will first demonstrate failing release-workflow coverage, then run the focused test and project gate offline.
 Will limit edits to the release workflow, its test, and this required work record.
+Updated the release-workflow assertions first and confirmed both new tests failed on OIDC; now changed only the requested workflow lines and will run the full Node suite and gate.
