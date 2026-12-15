@@ -16,3 +16,4 @@ Stopped the stalled gate. The first isolated rerun could not start because the s
 - 2026-12-15T02:04:51Z launcher: no commit for 60 s; 714 s elapsed. Files changed so far: docs/worker-notes/demand-1be2983c23c346ef8e2c9acb143ddd98.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie.pm, perl/t/22-pod.t.
 The isolated gate started successfully and passed prerequisites, formatting, lint checks and C lint. It is now compiling the Rust tests.
 The fresh Cargo target is still compiling the full test suite. No new failures have been reported.
+The isolated gate passed the full standard Rust test run, including README examples. It has moved to no_std tests.
