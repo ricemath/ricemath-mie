@@ -104,13 +104,11 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-This library calculates how a homogeneous sphere scatters and absorbs light. The incident light is a plane wave. The surrounding medium does not absorb light. Results include efficiencies, wave amplitudes, polarization and physical helpers. The module calls the verified Rust core through the C shared library
-C<ricemath-mie-capi> with L<FFI::Platypus>. It contains no scattering formulas. Get prebuilt binaries from L<https://github.com/ricemath/ricemath-mie/releases>. Set C<RICEMATH_MIE_LIB> to the shared library file path when needed.
+This library calculates how a homogeneous sphere scatters and absorbs light. The incident light is a plane wave. The surrounding medium does not absorb light. Results include efficiencies, wave amplitudes, polarization and physical helpers. The module calls the verified Rust core through the C shared library C<ricemath-mie-capi> with L<FFI::Platypus>. It contains no scattering formulas. Get prebuilt binaries from L<https://github.com/ricemath/ricemath-mie/releases>. Set C<RICEMATH_MIE_LIB> to the shared library file path when needed.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later. Install the prebuilt C<ricemath-mie-capi> shared library from L<https://github.com/ricemath/ricemath-mie/releases>. Set C<RICEMATH_MIE_LIB> to its file path, or configure the system library search path.
-Then install the Perl module:
+Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later. Install the prebuilt C<ricemath-mie-capi> shared library from L<https://github.com/ricemath/ricemath-mie/releases>. Set C<RICEMATH_MIE_LIB> to its file path, or configure the system library search path. Then install the Perl module:
 
     cpanm Math::RiceMath::Mie
 
@@ -126,14 +124,9 @@ Every function below and its C<_f32> twin is in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
-Arguments are positional. Shared input rules below apply wherever named. C<x> is dimensionless and finite, in [2^-20, 1e4], unless stated otherwise. C<m> is the relative index. Its parts must be finite and nonnegative. Its modulus must be greater than zero and at most 1000.
-Give a complex input as a real number, C<[re, im]> or C<{re, im}>. C<mu> is the scattering-angle cosine, finite in [-1, 1]. C<g> is a finite forward bias strictly between -1 and 1. C<u> is a finite uniform sample in [0, 1].
-C<work> is an optional positive integer count of complex work elements. Omit it to allocate the required count. A supplied count must be sufficient. For one size, the required count is C<work_len(x)>. For means, use the largest size in C<xs> to size the work buffer.
-Lengths must use one common unit. All other limits are given with each call.
+Arguments are positional. Shared input rules below apply wherever named. C<x> is dimensionless and finite, in [2^-20, 1e4], unless stated otherwise. C<m> is the relative index. Its parts must be finite and nonnegative. Its modulus must be greater than zero and at most 1000. Give a complex input as a real number, C<[re, im]> or C<{re, im}>. C<mu> is the scattering-angle cosine, finite in [-1, 1]. C<g> is a finite forward bias strictly between -1 and 1. C<u> is a finite uniform sample in [0, 1]. C<work> is an optional positive integer count of complex work elements. Omit it to allocate the required count. A supplied count must be sufficient. For one size, the required count is C<work_len(x)>. For means, use the largest size in C<xs> to size the work buffer. Lengths must use one common unit. All other limits are given with each call.
 
-Each call can throw the library and C errors in L</ERRORS>. An input outside its domain throws C<Math::RiceMath::Mie::Error::InvalidInput>.
-An undefined or nonfinite calculation throws C<Math::RiceMath::Mie::Error::NoValue>. Catch exception objects with C<eval>. Read their C<field> and C<reason> methods.
-Examples use the default precision. Import each function as shown in L</EXPORTS>.
+Each call can throw the library and C errors in L</ERRORS>. An input outside its domain throws C<Math::RiceMath::Mie::Error::InvalidInput>. An undefined or nonfinite calculation throws C<Math::RiceMath::Mie::Error::NoValue>. Catch exception objects with C<eval>. Read their C<field> and C<reason> methods. Examples use the default precision. Import each function as shown in L</EXPORTS>.
 
 =head2 terms
 
@@ -515,19 +508,11 @@ Kind 5, C<unknown_error>: an unknown C error kind was returned.
 
 =item Math::RiceMath::Mie::Error::LibraryNotFound
 
-C<library_not_found>: the native library cannot be found. This also occurs if C<RICEMATH_MIE_LIB> names a missing file.
-Its C<reason> gives the library search failure. C status fields are not set.
+C<library_not_found>: the native library cannot be found. This also occurs if C<RICEMATH_MIE_LIB> names a missing file. Its C<reason> gives the library search failure. C status fields are not set.
 
 =back
 
-C<status> gives the full C code. C<kind> gives its numeric kind. C<kind_name> gives the kind name. C<field> names the invalid argument.
-C<reason> explains the failure. C<position> is the zero-based argument position, or C<undef> if none is encoded.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
-give optional C details. Each is C<undef> when the C library supplies no value.
-C<message> joins the defined, nonempty kind name, field and reason with C<: >.
-String conversion calls C<message>. Exception objects are true in boolean context.
-The C<new> class method accepts field/value pairs. C<throw> creates and dies with
-an object. C<throw_status> converts a C status and detail hash to an exception.
+C<status> gives the full C code. C<kind> gives its numeric kind. C<kind_name> gives the kind name. C<field> names the invalid argument. C<reason> explains the failure. C<position> is the zero-based argument position, or C<undef> if none is encoded. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> give optional C details. Each is C<undef> when the C library supplies no value. C<message> joins the defined, nonempty kind name, field and reason with C<: >. String conversion calls C<message>. Exception objects are true in boolean context. The C<new> class method accepts field/value pairs. C<throw> creates and dies with an object. C<throw_status> converts a C status and detail hash to an exception.
 
     my $ok = eval { terms(0); 1 };
     my $error = $@;
@@ -537,28 +522,17 @@ an object. C<throw_status> converts a C status and detail hash to an exception.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Real inputs and results are Perl numbers (double precision). The C<_f32> functions round inputs to single precision and compute in single
-precision. Results return as normal Perl numbers. Counts remain Perl integers. The term count is calculated in C<f64>, also for the C<_f32>
-form. Complex results are hash refs C<{re, im}>. Complex inputs also accept an array ref C<[re, im]> or a real number. Coefficient results
-contain an integer count and array refs of complex hash refs. Counts select buffer sizes, not byte sizes. No arbitrary-precision integer or
-decimal-string interface is provided. Numeric strings undergo the normal Perl/FFI conversion to machine numbers. They do not preserve extra
-decimal precision.
+Real inputs and results are Perl numbers (double precision). The C<_f32> functions round inputs to single precision and compute in single precision. Results return as normal Perl numbers. Counts remain Perl integers. The term count is calculated in C<f64>, also for the C<_f32> form. Complex results are hash refs C<{re, im}>. Complex inputs also accept an array ref C<[re, im]> or a real number. Coefficient results contain an integer count and array refs of complex hash refs. Counts select buffer sizes, not byte sizes. No arbitrary-precision integer or decimal-string interface is provided. Numeric strings undergo the normal Perl/FFI conversion to machine numbers. They do not preserve extra decimal precision.
 
-Every numerical result comes from the C library and the Rust core. For the same machine inputs, it has the same bits as the Rust result. The
-tests replay reference rows and compare bits. The Rust validation report covers 46 entries and 16,075 rows in both precisions. References
-come from mpmath, scipy and numpy. The largest measured error is 3.597 times C<eps * scale>. This bound applies only to the tested rows. It
-is not a guarantee for all inputs. Batch functions are Rust-only.
+Every numerical result comes from the C library and the Rust core. For the same machine inputs, it has the same bits as the Rust result. The tests replay reference rows and compare bits. The Rust validation report covers 46 entries and 16,075 rows in both precisions. References come from mpmath, scipy and numpy. The largest measured error is 3.597 times C<eps * scale>. This bound applies only to the tested rows. It is not a guarantee for all inputs. Batch functions are Rust-only.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::Mie::Error>, L<Math::RiceMath::Mie::FFI>, L<Math::RiceMath>,
-L<FFI::Platypus>, L<https://github.com/ricemath/ricemath-mie/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::Mie::Error>, L<Math::RiceMath::Mie::FFI>, L<Math::RiceMath>, L<FFI::Platypus>, L<https://github.com/ricemath/ricemath-mie/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report faults at L<https://github.com/ricemath/ricemath-mie/issues>.
-Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::Mie>.
+Report faults at L<https://github.com/ricemath/ricemath-mie/issues>. Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::Mie>.
 
 =head1 AUTHOR
 
@@ -566,8 +540,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under MIT OR Apache-2.0, at your option. See the distribution LICENSE.
-The author's home page is L<https://justanyone.com>.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the distribution LICENSE. The author's home page is L<https://justanyone.com>.
 
 =cut
