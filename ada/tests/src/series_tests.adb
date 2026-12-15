@@ -1,4 +1,4 @@
-with Ada.Numerics;
+with Ada.Numerics, Ada.Text_IO;
 with Ricemath_Mie.Floats;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller, AUnit.Test_Fixtures;
@@ -46,13 +46,27 @@ package body Series_Tests is
          end case;
          return (if Mode < 2 then (Z.Re, Z.Im, E) else (Y, 0.0, E));
       end Evaluate;
+      function Extra_Table (Path : String) return Fixtures.Table is
+         File : Ada.Text_IO.File_Type;
+         D : Fixtures.Table;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare Line : constant String := Ada.Text_IO.Get_Line (File); begin
+               if Line'Length > 0 and then Line (Line'First) /= '#' then
+                  D.Rows.Append (Fixtures.Parse (Line).Columns);
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         return D;
+      end Extra_Table;
       procedure More_Replay is
          procedure Run (Lidar : Boolean) is
-            D : Fixtures.Table := Fixtures.Read_File
+            D : constant Fixtures.Table := Extra_Table
               ("tests/data/" & (if Lidar then "lidar_ratio" else "edge_amplitudes") & Suffix & ".tsv");
             Seen : Natural := 0;
          begin
-            D.Rows.Prepend (D.Columns);
             for Row of D.Rows loop
                declare
                   function Num (I : Positive) return Long_Float is
