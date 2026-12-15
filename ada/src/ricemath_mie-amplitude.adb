@@ -1,14 +1,9 @@
+with Ada.Numerics;
+
 package body Ricemath_Mie.Amplitude is
    use Kernel;
    package F renames Kernel.F;
-   procedure Edge
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Back  : Boolean;
-      Value : out Complex;
-      Fault : out Error);
-   procedure Amplitude_S1
+   procedure Angular
      (X     : Real;
       M     : Complex;
       Mu    : Real;
@@ -16,22 +11,11 @@ package body Ricemath_Mie.Amplitude is
       Value : out Complex;
       Fault : out Error)
    is
-      Other : Complex;
+      S1, S2 : Complex;
    begin
-      Amplitudes (X, M, Mu, Work, Value, Other, Fault);
-   end Amplitude_S1;
-   procedure Amplitude_S2
-     (X     : Real;
-      M     : Complex;
-      Mu    : Real;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error)
-   is
-      Other : Complex;
-   begin
-      Amplitudes (X, M, Mu, Work, Other, Value, Fault);
-   end Amplitude_S2;
+      Amplitudes (X, M, Mu, Work, S1, S2, Fault);
+      Value := (if Second then S2 else S1);
+   end Angular;
    procedure Amplitudes
      (X      : Real;
       M      : Complex;
@@ -81,20 +65,10 @@ package body Ricemath_Mie.Amplitude is
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
    end Amplitudes;
-   procedure Back_Amplitude
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error) is
-   begin
-      Edge (X, M, Work, True, Value, Fault);
-   end Back_Amplitude;
    procedure Edge
      (X     : Real;
       M     : Complex;
       Work  : in out Complex_Array;
-      Back  : Boolean;
       Value : out Complex;
       Fault : out Error)
    is
@@ -151,15 +125,6 @@ package body Ricemath_Mie.Amplitude is
          N,
          Fault);
    end Fill_Work;
-   procedure Forward_Amplitude
-     (X     : Real;
-      M     : Complex;
-      Work  : in out Complex_Array;
-      Value : out Complex;
-      Fault : out Error) is
-   begin
-      Edge (X, M, Work, False, Value, Fault);
-   end Forward_Amplitude;
    procedure Inputs
      (X : Real; M : Complex; Count : out Natural; Fault : out Error) is
    begin
@@ -174,25 +139,79 @@ package body Ricemath_Mie.Amplitude is
          Fault := (Invalid_Input, Ricemath_Mie.M, Bad_Index);
       end if;
    end Inputs;
-   procedure Q_Ext_Optical_Theorem
+   procedure Scalar
      (X     : Real;
       M     : Complex;
       Work  : in out Complex_Array;
       Value : out Real;
       Fault : out Error)
    is
-      S : Complex;
+      Count                      : Natural;
+      Ext, Sca, G, C, W          : Real := 0.0;
+      A, B, Next_A, Next_B, Back : Complex := (0.0, 0.0);
+      Pi64                       : constant Long_Float := Ada.Numerics.Pi;
    begin
       Value := 0.0;
-      Forward_Amplitude (X, M, Work, S, Fault);
-      if Fault.Kind = Ok then
-         Value := 4.0 * S.Re / (X * X);
-         Scalar_Value (Value, Fault);
+      if Kind = Optical then
+         Forward_Amplitude (X, M, Work, Back, Fault);
+      else
+         Fill_Work (X, M, Work, Count, Fault);
       end if;
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      if Kind = Optical then
+         Value := 4.0 * Back.Re / (X * X);
+      else
+         for N in 1 .. Count loop
+            A := Work (Work'First + N - 1);
+            B := Work (Work'First + Count + N - 1);
+            C := Real (2 * N + 1);
+            Ext := Ext + C * (A.Re + B.Re);
+            if Kind in Mean_Cosine | Pressure then
+               Sca := Sca + C * (Norm_Sqr (A) + Norm_Sqr (B));
+               if N < Count then
+                  Next_A := Work (Work'First + N);
+                  Next_B := Work (Work'First + Count + N);
+                  W := Real (Long_Float (N * (N + 2)) / Long_Float (N + 1));
+                  G :=
+                    G
+                    + W
+                      * (A.Re
+                         * Next_A.Re
+                         + A.Im * Next_A.Im
+                         + B.Re * Next_B.Re
+                         + B.Im * Next_B.Im);
+               end if;
+               W := Real (Long_Float (2 * N + 1) / Long_Float (N * (N + 1)));
+               G := G + W * (A.Re * B.Re + A.Im * B.Im);
+            else
+               Back :=
+                 Back + Scale (A - B, C * (if N mod 2 = 0 then 1.0 else -1.0));
+            end if;
+         end loop;
+         case Kind is
+            when Mean_Cosine =>
+               Value := 2.0 * G / Sca;
+
+            when Pressure    =>
+               Value := 2.0 * (Ext - 2.0 * G) / (X * X);
+
+            when Backscatter =>
+               Value := Norm_Sqr (Back) / (X * X);
+
+            when Lidar       =>
+               Value := 8.0 * Real (Pi64) * Ext / Norm_Sqr (Back);
+
+            when Optical     =>
+               null;
+         end case;
+      end if;
+      Scalar_Value (Value, Fault);
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
-   end Q_Ext_Optical_Theorem;
+   end Scalar;
    procedure Scalar_Value (Value : Real; Fault : out Error) is
    begin
       Fault :=
