@@ -7,6 +7,10 @@ use Carp qw(croak);
 use FindBin;
 use Math::RiceMath::Mie ();
 
+my $native = eval { Math::RiceMath::Mie::FFI::library_path() };
+plan( skip_all => 'No native library: set RICEMATH_MIE_LIB to its path' )
+    if !defined $native && !( $ENV{RICEMATH_MIE_LIB} // q{} );
+
 my @M        = ( 1.5, 0.125 );
 my @ANGLE    = ( [ 0.5, \@M, 0.25 ], [ 2, \@M, 0.25 ] );
 my @RAYLEIGH = ( [ 0.1, \@M ], [ 0.5, \@M ] );

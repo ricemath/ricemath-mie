@@ -7,6 +7,10 @@ use Carp qw(croak);
 use FindBin;
 use Math::RiceMath::Mie ();
 
+my $native = eval { Math::RiceMath::Mie::FFI::library_path() };
+plan( skip_all => 'No native library: set RICEMATH_MIE_LIB to its path' )
+    if !defined $native && !( $ENV{RICEMATH_MIE_LIB} // q{} );
+
 sub flatten {
     my ($value) = @_;
     return ($value)             if !ref $value;
