@@ -17,6 +17,19 @@ fn in_repository() -> bool {
     root().join("python/pyproject.toml").exists()
 }
 
+/// Without `python3`, say why on stderr (the harness does not capture this) and return false.
+fn has_python() -> bool {
+    let found = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success());
+    if !found {
+        use std::io::Write;
+        writeln!(std::io::stderr(), "SKIPPED: python3 is not available").unwrap();
+    }
+    found
+}
+
 fn read(path: &str) -> String {
     std::fs::read_to_string(root().join(path)).unwrap()
 }
@@ -88,7 +101,7 @@ fn tree(name: &str, python_version: &str) -> PathBuf {
 #[test]
 fn the_gate_check_rejects_another_python_version() {
     // Given a pyproject.toml with another version, when the check runs, then it fails.
-    if !in_repository() {
+    if !in_repository() || !has_python() {
         return;
     }
     let out = check(&tree("version_differs", "0.0.0"));

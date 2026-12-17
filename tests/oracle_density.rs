@@ -107,6 +107,16 @@ for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
 
 #[test]
 fn density_grids_and_output_safeguards() {
+    // The generator is a repository tool: skip, with the reason, when python3 is missing.
+    if !Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success())
+    {
+        use std::io::Write;
+        writeln!(std::io::stderr(), "SKIPPED: python3 is not available").unwrap();
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", DENSITY_CHECKS])
         .output()
