@@ -1,0 +1,72 @@
+*> A rejected input gives a status. The program goes on.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ERRORS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMDETAIL.
+COPY RMCONST.
+01  RC PIC S9(9) COMP-5.
+01  KIND PIC S9(9) COMP-5.
+01  NM PIC 9(18) COMP-5.
+01  XV COMP-2.
+01  RES COMP-2.
+01  FAILURES PIC 9(4) VALUE 0.
+01  NAME-PTR USAGE POINTER.
+01  NO-PTR USAGE POINTER VALUE NULL.
+01  NAME-LEN PIC 9(3).
+LINKAGE SECTION.
+01  NAME-TEXT PIC X(32).
+PROCEDURE DIVISION.
+MAIN.
+    *> x = 0 is outside [2^-20, 1e4]: invalid input on argument 0.
+    MOVE 0 TO XV
+    CALL STATIC "rm_mie_terms" USING BY VALUE XV BY REFERENCE NM BY REFERENCE DET
+        RETURNING RC
+    IF RC NOT = RM-MIE-INVALID-INPUT + 256 OR DET-CODE NOT = RC
+        OR DET-FIELD(1:1) NOT = "x" OR DET-FIELD(2:1) NOT = LOW-VALUE
+        DISPLAY "FAILED invalid x: " RC
+        ADD 1 TO FAILURES
+    END-IF
+    *> The detail may be a null pointer.
+    CALL STATIC "rm_mie_terms" USING BY VALUE XV BY REFERENCE NM BY VALUE NO-PTR
+        RETURNING RC
+    IF RC NOT = RM-MIE-INVALID-INPUT + 256
+        DISPLAY "FAILED null detail: " RC
+        ADD 1 TO FAILURES
+    END-IF
+    *> A null output pointer.
+    MOVE 1.5 TO XV
+    CALL STATIC "rm_mie_terms" USING BY VALUE XV BY VALUE NO-PTR BY REFERENCE DET
+        RETURNING RC
+    CALL STATIC "rm_mie_error_kind" USING BY VALUE RC RETURNING KIND
+    IF KIND NOT = RM-MIE-NULL-POINTER
+        DISPLAY "FAILED null pointer: " RC
+        ADD 1 TO FAILURES
+    END-IF
+    *> A good call clears the detail and returns 0.
+    CALL STATIC "rm_mie_terms" USING BY VALUE XV BY REFERENCE NM BY REFERENCE DET
+        RETURNING RC
+    IF RC NOT = RM-MIE-OK OR NM NOT = 13 OR DET-CODE NOT = 0
+        DISPLAY "FAILED good call: " RC " " NM
+        ADD 1 TO FAILURES
+    END-IF
+    *> The name of a kind is a static C string: read it through a pointer.
+    CALL STATIC "rm_mie_error_kind_name" USING BY VALUE 1 RETURNING NAME-PTR
+    SET ADDRESS OF NAME-TEXT TO NAME-PTR
+    MOVE 0 TO NAME-LEN
+    INSPECT NAME-TEXT TALLYING NAME-LEN FOR CHARACTERS BEFORE INITIAL LOW-VALUE
+    IF NAME-TEXT(1:NAME-LEN) NOT = "invalid_input"
+        DISPLAY "FAILED kind name"
+        ADD 1 TO FAILURES
+    END-IF
+    CALL STATIC "rm_mie_version" RETURNING NAME-PTR
+    IF NAME-PTR = NULL
+        DISPLAY "FAILED version"
+        ADD 1 TO FAILURES
+    END-IF
+    IF FAILURES = 0
+        DISPLAY "errors: ok"
+    ELSE
+        MOVE 1 TO RETURN-CODE
+    END-IF
+    STOP RUN.

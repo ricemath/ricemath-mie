@@ -308,6 +308,29 @@ for action in test "run --example"; do
     fpm $action --directory fortran --flag "-Wall -Werror" --link-flag "-L$PWD/target/release"
 done
 
+step "COBOL: every function of the header is called (cobol/)"
+for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr -d '(' | sort -u); do
+  case "$name" in
+    rm_mie_error_kind|rm_mie_error_kind_name|rm_mie_version) continue ;;
+  esac
+  grep -qF "\"$name\"" cobol/test/replay.cob || fail "COBOL replay lacks $name"
+done
+
+step "COBOL: GnuCOBOL 3 or later builds and runs the tests and the example (cobol/)"
+require_tool cobc
+cobc --version | head -n 1 | grep -qE 'GnuCOBOL\) [3-9]\.' || fail "cobc is not GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-mie-capi
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/cobol/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/cobol/extended_results.tsv
+for program in test/replay test/errors example/fog; do
+  cobc -x -free -I cobol/copy -o "target/cobol/$(basename "$program")" "cobol/$program.cob" \
+    -L"$PWD/target/release" -lricemath_mie_capi
+  LD_LIBRARY_PATH="$PWD/target/release" \
+    RICEMATH_MIE_RESULTS="$PWD/target/cobol/fixture_results.tsv:$PWD/target/cobol/extended_results.tsv" \
+    "target/cobol/$(basename "$program")"
+done
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 

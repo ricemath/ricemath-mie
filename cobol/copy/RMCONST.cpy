@@ -1,0 +1,13 @@
+*> The status codes and the detail flags of capi/include/ricemath_mie.h.
+*> A status is the kind, plus 256 * (k + 1) when argument k (counted from 0) is the cause.
+78  RM-MIE-OK VALUE 0.
+78  RM-MIE-INVALID-INPUT VALUE 1.
+78  RM-MIE-NO-VALUE VALUE 2.
+78  RM-MIE-NULL-POINTER VALUE 3.
+78  RM-MIE-PANIC VALUE 4.
+78  RM-MIE-UNKNOWN-ERROR VALUE 5.
+78  RM-MIE-DETAIL-EXPECTED VALUE 1.
+78  RM-MIE-DETAIL-FOUND VALUE 2.
+78  RM-MIE-DETAIL-INDEX VALUE 4.
+78  RM-MIE-DETAIL-EXPECTED-VALUE VALUE 8.
+78  RM-MIE-DETAIL-FOUND-VALUE VALUE 16.
