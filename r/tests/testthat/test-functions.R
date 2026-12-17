@@ -61,7 +61,7 @@ test_that("input the C library rejects gives an R error and the session goes on"
   expect_error(amplitude_s1(1.5, m, 2), class = "ricemath_mie_error")
   expect_error(coefficients(NaN, m), class = "ricemath_mie_error")
   expect_error(q_ext("a", m), class = "ricemath_mie_error")
-  expect_error(q_ext(1.5, 1.5), class = "ricemath_mie_error")
+  expect_error(q_ext(1.5, 0), class = "ricemath_mie_error")
   expect_error(q_ext(numeric(0), m), class = "ricemath_mie_error")
   expect_error(terms(1e9), class = "ricemath_mie_error")
   expect_error(mean_q_ext(c(1, 2), c(1), m), class = "ricemath_mie_error")
