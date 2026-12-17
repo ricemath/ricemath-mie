@@ -1,3 +1,4 @@
+RICEMATH_MIE_LIBDIR ?= $(CURDIR)/../../target/release
 RICEMATH_MIE_INCLUDE ?= ../../capi/include
 PKG_CPPFLAGS = -I$(RICEMATH_MIE_INCLUDE)
 PKG_LIBS = -L$(RICEMATH_MIE_LIBDIR) -Wl,-rpath,$(RICEMATH_MIE_LIBDIR) -lricemath_mie_capi
