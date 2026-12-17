@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -27,7 +27,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -35,6 +35,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -294,6 +295,39 @@ step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
+step "cargo test --features simd (AVX2 kernels and the forced scalar kernel)"
+cargo test --offline --locked $J --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
+step "ARM64 SIMD prerequisite regression tests"
+node --test tests/gate_neon.mjs
+
+step "ARM64 SIMD prerequisites"
+ARM64_QEMU=qemu-aarch64
+if ! command -v "$ARM64_QEMU" >/dev/null 2>&1; then
+  ARM64_QEMU=qemu-aarch64-static
+fi
+for tool in "$ARM64_QEMU" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+ARM64_SYSROOT=$(aarch64-linux-gnu-gcc -print-sysroot)
+if [ "$ARM64_SYSROOT" = / ]; then
+  ARM64_SYSROOT=/usr/aarch64-linux-gnu
+fi
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$ARM64_QEMU -L $ARM64_SYSROOT"
+step "ARM64 NEON clippy and batch tests"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -421,7 +455,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
   test "$(go list -m)" = ricemath.com/mie &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
@@ -505,7 +540,15 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+perl_out=$(RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t 2>&1) || {
+  printf '%s\n' "$perl_out"
+  exit 1
+}
+printf '%s\n' "$perl_out"
+# The library and results are set here, so no Perl test may skip.
+if [[ "$perl_out" == *skip* ]]; then
+  fail "a Perl test skipped under the gate: the library and results must run"
+fi
 
 step "Perl: standalone CPAN tarball test outside the repository"
 PWD_REPO="$PWD"
@@ -517,6 +560,18 @@ tar -xzf "$ptmp/src/Math-RiceMath-Mie-v0.1.2.tar.gz" -C "$ptmp/unpack"
 (cd "$ptmp/unpack/Math-RiceMath-Mie-v0.1.2" &&
   perl Makefile.PL >/dev/null && RICEMATH_MIE_LIB="$PWD_REPO/target/release/libricemath_mie_capi.so" make test)
 rm -rf "$ptmp"
+
+step "R: install the package from a copy and run its tests (r/)"
+cargo build --offline --locked $J --release -p ricemath-mie-capi
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/r/fixture_results.tsv
+PWD_REPO_R="$PWD"
+rtmp=$(mktemp -d)
+cp -R r "$rtmp/ricemath"
+mkdir -p "$rtmp/lib"
+RICEMATH_MIE_LIBDIR="$PWD/target/release" RICEMATH_MIE_INCLUDE="$PWD/capi/include" R CMD INSTALL --library="$rtmp/lib" "$rtmp/ricemath" >/dev/null
+(cd "$rtmp/ricemath/tests" && R_LIBS="$rtmp/lib" LD_LIBRARY_PATH="$PWD_REPO_R/target/release" RICEMATH_MIE_RESULTS="$PWD_REPO_R/target/r/fixture_results.tsv" Rscript testthat.R)
+rm -rf "$rtmp"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -635,7 +690,9 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
   --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+# Keep Wine's filesystem links inside the target directory skipped by the Rust example checks.
+mkdir -p target/xll/windows-gnu
+WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - XLL_START)) s"
 printf '\nGATE GREEN\n'

@@ -10,10 +10,10 @@ LANGUAGES = "**Languages:** " + " | ".join(
     for label, path in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
-        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("MATLAB and Octave", "docs/matlab.md"),
@@ -172,7 +172,7 @@ def main() -> int:
     canonical = {h.strip("` "): paragraph(b) for h, b in sections(text)}
     rust_only = {h.strip("` ") for h, b in sections(text) if "**Languages:** Rust only." in b}
     paths = [ROOT / p for p in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()

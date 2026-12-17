@@ -12,6 +12,13 @@
   Each lane keeps the scalar result bits and errors. Wrong lengths give the error `BatchError` and leave all outputs unchanged.
 - No change to the other functions or their results.
 
+Add the cargo feature `simd` (off by default): AVX2 kernels of the batch functions with a run-time
+check of the processor. Results keep the bits of the scalar functions.
+Without the feature the crate has no unsafe code.
+
+Add ARM64 NEON batch kernels for two f64 lanes or four f32 lanes.
+The gate requires the ARM64 cross tools and tests scalar bit equality under QEMU.
+
 ## Rust 0.1.1 (2026-12-08)
 
 The `ricemath-mie` package is available from crates.io at version 0.1.1.

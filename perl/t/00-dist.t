@@ -56,7 +56,9 @@ is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88, 'The binding exports both precis
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
 if ( !-e File::Spec->catfile( $dist, '..', '.git' ) ) {
-    pass('repository checkout required: CPAN workflow checks skipped');
+SKIP: {
+        skip( 'repository checkout required: CPAN workflow checks', 8 );
+    }
 }
 else {
     my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );

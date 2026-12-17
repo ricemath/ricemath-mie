@@ -1,0 +1,756 @@
+**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb)
+
+# Ada: ricemath_mie
+
+This library calculates what happens when light meets a round particle. It is the Ada port of the
+ricemath-mie crate. It uses no allocation and raises no exception for a bad input. Each function returns
+a value and a `Fault` that tells you what went wrong.
+
+## Install
+
+Use Alire. In your crate, run:
+
+```sh
+alr with ricemath_mie
+```
+
+From a clone, run these commands:
+
+```sh
+git clone https://github.com/ricemath/ricemath-mie
+alr with ricemath_mie --use=ricemath-mie/ada
+```
+
+You can also use the project file `ada/ricemath_mie.gpr` with `with "ricemath-mie/ada/ricemath_mie.gpr";`.
+Use an Ada 2022 compiler.
+
+## Use
+
+Each package of the library is generic over the float type. Make an instance, then call it:
+
+```ada
+with Ricemath_Mie;
+with Ricemath_Mie.Efficiency;
+
+procedure Demo is
+   package Eff is new Ricemath_Mie.Efficiency (Long_Float);
+begin
+   null;
+end Demo;
+```
+
+These packages are generic: `Coefficients`, `Efficiency`, `Amplitude`, `Asymmetry`, `Backscatter`,
+`Mueller`, `Phase` and `Rayleigh`. All are children of `Ricemath_Mie`. Use `Float` or `Long_Float`.
+`Complex` is a record with the parts `Re` and `Im`. `Complex_Array` is an array of `Complex`.
+
+Series functions need a work array. Call `Work_Len (X, Count, Fault)` of the instance of `Coefficients`
+(it is also at `Eff.Shared`) and declare `Work : Eff.Complex_Array (1 .. Count)`. Reuse the array between
+calls. Two calls at the same time need two arrays.
+
+Common units: `X` is the size parameter, `M` is the relative refractive index and `Mu` is the cosine of the
+scattering angle. All of them have no unit. Phase functions are per steradian.
+
+## Errors
+
+Every function has the out parameter `Fault : out Error`. `Fault.Kind` is `Ok`, `Invalid_Input` or
+`No_Value`. `Invalid_Input` has `Name` and `Reason`. `No_Value` has `Why`. Check `Fault.Kind = Ok`
+before you use the result. `Message (Fault)` gives the same text as the Rust library:
+
+```text
+invalid input {name}: {reason}
+no value: {reason}
+```
+
+## Functions
+
+### Terms
+
+**In plain words:** Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients.
+
+**Ada call:** `Series.Terms (X, Count, Fault);` with `package Series is new Ricemath_Mie.Coefficients (Long_Float);`
+
+**Parameter types:** `X : Long_Float`; `Count : out Natural`, `Fault : out Error`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+
+**Result:** A `usize` element count.
+
+**It fails when:** The size parameter breaks its limit above. The function sets `Fault` and the result is not valid.
+
+**Method:** Rounds down `x + 8 cbrt(x) + 3`, calculated in `f64`.
+
+**Example:** `Series.Terms (X, Count, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Work_Len
+
+**In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
+
+**Ada call:** `Series.Work_Len (X, Count, Fault);` with `package Series is new Ricemath_Mie.Coefficients (Long_Float);`
+
+**Parameter types:** `X : Long_Float`; `Count : out Natural`, `Fault : out Error`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+
+**Result:** A `usize` count of complex elements, twice `terms(x)`.
+
+**It fails when:** The size parameter breaks its limit above. The function sets `Fault` and the result is not valid.
+
+**Method:** Doubles the term count.
+
+**Example:** `Series.Work_Len (X, Count, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Coefficients
+
+**In plain words:** Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation.
+
+**Ada call:** `Series.Coefficients (X, M, A, B, Count, Fault);` with `package Series is new Ricemath_Mie.Coefficients (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `A, B : in out Complex_Array`, at least `Terms (X)` elements; `Count : out Natural`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `a`, `b`: writable arrays of dimensionless complex output values; each needs at least `terms(x)` elements.
+
+**Result:** The number of values written to each array; order 1 starts at index 0. Extra elements stay unchanged. On failure, the used elements can hold partial results.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Uses downward and upward recurrences for the Mie coefficients.
+
+**Example:** `Series.Coefficients (X, M, A, B, Count, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Internal_Coefficients
+
+**In plain words:** Gives the separate wave contributions inside the particle. Use them to study the light within the material.
+
+**Ada call:** `Series.Internal_Coefficients (X, M, C, D, Count, Fault);` with `package Series is new Ricemath_Mie.Coefficients (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `C, D : in out Complex_Array`, at least `Terms (X)` elements; `Count : out Natural`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `c`, `d`: writable arrays of dimensionless complex output values; each needs at least `terms(x)` elements.
+
+**Result:** The number of values written to each array, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A large imaginary part of the internal size can cause overflow. The function sets `Fault` and the result is not valid.
+
+**Method:** Uses logarithmic-derivative recurrences and internal-field ratios.
+
+**Example:** `Series.Internal_Coefficients (X, M, C, D, Count, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Q_Ext
+
+**In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
+
+**Ada call:** `Eff.Q_Ext (X, M, Work, Value, Fault);` with `package Eff is new Ricemath_Mie.Efficiency (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless extinction efficiency.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums the real parts of the Mie coefficients.
+
+**Example:** `Eff.Q_Ext (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Q_Sca
+
+**In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
+
+**Ada call:** `Eff.Q_Sca (X, M, Work, Value, Fault);` with `package Eff is new Ricemath_Mie.Efficiency (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless scattering efficiency.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums squared moduli of the Mie coefficients.
+
+**Example:** `Eff.Q_Sca (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Q_Abs
+
+**In plain words:** Tells you how much light energy the particle takes in. Use it to estimate heating by light.
+
+**Ada call:** `Eff.Q_Abs (X, M, Work, Value, Fault);` with `package Eff is new Ricemath_Mie.Efficiency (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Subtracts the scattering sum from the extinction sum.
+
+**Example:** `Eff.Q_Abs (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Single_Scattering_Albedo
+
+**In plain words:** Tells you what share of the removed light is redirected rather than taken in. Use it to distinguish reflective particles from absorbing particles.
+
+**Ada call:** `Eff.Single_Scattering_Albedo (X, M, Work, Value, Fault);` with `package Eff is new Ricemath_Mie.Efficiency (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero extinction or an index equal to the medium makes the ratio undefined. The function sets `Fault` and the result is not valid.
+
+**Method:** Divides the scattering sum by the extinction sum.
+
+**Example:** `Eff.Single_Scattering_Albedo (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Forward_Amplitude
+
+**In plain words:** Tells you the wave strength and timing straight ahead. Use it when you only need the forward direction.
+
+**Ada call:** `Amp.Forward_Amplitude (X, M, Work, Value, Fault);` with `package Amp is new Ricemath_Mie.Amplitude (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Complex`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums coefficient pairs from highest order to lowest order.
+
+**Example:** `Amp.Forward_Amplitude (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Back_Amplitude
+
+**In plain words:** Tells you the wave strength and timing straight back toward the source. Use it when you only need the return direction.
+
+**Ada call:** `Amp.Back_Amplitude (X, M, Work, Value, Fault);` with `package Amp is new Ricemath_Mie.Amplitude (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Complex`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless complex S1 amplitude; backward S2 has the opposite sign.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums alternating coefficient differences from highest order to lowest order.
+
+**Example:** `Amp.Back_Amplitude (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Q_Ext_Optical_Theorem
+
+**In plain words:** Tells you the beam loss from the wave that travels straight ahead. Use it to connect forward wave strength with total light removal.
+
+**Ada call:** `Amp.Q_Ext_Optical_Theorem (X, M, Work, Value, Fault);` with `package Amp is new Ricemath_Mie.Amplitude (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless extinction efficiency.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Uses the real forward amplitude through the optical theorem, the relation between forward amplitude and extinction.
+
+**Example:** `Amp.Q_Ext_Optical_Theorem (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Amplitude_S1
+
+**In plain words:** Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Use it at the direction you want to observe.
+
+**Ada call:** `Amp.Amplitude_S1 (X, M, Mu, Work, Value, Fault);` with `package Amp is new Ricemath_Mie.Amplitude (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Complex`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** A dimensionless complex amplitude.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums the angular Mie series with angular recurrences.
+
+**Example:** `Amp.Amplitude_S1 (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Amplitude_S2
+
+**In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
+
+**Ada call:** `Amp.Amplitude_S2 (X, M, Mu, Work, Value, Fault);` with `package Amp is new Ricemath_Mie.Amplitude (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Complex`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** A dimensionless complex amplitude.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums the angular Mie series with angular recurrences.
+
+**Example:** `Amp.Amplitude_S2 (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Asymmetry
+
+**In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
+
+**Ada call:** `Asym.Asymmetry (X, M, Work, Value, Fault);` with `package Asym is new Ricemath_Mie.Asymmetry (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless mean cosine of the scattering angle.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the mean undefined. The function sets `Fault` and the result is not valid.
+
+**Method:** Divides the direction-weighted scattering sum by the scattering sum.
+
+**Example:** `Asym.Asymmetry (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Q_Pr
+
+**In plain words:** Tells you how strongly light pushes the particle along the incoming beam. Use it to estimate force from light.
+
+**Ada call:** `Asym.Q_Pr (X, M, Work, Value, Fault);` with `package Asym is new Ricemath_Mie.Asymmetry (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless radiation pressure efficiency.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Combines extinction with the direction-weighted scattering sum.
+
+**Example:** `Asym.Q_Pr (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Q_Back
+
+**In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
+
+**Ada call:** `Back.Q_Back (X, M, Work, Value, Fault);` with `package Back is new Ricemath_Mie.Backscatter (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Sums alternating Mie coefficient differences and takes the squared modulus.
+
+**Example:** `Back.Q_Back (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Lidar_Ratio
+
+**In plain words:** Tells you how beam loss compares with the light returned to its source. Use it to interpret a laser return from particles.
+
+**Ada call:** `Back.Lidar_Ratio (X, M, Work, Value, Fault);` with `package Back is new Ricemath_Mie.Backscatter (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Extinction cross section divided by the backward cross section per steradian, in sr.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero backward return makes the ratio undefined. The function sets `Fault` and the result is not valid.
+
+**Method:** Divides extinction by backscattering and multiplies by four pi.
+
+**Example:** `Back.Lidar_Ratio (X, M, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Mueller_S11
+
+**In plain words:** Tells you the scattered intensity factor for light with no preferred polarization. Use it to compare brightness at different angles.
+
+**Ada call:** `Mue.Mueller_S11 (X, M, Mu, Work, Value, Fault);` with `package Mue is new Ricemath_Mie.Mueller (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless S11 intensity element.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Averages the two squared amplitude moduli.
+
+**Example:** `Mue.Mueller_S11 (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Mueller_S12
+
+**In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
+
+**Ada call:** `Mue.Mueller_S12 (X, M, Mu, Work, Value, Fault);` with `package Mue is new Ricemath_Mie.Mueller (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Takes half the difference of the squared amplitude moduli.
+
+**Example:** `Mue.Mueller_S12 (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Mueller_S33
+
+**In plain words:** Tells you how scattering keeps part of the relation between two polarization directions. Use it as the S33 part of a Mueller matrix.
+
+**Ada call:** `Mue.Mueller_S33 (X, M, Mu, Work, Value, Fault);` with `package Mue is new Ricemath_Mie.Mueller (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless S33 element.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Takes the real part of S2 times the conjugate of S1.
+
+**Example:** `Mue.Mueller_S33 (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Mueller_S34
+
+**In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
+
+**Ada call:** `Mue.Mueller_S34 (X, M, Mu, Work, Value, Fault);` with `package Mue is new Ricemath_Mie.Mueller (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Takes the imaginary part of S2 times the conjugate of S1.
+
+**Example:** `Mue.Mueller_S34 (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Phase_Function
+
+**In plain words:** Tells you which directions scattered light is likely to take. Use it to compare directions without changing the total scattered power.
+
+**Ada call:** `Pha.Phase_Function (X, M, Mu, Work, Value, Fault);` with `package Pha is new Ricemath_Mie.Phase (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the function undefined. The function sets `Fault` and the result is not valid.
+
+**Method:** Divides angular intensity by the total scattering normalization.
+
+**Example:** `Pha.Phase_Function (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Linear_Polarization
+
+**In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
+
+**Ada call:** `Pha.Linear_Polarization (X, M, Mu, Work, Value, Fault);` with `package Pha is new Ricemath_Mie.Phase (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`), `Mu : Long_Float` (cosine of the angle); `Work : in out Complex_Array`, at least `Work_Len (X)` elements; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
+- `work`: writable array of complex temporary values; at least `Work_Len (X)` elements; initial values do not matter.
+
+**Result:** Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero intensity makes polarization undefined. The function sets `Fault` and the result is not valid.
+
+**Method:** Divides the difference of the S1 and S2 intensities by their sum.
+
+**Example:** `Pha.Linear_Polarization (X, M, Mu, Work, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Rayleigh_Q_Sca
+
+**In plain words:** Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength.
+
+**Ada call:** `Ray.Q_Sca (X, M, Value, Fault);` with `package Ray is new Ricemath_Mie.Rayleigh (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless scattering efficiency. Small-size validity is not checked. No work array is needed.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. The function sets `Fault` and the result is not valid.
+
+**Method:** Uses the Rayleigh dipole expression.
+
+**Example:** `Ray.Q_Sca (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Rayleigh_Q_Abs
+
+**In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
+
+**Ada call:** `Ray.Q_Abs (X, M, Value, Fault);` with `package Ray is new Ricemath_Mie.Rayleigh (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless absorption efficiency. Small-size validity is not checked. No work array is needed.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. The function sets `Fault` and the result is not valid.
+
+**Method:** Uses the imaginary part of the Rayleigh dipole response.
+
+**Example:** `Ray.Q_Abs (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Rayleigh_Q_Ext
+
+**In plain words:** Estimates how much light a very small sphere removes from a beam. Use it when a small-sphere estimate is sufficient.
+
+**Ada call:** `Ray.Q_Ext (X, M, Value, Fault);` with `package Ray is new Ricemath_Mie.Rayleigh (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless extinction efficiency. Small-size validity is not checked. No work array is needed.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. The function sets `Fault` and the result is not valid.
+
+**Method:** Adds the Rayleigh scattering and absorption expressions.
+
+**Example:** `Ray.Q_Ext (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Rayleigh_Q_Back
+
+**In plain words:** Estimates how much light a very small sphere returns toward its source. Use it for a simple return-signal calculation.
+
+**Ada call:** `Ray.Q_Back (X, M, Value, Fault);` with `package Ray is new Ricemath_Mie.Rayleigh (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work array is needed.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. The function sets `Fault` and the result is not valid.
+
+**Method:** Uses the backward Rayleigh dipole expression.
+
+**Example:** `Ray.Q_Back (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### Rayleigh_Q_Ext_Second_Order
+
+**In plain words:** Estimates beam loss with a correction to the simplest small-sphere model. Use it when you need that extra small-size correction.
+
+**Ada call:** `Ray.Q_Ext_Second_Order (X, M, Value, Fault);` with `package Ray is new Ricemath_Mie.Rayleigh (Long_Float);`
+
+**Parameter types:** `X : Long_Float`, `M : Complex` (record with `Re`, `Im`); `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work array is needed.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value. The function sets `Fault` and the result is not valid.
+
+**Method:** Applies the second-order Rayleigh extinction expression.
+
+**Example:** `Ray.Q_Ext_Second_Order (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample, anomalous_diffraction_q_ext, anomalous_diffraction_q_abs, size_parameter, relative_index, cross_section, radius_from_size_parameter, wavelength_from_size_parameter, efficiency_from_cross_section, mass_extinction_coefficient, Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel
+
+## Example
+
+The program is [ada/examples/mie_example.adb](../ada/examples/mie_example.adb). It finds the efficiencies
+of a sphere with `X = 1.0` and `M = 1.5 + 0.0i`. Then it makes one error with `X = 0.0`. The test
+`Doc_Tests` keeps this page equal to the program. To run it, use
+`gprbuild -P ada/examples/ricemath_mie_examples.gpr` and start `show_example`.
+
+<!-- code of ada/examples/mie_example.adb -->
+```ada
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Text_IO;
+with Ricemath_Mie;
+with Ricemath_Mie.Efficiency;
+
+package body Mie_Example is
+   package Efficiency is new Ricemath_Mie.Efficiency (Long_Float);
+   package Float_IO is new Ada.Text_IO.Float_IO (Long_Float);
+
+   function Image (Value : Long_Float) return String is
+      Text : String (1 .. 24);
+   begin
+      Float_IO.Put (Text, Value, Aft => 6, Exp => 0);
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+   end Image;
+
+   function Output return String is
+      X      : constant Long_Float := 1.0;
+      M      : constant Efficiency.Complex := (Re => 1.5, Im => 0.0);
+      Count  : Natural;
+      Fault  : Ricemath_Mie.Error;
+      Value  : Long_Float;
+      Result : Unbounded_String;
+   begin
+      Efficiency.Shared.Work_Len (X, Count, Fault);
+      declare
+         Work : Efficiency.Complex_Array (1 .. Count);
+      begin
+         Efficiency.Q_Ext (X, M, Work, Value, Fault);
+         Append (Result, "q_ext = " & Image (Value) & ASCII.LF);
+         Efficiency.Q_Sca (X, M, Work, Value, Fault);
+         Append (Result, "q_sca = " & Image (Value) & ASCII.LF);
+         Efficiency.Single_Scattering_Albedo (X, M, Work, Value, Fault);
+         Append (Result, "albedo = " & Image (Value) & ASCII.LF);
+         Efficiency.Q_Ext (0.0, M, Work, Value, Fault);
+         Append (Result, "error = " & Ricemath_Mie.Message (Fault) & ASCII.LF);
+      end;
+      return To_String (Result);
+   end Output;
+end Mie_Example;
+```
+
+<!-- expected output of ada/examples/show_example -->
+```text
+q_ext = 0.215098
+q_sca = 0.215098
+albedo = 1.000000
+error = invalid input x: must be finite and between 2^-20 and 1e4
+```
+
+## Release notes
+
+- 0.1.1: the Ada port has the functions of this page. Results follow the Rust library.
+
+## Licence
+
+MIT or Apache-2.0, at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

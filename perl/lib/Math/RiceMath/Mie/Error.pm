@@ -110,7 +110,8 @@ C kind 5: an error that this version does not know.
 
 =item Math::RiceMath::Mie::Error::LibraryNotFound
 
-The C library file is in neither place.
+The native library cannot be found. This also occurs when C<RICEMATH_MIE_LIB>
+names a missing file. See L<Math::RiceMath::Mie/INSTALLATION>.
 
 =back
 

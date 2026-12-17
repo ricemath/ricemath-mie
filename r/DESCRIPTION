@@ -1,0 +1,13 @@
+Package: ricemath
+Type: Package
+Title: Mie Scattering of Light by a Sphere
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "noreply@example.invalid")
+Description: Calculates the scattering of light by a sphere with the Mie
+    series. It gives efficiencies, amplitudes, the phase function and the
+    Mueller terms. It calls the RiceMath C library.
+License: MIT + file LICENSE
+SystemRequirements: GNU make, the RiceMath Mie C library (libricemath_mie_capi)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
