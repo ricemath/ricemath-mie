@@ -2,3 +2,4 @@ Attempt 2: fix the post-check finding new-root-file (.gitattributes).
 The launcher does not save a new root file, so I remove it with git rm. A file in a folder cannot cover root documents.
 The Windows LF criterion then stays open. It goes to the owner. The workflow calls also stay open (shared files not in the repository).
 - min 1: removed .gitattributes; next: read the gate workflow checks, run the focused tests.
+- 2026-12-17T16:11:39Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-d740681baddd4b2282a6e1916bb0dc0b.md, tests/lint_fn_docs.rs, tests/oracle_density.rs, tests/version_tree.rs.
