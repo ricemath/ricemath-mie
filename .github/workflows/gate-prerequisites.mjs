@@ -10,7 +10,7 @@ const realPython = spawnSync('python3', ['-c', 'import sys; print(sys.executable
 }).stdout.trim();
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
+  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove', 'R', 'Rscript',
   'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const gate = resolve('tools/gate.sh');
@@ -254,6 +254,7 @@ const provider = {
   mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
   mkoctfile: 'octave-dev', node: null, octave: 'octave', perl: null,
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prove: null, python3: null,
+  R: 'r-base', Rscript: 'r-base',
   ruff: 'ruff==', rustup: null, staticcheck: 'staticcheck@v', tsc: 'typescript@5.9.3',
   wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
 };
