@@ -1,0 +1,3 @@
+# Every text file has LF line ends on every system, so that the document tests pass on Windows.
+# The repository tracks no binary file. `text=auto` also leaves a binary file unchanged.
+* text=auto eol=lf
