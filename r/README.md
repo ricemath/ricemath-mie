@@ -87,9 +87,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `terms(x)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 
-**Result:** A `usize` element count.
+**Result:** A whole number.
 
 **It fails when:** The size parameter breaks its limit above.
 
@@ -100,9 +101,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `work_len(x)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 
-**Result:** A `usize` count of complex elements, twice `terms(x)`.
+**Result:** A whole number, twice `terms(x)`.
 
 **It fails when:** The size parameter breaks its limit above.
 
@@ -113,11 +115,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `coefficients(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `a`, `b`: writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
 
-**Result:** The number of values written to each slice; order 1 starts at index 0. Extra elements stay unchanged. On failure, the used elements can hold partial results.
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** A list of two complex vectors, each of length `terms(x)`; order 1 is the first element.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
@@ -128,11 +130,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `internal_coefficients(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `c`, `d`: writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
 
-**Result:** The number of values written to each slice, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure.
+- `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** A list of two complex vectors, each of length `terms(x)`; order 1 is the first element.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A large imaginary part of the internal size can cause overflow.
 
@@ -143,9 +145,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `q_ext(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless extinction efficiency.
 
@@ -158,9 +160,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `q_sca(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless scattering efficiency.
 
@@ -173,9 +175,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `q_abs(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere.
 
@@ -188,9 +190,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `q_back(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area.
 
@@ -203,9 +205,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `q_pr(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless radiation pressure efficiency.
 
@@ -218,9 +220,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `asymmetry(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless mean cosine of the scattering angle.
 
@@ -233,9 +235,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `lidar_ratio(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Extinction cross section divided by the backward cross section per steradian, in sr.
 
@@ -248,9 +250,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `single_scattering_albedo(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding.
 
@@ -263,10 +265,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mean_q_ext(xs, weights, m)`
 
 **Inputs:**
-- `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
-- `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
+
+- `xs`: nonempty numeric vector of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
+- `weights`: numeric vector with the same length as `xs`; finite nonnegative weights in any one common unit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -279,10 +281,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mean_q_sca(xs, weights, m)`
 
 **Inputs:**
-- `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
-- `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
+
+- `xs`: nonempty numeric vector of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
+- `weights`: numeric vector with the same length as `xs`; finite nonnegative weights in any one common unit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -295,10 +297,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mean_q_abs(xs, weights, m)`
 
 **Inputs:**
-- `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
-- `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
+
+- `xs`: nonempty numeric vector of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
+- `weights`: numeric vector with the same length as `xs`; finite nonnegative weights in any one common unit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -311,10 +313,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `amplitude_s1(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** A dimensionless complex amplitude.
 
@@ -327,10 +329,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `amplitude_s2(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** A dimensionless complex amplitude.
 
@@ -343,9 +345,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `forward_amplitude(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction.
 
@@ -358,9 +360,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `back_amplitude(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless complex S1 amplitude; backward S2 has the opposite sign.
 
@@ -373,9 +375,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `q_ext_optical_theorem(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless extinction efficiency.
 
@@ -388,10 +390,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mueller_s11(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S11 intensity element.
 
@@ -404,10 +406,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mueller_s12(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention.
 
@@ -420,10 +422,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mueller_s33(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S33 element.
 
@@ -436,10 +438,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mueller_s34(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption.
 
@@ -452,10 +454,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `phase_function(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light.
 
@@ -468,10 +470,10 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `linear_polarization(x, m, mu)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane.
 
@@ -484,6 +486,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `henyey_greenstein_phase(g, mu)`
 
 **Inputs:**
+
 - `g`: dimensionless forward bias; finite and strictly between -1 and 1.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
 
@@ -498,6 +501,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `henyey_greenstein_sample(g, u)`
 
 **Inputs:**
+
 - `g`: dimensionless forward bias; finite and strictly between -1 and 1.
 - `u`: dimensionless uniform sample; finite, from 0 to 1, inclusive.
 
@@ -512,6 +516,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_phase(mu)`
 
 **Inputs:**
+
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
 
 **Result:** Phase function in sr^-1, with integral 1 over all directions.
@@ -525,6 +530,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_phase_sample(u)`
 
 **Inputs:**
+
 - `u`: dimensionless uniform sample; finite, from 0 to 1, inclusive.
 
 **Result:** Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction.
@@ -538,10 +544,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_q_sca(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
-**Result:** Dimensionless scattering efficiency. Small-size validity is not checked. No work slice is needed.
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless scattering efficiency. Small-size validity is not checked.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
@@ -552,10 +559,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_q_abs(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
-**Result:** Dimensionless absorption efficiency. Small-size validity is not checked. No work slice is needed.
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless absorption efficiency. Small-size validity is not checked.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
@@ -566,10 +574,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_q_ext(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
-**Result:** Dimensionless extinction efficiency. Small-size validity is not checked. No work slice is needed.
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless extinction efficiency. Small-size validity is not checked.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
@@ -580,10 +589,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_q_back(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
-**Result:** Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work slice is needed.
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
@@ -594,10 +604,11 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `rayleigh_q_ext_second_order(x, m)`
 
 **Inputs:**
-- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
-**Result:** Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work slice is needed.
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless corrected extinction efficiency. Small-size validity is not checked.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
@@ -608,8 +619,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `anomalous_diffraction_q_ext(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
@@ -622,8 +634,9 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `anomalous_diffraction_q_abs(x, m)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
-- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+- `m`: dimensionless relative complex index (an R complex number); finite nonnegative parts, with modulus greater than 0 and at most 1000.
 
 **Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
 
@@ -636,6 +649,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `size_parameter(radius, wavelength, n_medium)`
 
 **Inputs:**
+
 - `radius`: particle radius in your chosen length unit; finite and greater than 0.
 - `wavelength`: vacuum wavelength in the same length unit as radius; finite and greater than 0.
 - `n_medium`: dimensionless real index of the surrounding medium; finite and greater than 0.
@@ -651,6 +665,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `relative_index(m, n_medium)`
 
 **Inputs:**
+
 - `m_particle`: dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `n_medium`: dimensionless real index of the surrounding medium; finite and greater than 0.
 
@@ -665,6 +680,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `cross_section(q, radius)`
 
 **Inputs:**
+
 - `q`: dimensionless efficiency; finite and at least 0.
 - `radius`: particle radius in your chosen length unit; finite and greater than 0.
 
@@ -679,6 +695,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `radius_from_size_parameter(x, wavelength, n_medium)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
 - `wavelength`: vacuum wavelength in the same length unit as radius; finite and greater than 0.
 - `n_medium`: dimensionless real index of the surrounding medium; finite and greater than 0.
@@ -694,6 +711,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `wavelength_from_size_parameter(x, radius, n_medium)`
 
 **Inputs:**
+
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
 - `radius`: particle radius in your chosen length unit; finite and greater than 0.
 - `n_medium`: dimensionless real index of the surrounding medium; finite and greater than 0.
@@ -709,6 +727,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `efficiency_from_cross_section(c, radius)`
 
 **Inputs:**
+
 - `c`: cross section in the radius length unit squared; finite and at least 0.
 - `radius`: particle radius in your chosen length unit; finite and greater than 0.
 
@@ -723,6 +742,7 @@ Each function returns its result, or stops with an error as the Errors section s
 **Call:** `mass_extinction_coefficient(q_ext, radius, density)`
 
 **Inputs:**
+
 - `q_ext`: dimensionless extinction efficiency; finite and at least 0.
 - `radius`: particle radius in your chosen length unit; finite and greater than 0.
 - `density`: particle material mass per volume in units consistent with radius; finite and greater than 0.
