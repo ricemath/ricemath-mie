@@ -56,7 +56,7 @@ is( scalar @Math::RiceMath::Mie::EXPORT_OK, 88, 'The binding exports both precis
 ok( Math::RiceMath::Mie->can('import'), 'The module loads with an import method' );
 
 if ( !-e File::Spec->catfile( $dist, '..', '.git' ) ) {
-    SKIP: {
+SKIP: {
         skip( 'repository checkout required: CPAN workflow checks', 8 );
     }
 }
