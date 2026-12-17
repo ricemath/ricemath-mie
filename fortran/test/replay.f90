@@ -944,7 +944,7 @@ contains
     complex(c_double) :: m
     real(c_double) :: out
     xs = real(args(4:4 + int(args(3)) - 1), c_double)
-    weights = real(args(4 + int(args(3)):4 + int(args(3)) + int(args(3)) - 1), c_double)
+    weights = real(args(4 + int(args(3)):size(args)), c_double)
     m = cmplx(args(1), args(2), c_double)
     call mie_mean_q_ext(xs, weights, m, out, status, info)
     call put([real(out, c_double)])
@@ -955,7 +955,7 @@ contains
     complex(c_float) :: m
     real(c_float) :: out
     xs = real(args(4:4 + int(args(3)) - 1), c_float)
-    weights = real(args(4 + int(args(3)):4 + int(args(3)) + int(args(3)) - 1), c_float)
+    weights = real(args(4 + int(args(3)):size(args)), c_float)
     m = cmplx(args(1), args(2), c_float)
     call mie_mean_q_ext(xs, weights, m, out, status, info)
     call put([real(out, c_double)])
@@ -966,7 +966,7 @@ contains
     complex(c_double) :: m
     real(c_double) :: out
     xs = real(args(4:4 + int(args(3)) - 1), c_double)
-    weights = real(args(4 + int(args(3)):4 + int(args(3)) + int(args(3)) - 1), c_double)
+    weights = real(args(4 + int(args(3)):size(args)), c_double)
     m = cmplx(args(1), args(2), c_double)
     call mie_mean_q_sca(xs, weights, m, out, status, info)
     call put([real(out, c_double)])
@@ -977,7 +977,7 @@ contains
     complex(c_float) :: m
     real(c_float) :: out
     xs = real(args(4:4 + int(args(3)) - 1), c_float)
-    weights = real(args(4 + int(args(3)):4 + int(args(3)) + int(args(3)) - 1), c_float)
+    weights = real(args(4 + int(args(3)):size(args)), c_float)
     m = cmplx(args(1), args(2), c_float)
     call mie_mean_q_sca(xs, weights, m, out, status, info)
     call put([real(out, c_double)])
@@ -988,7 +988,7 @@ contains
     complex(c_double) :: m
     real(c_double) :: out
     xs = real(args(4:4 + int(args(3)) - 1), c_double)
-    weights = real(args(4 + int(args(3)):4 + int(args(3)) + int(args(3)) - 1), c_double)
+    weights = real(args(4 + int(args(3)):size(args)), c_double)
     m = cmplx(args(1), args(2), c_double)
     call mie_mean_q_abs(xs, weights, m, out, status, info)
     call put([real(out, c_double)])
@@ -999,7 +999,7 @@ contains
     complex(c_float) :: m
     real(c_float) :: out
     xs = real(args(4:4 + int(args(3)) - 1), c_float)
-    weights = real(args(4 + int(args(3)):4 + int(args(3)) + int(args(3)) - 1), c_float)
+    weights = real(args(4 + int(args(3)):size(args)), c_float)
     m = cmplx(args(1), args(2), c_float)
     call mie_mean_q_abs(xs, weights, m, out, status, info)
     call put([real(out, c_double)])
