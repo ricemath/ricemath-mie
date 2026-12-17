@@ -1,9 +1,12 @@
 # Replay of the native results of the repository fixtures through the R package.
 results <- Sys.getenv("RICEMATH_MIE_RESULTS")
 
+one_double <- function(h) {
+  readBin(as.raw(strtoi(substring(h, seq(1, 15, 2), seq(2, 16, 2)), 16L)),
+          "double", endian = "big")
+}
 from_hex <- function(h) {
-  readBin(as.raw(strtoi(substring(h, seq(1, nchar(h) - 1, 2), seq(2, nchar(h), 2)), 16L)),
-          "double", n = nchar(h) / 16, endian = "big")
+  vapply(strsplit(h, ",", fixed = TRUE)[[1]], one_double, 0, USE.NAMES = FALSE)
 }
 to_hex <- function(v) paste(vapply(as.double(v), function(d) {
   paste(sprintf("%02x", as.integer(writeBin(d, raw(), endian = "big"))), collapse = "")
