@@ -15,7 +15,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
         ("Excel", "docs/excel.md"),
@@ -172,7 +172,8 @@ def main() -> int:
     canonical = {h.strip("` "): paragraph(b) for h, b in sections(text)}
     rust_only = {h.strip("` ") for h, b in sections(text) if "**Languages:** Rust only." in b}
     paths = [ROOT / p for p in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")]
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+              "fortran/README.md")]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()
