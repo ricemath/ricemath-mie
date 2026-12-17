@@ -46,7 +46,7 @@ MAIN.
     *> A good call clears the detail and returns 0.
     CALL STATIC "rm_mie_terms" USING BY VALUE XV BY REFERENCE NM BY REFERENCE DET
         RETURNING RC
-    IF RC NOT = RM-MIE-OK OR NM NOT = 8 OR DET-CODE NOT = 0
+    IF RC NOT = RM-MIE-OK OR NM NOT = 13 OR DET-CODE NOT = 0
         DISPLAY "FAILED good call: " RC " " NM
         ADD 1 TO FAILURES
     END-IF
