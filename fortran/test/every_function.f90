@@ -111,7 +111,7 @@ contains
     type(rm_mie_error_detail) :: info
     real(c_double) :: q
     integer :: status
-    call q_ext(-1.0_c_double, (1.5_c_double, 0.0_c_double), q, status, info)
+    call mie_q_ext(-1.0_c_double, (1.5_c_double, 0.0_c_double), q, status, info)
     call must(mie_error_kind(status) == mie_invalid_input, 'kind')
     call must(mie_error_field(info) == 'x', 'field')
     call must(len(mie_error_reason(info)) > 0, 'reason')
@@ -1231,14 +1231,14 @@ contains
         kind=c_size_t), c_b, size(b, kind=c_size_t), c_out, c_null_ptr)
     call must(status == 0 .and. code == 0, 'mie_internal_coefficients_f32 status')
     if (status == 0 .and. code == 0) then
-      call must(all(a(:int(c_out))%re == c_a(:int(c_out))%re), 'mie_internal_coefficients_f32 &
-          result')
-      call must(all(a(:int(c_out))%im == c_a(:int(c_out))%im), 'mie_internal_coefficients_f32 &
-          result')
-      call must(all(b(:int(c_out))%re == c_b(:int(c_out))%re), 'mie_internal_coefficients_f32 &
-          result')
-      call must(all(b(:int(c_out))%im == c_b(:int(c_out))%im), 'mie_internal_coefficients_f32 &
-          result')
+      call must(all(a(:int(c_out))%re == c_a(:int(c_out))%re), &
+          'mie_internal_coefficients_f32 result')
+      call must(all(a(:int(c_out))%im == c_a(:int(c_out))%im), &
+          'mie_internal_coefficients_f32 result')
+      call must(all(b(:int(c_out))%re == c_b(:int(c_out))%re), &
+          'mie_internal_coefficients_f32 result')
+      call must(all(b(:int(c_out))%im == c_b(:int(c_out))%im), &
+          'mie_internal_coefficients_f32 result')
       call must(out == int(c_out), 'mie_internal_coefficients_f32 result')
     end if
     x = ieee_value(1.0_c_float, ieee_quiet_nan)
@@ -1478,8 +1478,8 @@ contains
     call mie_single_scattering_albedo(x, m, out, status)
     code = rm_mie_single_scattering_albedo_f32(x, rm_mie_complex_f32(m%re, m%im), work, &
         512_c_size_t, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_single_scattering_albedo_f32 rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_single_scattering_albedo_f32 rejected input')
   end subroutine
   subroutine check_mie_anomalous_diffraction_q_ext()
     real(c_double) :: x
@@ -1499,8 +1499,8 @@ contains
     m = cmplx(ieee_value(1.0_c_double, ieee_quiet_nan), 0.0_c_double, c_double)
     call mie_anomalous_diffraction_q_ext(x, m, out, status)
     code = rm_mie_anomalous_diffraction_q_ext(x, rm_mie_complex(m%re, m%im), c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_anomalous_diffraction_q_ext rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_anomalous_diffraction_q_ext rejected input')
   end subroutine
   subroutine check_mie_anomalous_diffraction_q_ext_f32()
     real(c_float) :: x
@@ -1522,8 +1522,8 @@ contains
     call mie_anomalous_diffraction_q_ext(x, m, out, status)
     code = rm_mie_anomalous_diffraction_q_ext_f32(x, rm_mie_complex_f32(m%re, m%im), c_out, &
         c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_anomalous_diffraction_q_ext_f32 &
-        rejected input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_anomalous_diffraction_q_ext_f32 rejected input')
   end subroutine
   subroutine check_mie_anomalous_diffraction_q_abs()
     real(c_double) :: x
@@ -1543,8 +1543,8 @@ contains
     m = cmplx(ieee_value(1.0_c_double, ieee_quiet_nan), 0.0_c_double, c_double)
     call mie_anomalous_diffraction_q_abs(x, m, out, status)
     code = rm_mie_anomalous_diffraction_q_abs(x, rm_mie_complex(m%re, m%im), c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_anomalous_diffraction_q_abs rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_anomalous_diffraction_q_abs rejected input')
   end subroutine
   subroutine check_mie_anomalous_diffraction_q_abs_f32()
     real(c_float) :: x
@@ -1566,8 +1566,8 @@ contains
     call mie_anomalous_diffraction_q_abs(x, m, out, status)
     code = rm_mie_anomalous_diffraction_q_abs_f32(x, rm_mie_complex_f32(m%re, m%im), c_out, &
         c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_anomalous_diffraction_q_abs_f32 &
-        rejected input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_anomalous_diffraction_q_abs_f32 rejected input')
   end subroutine
   subroutine check_mie_mean_q_ext()
     real(c_double) :: xs(2)
@@ -1757,8 +1757,8 @@ contains
     mu = ieee_value(1.0_c_float, ieee_quiet_nan)
     call mie_henyey_greenstein_phase(g, mu, out, status)
     code = rm_mie_henyey_greenstein_phase_f32(g, mu, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_henyey_greenstein_phase_f32 rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_henyey_greenstein_phase_f32 rejected input')
   end subroutine
   subroutine check_mie_henyey_greenstein_sample()
     real(c_double) :: g
@@ -1798,8 +1798,8 @@ contains
     u = ieee_value(1.0_c_float, ieee_quiet_nan)
     call mie_henyey_greenstein_sample(g, u, out, status)
     code = rm_mie_henyey_greenstein_sample_f32(g, u, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_henyey_greenstein_sample_f32 rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_henyey_greenstein_sample_f32 rejected input')
   end subroutine
   subroutine check_mie_rayleigh_phase()
     real(c_double) :: mu
@@ -1890,8 +1890,8 @@ contains
     n_medium = ieee_value(1.0_c_double, ieee_quiet_nan)
     call mie_radius_from_size_parameter(x, wavelength, n_medium, out, status)
     code = rm_mie_radius_from_size_parameter(x, wavelength, n_medium, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_radius_from_size_parameter rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_radius_from_size_parameter rejected input')
   end subroutine
   subroutine check_mie_radius_from_size_parameter_f32()
     real(c_float) :: x
@@ -1914,8 +1914,8 @@ contains
     n_medium = ieee_value(1.0_c_float, ieee_quiet_nan)
     call mie_radius_from_size_parameter(x, wavelength, n_medium, out, status)
     code = rm_mie_radius_from_size_parameter_f32(x, wavelength, n_medium, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_radius_from_size_parameter_f32 rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_radius_from_size_parameter_f32 rejected input')
   end subroutine
   subroutine check_mie_wavelength_from_size_parameter()
     real(c_double) :: x
@@ -1938,8 +1938,8 @@ contains
     n_medium = ieee_value(1.0_c_double, ieee_quiet_nan)
     call mie_wavelength_from_size_parameter(x, radius, n_medium, out, status)
     code = rm_mie_wavelength_from_size_parameter(x, radius, n_medium, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_wavelength_from_size_parameter rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_wavelength_from_size_parameter rejected input')
   end subroutine
   subroutine check_mie_wavelength_from_size_parameter_f32()
     real(c_float) :: x
@@ -1962,8 +1962,8 @@ contains
     n_medium = ieee_value(1.0_c_float, ieee_quiet_nan)
     call mie_wavelength_from_size_parameter(x, radius, n_medium, out, status)
     code = rm_mie_wavelength_from_size_parameter_f32(x, radius, n_medium, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_wavelength_from_size_parameter_f32 &
-        rejected input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_wavelength_from_size_parameter_f32 rejected input')
   end subroutine
   subroutine check_mie_efficiency_from_cross_section()
     real(c_double) :: c
@@ -1983,8 +1983,8 @@ contains
     radius = ieee_value(1.0_c_double, ieee_quiet_nan)
     call mie_efficiency_from_cross_section(c, radius, out, status)
     code = rm_mie_efficiency_from_cross_section(c, radius, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_efficiency_from_cross_section rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_efficiency_from_cross_section rejected input')
   end subroutine
   subroutine check_mie_efficiency_from_cross_section_f32()
     real(c_float) :: c
@@ -2004,8 +2004,8 @@ contains
     radius = ieee_value(1.0_c_float, ieee_quiet_nan)
     call mie_efficiency_from_cross_section(c, radius, out, status)
     code = rm_mie_efficiency_from_cross_section_f32(c, radius, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_efficiency_from_cross_section_f32 &
-        rejected input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_efficiency_from_cross_section_f32 rejected input')
   end subroutine
   subroutine check_mie_mass_extinction_coefficient()
     real(c_double) :: q_ext
@@ -2028,8 +2028,8 @@ contains
     density = ieee_value(1.0_c_double, ieee_quiet_nan)
     call mie_mass_extinction_coefficient(q_ext, radius, density, out, status)
     code = rm_mie_mass_extinction_coefficient(q_ext, radius, density, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_mass_extinction_coefficient rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_mass_extinction_coefficient rejected input')
   end subroutine
   subroutine check_mie_mass_extinction_coefficient_f32()
     real(c_float) :: q_ext
@@ -2052,8 +2052,8 @@ contains
     density = ieee_value(1.0_c_float, ieee_quiet_nan)
     call mie_mass_extinction_coefficient(q_ext, radius, density, out, status)
     code = rm_mie_mass_extinction_coefficient_f32(q_ext, radius, density, c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_mass_extinction_coefficient_f32 &
-        rejected input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_mass_extinction_coefficient_f32 rejected input')
   end subroutine
   subroutine check_mie_rayleigh_q_back()
     real(c_double) :: x
@@ -2113,8 +2113,8 @@ contains
     m = cmplx(ieee_value(1.0_c_double, ieee_quiet_nan), 0.0_c_double, c_double)
     call mie_rayleigh_q_ext_second_order(x, m, out, status)
     code = rm_mie_rayleigh_q_ext_second_order(x, rm_mie_complex(m%re, m%im), c_out, c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_rayleigh_q_ext_second_order rejected &
-        input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_rayleigh_q_ext_second_order rejected input')
   end subroutine
   subroutine check_mie_rayleigh_q_ext_second_order_f32()
     real(c_float) :: x
@@ -2136,7 +2136,7 @@ contains
     call mie_rayleigh_q_ext_second_order(x, m, out, status)
     code = rm_mie_rayleigh_q_ext_second_order_f32(x, rm_mie_complex_f32(m%re, m%im), c_out, &
         c_null_ptr)
-    call must(status /= 0 .and. status == int(code), 'mie_rayleigh_q_ext_second_order_f32 &
-        rejected input')
+    call must(status /= 0 .and. status == int(code), &
+        'mie_rayleigh_q_ext_second_order_f32 rejected input')
   end subroutine
 end program test_every_function
