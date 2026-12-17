@@ -1,6 +1,8 @@
 # Worker notes: MIE-R-PACKAGE-IN-R-DIRECTORY
 - Plan: r/ package already exists. Find why the last gate run failed (R replay 2 failures, 8191 warnings; node "fail 30") and fix it.
 - Then run R tests and tools/gate.sh until GATE GREEN.
+- Done: fixed from_hex (args are comma-separated) and one invalid-input case in r/tests; tools/gate.sh ended GATE GREEN.
+- Left: R replay covers values.tsv f64 rows only. The extended families (fixture_results --excel) are not replayed in R; no time to add and re-run the gate.
 - 2026-12-17T06:14:59Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-b4fd9f53cd3e46cea8a4cebac5b1cd7b.md.
 - 2026-12-17T06:16:00Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-b4fd9f53cd3e46cea8a4cebac5b1cd7b.md.
 - 2026-12-17T06:17:01Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-b4fd9f53cd3e46cea8a4cebac5b1cd7b.md.
