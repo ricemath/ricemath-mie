@@ -5,12 +5,12 @@ package Ricemath_Mie
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    type Status_Kind is (Ok, Invalid_Input, No_Value);
 
    type Argument_Name is
-     (X, M, Mu, A, B, Work, Radius, Wavelength, N_Medium, Q, R);
+     (X, M, Mu, A, B, C, D, Work, Radius, Wavelength, N_Medium, Q, R);
 
    type Reason_Kind is
      (All_Weights_Zero,
