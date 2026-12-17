@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -27,7 +27,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -35,6 +35,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -551,6 +552,18 @@ tar -xzf "$ptmp/src/Math-RiceMath-Mie-v0.1.1.tar.gz" -C "$ptmp/unpack"
 (cd "$ptmp/unpack/Math-RiceMath-Mie-v0.1.1" &&
   perl Makefile.PL >/dev/null && RICEMATH_MIE_LIB="$PWD_REPO/target/release/libricemath_mie_capi.so" make test)
 rm -rf "$ptmp"
+
+step "R: install the package from a copy and run its tests (r/)"
+cargo build --offline --locked $J --release -p ricemath-mie-capi
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/r/fixture_results.tsv
+PWD_REPO_R="$PWD"
+rtmp=$(mktemp -d)
+cp -R r "$rtmp/ricemath"
+mkdir -p "$rtmp/lib"
+RICEMATH_MIE_LIBDIR="$PWD/target/release" RICEMATH_MIE_INCLUDE="$PWD/capi/include" R CMD INSTALL --library="$rtmp/lib" "$rtmp/ricemath" >/dev/null
+(cd "$rtmp/ricemath/tests" && R_LIBS="$rtmp/lib" LD_LIBRARY_PATH="$PWD_REPO_R/target/release" RICEMATH_MIE_RESULTS="$PWD_REPO_R/target/r/fixture_results.tsv" Rscript testthat.R)
+rm -rf "$rtmp"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
