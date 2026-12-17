@@ -540,7 +540,15 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+perl_out=$(RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t 2>&1) || {
+  printf '%s\n' "$perl_out"
+  exit 1
+}
+printf '%s\n' "$perl_out"
+# The library and results are set here, so no Perl test may skip.
+if [[ "$perl_out" == *skip* ]]; then
+  fail "a Perl test skipped under the gate: the library and results must run"
+fi
 
 step "Perl: standalone CPAN tarball test outside the repository"
 PWD_REPO="$PWD"
