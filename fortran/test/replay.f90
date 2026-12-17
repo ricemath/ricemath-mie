@@ -236,6 +236,12 @@ contains
       status = -1
     end select
     read (fields(7), *) code
+    ! The reference cases number the arguments of the mean functions without the array
+    ! lengths that the C header has, so only the kind and the field are compared there.
+    if (key(1:5) == 'mean_') then
+      code = mie_error_kind(code)
+      status = mie_error_kind(status)
+    end if
     if (status /= code) then
       call complain('status')
     else if (status /= 0) then
