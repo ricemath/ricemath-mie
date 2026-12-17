@@ -288,6 +288,26 @@ for f in $(find tools -name '*.sh' | sort); do
   bash -n "$f"
 done
 
+step "Fortran: every function of the header is bound (fortran/)"
+for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr -d '(' | sort -u); do
+  grep -qF "name=\"$name\"" <(tr -d ' &\n' < fortran/src/ricemath_mie_c.f90) ||
+    fail "Fortran binding lacks $name"
+done
+
+step "Fortran: fpm tests and example (fortran/)"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-mie-capi
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/fortran/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/fortran/extended_results.tsv
+for action in test "run --example"; do
+  # $action is split into the fpm command and its option.
+  LD_LIBRARY_PATH="$PWD/target/release" \
+    RICEMATH_MIE_RESULTS="$PWD/target/fortran/fixture_results.tsv:$PWD/target/fortran/extended_results.tsv" \
+    fpm $action --directory fortran --flag "-Wall -Werror" --link-flag "-L$PWD/target/release"
+done
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
