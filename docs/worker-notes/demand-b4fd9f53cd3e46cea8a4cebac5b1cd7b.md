@@ -2,3 +2,4 @@
 - Plan: r/ package already exists. Find why the last gate run failed (R replay 2 failures, 8191 warnings; node "fail 30") and fix it.
 - Then run R tests and tools/gate.sh until GATE GREEN.
 - 2026-12-17T06:14:59Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-b4fd9f53cd3e46cea8a4cebac5b1cd7b.md.
+- 2026-12-17T06:16:00Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-b4fd9f53cd3e46cea8a4cebac5b1cd7b.md.
