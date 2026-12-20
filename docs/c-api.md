@@ -2399,7 +2399,7 @@ int main(void) {
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Returns static library text.
