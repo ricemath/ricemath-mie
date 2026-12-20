@@ -1736,7 +1736,7 @@ Printed result:
 
 - **Call:** `ricemath.mie.version()`. It has no error output.
 - **Inputs:** None.
-- **Result:** Character vector, for example `0.1.1`. No unit.
+- **Result:** Character vector, for example `0.1.2`. No unit.
 - **Errors:** A call with an argument throws an argument-count error.
 - **Example:**
 
@@ -1747,7 +1747,7 @@ disp(ricemath.mie.version())
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Returns the version text of the C library.

@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## Python 0.1.2 (2026-12-14)
 
 Add Rust batch functions for Rayleigh scattering, absorption, and extinction.
 Each lane keeps the scalar result bits and errors. Wrong lengths leave all outputs unchanged.

@@ -1626,7 +1626,7 @@ console.log(mie.version);
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Instantiates the WebAssembly module without host imports.

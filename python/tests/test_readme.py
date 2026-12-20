@@ -89,6 +89,7 @@ def test_index_links_reach_each_section() -> None:
 def test_footer_release_notes_and_help() -> None:
     """Given the page, when searched, then it has release notes, help and the footer."""
     assert "## Release notes" in README
+    assert "Python 0.1.2 (2026-12-14)" in README
     assert "Python 0.1.1 (2026-12-11)" in README
     assert "https://github.com/ricemath/ricemath-mie/issues" in README
     assert "[justanyone.com](https://justanyone.com)" in README

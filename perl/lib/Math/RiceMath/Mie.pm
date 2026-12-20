@@ -6,7 +6,7 @@ use Exporter qw(import);
 use Math::RiceMath::Mie::Error;
 use Math::RiceMath::Mie::FFI;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # One row per function: name, C name, kind of result, argument names.
 my @TABLE = (

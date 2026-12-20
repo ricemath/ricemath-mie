@@ -2592,6 +2592,12 @@ For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/bl
 
 ## Release notes
 
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch` and `rayleigh_q_ext_batch` for Rayleigh scattering, absorption and extinction. `batch_kernel` gives the name of the kernel. Each lane keeps the scalar result bits and errors. Wrong lengths give the error `BatchError` and leave all outputs unchanged.
+- No change to the other functions or their results.
+
 ### Rust 0.1.1 (2026-12-08)
 
 The `ricemath-mie` package is available from crates.io at version 0.1.1.

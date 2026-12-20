@@ -1,6 +1,6 @@
 name = "ricemath_mie"
 description = "Mie light scattering by a sphere, in Ada, with no allocation"
-version = "0.1.1"
+version = "0.1.2"
 long-description = """
 Ricemath_Mie calculates how a single sphere scatters light. It is the Ada port of the ricemath-mie Rust crate.
 

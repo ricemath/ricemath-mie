@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathmie"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate how light is scattered and absorbed by a round particle (Mie scattering), from Python."
 keywords = ["mie", "mie scattering", "light scattering", "scattering", "extinction", "absorption", "polarization", "mueller matrix", "optics", "aerosol", "sphere"]
 readme = "README.md"

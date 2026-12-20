@@ -66,6 +66,7 @@ fn other_languages_section_is_gone() {
 fn release_notes_have_dates_and_the_footer_has_the_licence() {
     // Given the README, when it is searched, then it has dated release notes and the footer.
     let notes = &README[position("## Release notes")..position("## Help")];
+    assert!(notes.contains("Rust 0.1.2 (2026-12-14)"));
     assert!(notes.contains("Rust 0.1.1 (2026-12-08)"));
     assert!(notes.contains("Rust 0.1.0 (2026-12-08)"));
     assert!(notes.find("0.1.1").unwrap() < notes.find("0.1.0").unwrap());

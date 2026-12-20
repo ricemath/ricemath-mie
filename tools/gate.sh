@@ -447,7 +447,7 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked --interpreter python3 \
   --target-dir ../target/pyo3-build --out ../target/wheels)
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
-WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.1-cp311-abi3-*.whl')"
+WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.2-cp311-abi3-*.whl')"
 test -n "$WHEEL"
 # Capture the listing first: "zipfile -l | grep -q" lets grep exit early, so zipfile can write into a
 # closed pipe (BrokenPipeError in printdir), and pipefail then fails the step.
@@ -599,8 +599,8 @@ ptmp=$(mktemp -d)
 mkdir -p "$ptmp/src" "$ptmp/unpack"
 cp -R perl/. "$ptmp/src/"
 (cd "$ptmp/src" && perl Makefile.PL >/dev/null && make distcheck && make dist >/dev/null)
-tar -xzf "$ptmp/src/Math-RiceMath-Mie-v0.1.1.tar.gz" -C "$ptmp/unpack"
-(cd "$ptmp/unpack/Math-RiceMath-Mie-v0.1.1" &&
+tar -xzf "$ptmp/src/Math-RiceMath-Mie-v0.1.2.tar.gz" -C "$ptmp/unpack"
+(cd "$ptmp/unpack/Math-RiceMath-Mie-v0.1.2" &&
   perl Makefile.PL >/dev/null && RICEMATH_MIE_LIB="$PWD_REPO/target/release/libricemath_mie_capi.so" make test)
 rm -rf "$ptmp"
 
