@@ -434,6 +434,11 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib=/nonexistent/missing.
 env -u RICEMATH_MIE_LIB java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release" \
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
 
+env -u RICEMATH_MIE_LIB java --enable-native-access=ALL-UNNAMED -Djava.library.path=/nonexistent \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest failure
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest packaged
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-mie-wasm
 mkdir -p target/wasm

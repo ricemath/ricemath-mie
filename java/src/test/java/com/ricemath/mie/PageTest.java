@@ -22,7 +22,7 @@ public final class PageTest {
             "-d", directory.toString(), file.toString());
         if (status != 0) throw new AssertionError("page example does not compile");
         String javaCommand = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        var process = new ProcessBuilder(List.of(javaCommand, "--enable-native-access=ALL-UNNAMED",
+        var process = new ProcessBuilder(List.of(javaCommand, "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
             "-Dricemath.mie.lib=" + System.getProperty("ricemath.mie.lib"), "-cp",
             classpath + java.io.File.pathSeparator + directory, name)).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
