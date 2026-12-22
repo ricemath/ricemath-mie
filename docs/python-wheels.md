@@ -7,12 +7,14 @@ The workflow [`wheels.yml`](../.github/workflows/wheels.yml) builds the wheels w
 | Operating system | CPU | Wheel platform tag | ABI tag |
 |---|---|---|---|
 | Linux (glibc) | x86_64 | `manylinux` (`x86_64`) | `cp311-abi3` |
+| Linux (glibc) | i686 | `manylinux` (`i686`) | `cp311-abi3` |
 | Linux (musl) | x86_64 | `musllinux_1_2_x86_64` | `cp311-abi3` |
 | Linux (glibc) | aarch64 | `manylinux` (`aarch64`) | `cp311-abi3` |
 | Linux (musl) | aarch64 | `musllinux_1_2_aarch64` | `cp311-abi3` |
 | macOS | x86_64 | `macosx_11_0_x86_64` | `cp311-abi3` |
 | macOS | arm64 | `macosx_11_0_arm64` | `cp311-abi3` |
 | Windows | AMD64 | `win_amd64` | `cp311-abi3` |
+| Windows | ARM64 | `win_arm64` | `cp311-abi3` |
 
 One `cp311-abi3` wheel serves CPython 3.11 and later.
 
