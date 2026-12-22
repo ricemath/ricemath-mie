@@ -152,7 +152,7 @@ public final class BindingTest {
         }
     }
 
-    private static void replay(Path file) throws Exception {
+    private static Set<String> replay(Path file) throws Exception {
         int count = 0;
         boolean end = false;
         Set<String> functions = new HashSet<>();
@@ -172,6 +172,7 @@ public final class BindingTest {
         }
         check(end && count > 0, "incomplete replay stream");
         System.out.println("replay: " + count + " rows, " + functions.size() + " functions, identical result bits and errors");
+        return functions;
     }
 
     private static void errorsAndMemory() {
@@ -227,7 +228,9 @@ public final class BindingTest {
     public static void main(String[] args) throws Exception {
         long start = System.nanoTime();
         coverage();
-        for (String file : args) replay(Path.of(file));
+        Set<String> replayed = new HashSet<>();
+        for (String file : args) replayed.addAll(replay(Path.of(file)));
+        check(replayed.size() == 44, "every numerical function must be replayed");
         errorsAndMemory();
         threads();
         check(args.length == 2, "both replay streams are required");
