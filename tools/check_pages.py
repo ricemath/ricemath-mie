@@ -12,7 +12,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
-        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran", "fortran/README.md"),
@@ -173,7 +173,7 @@ def main() -> int:
     rust_only = {h.strip("` ") for h, b in sections(text) if "**Languages:** Rust only." in b}
     paths = [ROOT / p for p in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-              "fortran/README.md")]
+              "fortran/README.md", "java/README.md")]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()

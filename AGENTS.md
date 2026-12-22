@@ -110,3 +110,10 @@ Order: null checks, caller buffer slices, core call, successful outputs, detail,
 The code gives the C argument position; `field` gives the core argument name.
 No error state is stored between calls; each call in progress uses its own struct.
 8. The Ada crate `ada/` (`ricemath_mie`, Ada 2022) ports the public API with GNAT only; its tests use AUnit. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), not `tools/gate.sh`, which holds all Ada steps. Write a lint exception only as a `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` pair or a `pragma Warnings (Off, "<text>", Reason => "<reason>")` pair around the line, with a reason. A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
+
+12. Java rows bind the C header through Java 22 FFM, without JNI or third-party packages.
+    Binding rows edit `java/`, `tools/gate.sh`, this file, and shared user-page navigation
+    (`README.md`, language user pages, `tools/check_pages.py`, and
+    `docs/pages/under-construction.md`). They may add at most 30 files. Use confined
+    call-local Arenas, plain Java main tests, `javac --release 22 -Xlint:all -Werror`,
+    and warning-free `javadoc -Xdoclint:all`; enable native access for test execution.
