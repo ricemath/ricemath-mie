@@ -14,17 +14,6 @@ ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "python" / "pyproject.toml"
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 DOCS = ROOT / "docs" / "python.md"
-# The platforms of the cibuildwheel workflow that maturin-action replaced: (runner, target,
-# manylinux value of maturin-action; "auto" is manylinux, musllinux_1_2 is musllinux).
-PLATFORMS = {
-    ("ubuntu-24.04", "x86_64", "auto"),
-    ("ubuntu-24.04", "x86_64", "musllinux_1_2"),
-    ("ubuntu-24.04-arm", "aarch64", "auto"),
-    ("ubuntu-24.04-arm", "aarch64", "musllinux_1_2"),
-    ("macos-15-intel", "x86_64", ""),
-    ("macos-15", "aarch64", ""),
-    ("windows-2022", "x64", ""),
-}
 CTYPES_FILES = ("_basic.py", "_errors.py", "_native.py", "_series.py")
 
 
@@ -63,24 +52,6 @@ def test_wheel_contents() -> None:
     for name in ("__init__.py", "__init__.pyi", "_native_pyo3.pyi", "py.typed", *CTYPES_FILES):
         assert f"pyrmathmie/{name}" in names, f"pyrmathmie/{name} missing"
     assert not any(name.startswith("tests/") for name in names)
-
-
-def _matrix(text: str) -> set[tuple[str, str, str]]:
-    """Return (os, target, manylinux) for each `- name:` entry of the matrix include list."""
-    entries: list[dict[str, str]] = []
-    for line in text.splitlines():
-        match = re.match(r"\s+(-\s+)?(name|os|target|manylinux):\s*(\S+)", line)
-        if not match or "${{" in line:
-            continue
-        if match.group(1):
-            entries.append({})
-        if entries:
-            entries[-1][match.group(2)] = match.group(3).strip("\"'")
-    return {
-        (entry["os"], entry["target"], entry.get("manylinux", ""))
-        for entry in entries
-        if "os" in entry and "target" in entry
-    }
 
 
 def test_workflow_publishes_on_py_tag() -> None:
