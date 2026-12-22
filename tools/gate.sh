@@ -290,7 +290,7 @@ done
 
 step "Fortran: every function of the header is bound (fortran/)"
 for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr -d '(' | sort -u); do
-  grep -qF "name=\"$name\"" <(tr -d ' &\n' < fortran/src/ricemath_mie_c.f90) ||
+  tr -d ' &\n' < fortran/src/ricemath_mie_c.f90 | grep -F "name=\"$name\"" >/dev/null ||
     fail "Fortran binding lacks $name"
 done
 
