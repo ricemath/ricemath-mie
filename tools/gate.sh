@@ -26,7 +26,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc jar mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -410,6 +410,9 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 step "Java: Java 22 FFM binding, replay, coverage and javadoc"
+for tool in java javac javadoc jar; do
+  require_tool "$tool"
+done
 mkdir -p target/java/classes target/java/test-classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/mie/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test-classes java/src/test/java/com/ricemath/mie/*.java

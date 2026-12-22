@@ -127,10 +127,20 @@ public final class BindingTest {
         check(code == 0, "missing native error " + code);
         double[] actual;
         if (name.endsWith("coefficients")) {
-            String[] select = row[5].split(":");
-            Object output = args.get(select[1].equals("a") || select[1].equals("c") ? 2 : 3);
-            int index = 2 * (Integer.parseInt(select[0]) - 1);
-            actual = new double[] {((Number) result).doubleValue(), element(output, index), element(output, index + 1)};
+            if (row[5].equals("-")) {
+                int n = ((Number) result).intValue();
+                actual = new double[1 + 4 * n];
+                actual[0] = n;
+                for (int i = 0; i < 2 * n; i++) {
+                    actual[1 + i] = element(args.get(2), i);
+                    actual[1 + 2 * n + i] = element(args.get(3), i);
+                }
+            } else {
+                String[] select = row[5].split(":");
+                Object output = args.get(select[1].equals("a") || select[1].equals("c") ? 2 : 3);
+                int index = 2 * (Integer.parseInt(select[0]) - 1);
+                actual = new double[] {((Number) result).doubleValue(), element(output, index), element(output, index + 1)};
+            }
         } else if (result instanceof Mie.Complex c) actual = new double[] {c.re(), c.im()};
         else if (result instanceof Mie.ComplexF32 c) actual = new double[] {c.re(), c.im()};
         else actual = new double[] {((Number) result).doubleValue()};
