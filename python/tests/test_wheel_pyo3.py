@@ -94,7 +94,14 @@ def test_workflow_publishes_on_py_tag() -> None:
     assert text.count("id-token: write") == 1
     assert "environment:\n      name: pypi" in text
     runners = set(re.findall(r"\{ name: [a-z0-9_-]+, os: ([a-z0-9.-]+)", text))
-    assert runners == {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm"}
+    assert runners == {
+        "ubuntu-24.04",
+        "ubuntu-24.04-arm",
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    }
 
 
 def test_docs_mention_pyo3() -> None:
