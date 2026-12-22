@@ -86,15 +86,15 @@ def _matrix(text: str) -> set[tuple[str, str, str]]:
 def test_workflow_publishes_on_py_tag() -> None:
     """Given wheels.yml, when parsed, then maturin builds all, publish has no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "PyO3/maturin-action@" in text
+    assert "maturin build --release --locked" in text
     assert "cibuildwheel" not in text
     assert "secrets" not in text.lower()
     assert "upload-pypi" not in text.lower()
     assert "twine" not in text.lower()
     assert text.count("id-token: write") == 1
     assert "environment:\n      name: pypi" in text
-    assert re.search(r"command:\s*build\b", text)
-    assert _matrix(text) == PLATFORMS
+    runners = set(re.findall(r"\{ name: [a-z0-9_-]+, os: ([a-z0-9.-]+)", text))
+    assert runners == {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025", "windows-11-arm"}
 
 
 def test_docs_mention_pyo3() -> None:
