@@ -50,7 +50,7 @@ public final class BindingTest {
             } else {
                 method(base, single);
             }
-            check(page.contains("`" + camel(base) + "`"), "page missing " + name);
+            check(page.contains("### " + camel(base) + "\n"), "page missing " + name);
             covered.add(name);
         }
         check(covered.size() == 91, "unexpected header count: " + covered.size());

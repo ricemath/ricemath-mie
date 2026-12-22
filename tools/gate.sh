@@ -26,7 +26,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  java javac javadoc jar mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -409,6 +409,28 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+step "Java: Java 22 FFM binding, replay, coverage and javadoc"
+mkdir -p target/java/classes target/java/test-classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/mie/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test-classes java/src/test/java/com/ricemath/mie/*.java
+javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/mie/*.java
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/java/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/java/extended_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.BindingTest \
+  target/java/fixture_results.tsv target/java/extended_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.PageTest
+RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" \
+  java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
+RICEMATH_MIE_LIB=/nonexistent/ignored.so \
+  java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib=/nonexistent/missing.so \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest failure
+env -u RICEMATH_MIE_LIB java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-mie-wasm
 mkdir -p target/wasm
