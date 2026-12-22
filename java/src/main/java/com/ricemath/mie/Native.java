@@ -27,6 +27,8 @@ final class Native {
 
     private Native() {}
 
+    // FFM boundary: paths name the native library and its lifetime is process-wide.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_mie_capi");
         String configured = System.getProperty("ricemath.mie.lib");
@@ -58,6 +60,8 @@ final class Native {
         }
     }
 
+    // FFM boundary: layouts and argument lists come from the C header.
+    @SuppressWarnings("restricted")
     static int invoke(String name, MemoryLayout[] layouts, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
@@ -71,6 +75,8 @@ final class Native {
         }
     }
 
+    // FFM boundary: the C API returns static, terminated strings.
+    @SuppressWarnings("restricted")
     private static String stringCall(String name, Integer code) {
         FunctionDescriptor descriptor = code == null ? FunctionDescriptor.of(ADDRESS)
             : FunctionDescriptor.of(ADDRESS, JAVA_INT);
