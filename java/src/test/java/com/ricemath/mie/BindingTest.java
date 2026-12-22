@@ -117,7 +117,9 @@ public final class BindingTest {
             if (!(failure.getCause() instanceof MieException error)) throw failure;
             check(code != 0, "unexpected native error " + error);
             check(error.kind == MieException.kindOf(code), "error kind");
-            check(error.position == (code >>> 8) - 1, "error position " + error.position + " expected " + code);
+            int position = (code >>> 8) - 1;
+            if (name.startsWith("mean_") && position >= 0) position = new int[] {0, 2, 4, 5, 7}[position];
+            check(error.position == position, "error position " + error.position + " expected " + position);
             check(error.field.equals(row[8].equals("-") ? "" : row[8]), "error field " + error.field);
             check(!error.reason.isEmpty(), "empty error reason");
             return;
