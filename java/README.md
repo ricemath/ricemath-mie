@@ -132,7 +132,7 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 
-**Result:** A `usize` count of complex elements, twice `terms(x)`.
+**Result:** A Java `long` count of complex elements, twice `terms(x)`.
 
 **It fails when:** The size parameter breaks its limit above.
 
@@ -146,9 +146,9 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `a`, `b`: writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
+- `a`, `b`: writable arrays of interleaved dimensionless real and imaginary parts; each needs at least `2 * terms(x)` numbers.
 
-**Result:** The number of values written to each slice; order 1 starts at index 0. Extra elements stay unchanged. On failure, the used elements can hold partial results.
+**Result:** The number of values written to each slice; order 1 starts at index 0. Extra elements stay unchanged. On failure, the Java output arrays stay unchanged.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
@@ -162,9 +162,9 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `c`, `d`: writable slices of dimensionless complex output values; each needs at least `terms(x)` elements.
+- `c`, `d`: writable arrays of interleaved dimensionless real and imaginary parts; each needs at least `2 * terms(x)` numbers.
 
-**Result:** The number of values written to each slice, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure.
+**Result:** The number of values written to each slice, starting with order 1 at index 0. Extra elements stay unchanged. On failure, the Java output arrays stay unchanged.
 
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A large imaginary part of the internal size can cause overflow.
 
@@ -178,7 +178,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless extinction efficiency.
 
@@ -194,7 +193,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless scattering efficiency.
 
@@ -210,7 +208,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere.
 
@@ -226,7 +223,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area.
 
@@ -242,7 +238,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless radiation pressure efficiency.
 
@@ -258,7 +253,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless mean cosine of the scattering angle.
 
@@ -274,7 +268,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Extinction cross section divided by the backward cross section per steradian, in sr.
 
@@ -290,7 +283,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding.
 
@@ -307,7 +299,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
 - `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
 
 **Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -324,7 +315,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
 - `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
 
 **Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -341,7 +331,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
 - `weights`: slice with the same length as `xs`; finite nonnegative weights in any one common unit.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable complex temporary values; at least `work_len(max(xs))` elements.
 
 **Result:** Dimensionless efficiency weighted by both the supplied weights and particle outline areas.
 
@@ -358,7 +347,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** A dimensionless complex amplitude.
 
@@ -375,7 +363,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** A dimensionless complex amplitude.
 
@@ -391,7 +378,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction.
 
@@ -407,7 +393,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless complex S1 amplitude; backward S2 has the opposite sign.
 
@@ -423,7 +408,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless extinction efficiency.
 
@@ -440,7 +424,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S11 intensity element.
 
@@ -457,7 +440,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention.
 
@@ -474,7 +456,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S33 element.
 
@@ -491,7 +472,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption.
 
@@ -508,7 +488,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light.
 
@@ -525,7 +504,6 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
 - `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
-- `work`: writable slice of complex temporary values; at least `work_len(x)` elements; initial values do not matter.
 
 **Result:** Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane.
 

@@ -187,7 +187,7 @@ public final class BindingTest {
             Mie.coefficients(2.0, new Mie.Complex(1.5, 0), sentinel, new double[0]);
             throw new AssertionError("short buffer accepted");
         } catch (MieException error) {
-            check(error.set == 3 && error.expected == Mie.terms(2.0) && error.found == 1, "count detail");
+            check(error.set == 3 && error.expected == Mie.terms(2.0) && error.found == 1, "count detail " + error);
             check(error.field.equals("a") && error.index == 0, "buffer field");
             check(sentinel[0] == 17 && sentinel[1] == 19, "failed call mutated output");
         }
