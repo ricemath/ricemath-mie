@@ -26,6 +26,9 @@ const SECTIONS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn passes_on_the_crate() {
+    if !python_available() {
+        return;
+    }
     // Given the crate, when the check runs, then it succeeds.
     let out = check(Path::new(env!("CARGO_MANIFEST_DIR")));
     assert!(
@@ -37,6 +40,9 @@ fn passes_on_the_crate() {
 
 #[test]
 fn fails_on_a_function_without_sections() {
+    if !python_available() {
+        return;
+    }
     // Given an undocumented public function, when the check runs, then it names all sections.
     let out = check_source("bare", "pub const fn bare() {}\n");
     assert_eq!(out.status.code(), Some(1));
@@ -47,6 +53,9 @@ fn fails_on_a_function_without_sections() {
 
 #[test]
 fn needs_errors_only_for_a_result() {
+    if !python_available() {
+        return;
+    }
     // Given a multi-line signature that returns Result, then `# Errors` is required.
     let source = format!(
         "{SECTIONS}#[must_use]\npub fn f<T>(\n    a: [T; 2],\n) -> Result<T, ()>\n{{\n}}\n"
@@ -71,10 +80,22 @@ fn needs_errors_only_for_a_result() {
 
 #[test]
 fn ignores_a_heading_inside_a_code_block() {
+    if !python_available() {
+        return;
+    }
     // Given `# Usage` only as a hidden doctest line, then the section is missing.
     let source = "/// ```\n/// # Usage\n/// ```\n/// # Examples\n/// # See also\npub fn f() {}\n";
     let out = check_source("fenced", source);
     assert_eq!(out.status.code(), Some(1));
     let text = String::from_utf8_lossy(&out.stderr);
     assert!(text.contains("pub fn f is missing # Usage\n"), "{text}");
+}
+
+/// True when `python3` can start. Otherwise print a SKIP reason.
+fn python_available() -> bool {
+    let ok = Command::new("python3").arg("-V").output().is_ok();
+    if !ok {
+        eprintln!("SKIP: python3 cannot start");
+    }
+    ok
 }

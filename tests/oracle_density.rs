@@ -107,6 +107,9 @@ for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
 
 #[test]
 fn density_grids_and_output_safeguards() {
+    if !python_available() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", DENSITY_CHECKS])
         .output()
@@ -116,4 +119,13 @@ fn density_grids_and_output_safeguards() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+/// True when `python3` can start. Otherwise print a SKIP reason.
+fn python_available() -> bool {
+    let ok = Command::new("python3").arg("-V").output().is_ok();
+    if !ok {
+        eprintln!("SKIP: python3 cannot start");
+    }
+    ok
 }
