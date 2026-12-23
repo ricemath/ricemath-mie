@@ -204,6 +204,19 @@ internal static class Test
         Console.WriteLine("errors: OK");
     }
 
+    private static void Page()
+    {
+        string page = File.ReadAllText("csharp/README.md");
+        foreach ((string mark, string actual) in new[] { ("complete", Example.Complete()), ("error", Example.Error()) })
+        {
+            var match = Regex.Match(page, "<!-- output of the " + mark + " example -->\n```text\n(.*?)```", RegexOptions.Singleline);
+            Check(match.Success, "page misses the output of the " + mark + " example");
+            Check(match.Groups[1].Value == actual, $"page output differs for the {mark} example: {actual}");
+        }
+
+        Console.WriteLine("page examples: OK");
+    }
+
     private static void Threads()
     {
         long expected = BitConverter.DoubleToInt64Bits(Scattering.QExt(2.0, new Complex(1.5, 0.01)));
@@ -239,6 +252,12 @@ internal static class Test
         var clock = Stopwatch.StartNew();
         try
         {
+            if (args.Length == 1 && args[0] == "example")
+            {
+                Console.Write(Example.Complete() + "--\n" + Example.Error());
+                return 0;
+            }
+
             if (args.Length == 2 && args[0] == "loader")
             {
                 return Loader(args[1]);
@@ -253,6 +272,7 @@ internal static class Test
 
             Check(Replayed.Count == 44, "every numerical function must be replayed: " + Replayed.Count);
             Errors();
+            Page();
             Threads();
             Check(clock.Elapsed.TotalSeconds < 60, "tests took more than one minute");
             Console.WriteLine($"C# binding tests: OK ({clock.Elapsed.TotalSeconds:F2} s)");
