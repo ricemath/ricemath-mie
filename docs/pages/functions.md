@@ -85,7 +85,7 @@ The light arrives as a <abbr title="a plane wave: a wave whose equal-phase surfa
 - **[Anomalous diffraction approximation](https://en.wikipedia.org/wiki/Anomalous_diffraction_theory):** a simpler model for a large sphere with an index close to the medium index.
 - **[Henyey-Greenstein model](https://en.wikipedia.org/wiki/Henyey%E2%80%93Greenstein_phase_function):** a simple phase function set by one forward-bias value.
 - **[Uniform sample](https://en.wikipedia.org/wiki/Continuous_uniform_distribution):** a random number drawn with equal likelihood over a stated interval.
-- **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration):** an estimate of an integral from values at chosen points and their weights.
+- **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration):** an estimate of an <abbr title="a continuous total obtained by adding contributions over an interval or region.">integral</abbr> from values at chosen points and their weights.
 - **[Slice](https://en.wikipedia.org/wiki/Array_slicing):** a view of a sequence of values in memory.
 - **[Work slice](https://en.wikipedia.org/wiki/Scratchpad_memory):** memory that the caller supplies for temporary values.
 - **[Floating point](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a computer number format with limited precision and range, here `f32` or `f64`.
@@ -104,7 +104,7 @@ The light arrives as a <abbr title="a plane wave: a wave whose equal-phase surfa
 - **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow):** a calculation whose nonzero magnitude is too small to retain full precision in the number type.
 - **[NaN](https://en.wikipedia.org/wiki/NaN):** not a number, the floating-point marker for an undefined numeric value.
 - **[Hypotenuse](https://en.wikipedia.org/wiki/Hypot):** the length opposite the right angle in a right triangle, computed from its two shorter sides.
-- **[Round to nearest, ties to even](https://en.wikipedia.org/wiki/IEEE_754#Rounding_rules):** choose the closest representable value; a tie chooses the value with an even last significand bit.
+- **[Round to nearest, ties to even](https://en.wikipedia.org/wiki/IEEE_754#Rounding_rules):** choose the closest representable value; a tie chooses the value with an even last <abbr title="the digits that carry precision in a floating-point value.">significand</abbr> bit.
 - **[Cartesian representation](https://en.wikipedia.org/wiki/Complex_number):** the real and imaginary parts used as two coordinates of a complex number.
 - **[Geometric area](https://en.wikipedia.org/wiki/Area_of_a_circle):** the area pi times radius squared of the sphere outline.
 - **[Solid angle](https://en.wikipedia.org/wiki/Solid_angle):** the amount of directional space covered by a region, measured in steradians.
@@ -130,6 +130,12 @@ The light arrives as a <abbr title="a plane wave: a wave whose equal-phase surfa
 - **[Weight](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean):** a supplied nonnegative value that sets how much a chosen size contributes to an average.
 - **[Bit](https://en.wikipedia.org/wiki/Bit):** one binary digit in a computer representation.
 - **[Scalar backend](https://en.wikipedia.org/wiki/Scalar_processor):** the implementation that processes individual values instead of several values together.
+
+- **[Significand](https://en.wikipedia.org/wiki/Significand):** the digits that carry precision in a floating-point value.
+- **[Integral](https://en.wikipedia.org/wiki/Integral):** a continuous total obtained by adding contributions over an interval or region.
+- **[Vector](https://en.wikipedia.org/wiki/Euclidean_vector):** a quantity described by components along chosen directions.
+- **[Cubic equation](https://en.wikipedia.org/wiki/Cubic_equation):** an equation whose highest power of the unknown value is three.
+- **[Attenuation](https://en.wikipedia.org/wiki/Attenuation):** reduction of a beam as it travels through material.
 
 Wikipedia links are optional reading aids for the named concepts and methods.
 The explanations here follow the library implementation, not those linked articles.
