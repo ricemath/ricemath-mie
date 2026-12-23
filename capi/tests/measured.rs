@@ -1,11 +1,4 @@
 //! The `_u` and `_f32_u` exports: reference replay, nominal bits, notes, errors, threads.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::unwrap_used,
-    clippy::cast_sign_loss,
-    reason = "test helpers outside test functions index slices and panic on a bad case table"
-)]
 use core::ffi::CStr;
 use core::ptr::null_mut;
 use ricemath_mie_capi::*;
