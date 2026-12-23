@@ -373,6 +373,14 @@ fn uncertainty_table_covers_public_functions() -> Check {
     let table = fs::read_to_string("docs/uncertainty-scope.md")?;
     for key in signatures()?.keys().filter(|k| k.starts_with("rust|")) {
         let name = key.trim_start_matches("rust|");
+        // The uncertain forms and the module `uncertain` are additions, not plain functions.
+        if name.starts_with("uncertain::")
+            || ["_u_f32", "_u", "_propagate"]
+                .iter()
+                .any(|s| name.ends_with(s))
+        {
+            continue;
+        }
         let prefix = format!("| `{name}` | ");
         let row = table
             .lines()
