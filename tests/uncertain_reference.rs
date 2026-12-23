@@ -51,6 +51,15 @@ fn gradient(name: &str, v: &[f64]) -> Vec<f64> {
                 .gradient
                 .to_vec()
         }
+        _ => gradient_part2(name, v),
+    }
+}
+
+/// The `physical` helpers and the `rayleigh` efficiencies (part 2 of the uncertain forms).
+fn gradient_part2(name: &str, v: &[f64]) -> Vec<f64> {
+    let z3 = [0.0; 3];
+    let z2 = [0.0; 2];
+    match name {
         "cross_section" => cross_section_propagate([v[0], v[1]], z2, None)
             .unwrap()
             .gradient

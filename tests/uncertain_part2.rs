@@ -155,108 +155,45 @@ fn rayleigh_gradients_match_central_difference_on_both_sides_of_each_seam() {
     }
 }
 
+fn central<const N: usize>(f: &dyn Fn([f64; N]) -> f64, v: [f64; N]) -> [f64; N] {
+    let h = 1e-6;
+    let mut out = [0.0; N];
+    for (i, o) in out.iter_mut().enumerate() {
+        let (mut p, mut q) = (v, v);
+        p[i] += h * v[i].abs().max(1e-3).min(1.0);
+        q[i] -= h * v[i].abs().max(1e-3).min(1.0);
+        *o = (f(p) - f(q)) / (p[i] - q[i]);
+    }
+    out
+}
+
+fn close(name: &str, g: &[f64], nd: &[f64]) {
+    for (a, b) in g.iter().zip(nd.iter()) {
+        assert!((a - b).abs() <= 1e-5 * a.abs().max(b.abs()) + 1e-12, "{name}: {a} {b}");
+    }
+}
+
 #[test]
 fn physical_gradients_match_central_difference() {
-    let h = 1e-6;
-    let cases: [(&str, Vec<f64>, Vec<f64>); 5] = [
-        (
-            "cross_section",
-            cross_section_propagate([0.5, 2.0], [0.0; 2], None)
-                .unwrap()
-                .gradient
-                .to_vec(),
-            (0..2)
-                .map(|i| {
-                    let f = |d: [f64; 2]| cross_section(0.5 + d[0], 2.0 + d[1]).unwrap();
-                    let (mut p, mut q) = ([0.0; 2], [0.0; 2]);
-                    p[i] = h;
-                    q[i] = -h;
-                    (f(p) - f(q)) / (2.0 * h)
-                })
-                .collect(),
-        ),
-        (
-            "efficiency_from_cross_section",
-            efficiency_from_cross_section_propagate([0.5, 2.0], [0.0; 2], None)
-                .unwrap()
-                .gradient
-                .to_vec(),
-            (0..2)
-                .map(|i| {
-                    let f = |d: [f64; 2]| {
-                        efficiency_from_cross_section(0.5 + d[0], 2.0 + d[1]).unwrap()
-                    };
-                    let (mut p, mut q) = ([0.0; 2], [0.0; 2]);
-                    p[i] = h;
-                    q[i] = -h;
-                    (f(p) - f(q)) / (2.0 * h)
-                })
-                .collect(),
-        ),
-        (
-            "radius_from_size_parameter",
-            radius_from_size_parameter_propagate([10.0, 0.5, 1.33], [0.0; 3], None)
-                .unwrap()
-                .gradient
-                .to_vec(),
-            (0..3)
-                .map(|i| {
-                    let f = |d: [f64; 3]| {
-                        radius_from_size_parameter(10.0 + d[0], 0.5 + d[1], 1.33 + d[2]).unwrap()
-                    };
-                    let (mut p, mut q) = ([0.0; 3], [0.0; 3]);
-                    p[i] = h;
-                    q[i] = -h;
-                    (f(p) - f(q)) / (2.0 * h)
-                })
-                .collect(),
-        ),
-        (
-            "wavelength_from_size_parameter",
-            wavelength_from_size_parameter_propagate([10.0, 0.5, 1.33], [0.0; 3], None)
-                .unwrap()
-                .gradient
-                .to_vec(),
-            (0..3)
-                .map(|i| {
-                    let f = |d: [f64; 3]| {
-                        wavelength_from_size_parameter(10.0 + d[0], 0.5 + d[1], 1.33 + d[2])
-                            .unwrap()
-                    };
-                    let (mut p, mut q) = ([0.0; 3], [0.0; 3]);
-                    p[i] = h;
-                    q[i] = -h;
-                    (f(p) - f(q)) / (2.0 * h)
-                })
-                .collect(),
-        ),
-        (
-            "mass_extinction_coefficient",
-            mass_extinction_coefficient_propagate([2.0, 0.5, 1500.0], [0.0; 3], None)
-                .unwrap()
-                .gradient
-                .to_vec(),
-            (0..3)
-                .map(|i| {
-                    let f = |d: [f64; 3]| {
-                        mass_extinction_coefficient(2.0 + d[0], 0.5 + d[1], 1500.0 + d[2]).unwrap()
-                    };
-                    let (mut p, mut q) = ([0.0; 3], [0.0; 3]);
-                    p[i] = h;
-                    q[i] = -h * if i == 2 { 1.0 } else { 1.0 };
-                    (f(p) - f(q)) / (2.0 * h)
-                })
-                .collect(),
-        ),
-    ];
-    for (name, g, nd) in cases {
-        for (a, b) in g.iter().zip(nd.iter()) {
-            assert!(
-                (a - b).abs() <= 1e-5 * a.abs().max(b.abs()) + 1e-12,
-                "{name}: {a} {b}"
-            );
-        }
-    }
+    let v2 = [0.5, 2.0];
+    let v3 = [10.0, 0.5, 1.33];
+    let z2 = [0.0; 2];
+    let z3 = [0.0; 3];
+    let g = cross_section_propagate(v2, z2, None).unwrap().gradient;
+    close("cross_section", &g, &central(&|p| cross_section(p[0], p[1]).unwrap(), v2));
+    let g = efficiency_from_cross_section_propagate(v2, z2, None).unwrap().gradient;
+    let f = |p: [f64; 2]| efficiency_from_cross_section(p[0], p[1]).unwrap();
+    close("efficiency_from_cross_section", &g, &central(&f, v2));
+    let g = radius_from_size_parameter_propagate(v3, z3, None).unwrap().gradient;
+    let f = |p: [f64; 3]| radius_from_size_parameter(p[0], p[1], p[2]).unwrap();
+    close("radius_from_size_parameter", &g, &central(&f, v3));
+    let g = wavelength_from_size_parameter_propagate(v3, z3, None).unwrap().gradient;
+    let f = |p: [f64; 3]| wavelength_from_size_parameter(p[0], p[1], p[2]).unwrap();
+    close("wavelength_from_size_parameter", &g, &central(&f, v3));
+    let v = [2.0, 0.5, 1500.0];
+    let g = mass_extinction_coefficient_propagate(v, z3, None).unwrap().gradient;
+    let f = |p: [f64; 3]| mass_extinction_coefficient(p[0], p[1], p[2]).unwrap();
+    close("mass_extinction_coefficient", &g, &central(&f, v));
 }
 
 fn warned<T>(r: Result<Uncertain<T>, UncertainError>) -> Option<&'static str> {
@@ -267,7 +204,7 @@ fn warned<T>(r: Result<Uncertain<T>, UncertainError>) -> Option<&'static str> {
 }
 
 #[test]
-fn near_limit_names_each_input() {
+fn near_limit_names_each_physical_input() {
     assert_eq!(
         warned(cross_section_u(m(0.01, 0.01), m(2.0, 0.0))),
         Some("q")
@@ -357,6 +294,10 @@ fn near_limit_names_each_input() {
         )),
         Some("density")
     );
+}
+
+#[test]
+fn near_limit_names_each_rayleigh_input() {
     for (name, _, u, _) in rayleigh_all() {
         assert_eq!(
             warned(u(m(0.1, 0.06), m(1.5, 0.0), m(0.1, 0.0))),
