@@ -454,7 +454,7 @@ assert text("m:url") == "https://ricemath.com"
 assert len(root.findall("m:licenses/m:license/m:name", ns)) == 2, "pom.xml needs both licences"
 assert root.find("m:developers/m:developer", ns) is not None, "pom.xml lacks a developer"
 assert text("m:scm/m:url") and text("m:scm/m:connection"), "pom.xml lacks scm"
-assert root.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+assert root.find("m:dependencies", ns) is None, "pom.xml lists a dependency"
 cargo = re.search(r'^version = "([^"]+)"', open(sys.argv[2]).read(), re.M).group(1)
 assert text("m:version") == cargo, "pom.xml version %s differs from Cargo.toml %s" % (text("m:version"), cargo)
 PY
