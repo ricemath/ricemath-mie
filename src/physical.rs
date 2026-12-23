@@ -605,3 +605,521 @@ pub fn relative_index_propagate<T: Float>(
     )?;
     Ok((re, im))
 }
+
+// ---- Uncertain forms of the helpers above ----
+
+const PI: f64 = core::f64::consts::PI;
+
+fn near_lower<const N: usize>(
+    v: &[f64; N],
+    u: &[f64; N],
+    names: &[&'static str; N],
+    closed: &[bool; N],
+) -> Option<crate::uncertain::Warning> {
+    v.iter()
+        .zip(u.iter())
+        .zip(names.iter().zip(closed.iter()))
+        .find(|((x, s), (_, c))| near_limit(**x, **s, Some(0.0), None, !**c))
+        .map(|(_, (name, _))| warn(name))
+}
+
+/// `cross_section` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// The inputs are measured numbers in the order of [`cross_section`]. The result carries a `near_limit`
+/// warning, naming the input, when a nominal value plus or minus 2 standard deviations reaches
+/// the edge of its range. The formula has no seam and no jump.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`cross_section`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{cross_section, cross_section_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let q = Measured::new(0.5_f64, 0.01)?;
+/// let radius = Measured::exact(2.0);
+/// let r = cross_section_u(q, radius)?;
+/// assert_eq!(r.value.to_bits(), cross_section(0.5_f64, 2.0)?.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`cross_section`]: the plain call.
+pub fn cross_section_u<T: Float>(
+    q: Measured<T>,
+    radius: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = cross_section_propagate(
+        [q.value(), radius.value()],
+        [q.std_dev(), radius.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `cross_section` with arrays of values and standard deviations, an optional correlation matrix, and
+/// the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::cross_section_propagate;
+///
+/// let p = cross_section_propagate([0.5_f64, 2.0], [0.0; 2], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] != 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`cross_section`]: the plain call.
+pub fn cross_section_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    const NAMES: [&str; 2] = ["q", "radius"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let [q, radius] = values;
+    let v = cross_section(q, radius)?;
+    let [q_f, radius_f] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = [PI * radius_f * radius_f, 2.0 * q_f * PI * radius_f];
+    let warning = near_lower(&[q_f, radius_f], &u, &NAMES, &[true, false]);
+    make(v, grad, &std_devs, &r, warning)
+}
+
+/// `radius_from_size_parameter` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// The inputs are measured numbers in the order of [`radius_from_size_parameter`]. The result carries a `near_limit`
+/// warning, naming the input, when a nominal value plus or minus 2 standard deviations reaches
+/// the edge of its range. The formula has no seam and no jump.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`radius_from_size_parameter`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{radius_from_size_parameter, radius_from_size_parameter_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let x = Measured::new(10.0_f64, 0.01)?;
+/// let wavelength = Measured::exact(0.5);
+/// let n_medium = Measured::exact(1.33);
+/// let r = radius_from_size_parameter_u(x, wavelength, n_medium)?;
+/// assert_eq!(r.value.to_bits(), radius_from_size_parameter(10.0_f64, 0.5, 1.33)?.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`radius_from_size_parameter`]: the plain call.
+pub fn radius_from_size_parameter_u<T: Float>(
+    x: Measured<T>,
+    wavelength: Measured<T>,
+    n_medium: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = radius_from_size_parameter_propagate(
+        [x.value(), wavelength.value(), n_medium.value()],
+        [x.std_dev(), wavelength.std_dev(), n_medium.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `radius_from_size_parameter` with arrays of values and standard deviations, an optional correlation matrix, and
+/// the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::radius_from_size_parameter_propagate;
+///
+/// let p = radius_from_size_parameter_propagate([10.0_f64, 0.5, 1.33], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] != 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`radius_from_size_parameter`]: the plain call.
+pub fn radius_from_size_parameter_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "wavelength", "n_medium"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let [x, wavelength, n_medium] = values;
+    let v = radius_from_size_parameter(x, wavelength, n_medium)?;
+    let [x_f, wavelength_f, n_medium_f] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = [
+        wavelength_f / (2.0 * PI * n_medium_f),
+        x_f / (2.0 * PI * n_medium_f),
+        -(x_f * wavelength_f) / (2.0 * PI * n_medium_f * n_medium_f),
+    ];
+    let warning = near_lower(
+        &[x_f, wavelength_f, n_medium_f],
+        &u,
+        &NAMES,
+        &[false, false, false],
+    );
+    make(v, grad, &std_devs, &r, warning)
+}
+
+/// `wavelength_from_size_parameter` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// The inputs are measured numbers in the order of [`wavelength_from_size_parameter`]. The result carries a `near_limit`
+/// warning, naming the input, when a nominal value plus or minus 2 standard deviations reaches
+/// the edge of its range. The formula has no seam and no jump.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`wavelength_from_size_parameter`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{wavelength_from_size_parameter, wavelength_from_size_parameter_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let x = Measured::new(10.0_f64, 0.01)?;
+/// let radius = Measured::exact(0.5);
+/// let n_medium = Measured::exact(1.33);
+/// let r = wavelength_from_size_parameter_u(x, radius, n_medium)?;
+/// assert_eq!(r.value.to_bits(), wavelength_from_size_parameter(10.0_f64, 0.5, 1.33)?.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`wavelength_from_size_parameter`]: the plain call.
+pub fn wavelength_from_size_parameter_u<T: Float>(
+    x: Measured<T>,
+    radius: Measured<T>,
+    n_medium: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = wavelength_from_size_parameter_propagate(
+        [x.value(), radius.value(), n_medium.value()],
+        [x.std_dev(), radius.std_dev(), n_medium.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `wavelength_from_size_parameter` with arrays of values and standard deviations, an optional correlation matrix, and
+/// the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::wavelength_from_size_parameter_propagate;
+///
+/// let p = wavelength_from_size_parameter_propagate([10.0_f64, 0.5, 1.33], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] != 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`wavelength_from_size_parameter`]: the plain call.
+pub fn wavelength_from_size_parameter_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "radius", "n_medium"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let [x, radius, n_medium] = values;
+    let v = wavelength_from_size_parameter(x, radius, n_medium)?;
+    let [x_f, radius_f, n_medium_f] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = [
+        -(2.0 * PI * radius_f * n_medium_f) / (x_f * x_f),
+        2.0 * PI * n_medium_f / x_f,
+        2.0 * PI * radius_f / x_f,
+    ];
+    let warning = near_lower(
+        &[x_f, radius_f, n_medium_f],
+        &u,
+        &NAMES,
+        &[false, false, false],
+    );
+    make(v, grad, &std_devs, &r, warning)
+}
+
+/// `efficiency_from_cross_section` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// The inputs are measured numbers in the order of [`efficiency_from_cross_section`]. The result carries a `near_limit`
+/// warning, naming the input, when a nominal value plus or minus 2 standard deviations reaches
+/// the edge of its range. The formula has no seam and no jump.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`efficiency_from_cross_section`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{efficiency_from_cross_section, efficiency_from_cross_section_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let c = Measured::new(0.5_f64, 0.01)?;
+/// let radius = Measured::exact(2.0);
+/// let r = efficiency_from_cross_section_u(c, radius)?;
+/// assert_eq!(r.value.to_bits(), efficiency_from_cross_section(0.5_f64, 2.0)?.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`efficiency_from_cross_section`]: the plain call.
+pub fn efficiency_from_cross_section_u<T: Float>(
+    c: Measured<T>,
+    radius: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = efficiency_from_cross_section_propagate(
+        [c.value(), radius.value()],
+        [c.std_dev(), radius.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `efficiency_from_cross_section` with arrays of values and standard deviations, an optional correlation matrix, and
+/// the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::efficiency_from_cross_section_propagate;
+///
+/// let p = efficiency_from_cross_section_propagate([0.5_f64, 2.0], [0.0; 2], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] != 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`efficiency_from_cross_section`]: the plain call.
+pub fn efficiency_from_cross_section_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    const NAMES: [&str; 2] = ["c", "radius"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let [c, radius] = values;
+    let v = efficiency_from_cross_section(c, radius)?;
+    let [c_f, radius_f] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = [
+        1.0 / (PI * radius_f * radius_f),
+        -2.0 * c_f / (PI * radius_f * radius_f * radius_f),
+    ];
+    let warning = near_lower(&[c_f, radius_f], &u, &NAMES, &[true, false]);
+    make(v, grad, &std_devs, &r, warning)
+}
+
+/// `mass_extinction_coefficient` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// The inputs are measured numbers in the order of [`mass_extinction_coefficient`]. The result carries a `near_limit`
+/// warning, naming the input, when a nominal value plus or minus 2 standard deviations reaches
+/// the edge of its range. The formula has no seam and no jump.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`mass_extinction_coefficient`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{mass_extinction_coefficient, mass_extinction_coefficient_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let q_ext = Measured::new(2.0_f64, 0.01)?;
+/// let radius = Measured::exact(1.0e-6);
+/// let density = Measured::exact(1500.0);
+/// let r = mass_extinction_coefficient_u(q_ext, radius, density)?;
+/// assert_eq!(r.value.to_bits(), mass_extinction_coefficient(2.0_f64, 1.0e-6, 1500.0)?.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mass_extinction_coefficient`]: the plain call.
+pub fn mass_extinction_coefficient_u<T: Float>(
+    q_ext: Measured<T>,
+    radius: Measured<T>,
+    density: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = mass_extinction_coefficient_propagate(
+        [q_ext.value(), radius.value(), density.value()],
+        [q_ext.std_dev(), radius.std_dev(), density.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `mass_extinction_coefficient` with arrays of values and standard deviations, an optional correlation matrix, and
+/// the full gradient (also of an exact input).
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::mass_extinction_coefficient_propagate;
+///
+/// let p = mass_extinction_coefficient_propagate([2.0_f64, 1.0e-6, 1500.0], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] != 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mass_extinction_coefficient`]: the plain call.
+pub fn mass_extinction_coefficient_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["q_ext", "radius", "density"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let [q_ext, radius, density] = values;
+    let v = mass_extinction_coefficient(q_ext, radius, density)?;
+    let [q_ext_f, radius_f, density_f] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = [
+        3.0 / (4.0 * density_f * radius_f),
+        -3.0 * q_ext_f / (4.0 * density_f * radius_f * radius_f),
+        -3.0 * q_ext_f / (4.0 * density_f * density_f * radius_f),
+    ];
+    let warning = near_lower(
+        &[q_ext_f, radius_f, density_f],
+        &u,
+        &NAMES,
+        &[true, false, false],
+    );
+    make(v, grad, &std_devs, &r, warning)
+}
