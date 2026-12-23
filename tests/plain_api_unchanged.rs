@@ -160,12 +160,15 @@ fn scalar_rows<T: Float>(
                 );)*
             };
         }
+        rows.insert(
+            format!("bits|asymmetry::asymmetry|{kind}|{point}"),
+            bits(asymmetry(x, m, &mut work)?),
+        );
         scalar!(
             efficiency::q_ext => (x, m, &mut work),
             efficiency::q_sca => (x, m, &mut work),
             efficiency::q_abs => (x, m, &mut work),
             efficiency::single_scattering_albedo => (x, m, &mut work),
-            asymmetry::asymmetry => (x, m, &mut work),
             asymmetry::q_pr => (x, m, &mut work),
             backscatter::q_back => (x, m, &mut work),
             backscatter::lidar_ratio => (x, m, &mut work),
