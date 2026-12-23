@@ -8,8 +8,8 @@ type Out = RmMeasuredOut<f64>;
 
 fn m(v: &[f64], s: &[f64], i: usize) -> M {
     M {
-        value: v[i],
-        std_dev: s[i],
+        value: v.get(i).copied().unwrap_or(f64::NAN),
+        std_dev: s.get(i).copied().unwrap_or(f64::NAN),
     }
 }
 fn mc(v: &[f64], s: &[f64], i: usize) -> RmMeasuredComplex<f64> {
@@ -79,7 +79,7 @@ fn call(name: &str, v: &[f64], s: &[f64]) -> (i32, Vec<Out>) {
             let st = unsafe { rm_mie_relative_index_u(mc(v, s, 0), m(v, s, 2), &raw mut oc, d) };
             return (st, vec![oc.re, oc.im]);
         }
-        other => panic!("unknown function {other}"),
+        _ => return (i32::MIN, Vec::new()),
     };
     (st, vec![o])
 }
@@ -87,9 +87,8 @@ fn call(name: &str, v: &[f64], s: &[f64]) -> (i32, Vec<Out>) {
 fn text(note: i32) -> String {
     // SAFETY: the function returns a static, 0-terminated string.
     unsafe { CStr::from_ptr(rm_mie_note_text(note)) }
-        .to_str()
-        .unwrap()
-        .to_owned()
+        .to_string_lossy()
+        .into_owned()
 }
 
 #[test]
@@ -207,7 +206,10 @@ fn errors_name_std_dev_and_write_nothing() {
     let d = unsafe { d.assume_init() };
     assert_eq!(st & 255, RM_MIE_BAD_STD_DEV);
     assert_eq!(
-        d.field[..7].iter().map(|c| *c as u8).collect::<Vec<_>>(),
+        d.field[..7]
+            .iter()
+            .map(|c| c.cast_unsigned())
+            .collect::<Vec<_>>(),
         b"std_dev"
     );
     assert_eq!(o, SENTINEL);
