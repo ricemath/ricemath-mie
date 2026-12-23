@@ -168,40 +168,125 @@ macro_rules! one {
     };
 }
 
-one!("Anomalous diffraction extinction efficiency with uncertainty.",
-    rm_mie_anomalous_diffraction_q_ext_propagate, ef::anomalous_diffraction_q_ext_propagate, 3, ["x", "m_re", "m_im"]);
-one!("Anomalous diffraction absorption efficiency with uncertainty.",
-    rm_mie_anomalous_diffraction_q_abs_propagate, ef::anomalous_diffraction_q_abs_propagate, 3, ["x", "m_re", "m_im"]);
-one!("Rayleigh phase function with uncertainty.",
-    rm_mie_rayleigh_phase_propagate, ph::rayleigh_phase_propagate, 1, ["mu"]);
-one!("Henyey-Greenstein phase function with uncertainty.",
-    rm_mie_henyey_greenstein_phase_propagate, ph::henyey_greenstein_phase_propagate, 2, ["g", "mu"]);
-one!("Henyey-Greenstein sample with uncertainty.",
-    rm_mie_henyey_greenstein_sample_propagate, ph::henyey_greenstein_sample_propagate, 2, ["g", "u"]);
-one!("Rayleigh phase sample with uncertainty.",
-    rm_mie_rayleigh_phase_sample_propagate, ph::rayleigh_phase_sample_propagate, 1, ["u"]);
-one!("Size parameter with uncertainty.",
-    rm_mie_size_parameter_propagate, py::size_parameter_propagate, 3, ["radius", "wavelength", "n_medium"]);
+one!(
+    "Anomalous diffraction extinction efficiency with uncertainty.",
+    rm_mie_anomalous_diffraction_q_ext_propagate,
+    ef::anomalous_diffraction_q_ext_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
+one!(
+    "Anomalous diffraction absorption efficiency with uncertainty.",
+    rm_mie_anomalous_diffraction_q_abs_propagate,
+    ef::anomalous_diffraction_q_abs_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
+one!(
+    "Rayleigh phase function with uncertainty.",
+    rm_mie_rayleigh_phase_propagate,
+    ph::rayleigh_phase_propagate,
+    1,
+    ["mu"]
+);
+one!(
+    "Henyey-Greenstein phase function with uncertainty.",
+    rm_mie_henyey_greenstein_phase_propagate,
+    ph::henyey_greenstein_phase_propagate,
+    2,
+    ["g", "mu"]
+);
+one!(
+    "Henyey-Greenstein sample with uncertainty.",
+    rm_mie_henyey_greenstein_sample_propagate,
+    ph::henyey_greenstein_sample_propagate,
+    2,
+    ["g", "u"]
+);
+one!(
+    "Rayleigh phase sample with uncertainty.",
+    rm_mie_rayleigh_phase_sample_propagate,
+    ph::rayleigh_phase_sample_propagate,
+    1,
+    ["u"]
+);
+one!(
+    "Size parameter with uncertainty.",
+    rm_mie_size_parameter_propagate,
+    py::size_parameter_propagate,
+    3,
+    ["radius", "wavelength", "n_medium"]
+);
 propagate!("Relative index with uncertainty; two outputs (real, imaginary).",
     rm_mie_relative_index_propagate, py::relative_index_propagate, 2, 3, ["m_re", "m_im", "n_medium"],
     p => [&p.0, &p.1]);
-one!("Cross section with uncertainty.",
-    rm_mie_cross_section_propagate, py::cross_section_propagate, 2, ["q", "radius"]);
-one!("Radius from size parameter with uncertainty.",
-    rm_mie_radius_from_size_parameter_propagate, py::radius_from_size_parameter_propagate, 3, ["x", "wavelength", "n_medium"]);
-one!("Wavelength from size parameter with uncertainty.",
-    rm_mie_wavelength_from_size_parameter_propagate, py::wavelength_from_size_parameter_propagate, 3, ["x", "radius", "n_medium"]);
-one!("Efficiency from cross section with uncertainty.",
-    rm_mie_efficiency_from_cross_section_propagate, py::efficiency_from_cross_section_propagate, 2, ["c", "radius"]);
-one!("Mass extinction coefficient with uncertainty.",
-    rm_mie_mass_extinction_coefficient_propagate, py::mass_extinction_coefficient_propagate, 3, ["q_ext", "radius", "density"]);
-one!("Rayleigh scattering efficiency with uncertainty.",
-    rm_mie_rayleigh_q_sca_propagate, ry::rayleigh_q_sca_propagate, 3, ["x", "m_re", "m_im"]);
-one!("Rayleigh absorption efficiency with uncertainty.",
-    rm_mie_rayleigh_q_abs_propagate, ry::rayleigh_q_abs_propagate, 3, ["x", "m_re", "m_im"]);
-one!("Rayleigh extinction efficiency with uncertainty.",
-    rm_mie_rayleigh_q_ext_propagate, ry::rayleigh_q_ext_propagate, 3, ["x", "m_re", "m_im"]);
-one!("Rayleigh backscattering efficiency with uncertainty.",
-    rm_mie_rayleigh_q_back_propagate, ry::rayleigh_q_back_propagate, 3, ["x", "m_re", "m_im"]);
-one!("Rayleigh extinction efficiency, second order, with uncertainty.",
-    rm_mie_rayleigh_q_ext_second_order_propagate, ry::rayleigh_q_ext_second_order_propagate, 3, ["x", "m_re", "m_im"]);
+one!(
+    "Cross section with uncertainty.",
+    rm_mie_cross_section_propagate,
+    py::cross_section_propagate,
+    2,
+    ["q", "radius"]
+);
+one!(
+    "Radius from size parameter with uncertainty.",
+    rm_mie_radius_from_size_parameter_propagate,
+    py::radius_from_size_parameter_propagate,
+    3,
+    ["x", "wavelength", "n_medium"]
+);
+one!(
+    "Wavelength from size parameter with uncertainty.",
+    rm_mie_wavelength_from_size_parameter_propagate,
+    py::wavelength_from_size_parameter_propagate,
+    3,
+    ["x", "radius", "n_medium"]
+);
+one!(
+    "Efficiency from cross section with uncertainty.",
+    rm_mie_efficiency_from_cross_section_propagate,
+    py::efficiency_from_cross_section_propagate,
+    2,
+    ["c", "radius"]
+);
+one!(
+    "Mass extinction coefficient with uncertainty.",
+    rm_mie_mass_extinction_coefficient_propagate,
+    py::mass_extinction_coefficient_propagate,
+    3,
+    ["q_ext", "radius", "density"]
+);
+one!(
+    "Rayleigh scattering efficiency with uncertainty.",
+    rm_mie_rayleigh_q_sca_propagate,
+    ry::rayleigh_q_sca_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
+one!(
+    "Rayleigh absorption efficiency with uncertainty.",
+    rm_mie_rayleigh_q_abs_propagate,
+    ry::rayleigh_q_abs_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
+one!(
+    "Rayleigh extinction efficiency with uncertainty.",
+    rm_mie_rayleigh_q_ext_propagate,
+    ry::rayleigh_q_ext_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
+one!(
+    "Rayleigh backscattering efficiency with uncertainty.",
+    rm_mie_rayleigh_q_back_propagate,
+    ry::rayleigh_q_back_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
+one!(
+    "Rayleigh extinction efficiency, second order, with uncertainty.",
+    rm_mie_rayleigh_q_ext_second_order_propagate,
+    ry::rayleigh_q_ext_second_order_propagate,
+    3,
+    ["x", "m_re", "m_im"]
+);
