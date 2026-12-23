@@ -133,35 +133,7 @@ fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>>
     Ok(rows)
 }
 
-fn scalar_rows_0<T: Float>(
-    kind: &str,
-    bits: impl Fn(T) -> String,
-    rows: &mut BTreeMap<String, String>,
-) -> Check {
-    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
-        let x = T::from_f64(x);
-        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
-        macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
-            };
-        }
-
-        scalar!("efficiency::q_ext", efficiency::q_ext(x, m, &mut work));
-        scalar!("efficiency::q_sca", efficiency::q_sca(x, m, &mut work));
-        scalar!("efficiency::q_abs", efficiency::q_abs(x, m, &mut work));
-        scalar!(
-            "efficiency::single_scattering_albedo",
-            efficiency::single_scattering_albedo(x, m, &mut work)
-        );
-        scalar!("asymmetry::asymmetry", asymmetry(x, m, &mut work));
-        scalar!("asymmetry::q_pr", asymmetry::q_pr(x, m, &mut work));
-    }
-    Ok(())
-}
-
-fn scalar_rows_1<T: Float>(
+fn scalar_rows<T: Float>(
     kind: &str,
     bits: impl Fn(T) -> String,
     rows: &mut BTreeMap<String, String>,
@@ -172,235 +144,62 @@ fn scalar_rows_1<T: Float>(
         let mu = T::from_f64(0.25);
         let mut work = vec![Complex::default(); coefficients::work_len(x)?];
         macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            ($($function:path => ($($arg:expr),*)),* $(,)?) => {
+                $(rows.insert(
+                    format!("bits|{}|{kind}|{point}", stringify!($function)),
+                    bits($function($($arg),*)?),
+                );)*
             };
         }
         macro_rules! complex {
-            ($name:literal, $value:expr) => {
-                let v = $value?;
+            ($($function:path => ($($arg:expr),*)),* $(,)?) => {
+                $(let value = $function($($arg),*)?;
                 rows.insert(
-                    format!("bits|{}|{kind}|{point}", $name),
-                    format!("{},{}", bits(v.re), bits(v.im)),
-                );
+                    format!("bits|{}|{kind}|{point}", stringify!($function)),
+                    format!("{},{}", bits(value.re), bits(value.im)),
+                );)*
             };
         }
-        scalar!("backscatter::q_back", backscatter::q_back(x, m, &mut work));
         scalar!(
-            "backscatter::lidar_ratio",
-            backscatter::lidar_ratio(x, m, &mut work)
-        );
-        scalar!(
-            "amplitude::q_ext_optical_theorem",
-            amplitude::q_ext_optical_theorem(x, m, &mut work)
+            efficiency::q_ext => (x, m, &mut work),
+            efficiency::q_sca => (x, m, &mut work),
+            efficiency::q_abs => (x, m, &mut work),
+            efficiency::single_scattering_albedo => (x, m, &mut work),
+            asymmetry::asymmetry => (x, m, &mut work),
+            asymmetry::q_pr => (x, m, &mut work),
+            backscatter::q_back => (x, m, &mut work),
+            backscatter::lidar_ratio => (x, m, &mut work),
+            amplitude::q_ext_optical_theorem => (x, m, &mut work),
+            mueller::mueller_s11 => (x, m, mu, &mut work),
+            mueller::mueller_s12 => (x, m, mu, &mut work),
+            mueller::mueller_s33 => (x, m, mu, &mut work),
+            mueller::mueller_s34 => (x, m, mu, &mut work),
+            phase::phase_function => (x, m, mu, &mut work),
+            phase::linear_polarization => (x, m, mu, &mut work),
+            rayleigh::rayleigh_q_sca => (x, m),
+            rayleigh::rayleigh_q_abs => (x, m),
+            rayleigh::rayleigh_q_ext => (x, m),
+            rayleigh::rayleigh_q_back => (x, m),
+            rayleigh::rayleigh_q_ext_second_order => (x, m),
+            efficiency::anomalous_diffraction_q_ext => (x, m),
+            efficiency::anomalous_diffraction_q_abs => (x, m),
+            physical::size_parameter => (x, T::ONE, T::ONE),
+            physical::cross_section => (x, T::ONE),
+            physical::radius_from_size_parameter => (x, T::ONE, T::ONE),
+            physical::wavelength_from_size_parameter => (x, T::ONE, T::ONE),
+            physical::efficiency_from_cross_section => (x, T::ONE),
+            physical::mass_extinction_coefficient => (x, T::ONE, T::ONE),
+            phase::henyey_greenstein_phase => (mu, x / T::from_f64(4.0)),
+            phase::henyey_greenstein_sample => (mu, x / T::from_f64(4.0)),
+            phase::rayleigh_phase => (x / T::from_f64(4.0)),
+            phase::rayleigh_phase_sample => (x / T::from_f64(4.0)),
         );
         complex!(
-            "amplitude::forward_amplitude",
-            amplitude::forward_amplitude(x, m, &mut work)
-        );
-        complex!(
-            "amplitude::back_amplitude",
-            amplitude::back_amplitude(x, m, &mut work)
-        );
-        complex!(
-            "amplitude::amplitude_s1",
-            amplitude::amplitude_s1(x, m, mu, &mut work)
-        );
-    }
-    Ok(())
-}
-
-fn scalar_rows_2<T: Float>(
-    kind: &str,
-    bits: impl Fn(T) -> String,
-    rows: &mut BTreeMap<String, String>,
-) -> Check {
-    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
-        let x = T::from_f64(x);
-        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        let mu = T::from_f64(0.25);
-        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
-        macro_rules! complex {
-            ($name:literal, $value:expr) => {
-                let v = $value?;
-                rows.insert(
-                    format!("bits|{}|{kind}|{point}", $name),
-                    format!("{},{}", bits(v.re), bits(v.im)),
-                );
-            };
-        }
-        macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
-            };
-        }
-
-        complex!(
-            "amplitude::amplitude_s2",
-            amplitude::amplitude_s2(x, m, mu, &mut work)
-        );
-        scalar!(
-            "mueller::mueller_s11",
-            mueller::mueller_s11(x, m, mu, &mut work)
-        );
-        scalar!(
-            "mueller::mueller_s12",
-            mueller::mueller_s12(x, m, mu, &mut work)
-        );
-        scalar!(
-            "mueller::mueller_s33",
-            mueller::mueller_s33(x, m, mu, &mut work)
-        );
-        scalar!(
-            "mueller::mueller_s34",
-            mueller::mueller_s34(x, m, mu, &mut work)
-        );
-        scalar!(
-            "phase::phase_function",
-            phase::phase_function(x, m, mu, &mut work)
-        );
-    }
-    Ok(())
-}
-
-fn scalar_rows_3<T: Float>(
-    kind: &str,
-    bits: impl Fn(T) -> String,
-    rows: &mut BTreeMap<String, String>,
-) -> Check {
-    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
-        let x = T::from_f64(x);
-        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        let mu = T::from_f64(0.25);
-        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
-        macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
-            };
-        }
-
-        scalar!(
-            "phase::linear_polarization",
-            phase::linear_polarization(x, m, mu, &mut work)
-        );
-        scalar!("rayleigh::rayleigh_q_sca", rayleigh::rayleigh_q_sca(x, m));
-        scalar!("rayleigh::rayleigh_q_abs", rayleigh::rayleigh_q_abs(x, m));
-        scalar!("rayleigh::rayleigh_q_ext", rayleigh::rayleigh_q_ext(x, m));
-        scalar!("rayleigh::rayleigh_q_back", rayleigh::rayleigh_q_back(x, m));
-        scalar!(
-            "rayleigh::rayleigh_q_ext_second_order",
-            rayleigh::rayleigh_q_ext_second_order(x, m)
-        );
-    }
-    Ok(())
-}
-
-fn scalar_rows_4<T: Float>(
-    kind: &str,
-    bits: impl Fn(T) -> String,
-    rows: &mut BTreeMap<String, String>,
-) -> Check {
-    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
-        let x = T::from_f64(x);
-        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
-            };
-        }
-
-        scalar!(
-            "efficiency::anomalous_diffraction_q_ext",
-            efficiency::anomalous_diffraction_q_ext(x, m)
-        );
-        scalar!(
-            "efficiency::anomalous_diffraction_q_abs",
-            efficiency::anomalous_diffraction_q_abs(x, m)
-        );
-        scalar!(
-            "physical::size_parameter",
-            physical::size_parameter(x, T::ONE, T::ONE)
-        );
-        scalar!(
-            "physical::cross_section",
-            physical::cross_section(x, T::ONE)
-        );
-        scalar!(
-            "physical::radius_from_size_parameter",
-            physical::radius_from_size_parameter(x, T::ONE, T::ONE)
-        );
-        scalar!(
-            "physical::wavelength_from_size_parameter",
-            physical::wavelength_from_size_parameter(x, T::ONE, T::ONE)
-        );
-    }
-    Ok(())
-}
-
-fn scalar_rows_5<T: Float>(
-    kind: &str,
-    bits: impl Fn(T) -> String,
-    rows: &mut BTreeMap<String, String>,
-) -> Check {
-    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
-        let x = T::from_f64(x);
-        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        let mu = T::from_f64(0.25);
-        macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
-            };
-        }
-        macro_rules! complex {
-            ($name:literal, $value:expr) => {
-                let v = $value?;
-                rows.insert(
-                    format!("bits|{}|{kind}|{point}", $name),
-                    format!("{},{}", bits(v.re), bits(v.im)),
-                );
-            };
-        }
-        scalar!(
-            "physical::efficiency_from_cross_section",
-            physical::efficiency_from_cross_section(x, T::ONE)
-        );
-        scalar!(
-            "physical::mass_extinction_coefficient",
-            physical::mass_extinction_coefficient(x, T::ONE, T::ONE)
-        );
-        complex!("physical::relative_index", physical::relative_index(m, x));
-        scalar!(
-            "phase::henyey_greenstein_phase",
-            phase::henyey_greenstein_phase(mu, x / T::from_f64(4.0))
-        );
-        scalar!(
-            "phase::henyey_greenstein_sample",
-            phase::henyey_greenstein_sample(mu, x / T::from_f64(4.0))
-        );
-        scalar!(
-            "phase::rayleigh_phase",
-            phase::rayleigh_phase(x / T::from_f64(4.0))
-        );
-    }
-    Ok(())
-}
-
-fn scalar_rows_6<T: Float>(
-    kind: &str,
-    bits: impl Fn(T) -> String,
-    rows: &mut BTreeMap<String, String>,
-) -> Check {
-    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
-        let x = T::from_f64(x);
-        macro_rules! scalar {
-            ($name:literal, $value:expr) => {
-                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
-            };
-        }
-
-        scalar!(
-            "phase::rayleigh_phase_sample",
-            phase::rayleigh_phase_sample(x / T::from_f64(4.0))
+            amplitude::forward_amplitude => (x, m, &mut work),
+            amplitude::back_amplitude => (x, m, &mut work),
+            amplitude::amplitude_s1 => (x, m, mu, &mut work),
+            amplitude::amplitude_s2 => (x, m, mu, &mut work),
+            physical::relative_index => (m, x),
         );
     }
     Ok(())
@@ -511,13 +310,7 @@ fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     }
     collect!(helper_rows);
     collect!(mean_rows);
-    collect!(scalar_rows_0);
-    collect!(scalar_rows_1);
-    collect!(scalar_rows_2);
-    collect!(scalar_rows_3);
-    collect!(scalar_rows_4);
-    collect!(scalar_rows_5);
-    collect!(scalar_rows_6);
+    collect!(scalar_rows);
 
     Ok(rows)
 }
