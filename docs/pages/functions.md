@@ -12,6 +12,39 @@ For example, you can estimate how a glass bead changes the light in a sensor.
 The model treats each particle as a sphere made of one material.
 The light arrives as a flat wave in a surrounding material that does not take in light.
 
+**What you can do with it:**
+
+- Turn a radius, a wavelength and a medium into a size number with [`size_parameter`](#size_parameter), and the two indices into one with [`relative_index`](#relative_index).
+- Find how much light a sphere removes from a beam with [`q_ext`](#q_ext), and split that loss into redirected light with [`q_sca`](#q_sca) and absorbed light with [`q_abs`](#q_abs).
+- Find the share of redirected light with [`single_scattering_albedo`](#single_scattering_albedo), and its forward bias with [`asymmetry`](#asymmetry).
+- Find the light that returns toward its source with [`q_back`](#q_back) and [`lidar_ratio`](#lidar_ratio).
+- Find the wave strength in one direction with [`amplitude_s1`](#amplitude_s1) and [`amplitude_s2`](#amplitude_s2), and the intensity and polarization with [`mueller_s11`](#mueller_s11) and [`linear_polarization`](#linear_polarization).
+- Average over a mixture of sizes with [`mean_q_ext`](#mean_q_ext), or draw a random scattering direction with [`henyey_greenstein_sample`](#henyey_greenstein_sample).
+- Convert an efficiency to an area with [`cross_section`](#cross_section), or to a mass-based value with [`mass_extinction_coefficient`](#mass_extinction_coefficient).
+
+**Who uses it:**
+
+- Atmospheric scientists estimate how <abbr title="Tiny drops or solid bits carried in air.">aerosol</abbr> and cloud drops dim sunlight, with [`q_ext`](#q_ext) and [`asymmetry`](#asymmetry).
+- Lidar engineers predict the light that dust or smoke sends back to a laser, with [`q_back`](#q_back) and [`lidar_ratio`](#lidar_ratio).
+- Paint and coatings chemists choose pigment sizes that scatter light well, with [`q_sca`](#q_sca).
+- Sensor designers predict how beads or droplets change a measured signal, with [`phase_function`](#phase_function).
+
+**Main topics:**
+
+- [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering): the exact solution for light that meets one uniform sphere; the Mie series functions start with [`coefficients`](#coefficients).
+- [Light scattering by particles](https://en.wikipedia.org/wiki/Light_scattering_by_particles): the general study of how small objects redirect light.
+- [Absorption](https://en.wikipedia.org/wiki/Absorption_(electromagnetic_radiation)): the part of the lost light that the particle keeps.
+- [Refractive index](https://en.wikipedia.org/wiki/Refractive_index): the number that tells how a material slows light, used by [`relative_index`](#relative_index).
+- [Polarization](https://en.wikipedia.org/wiki/Polarization_(waves)): the direction of the light wave's vibration, used by the Mueller functions.
+
+**A short worked example.** A glass bead has radius 0.1 µm. The light has vacuum wavelength 0.5 µm. The medium is vacuum, so its index is 1. The bead index is 1.5, with no absorption.
+
+1. `size_parameter(0.1, 0.5, 1.0)` gives `x = 1.2566370614359172`.
+2. `relative_index(Complex::new(1.5, 0.0), 1.0)` gives `m = 1.5 + 0i`.
+3. `terms(x)` gives 12, so `work_len(x)` sizes the work slice.
+4. `q_ext(x, m, &mut work)` and `q_sca(x, m, &mut work)` both give `0.4541540910257133`, and `q_abs` gives `0.0`. The bead does not absorb, so all lost light is redirected.
+5. `asymmetry(x, m, &mut work)` gives `0.3333137666869805`, which shows a bias toward the forward direction.
+
 ## Words to know
 
 - **Scattering:** light changes direction when it meets a particle.
