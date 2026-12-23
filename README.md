@@ -2840,6 +2840,424 @@ The method is the propagation of uncertainty.
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+### cross_section_u
+
+**In plain words:** Gives a cross section and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `cross_section` result. The standard deviation comes from the exact partial derivatives of the formula. A warning when q or radius is within 2 standard deviations of 0.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`cross_section`](#cross_section) when the inputs are measured.
+
+**Inputs:**
+
+- `q`: measured; efficiency; finite and at least 0.
+- `radius`: measured; measured radius; finite and greater than 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### cross_section_propagate
+
+**In plain words:** Gives the same result as `cross_section_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`cross_section_u`](#cross_section_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 2 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### radius_from_size_parameter_u
+
+**In plain words:** Gives a radius and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `radius_from_size_parameter` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that is within 2 standard deviations of 0.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`radius_from_size_parameter`](#radius_from_size_parameter) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `wavelength`: measured; vacuum wavelength; finite and greater than 0.
+- `n_medium`: measured; medium index; finite and greater than 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### radius_from_size_parameter_propagate
+
+**In plain words:** Gives the same result as `radius_from_size_parameter_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`radius_from_size_parameter_u`](#radius_from_size_parameter_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### wavelength_from_size_parameter_u
+
+**In plain words:** Gives a vacuum wavelength and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `wavelength_from_size_parameter` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that is within 2 standard deviations of 0.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`wavelength_from_size_parameter`](#wavelength_from_size_parameter) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `radius`: measured; radius; finite and greater than 0.
+- `n_medium`: measured; medium index; finite and greater than 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### wavelength_from_size_parameter_propagate
+
+**In plain words:** Gives the same result as `wavelength_from_size_parameter_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`wavelength_from_size_parameter_u`](#wavelength_from_size_parameter_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### efficiency_from_cross_section_u
+
+**In plain words:** Gives an efficiency and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `efficiency_from_cross_section` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that is within 2 standard deviations of 0.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`efficiency_from_cross_section`](#efficiency_from_cross_section) when the inputs are measured.
+
+**Inputs:**
+
+- `c`: measured; cross section; finite and at least 0.
+- `radius`: measured; radius; finite and greater than 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### efficiency_from_cross_section_propagate
+
+**In plain words:** Gives the same result as `efficiency_from_cross_section_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`efficiency_from_cross_section_u`](#efficiency_from_cross_section_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 2 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### mass_extinction_coefficient_u
+
+**In plain words:** Gives a mass extinction coefficient and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `mass_extinction_coefficient` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that is within 2 standard deviations of 0.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`mass_extinction_coefficient`](#mass_extinction_coefficient) when the inputs are measured.
+
+**Inputs:**
+
+- `q_ext`: measured; extinction efficiency; finite and at least 0.
+- `radius`: measured; radius; finite and greater than 0.
+- `density`: measured; particle density; finite and greater than 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### mass_extinction_coefficient_propagate
+
+**In plain words:** Gives the same result as `mass_extinction_coefficient_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`mass_extinction_coefficient_u`](#mass_extinction_coefficient_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_q_sca_u
+
+**In plain words:** Gives the scattering efficiency and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `rayleigh_q_sca` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that leaves its range, also the modulus of the index above 1000. The two corners where the complex division changes its form give the same value and slope on both sides, so no output is unavailable.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`rayleigh_q_sca`](#rayleigh_q_sca) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `m_re`: measured; real part of the index; finite and at least 0.
+- `m_im`: measured; imaginary part of the index; finite and at least 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### rayleigh_q_sca_propagate
+
+**In plain words:** Gives the same result as `rayleigh_q_sca_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`rayleigh_q_sca_u`](#rayleigh_q_sca_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_q_abs_u
+
+**In plain words:** Gives the absorption efficiency and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `rayleigh_q_abs` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that leaves its range, also the modulus of the index above 1000. The two corners where the complex division changes its form give the same value and slope on both sides, so no output is unavailable.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`rayleigh_q_abs`](#rayleigh_q_abs) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `m_re`: measured; real part of the index; finite and at least 0.
+- `m_im`: measured; imaginary part of the index; finite and at least 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### rayleigh_q_abs_propagate
+
+**In plain words:** Gives the same result as `rayleigh_q_abs_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`rayleigh_q_abs_u`](#rayleigh_q_abs_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_q_ext_u
+
+**In plain words:** Gives the extinction efficiency and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `rayleigh_q_ext` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that leaves its range, also the modulus of the index above 1000. The two corners where the complex division changes its form give the same value and slope on both sides, so no output is unavailable.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`rayleigh_q_ext`](#rayleigh_q_ext) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `m_re`: measured; real part of the index; finite and at least 0.
+- `m_im`: measured; imaginary part of the index; finite and at least 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### rayleigh_q_ext_propagate
+
+**In plain words:** Gives the same result as `rayleigh_q_ext_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`rayleigh_q_ext_u`](#rayleigh_q_ext_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_q_back_u
+
+**In plain words:** Gives the backscattering efficiency and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `rayleigh_q_back` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that leaves its range, also the modulus of the index above 1000. The two corners where the complex division changes its form give the same value and slope on both sides, so no output is unavailable.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`rayleigh_q_back`](#rayleigh_q_back) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `m_re`: measured; real part of the index; finite and at least 0.
+- `m_im`: measured; imaginary part of the index; finite and at least 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### rayleigh_q_back_propagate
+
+**In plain words:** Gives the same result as `rayleigh_q_back_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`rayleigh_q_back_u`](#rayleigh_q_back_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_q_ext_second_order_u
+
+**In plain words:** Gives the extinction efficiency with the second-order term and its standard deviation from measured inputs.
+
+**More detail:** The value is the plain `rayleigh_q_ext_second_order` result. The standard deviation comes from the exact partial derivatives of the formula. The warning `near_limit` names the input that leaves its range, also the modulus of the index above 1000. The two corners where the complex division changes its form give the same value and slope on both sides, so no output is unavailable.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it in place of [`rayleigh_q_ext_second_order`](#rayleigh_q_ext_second_order) when the inputs are measured.
+
+**Inputs:**
+
+- `x`: measured; size parameter; finite and greater than 0.
+- `m_re`: measured; real part of the index; finite and at least 0.
+- `m_im`: measured; imaginary part of the index; finite and at least 0.
+
+**Result:** The value with its standard deviation and an optional `near_limit` warning. No input has a jump where an output is unavailable.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### rayleigh_q_ext_second_order_propagate
+
+**In plain words:** Gives the same result as `rayleigh_q_ext_second_order_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+The method is the propagation of uncertainty.
+
+**How it fits:** Use it when inputs are linked; see [`rayleigh_q_ext_second_order_u`](#rayleigh_q_ext_second_order_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: the inputs, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of 3 numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.

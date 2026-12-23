@@ -315,7 +315,7 @@ fn c_mul_re(a: C64, b: C64) -> f64 {
     a.re * b.re - a.im * b.im
 }
 
-/// The near_limit warning of the inputs `x`, `m_re` and `m_im`, and of the modulus of `m`.
+/// The `near_limit` warning of the inputs `x`, `m_re` and `m_im`, and of the modulus of `m`.
 fn rayleigh_near(v: &[f64; 3], u: &[f64; 3]) -> Option<crate::uncertain::Warning> {
     let modulus = libm::hypot(v[1], v[2]);
     let modulus_sd = libm::hypot(u[1], u[2]);
