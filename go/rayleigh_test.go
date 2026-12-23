@@ -97,6 +97,33 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"rayleigh_q_sca": RayleighQSca[float64], "rayleigh_q_abs": RayleighQAbs[float64], "rayleigh_q_ext": RayleighQExt[float64],
 		"rayleigh_q_back": RayleighQBack[float64], "rayleigh_q_ext_second_order": RayleighQExtSecondOrder[float64],
 	}
+	// pendingGo lists the uncertain forms of Rust that Go does not have yet. The Go row for uncertain
+	// numbers empties it. The test fails when a Rust function is missing in Go and not in this list, and
+	// when a name in this list has a Go function or is no longer in Rust.
+	pendingGo := map[string]bool{}
+	for _, name := range []string{
+		"size_parameter_u", "size_parameter_propagate",
+		"relative_index_u", "relative_index_propagate",
+		"rayleigh_phase_u", "rayleigh_phase_propagate",
+		"henyey_greenstein_phase_u", "henyey_greenstein_phase_propagate",
+		"henyey_greenstein_sample_u", "henyey_greenstein_sample_propagate",
+		"rayleigh_phase_sample_u", "rayleigh_phase_sample_propagate",
+		"anomalous_diffraction_q_ext_u", "anomalous_diffraction_q_ext_propagate",
+		"anomalous_diffraction_q_abs_u", "anomalous_diffraction_q_abs_propagate",
+		"cross_section_u", "cross_section_propagate",
+		"radius_from_size_parameter_u", "radius_from_size_parameter_propagate",
+		"wavelength_from_size_parameter_u", "wavelength_from_size_parameter_propagate",
+		"efficiency_from_cross_section_u", "efficiency_from_cross_section_propagate",
+		"mass_extinction_coefficient_u", "mass_extinction_coefficient_propagate",
+		"rayleigh_q_sca_u", "rayleigh_q_sca_propagate",
+		"rayleigh_q_abs_u", "rayleigh_q_abs_propagate",
+		"rayleigh_q_ext_u", "rayleigh_q_ext_propagate",
+		"rayleigh_q_back_u", "rayleigh_q_back_propagate",
+		"rayleigh_q_ext_second_order_u", "rayleigh_q_ext_second_order_propagate",
+	} {
+		pendingGo[name] = true
+	}
+	pendingSeen := map[string]bool{}
 	root := repoDir(t, "src")
 	rust := map[string]bool{}
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
@@ -107,13 +134,22 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		content = strings.Split(content, "#[cfg(test)]")[0]
 		for _, match := range declaration.FindAllStringSubmatch(content, -1) {
 			name := match[1]
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_u_f32") || strings.HasSuffix(name, "_propagate") {
-				continue // the uncertain forms are not in Go yet; a later row adds them
+			if pendingGo[name] {
+				pendingSeen[name] = true
+				if _, ok := ports[name]; ok {
+					t.Errorf("%s is in pendingGo but has a Go function", name)
+				}
+				continue
 			}
 			rust[name] = true
 			if f, ok := ports[name]; !ok || f == nil {
 				t.Errorf("Rust function %s has no Go function", name)
 			}
+		}
+	}
+	for name := range pendingGo {
+		if !pendingSeen[name] {
+			t.Errorf("%s is in pendingGo but is no longer in Rust", name)
 		}
 	}
 	checkObservable(t, len(rust) == 44 && len(ports) == 44, len(rust), len(ports))
