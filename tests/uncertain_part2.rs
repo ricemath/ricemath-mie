@@ -160,8 +160,8 @@ fn central<const N: usize>(f: &dyn Fn([f64; N]) -> f64, v: [f64; N]) -> [f64; N]
     let mut out = [0.0; N];
     for (i, o) in out.iter_mut().enumerate() {
         let (mut p, mut q) = (v, v);
-        p[i] += h * v[i].abs().max(1e-3).min(1.0);
-        q[i] -= h * v[i].abs().max(1e-3).min(1.0);
+        p[i] += h * v[i].abs().clamp(1e-3, 1.0);
+        q[i] -= h * v[i].abs().clamp(1e-3, 1.0);
         *o = (f(p) - f(q)) / (p[i] - q[i]);
     }
     out
@@ -169,7 +169,10 @@ fn central<const N: usize>(f: &dyn Fn([f64; N]) -> f64, v: [f64; N]) -> [f64; N]
 
 fn close(name: &str, g: &[f64], nd: &[f64]) {
     for (a, b) in g.iter().zip(nd.iter()) {
-        assert!((a - b).abs() <= 1e-5 * a.abs().max(b.abs()) + 1e-12, "{name}: {a} {b}");
+        assert!(
+            (a - b).abs() <= 1e-5 * a.abs().max(b.abs()) + 1e-12,
+            "{name}: {a} {b}"
+        );
     }
 }
 
@@ -180,18 +183,30 @@ fn physical_gradients_match_central_difference() {
     let z2 = [0.0; 2];
     let z3 = [0.0; 3];
     let g = cross_section_propagate(v2, z2, None).unwrap().gradient;
-    close("cross_section", &g, &central(&|p| cross_section(p[0], p[1]).unwrap(), v2));
-    let g = efficiency_from_cross_section_propagate(v2, z2, None).unwrap().gradient;
+    close(
+        "cross_section",
+        &g,
+        &central(&|p| cross_section(p[0], p[1]).unwrap(), v2),
+    );
+    let g = efficiency_from_cross_section_propagate(v2, z2, None)
+        .unwrap()
+        .gradient;
     let f = |p: [f64; 2]| efficiency_from_cross_section(p[0], p[1]).unwrap();
     close("efficiency_from_cross_section", &g, &central(&f, v2));
-    let g = radius_from_size_parameter_propagate(v3, z3, None).unwrap().gradient;
+    let g = radius_from_size_parameter_propagate(v3, z3, None)
+        .unwrap()
+        .gradient;
     let f = |p: [f64; 3]| radius_from_size_parameter(p[0], p[1], p[2]).unwrap();
     close("radius_from_size_parameter", &g, &central(&f, v3));
-    let g = wavelength_from_size_parameter_propagate(v3, z3, None).unwrap().gradient;
+    let g = wavelength_from_size_parameter_propagate(v3, z3, None)
+        .unwrap()
+        .gradient;
     let f = |p: [f64; 3]| wavelength_from_size_parameter(p[0], p[1], p[2]).unwrap();
     close("wavelength_from_size_parameter", &g, &central(&f, v3));
     let v = [2.0, 0.5, 1500.0];
-    let g = mass_extinction_coefficient_propagate(v, z3, None).unwrap().gradient;
+    let g = mass_extinction_coefficient_propagate(v, z3, None)
+        .unwrap()
+        .gradient;
     let f = |p: [f64; 3]| mass_extinction_coefficient(p[0], p[1], p[2]).unwrap();
     close("mass_extinction_coefficient", &g, &central(&f, v));
 }
@@ -262,6 +277,10 @@ fn near_limit_names_each_physical_input() {
         )),
         Some("n_medium")
     );
+}
+
+#[test]
+fn near_limit_names_each_efficiency_input() {
     assert_eq!(
         warned(efficiency_from_cross_section_u(m(0.1, 0.06), m(2.0, 0.0))),
         Some("c")
@@ -376,80 +395,77 @@ fn monte_carlo(f: &dyn Fn(&[f64; 3]) -> f64, v: [f64; 3], sd: [f64; 3], link: [f
     (s2 / f64::from(k) - mean * mean).sqrt()
 }
 
+/// One Monte Carlo case: the plain function, its propagate form, the nominal point, the standard
+/// deviations, whether only x and `m_re` are linked (otherwise all three are linked).
+struct Case {
+    name: &'static str,
+    plain: Plain3,
+    prop: P3,
+    v: [f64; 3],
+    sd: [f64; 3],
+    xm_only: bool,
+}
+
+fn check_case(c: &Case) {
+    let f = |p: &[f64; 3]| (c.plain)(p[0], Complex::new(p[1], p[2])).unwrap();
+    let (link, corr) = if c.xm_only {
+        (
+            [1.0, 1.0, 0.0],
+            [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        )
+    } else {
+        ([1.0; 3], [[1.0; 3]; 3])
+    };
+    let mc = monte_carlo(&f, c.v, c.sd, link);
+    let u = (c.prop)(c.v, c.sd, Some(&corr)).unwrap().output.std_dev;
+    assert!(u >= 0.99 * mc && u <= 1.05 * mc, "{}: {u} {mc}", c.name);
+}
+
 #[test]
 fn monte_carlo_agrees_for_five_functions_one_with_linked_inputs() {
-    let ray = |plain: Plain3| move |p: &[f64; 3]| plain(p[0], Complex::new(p[1], p[2])).unwrap();
-    let all = [[1.0, 0.0, 0.0], [1.0, 1.0, 0.0]];
-    // Linked inputs: x and m_re are driven by the same draw (correlation 1).
-    let c = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
-    let c = [
-        [c[0][0], c[0][1], 0.0],
-        [c[1][0], 1.0, 0.0],
-        [0.0, 0.0, 1.0],
+    let s1 = 6.5_f64.sqrt() - 1.5;
+    let s2 = 6.0_f64.sqrt() - 1.5;
+    let cases = [
+        Case {
+            name: "ext at S1",
+            plain: rayleigh_q_ext,
+            prop: rayleigh_q_ext_propagate,
+            v: [0.1, 1.5, s1],
+            sd: [0.002, 0.01, 0.02],
+            xm_only: false,
+        },
+        Case {
+            name: "second order at S2",
+            plain: rayleigh_q_ext_second_order,
+            prop: rayleigh_q_ext_second_order_propagate,
+            v: [0.1, 1.5, s2],
+            sd: [0.002, 0.01, 0.02],
+            xm_only: false,
+        },
+        Case {
+            name: "sca, x and m_re linked",
+            plain: rayleigh_q_sca,
+            prop: rayleigh_q_sca_propagate,
+            v: [0.2, 1.4, 0.1],
+            sd: [0.004, 0.01, 0.01],
+            xm_only: true,
+        },
+        Case {
+            name: "back",
+            plain: rayleigh_q_back,
+            prop: rayleigh_q_back_propagate,
+            v: [0.2, 1.4, 0.1],
+            sd: [0.004, 0.01, 0.01],
+            xm_only: false,
+        },
     ];
-    let cases: [(
-        &str,
-        Plain3,
-        P3,
-        [f64; 3],
-        [f64; 3],
-        [f64; 3],
-        Option<[[f64; 3]; 3]>,
-    ); 4] = [
-        (
-            "ext S1 corner",
-            rayleigh_q_ext,
-            rayleigh_q_ext_propagate,
-            [0.1, 1.5, 6.5_f64.sqrt() - 1.5],
-            [0.002, 0.01, 0.02],
-            all[0],
-            None,
-        ),
-        (
-            "second S2 corner",
-            rayleigh_q_ext_second_order,
-            rayleigh_q_ext_second_order_propagate,
-            [0.1, 1.5, 6.0_f64.sqrt() - 1.5],
-            [0.002, 0.01, 0.02],
-            all[0],
-            None,
-        ),
-        (
-            "sca",
-            rayleigh_q_sca,
-            rayleigh_q_sca_propagate,
-            [0.2, 1.4, 0.1],
-            [0.004, 0.01, 0.01],
-            all[1],
-            Some(c),
-        ),
-        (
-            "back",
-            rayleigh_q_back,
-            rayleigh_q_back_propagate,
-            [0.2, 1.4, 0.1],
-            [0.004, 0.01, 0.01],
-            all[0],
-            None,
-        ),
-    ];
-    for (name, plain, prop, v, sd, _link, corr) in cases {
-        // Linked case: x and m_re share one draw (correlation 1); otherwise all inputs share it.
-        let link = if corr.is_some() {
-            [1.0, 1.0, 0.0]
-        } else {
-            [1.0, 1.0, 1.0]
-        };
-        let mc = monte_carlo(&ray(plain), v, sd, link);
-        let all_one = [[1.0; 3]; 3];
-        let used = if corr.is_some() { corr } else { Some(all_one) };
-        let u = prop(v, sd, used.as_ref()).unwrap().output.std_dev;
-        assert!(u >= 0.99 * mc && u <= 1.05 * mc, "{name}: {u} {mc}");
+    for c in &cases {
+        check_case(c);
     }
-    // The fifth function: mass_extinction_coefficient with q_ext and radius linked.
+    // The fifth function: mass_extinction_coefficient with all inputs linked.
     let f = |p: &[f64; 3]| mass_extinction_coefficient(p[0], p[1], p[2]).unwrap();
     let (v, sd) = ([2.0, 1.0e-6, 1500.0], [0.02, 1.0e-8, 15.0]);
-    let mc = monte_carlo(&f, v, sd, [1.0, 1.0, 1.0]);
+    let mc = monte_carlo(&f, v, sd, [1.0; 3]);
     let u = mass_extinction_coefficient_propagate(v, sd, Some(&[[1.0; 3]; 3]))
         .unwrap()
         .output
