@@ -369,8 +369,8 @@ pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) ->
 // ---- Uncertain forms (see `crate::uncertain`) ----
 
 use crate::uncertain::{
-    check_std_devs, make, near_limit, read_corr, to_f64s, warn, ComplexUncertain, Measured,
-    Propagated, Uncertain, UncertainError,
+    ComplexUncertain, Measured, Propagated, Uncertain, UncertainError, check_std_devs, make,
+    near_limit, read_corr, to_f64s, warn,
 };
 
 /// `size_parameter` with a standard deviation: the value is the plain result, bit for bit.
@@ -418,7 +418,11 @@ pub fn size_parameter_u<T: Float>(
     Ok(p.output)
 }
 
-fn values_near(v: &[f64; 3], u: &[f64; 3], names: &[&'static str; 3]) -> Option<crate::uncertain::Warning> {
+fn values_near(
+    v: &[f64; 3],
+    u: &[f64; 3],
+    names: &[&'static str; 3],
+) -> Option<crate::uncertain::Warning> {
     v.iter()
         .zip(u.iter())
         .zip(names.iter())
@@ -509,7 +513,10 @@ pub fn relative_index_u<T: Float>(
         [m_re.std_dev(), m_im.std_dev(), n_medium.std_dev()],
         None,
     )?;
-    Ok(ComplexUncertain { re: Ok(re.output), im: Ok(im.output) })
+    Ok(ComplexUncertain {
+        re: Ok(re.output),
+        im: Ok(im.output),
+    })
 }
 
 /// The real part and the imaginary part of `relative_index`, each with its gradient.
@@ -566,7 +573,19 @@ pub fn relative_index_propagate<T: Float>(
     } else {
         None
     };
-    let re = make(m.re, [1.0 / n, 0.0, -re_f / (n * n)], &std_devs, &r, warning)?;
-    let im = make(m.im, [0.0, 1.0 / n, -im_f / (n * n)], &std_devs, &r, warning)?;
+    let re = make(
+        m.re,
+        [1.0 / n, 0.0, -re_f / (n * n)],
+        &std_devs,
+        &r,
+        warning,
+    )?;
+    let im = make(
+        m.im,
+        [0.0, 1.0 / n, -im_f / (n * n)],
+        &std_devs,
+        &r,
+        warning,
+    )?;
     Ok((re, im))
 }

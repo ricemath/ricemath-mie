@@ -64,7 +64,10 @@ impl<T: Float> Measured<T> {
     ///
     /// - [`Measured`]: the measured input type.
     pub fn exact(value: T) -> Self {
-        Self { value, std_dev: T::ZERO }
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
     }
 
     /// The nominal value.
@@ -279,23 +282,31 @@ pub(crate) fn read_corr<T: Float, const N: usize>(
         for (o, v) in row_out.iter_mut().zip(row_in.iter()) {
             let v = v.to_f64();
             if !v.is_finite() || !(-1.0..=1.0).contains(&v) {
-                return Err(UncertainError::BadCorrelation { reason: "has an entry outside -1..1" });
+                return Err(UncertainError::BadCorrelation {
+                    reason: "has an entry outside -1..1",
+                });
             }
             *o = v;
         }
     }
     for i in 0..N {
         if differs(el(&out, i, i), 1.0) {
-            return Err(UncertainError::BadCorrelation { reason: "has a diagonal other than 1" });
+            return Err(UncertainError::BadCorrelation {
+                reason: "has a diagonal other than 1",
+            });
         }
         for j in 0..i {
             if differs(el(&out, i, j), el(&out, j, i)) {
-                return Err(UncertainError::BadCorrelation { reason: "is not symmetric" });
+                return Err(UncertainError::BadCorrelation {
+                    reason: "is not symmetric",
+                });
             }
         }
     }
     // Cholesky with a tolerance: a tiny negative pivot is rounding; a larger one is an error.
-    let not_psd = UncertainError::BadCorrelation { reason: "is not positive semidefinite" };
+    let not_psd = UncertainError::BadCorrelation {
+        reason: "is not positive semidefinite",
+    };
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
@@ -327,15 +338,17 @@ pub(crate) fn combine<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N];
             var += gi * gj * ui * uj * el(r, i, j);
         }
     }
-    if var > 0.0 {
-        libm::sqrt(var)
-    } else {
-        0.0
-    }
+    if var > 0.0 { libm::sqrt(var) } else { 0.0 }
 }
 
 /// `true` when `value` plus or minus 2 `sd` leaves the range. An `open` limit includes the bound.
-pub(crate) fn near_limit(value: f64, sd: f64, lo: Option<f64>, hi: Option<f64>, open: bool) -> bool {
+pub(crate) fn near_limit(
+    value: f64,
+    sd: f64,
+    lo: Option<f64>,
+    hi: Option<f64>,
+    open: bool,
+) -> bool {
     let (a, b) = (value - 2.0 * sd, value + 2.0 * sd);
     if let Some(lo) = lo {
         if a < lo || (open && a <= lo) {
@@ -379,11 +392,23 @@ pub(crate) fn make<T: Float, const N: usize>(
     }
     let s = T::from_f64(s);
     if !s.is_finite() {
-        return Err(UncertainError::Unavailable(Unavailable { reason: "the std_dev is not finite" }));
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the std_dev is not finite",
+        }));
     }
-    Ok(Propagated { output: Uncertain { value, std_dev: s, warning }, gradient })
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev: s,
+            warning,
+        },
+        gradient,
+    })
 }
 
 pub(crate) const fn warn(input: &'static str) -> Warning {
-    Warning { kind: WarningKind::NearLimit, input }
+    Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    }
 }

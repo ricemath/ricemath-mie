@@ -393,8 +393,8 @@ pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
 // ---- Uncertain forms (see `crate::uncertain`) ----
 
 use crate::uncertain::{
-    check_std_devs, make, near_limit, read_corr, to_f64s, warn, Measured, Propagated, Uncertain,
-    UncertainError,
+    Measured, Propagated, Uncertain, UncertainError, check_std_devs, make, near_limit, read_corr,
+    to_f64s, warn,
 };
 
 /// `rayleigh_phase` with a standard deviation: the value is the plain result, bit for bit.
@@ -462,7 +462,13 @@ pub fn rayleigh_phase_propagate<T: Float>(
     let [mu] = to_f64s(&values);
     let [mu_u] = to_f64s(&std_devs);
     let warning = near_limit(mu, mu_u, Some(-1.0), Some(1.0), false).then(|| warn("mu"));
-    make(p, [3.0 * mu / (8.0 * core::f64::consts::PI)], &std_devs, &r, warning)
+    make(
+        p,
+        [3.0 * mu / (8.0 * core::f64::consts::PI)],
+        &std_devs,
+        &r,
+        warning,
+    )
 }
 
 /// `henyey_greenstein_phase` with a standard deviation: the value is the plain result, bit for bit.
@@ -540,7 +546,10 @@ pub fn henyey_greenstein_phase_propagate<T: Float>(
     let [g_u, mu_u] = to_f64s(&std_devs);
     let d = 1.0 + g * g - 2.0 * g * mu;
     let c = 4.0 * core::f64::consts::PI * d * d * libm::sqrt(d);
-    let grad = [(-2.0 * g * d - 3.0 * (1.0 - g * g) * (g - mu)) / c, 3.0 * g * (1.0 - g * g) / c];
+    let grad = [
+        (-2.0 * g * d - 3.0 * (1.0 - g * g) * (g - mu)) / c,
+        3.0 * g * (1.0 - g * g) / c,
+    ];
     let warning = if near_limit(g, g_u, Some(-1.0), Some(1.0), true) {
         Some(warn("g"))
     } else if near_limit(mu, mu_u, Some(-1.0), Some(1.0), false) {
