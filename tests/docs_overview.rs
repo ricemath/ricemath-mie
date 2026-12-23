@@ -55,7 +55,8 @@ fn tasks_link_to_existing_sections() {
             .into_iter()
             .filter(|(n, _)| n.starts_with('`'))
             .collect();
-        assert!(fn_links.first().is_some());
+        let n = fn_links.len();
+        assert!(n > 0);
         for (n, u) in fn_links {
             let name = n.trim_matches('`');
             assert_eq!(u, format!("#{name}"));
