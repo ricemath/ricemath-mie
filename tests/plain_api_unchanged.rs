@@ -202,6 +202,15 @@ fn scalar_rows_2<T: Float>(
         let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
         let mu = T::from_f64(0.25);
         let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! complex {
+            ($name:literal, $value:expr) => {
+                let v = $value?;
+                rows.insert(
+                    format!("bits|{}|{kind}|{point}", $name),
+                    format!("{},{}", bits(v.re), bits(v.im)),
+                );
+            };
+        }
         macro_rules! scalar {
             ($name:literal, $value:expr) => {
                 rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));

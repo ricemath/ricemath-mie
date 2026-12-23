@@ -69,7 +69,7 @@ nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls -- -
 ```
 
 Baseline: the library sources of the head before uncertainty support, version 0.1.2,
-with rustc 1.100.0. The benchmark changes no library code and adds no dependency.
+with rustc 1.100.1 (20ddd0171 2026-11-25). The benchmark changes no library code and adds no dependency.
 Inputs are `x = 1`, `m = 1.5 + 0.125i`, in both precisions. Each number is the
 median of seven samples of 10,000 calls, after one warm-up call. The timer includes
 input checks, coefficient calculation, and result handling. Work allocation is
