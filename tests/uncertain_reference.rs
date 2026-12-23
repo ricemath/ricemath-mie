@@ -1,4 +1,4 @@
-//! Replays tests/data/uncertain_reference.tsv (made by tools/oracle/uncertain_reference.py in
+//! Replays `tests/data/uncertain_reference.tsv` (made by `tools/oracle/uncertain_reference.py` in
 //! mpmath at 50 digits) against the gradients of the `_propagate` forms. Tolerance: relative 1e-9.
 use ricemath_mie::efficiency::*;
 use ricemath_mie::phase::*;

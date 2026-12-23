@@ -3,17 +3,16 @@
 use ricemath_mie::Complex;
 use ricemath_mie::efficiency::*;
 
-fn check(
-    f: fn(f64, Complex<f64>) -> Result<f64, ricemath_mie::Error>,
-    p: fn(
-        [f64; 3],
-        [f64; 3],
-        Option<&[[f64; 3]; 3]>,
-    ) -> Result<
-        ricemath_mie::uncertain::Propagated<f64, 3>,
-        ricemath_mie::uncertain::UncertainError,
-    >,
-) {
+type Prop = fn(
+    [f64; 3],
+    [f64; 3],
+    Option<&[[f64; 3]; 3]>,
+) -> Result<
+    ricemath_mie::uncertain::Propagated<f64, 3>,
+    ricemath_mie::uncertain::UncertainError,
+>;
+
+fn check(f: fn(f64, Complex<f64>) -> Result<f64, ricemath_mie::Error>, p: Prop) {
     for v in [
         [10.0, 1.05, 0.01],
         [0.3, 1.02, 0.05],
