@@ -3,6 +3,7 @@
 use ricemath_mie::efficiency::*;
 use ricemath_mie::phase::*;
 use ricemath_mie::physical::*;
+use ricemath_mie::rayleigh::*;
 
 fn gradient(name: &str, v: &[f64]) -> Vec<f64> {
     let z3 = [0.0; 3];
@@ -46,6 +47,56 @@ fn gradient(name: &str, v: &[f64]) -> Vec<f64> {
         }
         "anomalous_diffraction_q_abs" => {
             anomalous_diffraction_q_abs_propagate([v[0], v[1], v[2]], z3, None)
+                .unwrap()
+                .gradient
+                .to_vec()
+        }
+        "cross_section" => cross_section_propagate([v[0], v[1]], z2, None)
+            .unwrap()
+            .gradient
+            .to_vec(),
+        "radius_from_size_parameter" => {
+            radius_from_size_parameter_propagate([v[0], v[1], v[2]], z3, None)
+                .unwrap()
+                .gradient
+                .to_vec()
+        }
+        "wavelength_from_size_parameter" => {
+            wavelength_from_size_parameter_propagate([v[0], v[1], v[2]], z3, None)
+                .unwrap()
+                .gradient
+                .to_vec()
+        }
+        "efficiency_from_cross_section" => {
+            efficiency_from_cross_section_propagate([v[0], v[1]], z2, None)
+                .unwrap()
+                .gradient
+                .to_vec()
+        }
+        "mass_extinction_coefficient" => {
+            mass_extinction_coefficient_propagate([v[0], v[1], v[2]], z3, None)
+                .unwrap()
+                .gradient
+                .to_vec()
+        }
+        "rayleigh_q_sca" => rayleigh_q_sca_propagate([v[0], v[1], v[2]], z3, None)
+            .unwrap()
+            .gradient
+            .to_vec(),
+        "rayleigh_q_abs" => rayleigh_q_abs_propagate([v[0], v[1], v[2]], z3, None)
+            .unwrap()
+            .gradient
+            .to_vec(),
+        "rayleigh_q_ext" => rayleigh_q_ext_propagate([v[0], v[1], v[2]], z3, None)
+            .unwrap()
+            .gradient
+            .to_vec(),
+        "rayleigh_q_back" => rayleigh_q_back_propagate([v[0], v[1], v[2]], z3, None)
+            .unwrap()
+            .gradient
+            .to_vec(),
+        "rayleigh_q_ext_second_order" => {
+            rayleigh_q_ext_second_order_propagate([v[0], v[1], v[2]], z3, None)
                 .unwrap()
                 .gradient
                 .to_vec()
