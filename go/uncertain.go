@@ -162,6 +162,14 @@ func ReadCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			}
 		}
 	}
+	if err := checkPSD(out, n); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func checkPSD(out [][]float64, n int) error {
+	bad := func(reason string) error { return &CorrelationError{Reason: reason} }
 	// Cholesky with a tolerance: a tiny negative pivot is rounding; a larger one is an error.
 	l := make([][]float64, n)
 	for i := range l {
@@ -176,7 +184,7 @@ func ReadCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			switch {
 			case i == j:
 				if s < -1e-12 {
-					return nil, bad("is not positive semidefinite")
+					return bad("is not positive semidefinite")
 				}
 				if s > 0 {
 					l[i][i] = math.Sqrt(s)
@@ -184,11 +192,11 @@ func ReadCorrelation[T Float](r [][]T, n int) ([][]float64, error) {
 			case l[j][j] > 1e-6:
 				l[i][j] = s / l[j][j]
 			case s < -1e-9 || s > 1e-9:
-				return nil, bad("is not positive semidefinite")
+				return bad("is not positive semidefinite")
 			}
 		}
 	}
-	return out, nil
+	return nil
 }
 
 // combine returns sqrt(sum g_i g_j u_i u_j r_ij) in float64.
