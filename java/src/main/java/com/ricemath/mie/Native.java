@@ -27,6 +27,23 @@ final class Native {
 
     private Native() {}
 
+    /** Platform folder name: os (linux, macos, windows) and arch (x86_64, aarch64). */
+    static String platform() {
+        return platformName(System.getProperty("os.name"), System.getProperty("os.arch"));
+    }
+
+    static String platformName() { return platform(); }
+
+    static String platformName(String osName, String osArch) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT);
+        os = os.contains("linux") ? "linux" : os.contains("mac") || os.contains("darwin") ? "macos"
+            : os.contains("windows") ? "windows" : os.replace(' ', '-');
+        String arch = osArch.toLowerCase(java.util.Locale.ROOT);
+        arch = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+            : arch.equals("arm64") || arch.equals("aarch64") ? "aarch64" : arch;
+        return os + "-" + arch;
+    }
+
     // FFM boundary: paths name the native library and its lifetime is process-wide.
     @SuppressWarnings("restricted")
     private static SymbolLookup load() {
@@ -37,8 +54,8 @@ final class Native {
             if (configured != null && !configured.isBlank()) {
                 return SymbolLookup.libraryLookup(Path.of(configured).toAbsolutePath(), Arena.global());
             }
-            String resource = "/native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                .replace(' ', '-') + "/" + System.getProperty("os.arch") + "/" + filename;
+            String platform = platform();
+            String resource = "/native/" + platform + "/" + filename;
             try (InputStream stream = Native.class.getResourceAsStream(resource)) {
                 if (stream != null) {
                     Path directory = Files.createTempDirectory("ricemath-mie-");
@@ -53,7 +70,8 @@ final class Native {
             return SymbolLookup.loaderLookup();
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
             UnsatisfiedLinkError failure = new UnsatisfiedLinkError("Cannot load " + filename
-                + "; set -Dricemath.mie.lib=/absolute/path/" + filename
+                + " for platform " + platformName() + " (the jar holds no native/" + platformName()
+                + "/" + filename + "); set -Dricemath.mie.lib=/absolute/path/" + filename
                 + " or RICEMATH_MIE_LIB (Java native access must be enabled)");
             failure.initCause(error);
             throw failure;

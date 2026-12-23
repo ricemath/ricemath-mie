@@ -12,8 +12,8 @@ public final class LoaderTest {
                 java.nio.file.Files.copy(file, output);
                 output.closeEntry();
             }
-            String resource = "native/" + System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                .replace(' ', '-') + "/" + System.getProperty("os.arch") + "/" + System.mapLibraryName("ricemath_mie_capi");
+            String resource = "native/" + platform(System.getProperty("os.name"), System.getProperty("os.arch"))
+                + "/" + System.mapLibraryName("ricemath_mie_capi");
             output.putNextEntry(new java.util.jar.JarEntry(resource));
             java.nio.file.Files.copy(java.nio.file.Path.of(System.getProperty("ricemath.mie.lib")), output);
             output.closeEntry();
@@ -26,6 +26,13 @@ public final class LoaderTest {
         builder.environment().remove("RICEMATH_MIE_LIB");
         if (builder.start().waitFor() != 0) throw new AssertionError("jar resource loader");
         System.out.println("packaged library: OK");
+    }
+
+    private static String platform(String osName, String osArch) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT).contains("linux") ? "linux"
+            : osName.toLowerCase(java.util.Locale.ROOT).contains("mac") ? "macos" : "windows";
+        String arch = osArch.equals("amd64") || osArch.equals("x86_64") ? "x86_64" : "aarch64";
+        return os + "-" + arch;
     }
 
     private LoaderTest() {}
@@ -42,6 +49,7 @@ public final class LoaderTest {
         } catch (UnsatisfiedLinkError error) {
             if (!args[0].equals("failure")) throw error;
             if (!error.getMessage().contains("ricemath.mie.lib")
+                || !error.getMessage().contains(platform(System.getProperty("os.name"), System.getProperty("os.arch")))
                 || !error.getMessage().contains(System.mapLibraryName("ricemath_mie_capi"))) {
                 throw new AssertionError("incomplete loader diagnostic", error);
             }
