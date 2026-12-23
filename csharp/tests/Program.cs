@@ -98,6 +98,9 @@ internal static partial class Replay
         return count;
     }
 
+    // The replay file counts the arguments of the core function; the C call also counts each array length.
+    private static readonly int[] MeanPositions = [0, 2, 4, 5, 7];
+
     private static void Row(string[] row)
     {
         bool single = row[1] == "f32";
@@ -113,7 +116,13 @@ internal static partial class Replay
             Test.Check(code != 0, "unexpected error " + error.Message);
             int kind = code & 255;
             Test.Check((int)error.Kind == (kind is >= 1 and <= 5 ? kind : 5), "error kind");
-            Test.Check(error.Position == (code >> 8) - 1, $"error position {error.Position}");
+            int position = (code >> 8) - 1;
+            if (row[2].StartsWith("mean_", StringComparison.Ordinal) && position >= 0)
+            {
+                position = MeanPositions[position];
+            }
+
+            Test.Check(error.Position == position, $"error position {error.Position} expected {position}");
             Test.Check(error.Field == (row[8] == "-" ? string.Empty : row[8]), "error field " + error.Field);
             Test.Check(error.Reason.Length > 0, "empty reason");
             return;
