@@ -8,27 +8,40 @@ The particle is a sphere of one material in a medium that does not absorb light.
 
 ## Install
 
-You need Java 22 or later and the shared C library for your operating system and processor.
-There are no third-party Java packages. Get the source from the
-[Java directory](https://github.com/ricemath/ricemath-mie/tree/main/java).
-Compile the Java files and make a jar:
+You need Java 22 or later. The jar from Maven Central holds the C library for each platform.
+There is no C library to install and no third-party Java package.
 
-```sh
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/mie/*.java
-jar --create --file ricemath-mie.jar -C classes .
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-mie</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Obtain `libricemath_mie_capi.so` on Linux, `libricemath_mie_capi.dylib` on macOS,
-or `ricemath_mie_capi.dll` on Windows from the C library distribution.
-You can also build it from the source with
-`cargo build --offline --locked --release -p ricemath-mie-capi`.
-Set `-Dricemath.mie.lib` to its absolute path when you run Java.
-The loader uses that property first, then `RICEMATH_MIE_LIB`, then a jar resource
-at `/native/<os>/<arch>/<filename>`, then the system library path (`java.library.path`).
-Here `<os>` is `os.name` in lowercase with spaces replaced by hyphens, and `<arch>` is `os.arch`.
-A source-built jar contains the Java classes; supply the C library separately.
-The binding uses the 64-bit C ABI supported by Java 22.
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-mie:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/<file>`):
+
+- `linux-x86_64` and `linux-aarch64` (`libricemath_mie_capi.so`)
+- `macos-x86_64` and `macos-aarch64` (`libricemath_mie_capi.dylib`)
+- `windows-x86_64` (`ricemath_mie_capi.dll`)
+
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+The loader uses `-Dricemath.mie.lib`, then `RICEMATH_MIE_LIB`, then the jar file for your platform,
+then the system library path (`java.library.path`).
+It writes the jar file to a private temporary folder and removes it when the process ends.
+On a platform that the jar does not hold, the error names the platform and the property `ricemath.mie.lib`.
+
+To build the Java classes from the source instead, use
+`javac --release 22 -d classes java/src/main/java/com/ricemath/mie/*.java` and supply the C library
+with `-Dricemath.mie.lib` (build it with `cargo build --offline --locked --release -p ricemath-mie-capi`).
 
 ## Quick start
 
@@ -53,7 +66,7 @@ Compile and run it (use `;` instead of `:` on Windows):
 
 ```sh
 javac --release 22 -cp ricemath-mie.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib=/absolute/path/libricemath_mie_capi.so -cp ricemath-mie.jar:. Example
+java --enable-native-access=ALL-UNNAMED -cp ricemath-mie.jar:. Example
 ```
 
 Output:
