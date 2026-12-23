@@ -301,3 +301,596 @@ pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, E
     let scattering = (k * k).re * (T::from_f64(8.0 / 3.0) * (x * x) * (x * x));
     value(leading + scattering)
 }
+
+// ---- Uncertain forms (see `crate::uncertain`) ----
+
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, check_std_devs, make, near_limit, read_corr,
+    to_f64s, warn,
+};
+
+type C64 = Complex<f64>;
+
+fn c_mul_re(a: C64, b: C64) -> f64 {
+    a.re * b.re - a.im * b.im
+}
+
+/// The near_limit warning of the inputs `x`, `m_re` and `m_im`, and of the modulus of `m`.
+fn rayleigh_near(v: &[f64; 3], u: &[f64; 3]) -> Option<crate::uncertain::Warning> {
+    let modulus = libm::hypot(v[1], v[2]);
+    let modulus_sd = libm::hypot(u[1], u[2]);
+    if near_limit(v[0], u[0], Some(0.0), None, true) {
+        Some(warn("x"))
+    } else if near_limit(v[1], u[1], Some(0.0), None, false) {
+        Some(warn("m_re"))
+    } else if near_limit(v[2], u[2], Some(0.0), None, false) {
+        Some(warn("m_im"))
+    } else if near_limit(
+        modulus,
+        modulus_sd,
+        None,
+        Some(crate::error::MAX_INDEX_MODULUS),
+        false,
+    ) {
+        Some(warn("m"))
+    } else {
+        None
+    }
+}
+
+/// Exact gradient `[d/dx, d/d(m_re), d/d(m_im)]` of the output `kind` in `f64`.
+///
+/// With `w = m^2` and `K = (w - 1) / (w + 2)` we have `dK/dw = 3 / (w + 2)^2`, `dw/d(m_re) = 2 m` and
+/// `dw/d(m_im) = 2 i m`. Both Smith division branches give the same rational function, so the
+/// seams S1 and S2 of `docs/uncertainty-scope.md` have a value step of 0 and equal slopes.
+fn rayleigh_gradient(kind: u8, x: f64, a: f64, b: f64) -> [f64; 3] {
+    let m = C64::new(a, b);
+    let w = m * m;
+    let den = C64::new(w.re + 2.0, w.im);
+    let k = C64::new(w.re - 1.0, w.im) / den;
+    let dk_dw = C64::new(3.0, 0.0) / (den * den);
+    // d w / d theta for theta = m_re and m_im.
+    let wa = m.scale(2.0);
+    let wb = C64::new(-wa.im, wa.re);
+    let ka = dk_dw * wa;
+    let kb = dk_dw * wb;
+    let k2 = k.norm_sqr();
+    let dk2 = |d: C64| 2.0 * (k.re * d.re + k.im * d.im);
+    let x2 = x * x;
+    let x3 = x2 * x;
+    let x4 = x2 * x2;
+    match kind {
+        0 => [
+            32.0 / 3.0 * x3 * k2,
+            8.0 / 3.0 * x4 * dk2(ka),
+            8.0 / 3.0 * x4 * dk2(kb),
+        ],
+        1 => [4.0 * k.im, 4.0 * x * ka.im, 4.0 * x * kb.im],
+        2 => [
+            32.0 / 3.0 * x3 * k2 + 4.0 * k.im,
+            8.0 / 3.0 * x4 * dk2(ka) + 4.0 * x * ka.im,
+            8.0 / 3.0 * x4 * dk2(kb) + 4.0 * x * kb.im,
+        ],
+        3 => [16.0 * x3 * k2, 4.0 * x4 * dk2(ka), 4.0 * x4 * dk2(kb)],
+        _ => {
+            let w2 = w * w;
+            let p = w2 + w.scale(27.0) + C64::real(38.0);
+            let dp = |dw: C64| (w.scale(2.0) + C64::real(27.0)) * dw;
+            let n = k * p;
+            let d = C64::new(2.0 * w.re + 3.0, 2.0 * w.im);
+            let q = n / d;
+            let dq = |dkk: C64, dw: C64| {
+                let dn = dkk * p + k * dp(dw);
+                let dd = dw.scale(2.0);
+                (dn * d - n * dd) / (d * d)
+            };
+            let c = C64::real(1.0) + q.scale(x2 / 15.0);
+            let dc_x = q.scale(2.0 * x / 15.0);
+            let dc_a = dq(ka, wa).scale(x2 / 15.0);
+            let dc_b = dq(kb, wb).scale(x2 / 15.0);
+            let kc = k * c;
+            let k_sq_re = c_mul_re(k, k);
+            let dsq = |dkk: C64| 2.0 * c_mul_re(k, dkk);
+            [
+                4.0 * kc.im + 4.0 * x * (k * dc_x).im + 32.0 / 3.0 * x3 * k_sq_re,
+                4.0 * x * (ka * c + k * dc_a).im + 8.0 / 3.0 * x4 * dsq(ka),
+                4.0 * x * (kb * c + k * dc_b).im + 8.0 / 3.0 * x4 * dsq(kb),
+            ]
+        }
+    }
+}
+
+/// `rayleigh_q_sca` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// `x`, `m_re` and `m_im` are measured numbers in the order of [`rayleigh_q_sca`] (the index `m` is split
+/// into its real and imaginary part). The result carries a `near_limit` warning, naming the input,
+/// when a nominal value plus or minus 2 standard deviations leaves its range (`x` above 0, `m_re`
+/// and `m_im` at least 0, the modulus of `m` at most 1000). The two Smith division seams of the
+/// complex division give the same rational function on both sides, so the value step is 0 and no
+/// output is unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rayleigh_q_sca`]; [`UncertainError::Unavailable`] when a
+/// derivative is not finite.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_sca, rayleigh_q_sca_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let r = rayleigh_q_sca_u(
+///     Measured::new(0.1_f64, 0.001)?,
+///     Measured::new(1.5, 0.01)?,
+///     Measured::exact(0.01),
+/// )?;
+/// let plain = rayleigh_q_sca(0.1_f64, Complex::new(1.5, 0.01))?;
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_sca`]: the plain call.
+pub fn rayleigh_q_sca_u<T: Float>(
+    x: Measured<T>,
+    m_re: Measured<T>,
+    m_im: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = rayleigh_q_sca_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `rayleigh_q_sca` with arrays (`x`, `m_re`, `m_im`), an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::rayleigh::rayleigh_q_sca_propagate;
+///
+/// let p = rayleigh_q_sca_propagate([0.1_f64, 1.5, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_sca`]: the plain call.
+pub fn rayleigh_q_sca_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let v = rayleigh_q_sca(values[0], Complex::new(values[1], values[2]))?;
+    let f = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = rayleigh_gradient(0, f[0], f[1], f[2]);
+    make(v, grad, &std_devs, &r, rayleigh_near(&f, &u))
+}
+
+/// `rayleigh_q_abs` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// `x`, `m_re` and `m_im` are measured numbers in the order of [`rayleigh_q_abs`] (the index `m` is split
+/// into its real and imaginary part). The result carries a `near_limit` warning, naming the input,
+/// when a nominal value plus or minus 2 standard deviations leaves its range (`x` above 0, `m_re`
+/// and `m_im` at least 0, the modulus of `m` at most 1000). The two Smith division seams of the
+/// complex division give the same rational function on both sides, so the value step is 0 and no
+/// output is unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rayleigh_q_abs`]; [`UncertainError::Unavailable`] when a
+/// derivative is not finite.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_abs, rayleigh_q_abs_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let r = rayleigh_q_abs_u(
+///     Measured::new(0.1_f64, 0.001)?,
+///     Measured::new(1.5, 0.01)?,
+///     Measured::exact(0.01),
+/// )?;
+/// let plain = rayleigh_q_abs(0.1_f64, Complex::new(1.5, 0.01))?;
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_abs`]: the plain call.
+pub fn rayleigh_q_abs_u<T: Float>(
+    x: Measured<T>,
+    m_re: Measured<T>,
+    m_im: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = rayleigh_q_abs_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `rayleigh_q_abs` with arrays (`x`, `m_re`, `m_im`), an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::rayleigh::rayleigh_q_abs_propagate;
+///
+/// let p = rayleigh_q_abs_propagate([0.1_f64, 1.5, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_abs`]: the plain call.
+pub fn rayleigh_q_abs_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let v = rayleigh_q_abs(values[0], Complex::new(values[1], values[2]))?;
+    let f = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = rayleigh_gradient(1, f[0], f[1], f[2]);
+    make(v, grad, &std_devs, &r, rayleigh_near(&f, &u))
+}
+
+/// `rayleigh_q_ext` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// `x`, `m_re` and `m_im` are measured numbers in the order of [`rayleigh_q_ext`] (the index `m` is split
+/// into its real and imaginary part). The result carries a `near_limit` warning, naming the input,
+/// when a nominal value plus or minus 2 standard deviations leaves its range (`x` above 0, `m_re`
+/// and `m_im` at least 0, the modulus of `m` at most 1000). The two Smith division seams of the
+/// complex division give the same rational function on both sides, so the value step is 0 and no
+/// output is unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rayleigh_q_ext`]; [`UncertainError::Unavailable`] when a
+/// derivative is not finite.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_ext, rayleigh_q_ext_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let r = rayleigh_q_ext_u(
+///     Measured::new(0.1_f64, 0.001)?,
+///     Measured::new(1.5, 0.01)?,
+///     Measured::exact(0.01),
+/// )?;
+/// let plain = rayleigh_q_ext(0.1_f64, Complex::new(1.5, 0.01))?;
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_ext`]: the plain call.
+pub fn rayleigh_q_ext_u<T: Float>(
+    x: Measured<T>,
+    m_re: Measured<T>,
+    m_im: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = rayleigh_q_ext_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `rayleigh_q_ext` with arrays (`x`, `m_re`, `m_im`), an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::rayleigh::rayleigh_q_ext_propagate;
+///
+/// let p = rayleigh_q_ext_propagate([0.1_f64, 1.5, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_ext`]: the plain call.
+pub fn rayleigh_q_ext_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let v = rayleigh_q_ext(values[0], Complex::new(values[1], values[2]))?;
+    let f = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = rayleigh_gradient(2, f[0], f[1], f[2]);
+    make(v, grad, &std_devs, &r, rayleigh_near(&f, &u))
+}
+
+/// `rayleigh_q_back` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// `x`, `m_re` and `m_im` are measured numbers in the order of [`rayleigh_q_back`] (the index `m` is split
+/// into its real and imaginary part). The result carries a `near_limit` warning, naming the input,
+/// when a nominal value plus or minus 2 standard deviations leaves its range (`x` above 0, `m_re`
+/// and `m_im` at least 0, the modulus of `m` at most 1000). The two Smith division seams of the
+/// complex division give the same rational function on both sides, so the value step is 0 and no
+/// output is unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rayleigh_q_back`]; [`UncertainError::Unavailable`] when a
+/// derivative is not finite.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_back_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let r = rayleigh_q_back_u(
+///     Measured::new(0.1_f64, 0.001)?,
+///     Measured::new(1.5, 0.01)?,
+///     Measured::exact(0.01),
+/// )?;
+/// let plain = rayleigh_q_back(0.1_f64, Complex::new(1.5, 0.01))?;
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_back`]: the plain call.
+pub fn rayleigh_q_back_u<T: Float>(
+    x: Measured<T>,
+    m_re: Measured<T>,
+    m_im: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = rayleigh_q_back_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `rayleigh_q_back` with arrays (`x`, `m_re`, `m_im`), an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::rayleigh::rayleigh_q_back_propagate;
+///
+/// let p = rayleigh_q_back_propagate([0.1_f64, 1.5, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_back`]: the plain call.
+pub fn rayleigh_q_back_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let v = rayleigh_q_back(values[0], Complex::new(values[1], values[2]))?;
+    let f = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = rayleigh_gradient(3, f[0], f[1], f[2]);
+    make(v, grad, &std_devs, &r, rayleigh_near(&f, &u))
+}
+
+/// `rayleigh_q_ext_second_order` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
+/// `x`, `m_re` and `m_im` are measured numbers in the order of [`rayleigh_q_ext_second_order`] (the index `m` is split
+/// into its real and imaginary part). The result carries a `near_limit` warning, naming the input,
+/// when a nominal value plus or minus 2 standard deviations leaves its range (`x` above 0, `m_re`
+/// and `m_im` at least 0, the modulus of `m` at most 1000). The two Smith division seams of the
+/// complex division give the same rational function on both sides, so the value step is 0 and no
+/// output is unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rayleigh_q_ext_second_order`]; [`UncertainError::Unavailable`] when a
+/// derivative is not finite.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::Complex;
+/// use ricemath_mie::rayleigh::{rayleigh_q_ext_second_order, rayleigh_q_ext_second_order_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let r = rayleigh_q_ext_second_order_u(
+///     Measured::new(0.1_f64, 0.001)?,
+///     Measured::new(1.5, 0.01)?,
+///     Measured::exact(0.01),
+/// )?;
+/// let plain = rayleigh_q_ext_second_order(0.1_f64, Complex::new(1.5, 0.01))?;
+/// assert_eq!(r.value.to_bits(), plain.to_bits());
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_ext_second_order`]: the plain call.
+pub fn rayleigh_q_ext_second_order_u<T: Float>(
+    x: Measured<T>,
+    m_re: Measured<T>,
+    m_im: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = rayleigh_q_ext_second_order_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `rayleigh_q_ext_second_order` with arrays (`x`, `m_re`, `m_im`), an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::rayleigh::rayleigh_q_ext_second_order_propagate;
+///
+/// let p = rayleigh_q_ext_second_order_propagate([0.1_f64, 1.5, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_q_ext_second_order`]: the plain call.
+pub fn rayleigh_q_ext_second_order_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let v = rayleigh_q_ext_second_order(values[0], Complex::new(values[1], values[2]))?;
+    let f = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let grad = rayleigh_gradient(4, f[0], f[1], f[2]);
+    make(v, grad, &std_devs, &r, rayleigh_near(&f, &u))
+}
