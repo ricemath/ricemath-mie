@@ -2761,7 +2761,7 @@ true
 **In plain words:** Gives the result of `anomalous_diffraction_q_ext` with its standard deviation from measured `x`, `m.re` and `m.im`.
 
 **More detail:** The value is the plain result. The standard deviation comes from the exact partial derivatives of the closed form. The division seams of the closed form have a value step of 0, so no output is unavailable. A `near_limit` warning shows when an input is within 2 standard deviations of its range.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+The method is the propagation of uncertainty.
 
 **How it fits:** Use it in place of [`anomalous_diffraction_q_ext`](#anomalous_diffraction_q_ext) when the inputs are measured.
 
@@ -2782,7 +2782,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives the same result as `anomalous_diffraction_q_ext_u` from arrays, with an optional correlation matrix, and also the gradient.
 
 **More detail:** The gradient holds the partial derivative of every input, also of an exact input.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+The method is the propagation of uncertainty.
 
 **How it fits:** Use it when inputs are linked; see [`anomalous_diffraction_q_ext_u`](#anomalous_diffraction_q_ext_u) for independent inputs.
 
@@ -2803,7 +2803,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives the result of `anomalous_diffraction_q_abs` with its standard deviation from measured `x`, `m.re` and `m.im`.
 
 **More detail:** The value is the plain result. The standard deviation comes from the exact partial derivatives of the closed form. The division seams of the closed form have a value step of 0, so no output is unavailable. A `near_limit` warning shows when an input is within 2 standard deviations of its range.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+The method is the propagation of uncertainty.
 
 **How it fits:** Use it in place of [`anomalous_diffraction_q_abs`](#anomalous_diffraction_q_abs) when the inputs are measured.
 
@@ -2824,7 +2824,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives the same result as `anomalous_diffraction_q_abs_u` from arrays, with an optional correlation matrix, and also the gradient.
 
 **More detail:** The gradient holds the partial derivative of every input, also of an exact input.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+The method is the propagation of uncertainty.
 
 **How it fits:** Use it when inputs are linked; see [`anomalous_diffraction_q_abs_u`](#anomalous_diffraction_q_abs_u) for independent inputs.
 
