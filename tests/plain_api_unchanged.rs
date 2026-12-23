@@ -122,7 +122,6 @@ fn scalar_rows_0<T: Float>(
     for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
         let x = T::from_f64(x);
         let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        let mu = T::from_f64(0.25);
         let mut work = vec![Complex::default(); coefficients::work_len(x)?];
         macro_rules! scalar {
             ($name:literal, $value:expr) => {
@@ -376,7 +375,6 @@ fn scalar_rows_6<T: Float>(
 ) -> Check {
     for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
         let x = T::from_f64(x);
-        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
         let mut work = vec![Complex::default(); coefficients::work_len(x)?];
         macro_rules! scalar {
             ($name:literal, $value:expr) => {
