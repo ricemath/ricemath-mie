@@ -410,6 +410,14 @@ pub fn size_parameter_u<T: Float>(
     Ok(p.output)
 }
 
+fn values_near(v: &[f64; 3], u: &[f64; 3], names: &[&'static str; 3]) -> Option<crate::uncertain::Warning> {
+    v.iter()
+        .zip(u.iter())
+        .zip(names.iter())
+        .find(|((x, s), _)| near_limit(**x, **s, Some(0.0), None, true))
+        .map(|(_, name)| warn(name))
+}
+
 /// `size_parameter` with arrays of values and standard deviations (`radius`, `wavelength`,
 /// `n_medium`), an optional correlation matrix, and the full gradient.
 ///
@@ -435,17 +443,13 @@ pub fn size_parameter_propagate<T: Float>(
     const NAMES: [&str; 3] = ["radius", "wavelength", "n_medium"];
     check_std_devs(&std_devs, &NAMES)?;
     let r = read_corr(correlation)?;
-    let x = size_parameter(values[0], values[1], values[2])?;
-    let v = to_f64s(&values);
+    let [radius, wavelength, n_medium] = values;
+    let x = size_parameter(radius, wavelength, n_medium)?;
+    let [r_f, l_f, n_f] = to_f64s(&values);
     let u = to_f64s(&std_devs);
-    let xf = 2.0 * core::f64::consts::PI * v[0] * v[2] / v[1];
-    let grad = [xf / v[0], -xf / v[1], xf / v[2]];
-    let mut warning = None;
-    for i in 0..3 {
-        if warning.is_none() && near_limit(v[i], u[i], Some(0.0), None, true) {
-            warning = Some(warn(NAMES[i]));
-        }
-    }
+    let xf = 2.0 * core::f64::consts::PI * r_f * n_f / l_f;
+    let grad = [xf / r_f, -xf / l_f, xf / n_f];
+    let warning = values_near(&[r_f, l_f, n_f], &u, &NAMES);
     make(x, grad, &std_devs, &r, warning)
 }
 
@@ -484,6 +488,9 @@ pub fn relative_index_u<T: Float>(
     Ok(ComplexUncertain { re: Ok(re.output), im: Ok(im.output) })
 }
 
+/// The real part and the imaginary part of `relative_index`, each with its gradient.
+pub type RelativeIndexGradients<T> = (Propagated<T, 3>, Propagated<T, 3>);
+
 /// `relative_index` with arrays (`m_particle.re`, `m_particle.im`, `n_medium`), an optional
 /// correlation matrix, and the gradient of the real part and of the imaginary part.
 ///
@@ -501,34 +508,33 @@ pub fn relative_index_u<T: Float>(
 /// assert_eq!(im.gradient[0], 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
-#[allow(clippy::type_complexity)]
 pub fn relative_index_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
     correlation: Option<&[[T; 3]; 3]>,
-) -> Result<(Propagated<T, 3>, Propagated<T, 3>), UncertainError> {
+) -> Result<RelativeIndexGradients<T>, UncertainError> {
     const NAMES: [&str; 3] = ["m_re", "m_im", "n_medium"];
     check_std_devs(&std_devs, &NAMES)?;
     let r = read_corr(correlation)?;
-    let m = relative_index(Complex::new(values[0], values[1]), values[2])?;
-    let v = to_f64s(&values);
-    let u = to_f64s(&std_devs);
-    let n = v[2];
-    let modulus = libm::hypot(v[0], v[1]);
-    let modulus_sd = libm::hypot(u[0], u[1]);
+    let [re_t, im_t, n_t] = values;
+    let m = relative_index(Complex::new(re_t, im_t), n_t)?;
+    let [re_f, im_f, n] = to_f64s(&values);
+    let [re_u, im_u, n_u] = to_f64s(&std_devs);
+    let modulus = libm::hypot(re_f, im_f);
+    let modulus_sd = libm::hypot(re_u, im_u);
     let max = crate::error::MAX_INDEX_MODULUS;
-    let warning = if near_limit(v[0], u[0], Some(0.0), None, false) {
+    let warning = if near_limit(re_f, re_u, Some(0.0), None, false) {
         Some(warn("m_re"))
-    } else if near_limit(v[1], u[1], Some(0.0), None, false) {
+    } else if near_limit(im_f, im_u, Some(0.0), None, false) {
         Some(warn("m_im"))
     } else if near_limit(modulus, modulus_sd, None, Some(max), false) {
         Some(warn("m_particle"))
-    } else if near_limit(n, u[2], Some(0.0), None, true) {
+    } else if near_limit(n, n_u, Some(0.0), None, true) {
         Some(warn("n_medium"))
     } else {
         None
     };
-    let re = make(m.re, [1.0 / n, 0.0, -v[0] / (n * n)], &std_devs, &r, warning)?;
-    let im = make(m.im, [0.0, 1.0 / n, -v[1] / (n * n)], &std_devs, &r, warning)?;
+    let re = make(m.re, [1.0 / n, 0.0, -re_f / (n * n)], &std_devs, &r, warning)?;
+    let im = make(m.im, [0.0, 1.0 / n, -im_f / (n * n)], &std_devs, &r, warning)?;
     Ok((re, im))
 }

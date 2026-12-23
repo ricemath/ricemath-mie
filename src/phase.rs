@@ -441,11 +441,12 @@ pub fn rayleigh_phase_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     check_std_devs(&std_devs, &["mu"])?;
     let r = read_corr(correlation)?;
-    let p = rayleigh_phase(values[0])?;
-    let v = to_f64s(&values);
-    let u = to_f64s(&std_devs);
-    let warning = near_limit(v[0], u[0], Some(-1.0), Some(1.0), false).then(|| warn("mu"));
-    make(p, [3.0 * v[0] / (8.0 * core::f64::consts::PI)], &std_devs, &r, warning)
+    let [mu_t] = values;
+    let p = rayleigh_phase(mu_t)?;
+    let [mu] = to_f64s(&values);
+    let [mu_u] = to_f64s(&std_devs);
+    let warning = near_limit(mu, mu_u, Some(-1.0), Some(1.0), false).then(|| warn("mu"));
+    make(p, [3.0 * mu / (8.0 * core::f64::consts::PI)], &std_devs, &r, warning)
 }
 
 /// `henyey_greenstein_phase` with a standard deviation: the value is the plain result, bit for bit.
@@ -501,16 +502,16 @@ pub fn henyey_greenstein_phase_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     check_std_devs(&std_devs, &["g", "mu"])?;
     let r = read_corr(correlation)?;
-    let p = henyey_greenstein_phase(values[0], values[1])?;
-    let v = to_f64s(&values);
-    let u = to_f64s(&std_devs);
-    let (g, mu) = (v[0], v[1]);
+    let [g_t, mu_t] = values;
+    let p = henyey_greenstein_phase(g_t, mu_t)?;
+    let [g, mu] = to_f64s(&values);
+    let [g_u, mu_u] = to_f64s(&std_devs);
     let d = 1.0 + g * g - 2.0 * g * mu;
     let c = 4.0 * core::f64::consts::PI * d * d * libm::sqrt(d);
     let grad = [(-2.0 * g * d - 3.0 * (1.0 - g * g) * (g - mu)) / c, 3.0 * g * (1.0 - g * g) / c];
-    let warning = if near_limit(g, u[0], Some(-1.0), Some(1.0), true) {
+    let warning = if near_limit(g, g_u, Some(-1.0), Some(1.0), true) {
         Some(warn("g"))
-    } else if near_limit(mu, u[1], Some(-1.0), Some(1.0), false) {
+    } else if near_limit(mu, mu_u, Some(-1.0), Some(1.0), false) {
         Some(warn("mu"))
     } else {
         None

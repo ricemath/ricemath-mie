@@ -148,11 +148,12 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
-                write!(f, "std_dev is negative, infinite or NaN")
-            }
             Self::BadStdDev { input } => {
-                write!(f, "std_dev of input `{}` is negative, infinite or NaN", input)
+                if input.is_empty() {
+                    write!(f, "std_dev is negative, infinite or NaN")
+                } else {
+                    write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+                }
             }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(u) => u.fmt(f),
@@ -191,12 +192,26 @@ pub(crate) fn check_std_devs<T: Float, const N: usize>(
     sd: &[T; N],
     names: &[&'static str; N],
 ) -> Result<(), UncertainError> {
-    for i in 0..N {
-        if !sd[i].is_finite() || sd[i] < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: names[i] });
+    for (s, name) in sd.iter().zip(names.iter()) {
+        if !s.is_finite() || *s < T::ZERO {
+            return Err(UncertainError::BadStdDev { input: name });
         }
     }
     Ok(())
+}
+
+fn el<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
+}
+
+fn set<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(c) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *c = v;
+    }
+}
+
+fn differs(a: f64, b: f64) -> bool {
+    libm::fabs(a - b) > 0.0
 }
 
 /// Convert and check a correlation matrix: symmetric, diagonal 1, positive semidefinite.
@@ -206,51 +221,49 @@ pub(crate) fn read_corr<T: Float, const N: usize>(
     let mut out = [[0.0_f64; N]; N];
     let Some(r) = r else {
         for (i, row) in out.iter_mut().enumerate() {
-            row[i] = 1.0;
+            if let Some(c) = row.get_mut(i) {
+                *c = 1.0;
+            }
         }
         return Ok(out);
     };
-    for i in 0..N {
-        for j in 0..N {
-            let v = r[i][j].to_f64();
+    for (row_out, row_in) in out.iter_mut().zip(r.iter()) {
+        for (o, v) in row_out.iter_mut().zip(row_in.iter()) {
+            let v = v.to_f64();
             if !v.is_finite() || !(-1.0..=1.0).contains(&v) {
                 return Err(UncertainError::BadCorrelation { reason: "has an entry outside -1..1" });
             }
-            out[i][j] = v;
+            *o = v;
         }
     }
     for i in 0..N {
-        if out[i][i] != 1.0 {
+        if differs(el(&out, i, i), 1.0) {
             return Err(UncertainError::BadCorrelation { reason: "has a diagonal other than 1" });
         }
         for j in 0..i {
-            if out[i][j] != out[j][i] {
+            if differs(el(&out, i, j), el(&out, j, i)) {
                 return Err(UncertainError::BadCorrelation { reason: "is not symmetric" });
             }
         }
     }
     // Cholesky with a tolerance: a tiny negative pivot is rounding; a larger one is an error.
-    let tol = 1e-12;
+    let not_psd = UncertainError::BadCorrelation { reason: "is not positive semidefinite" };
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
-            let mut s = out[i][j];
+            let mut s = el(&out, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= el(&l, i, k) * el(&l, j, k);
             }
             if i == j {
-                if s < -tol {
-                    return Err(UncertainError::BadCorrelation {
-                        reason: "is not positive semidefinite",
-                    });
+                if s < -1e-12 {
+                    return Err(not_psd);
                 }
-                l[i][i] = if s > 0.0 { libm::sqrt(s) } else { 0.0 };
-            } else if l[j][j] > 1e-6 {
-                l[i][j] = s / l[j][j];
-            } else if s > 1e-9 || s < -1e-9 {
-                return Err(UncertainError::BadCorrelation {
-                    reason: "is not positive semidefinite",
-                });
+                set(&mut l, i, i, if s > 0.0 { libm::sqrt(s) } else { 0.0 });
+            } else if el(&l, j, j) > 1e-6 {
+                set(&mut l, i, j, s / el(&l, j, j));
+            } else if !(-1e-9..=1e-9).contains(&s) {
+                return Err(not_psd);
             }
         }
     }
@@ -260,9 +273,9 @@ pub(crate) fn read_corr<T: Float, const N: usize>(
 /// The standard deviation `sqrt(sum g_i g_j u_i u_j r_ij)`, in `f64`.
 pub(crate) fn combine<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f64 {
     let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            var += g[i] * g[j] * u[i] * u[j] * r[i][j];
+    for (i, (gi, ui)) in g.iter().zip(u.iter()).enumerate() {
+        for (j, (gj, uj)) in g.iter().zip(u.iter()).enumerate() {
+            var += gi * gj * ui * uj * el(r, i, j);
         }
     }
     if var > 0.0 {
@@ -276,12 +289,12 @@ pub(crate) fn combine<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N];
 pub(crate) fn near_limit(value: f64, sd: f64, lo: Option<f64>, hi: Option<f64>, open: bool) -> bool {
     let (a, b) = (value - 2.0 * sd, value + 2.0 * sd);
     if let Some(lo) = lo {
-        if a < lo || (open && a <= lo) {
+        if a < lo || (open && !(a > lo)) {
             return true;
         }
     }
     if let Some(hi) = hi {
-        if b > hi || (open && b >= hi) {
+        if b > hi || (open && !(b < hi)) {
             return true;
         }
     }
@@ -290,8 +303,8 @@ pub(crate) fn near_limit(value: f64, sd: f64, lo: Option<f64>, hi: Option<f64>, 
 
 pub(crate) fn to_f64s<T: Float, const N: usize>(a: &[T; N]) -> [f64; N] {
     let mut o = [0.0; N];
-    for i in 0..N {
-        o[i] = a[i].to_f64();
+    for (x, y) in o.iter_mut().zip(a.iter()) {
+        *x = y.to_f64();
     }
     o
 }
@@ -307,13 +320,13 @@ pub(crate) fn make<T: Float, const N: usize>(
     let u = to_f64s(sd);
     let s = combine(&grad, &u, r);
     let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        if !grad[i].is_finite() {
+    for (out, g) in gradient.iter_mut().zip(grad.iter()) {
+        if !g.is_finite() {
             return Err(UncertainError::Unavailable(Unavailable {
                 reason: "the derivative is not finite",
             }));
         }
-        gradient[i] = T::from_f64(grad[i]);
+        *out = T::from_f64(*g);
     }
     let s = T::from_f64(s);
     if !s.is_finite() {
