@@ -54,6 +54,7 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 }
 
 /// The extinction efficiency `Q_ext = (2/x^2) sum (2n+1) Re(a_n + b_n)`.
+/// It computes how much light the sphere removes from a beam. Use it for the total loss, scattering plus absorption.
 ///
 /// `x` is the size parameter and `m` the relative refractive index. Inputs are checked
 /// in order: finite `x` in `[2^-20, 1e4]`; finite, nonnegative parts of `m` with
@@ -93,6 +94,7 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 /// - [`q_sca`]: the scattering part.
 /// - [`q_abs`]: the absorption part, `q_ext - q_sca`.
 /// - [`q_pr`](crate::asymmetry::q_pr): radiation pressure.
+/// - Reading: [Extinction (astronomy)](https://en.wikipedia.org/wiki/Extinction_(astronomy)) on English Wikipedia.
 pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (s_ext, _) = sums(
@@ -109,6 +111,7 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 }
 
 /// The scattering efficiency `Q_sca = (2/x^2) sum (2n+1) (|a_n|^2 + |b_n|^2)`.
+/// It computes how much light the sphere scatters. Use it when absorption does not matter.
 ///
 /// `x` is the size parameter and `m` the relative refractive index. Inputs are checked
 /// in order: finite `x` in `[2^-20, 1e4]`; finite, nonnegative parts of `m` with
@@ -150,6 +153,7 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// - [`q_ext`]: the extinction efficiency.
 /// - [`q_abs`]: the absorption efficiency.
 /// - [`asymmetry`](crate::asymmetry::asymmetry): the mean scattering cosine.
+/// - Reading: [Scattering](https://en.wikipedia.org/wiki/Scattering) on English Wikipedia.
 pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (_, s_sca) = sums(
@@ -167,6 +171,7 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 
 /// The absorption efficiency `Q_abs = (2/x^2) (s_ext - s_sca)`, with the sums of
 /// [`q_ext`] and [`q_sca`]. Cancellation can give a small negative value for a real index.
+/// It computes how much light the sphere absorbs. Use it for heating and absorption studies.
 ///
 /// `x` is the size parameter and `m` the relative refractive index. Inputs are checked
 /// in order: finite `x` in `[2^-20, 1e4]`; finite, nonnegative parts of `m` with
@@ -205,6 +210,7 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 ///
 /// - [`q_ext`]: the extinction efficiency.
 /// - [`q_sca`]: the scattering efficiency.
+/// - Reading: [Absorption (electromagnetic radiation)](https://en.wikipedia.org/wiki/Absorption_(electromagnetic_radiation)) on English Wikipedia.
 pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (s_ext, s_sca) = sums(
@@ -226,6 +232,7 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// # Errors
 /// Input errors follow [`q_ext`]; zero extinction gives [`Error::NoValue`].
 /// # Precision
+/// It computes the share of lost light that is scattered. Use it to tell bright particles from dark ones.
 ///
 /// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
 /// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
@@ -243,6 +250,7 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// A real refractive index gives albedo one, within rounding.
 /// # See also
 /// [`q_ext`], [`q_sca`].
+/// - Reading: [Single-scattering albedo](https://en.wikipedia.org/wiki/Single-scattering_albedo) on English Wikipedia.
 pub fn single_scattering_albedo<T: Float>(
     x: T,
     m: Complex<T>,
@@ -320,6 +328,7 @@ fn mean<T: Float>(
 /// Invalid slices name `xs` or `weights`; node, index and work errors follow [`q_ext`].
 /// All-zero weights or a nonfinite result give [`Error::NoValue`].
 /// # Precision
+/// It averages the extinction efficiency over a size distribution. Use it for clouds and aerosols with many sizes.
 ///
 /// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
 /// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
@@ -338,6 +347,7 @@ fn mean<T: Float>(
 /// A single node returns its sphere efficiency.
 /// # See also
 /// [`mean_q_sca`], [`mean_q_abs`].
+/// - Reading: [Particle-size distribution](https://en.wikipedia.org/wiki/Particle-size_distribution) on English Wikipedia.
 pub fn mean_q_ext<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -352,6 +362,7 @@ pub fn mean_q_ext<T: Float>(
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
 /// # Precision
+/// It averages the scattering efficiency over a size distribution. Use it for clouds and aerosols with many sizes.
 ///
 /// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
 /// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
@@ -370,6 +381,7 @@ pub fn mean_q_ext<T: Float>(
 /// A single node returns its sphere efficiency.
 /// # See also
 /// [`mean_q_ext`], [`mean_q_abs`].
+/// - Reading: [Particle-size distribution](https://en.wikipedia.org/wiki/Particle-size_distribution) on English Wikipedia.
 pub fn mean_q_sca<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -384,6 +396,7 @@ pub fn mean_q_sca<T: Float>(
 /// # Errors
 /// The input and result errors are those of [`mean_q_ext`].
 /// # Precision
+/// It averages the absorption efficiency over a size distribution. Use it for clouds and aerosols with many sizes.
 ///
 /// For `f32` every operation runs in `f32`: constants are rounded once to `f32`, sums run in ascending
 /// term order, and each transcendental call is the `f32` function of `libm`. Nothing is promoted to `f64`.
@@ -402,6 +415,7 @@ pub fn mean_q_sca<T: Float>(
 /// A single node returns its sphere efficiency.
 /// # See also
 /// [`mean_q_ext`], [`mean_q_sca`].
+/// - Reading: [Particle-size distribution](https://en.wikipedia.org/wiki/Particle-size_distribution) on English Wikipedia.
 pub fn mean_q_abs<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -435,6 +449,7 @@ fn ada_k<T: Float>(w: Complex<T>) -> Complex<T> {
 }
 
 /// Extinction efficiency `4 Re K(w)`, `w = 2x(m.im - i(m.re - 1))`, in the anomalous diffraction limit.
+/// It estimates the extinction efficiency with a fast closed form. Use it for large, soft particles when speed matters.
 ///
 /// # Usage
 ///
@@ -467,6 +482,7 @@ fn ada_k<T: Float>(w: Complex<T>) -> Complex<T> {
 ///
 /// - [`anomalous_diffraction_q_abs`]: the absorption in the same limit.
 /// - [`q_ext`]: the full Mie series.
+/// - Reading: [Anomalous diffraction theory](https://en.wikipedia.org/wiki/Anomalous_diffraction_theory) on English Wikipedia.
 pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -476,6 +492,7 @@ pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, E
 }
 
 /// Absorption efficiency `2 K(4 x m.im)` in the anomalous diffraction limit; 0 for a real `m`.
+/// It estimates the absorption efficiency with a fast closed form. Use it for large, soft particles when speed matters.
 ///
 /// # Usage
 ///
@@ -507,6 +524,7 @@ pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, E
 ///
 /// - [`anomalous_diffraction_q_ext`]: the extinction in the same limit.
 /// - [`q_abs`]: the full Mie series.
+/// - Reading: [Anomalous diffraction theory](https://en.wikipedia.org/wiki/Anomalous_diffraction_theory) on English Wikipedia.
 pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;

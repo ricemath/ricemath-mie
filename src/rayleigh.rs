@@ -35,6 +35,7 @@ use crate::error::{Error, check_m, check_positive, value};
 use crate::float::Float;
 
 /// Scattering efficiency `(8/3) x^4 |K|^2`, where `K = (m^2 - 1)/(m^2 + 2)`.
+/// It computes the scattering efficiency in the small-particle limit. Use it when the size parameter is far below one.
 ///
 /// # Usage
 ///
@@ -78,6 +79,7 @@ use crate::float::Float;
 /// - [`rayleigh_q_abs`]: the absorption in the same limit.
 /// - [`rayleigh_q_ext`]: scattering plus absorption.
 /// - [`size_parameter`](crate::size_parameter): `x` from a radius and a wavelength.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -87,6 +89,7 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 }
 
 /// Absorption efficiency `4 x Im(K)`, where `K = (m^2 - 1)/(m^2 + 2)`.
+/// It computes the absorption efficiency in the small-particle limit. Use it when the size parameter is far below one.
 ///
 /// # Usage
 ///
@@ -132,6 +135,7 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`rayleigh_q_sca`]: the scattering in the same limit.
 /// - [`rayleigh_q_ext`]: scattering plus absorption.
 /// - [`cross_section`](crate::cross_section): the area from this efficiency.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -141,6 +145,7 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 }
 
 /// Extinction efficiency `(8/3) x^4 |K|^2 + 4 x Im(K)` for `K = (m^2 - 1)/(m^2 + 2)`.
+/// It computes the extinction efficiency in the small-particle limit. Use it when the size parameter is far below one.
 ///
 /// # Usage
 ///
@@ -182,6 +187,7 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`rayleigh_q_sca`]: the scattering part only.
 /// - [`rayleigh_q_abs`]: the absorption part only.
 /// - [`cross_section`](crate::cross_section): the area from this efficiency.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -193,6 +199,7 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 }
 
 /// Backscattering efficiency `4 x^4 |K|^2` in the Rayleigh limit.
+/// It computes the backscattering efficiency in the small-particle limit. Use it for lidar with very small particles.
 ///
 /// # Usage
 ///
@@ -229,6 +236,7 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 ///
 /// - [`rayleigh_q_sca`]: the scattering over all angles.
 /// - [`rayleigh_q_ext`]: scattering plus absorption.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -239,6 +247,7 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 }
 
 /// Extinction efficiency through second order in `x` for a small sphere.
+/// It computes the extinction efficiency with a second-order correction. Use it when the plain Rayleigh value is too rough.
 ///
 /// # Usage
 ///
@@ -277,6 +286,7 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 ///
 /// - [`rayleigh_q_ext`]: the leading term only.
 /// - [`q_ext`](crate::q_ext): the full Mie series, with a work slice.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;

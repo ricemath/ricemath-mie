@@ -37,6 +37,7 @@ fn n_max<T: Float>(x: T) -> usize {
 
 /// The number of terms `n_max` of the Mie series at the size parameter `x`:
 /// `floor(x + 8 x^(1/3) + 3)`.
+/// It computes how many series terms a size parameter needs. Use it to size loops and check inputs.
 ///
 /// The rule has the form of Wiscombe's rule with larger constants: the generator of the
 /// fixtures measured that the terms after `n_max` change no function by more than about
@@ -69,6 +70,7 @@ fn n_max<T: Float>(x: T) -> usize {
 ///
 /// - [`work_len`]: the work slice length, `2 * terms(x)`.
 /// - [`coefficients`]: the function that fills `n_max` coefficients.
+/// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
 pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
     check_x(x)?;
     Ok(n_max(x))
@@ -76,6 +78,7 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 
 /// The length of the work slice that the functions of the series need at the size
 /// parameter `x`: `2 * terms(x)` complex values.
+/// It computes how many work elements the other functions need. Use it to size the work buffer before a call.
 ///
 /// # Usage
 ///
@@ -105,11 +108,13 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 ///
 /// - [`terms`]: the number of terms; `work_len` is twice that.
 /// - [`coefficients`]: needs two slices of `terms(x)` each.
+/// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
 pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
     Ok(2 * terms(x)?)
 }
 
 /// The Mie coefficients `a_n` and `b_n` of a homogeneous sphere, `n = 1..=terms(x)`.
+/// It computes the Mie coefficients `a_n` and `b_n`. Use it when you need the raw series terms.
 ///
 /// `x` is the size parameter `2 pi r n_medium / wavelength` and `m` the refractive index of
 /// the sphere relative to the medium (`m.im >= 0` for an absorbing sphere). The function
@@ -157,6 +162,7 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// - [`terms`]: the length each slice needs.
 /// - [`work_len`]: the combined length for the other functions.
 /// - [`q_ext`](crate::efficiency::q_ext): a sum over these coefficients.
+/// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
 pub fn coefficients<T: Float>(
     x: T,
     m: Complex<T>,
@@ -184,6 +190,7 @@ pub fn coefficients<T: Float>(
 }
 
 /// Internal field coefficients `c_n`, `d_n`, in order `n = 1..=terms(x)`.
+/// It computes the Mie coefficients inside the sphere. Use it to study the field in the particle.
 ///
 /// With `xi = psi - i chi` and `D = psi'(mx)/psi(mx)`, the Wronskian is
 /// `psi xi' - psi' xi = i` (also at order zero). Thus
@@ -224,6 +231,7 @@ pub fn coefficients<T: Float>(
 ///
 /// - [`coefficients`]: external scattering coefficients `a_n`, `b_n`.
 /// - [`terms`]: required slice length.
+/// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
 pub fn internal_coefficients<T: Float>(
     x: T,
     m: Complex<T>,

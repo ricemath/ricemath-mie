@@ -36,6 +36,7 @@ use crate::error::{Error, check_m, check_non_negative, check_positive, value};
 use crate::float::Float;
 
 /// The size parameter `x = 2 * pi * radius * n_medium / wavelength`.
+/// It computes the size parameter from radius, wavelength and medium index. Use it to prepare input for every Mie call.
 ///
 /// The operations are `2 * pi * radius * n_medium / wavelength`, from left to right.
 ///
@@ -77,6 +78,7 @@ use crate::float::Float;
 /// - [`relative_index`]: the other input of the Mie functions, `m`.
 /// - [`cross_section`]: from an efficiency back to an area.
 /// - [`terms`](crate::terms): the number of series terms at this `x`.
+/// - Reading: [Size parameter](https://en.wikipedia.org/wiki/Size_parameter) on English Wikipedia.
 pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
     check_positive("wavelength", wavelength)?;
@@ -85,6 +87,7 @@ pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result
 }
 
 /// The refractive index of the sphere relative to the medium, `m_particle / n_medium`.
+/// It computes the particle index relative to the medium. Use it to prepare the m input.
 ///
 /// Each part is divided by `n_medium`:
 /// `(m_particle.re / n_medium, m_particle.im / n_medium)`.
@@ -128,6 +131,7 @@ pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result
 /// - [`size_parameter`]: the other input of the Mie functions, `x`; it takes the same `n_medium`.
 /// - [`q_ext`](crate::q_ext): the Mie extinction efficiency, which takes this `m`.
 /// - [`rayleigh_q_ext`](crate::rayleigh_q_ext): the small-sphere form, which takes this `m`.
+/// - Reading: [Refractive index](https://en.wikipedia.org/wiki/Refractive_index) on English Wikipedia.
 pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<Complex<T>, Error> {
     check_m(m_particle)?;
     check_positive("n_medium", n_medium)?;
@@ -138,6 +142,7 @@ pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<C
 }
 
 /// The cross section `q * pi * radius * radius`, in the length unit of `radius` squared.
+/// It turns an efficiency into an area. Use it when you need physical units.
 ///
 /// An efficiency is a cross section over `pi * radius^2`, so `q = 2` is twice the geometric
 /// cross section. The operations are `q * pi * radius * radius`, from left to right.
@@ -180,6 +185,7 @@ pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<C
 /// - [`q_sca`](crate::q_sca): an efficiency for the scattering cross section.
 /// - [`q_abs`](crate::q_abs): an efficiency for the absorption cross section.
 /// - [`size_parameter`]: `x` from the same radius.
+/// - Reading: [Cross section (physics)](https://en.wikipedia.org/wiki/Cross_section_(physics)) on English Wikipedia.
 pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
     check_non_negative("q", q)?;
     check_positive("radius", radius)?;
@@ -187,6 +193,7 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
 }
 
 /// Recover radius `x * wavelength / (2 * pi * n_medium)`.
+/// It computes the radius from the size parameter. Use it to invert [`size_parameter`].
 ///
 /// # Usage
 ///
@@ -220,6 +227,7 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
 ///
 /// - [`size_parameter`]: compute `x` from the radius.
 /// - [`wavelength_from_size_parameter`]: recover the vacuum wavelength instead.
+/// - Reading: [Size parameter](https://en.wikipedia.org/wiki/Size_parameter) on English Wikipedia.
 pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_positive("wavelength", wavelength)?;
@@ -228,6 +236,7 @@ pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) ->
 }
 
 /// Recover vacuum wavelength `2 * pi * radius * n_medium / x`.
+/// It computes the wavelength from the size parameter. Use it to invert [`size_parameter`].
 ///
 /// # Usage
 ///
@@ -261,6 +270,7 @@ pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) ->
 ///
 /// - [`size_parameter`]: compute `x` from the vacuum wavelength.
 /// - [`radius_from_size_parameter`]: recover the sphere radius instead.
+/// - Reading: [Size parameter](https://en.wikipedia.org/wiki/Size_parameter) on English Wikipedia.
 pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_positive("radius", radius)?;
@@ -269,6 +279,7 @@ pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) ->
 }
 
 /// Recover efficiency `c / (pi * radius^2)`.
+/// It turns an area into an efficiency. Use it to invert [`cross_section`].
 ///
 /// # Usage
 ///
@@ -302,6 +313,7 @@ pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) ->
 ///
 /// - [`cross_section`]: convert an efficiency to an area.
 /// - [`mass_extinction_coefficient`]: convert extinction efficiency to area per mass.
+/// - Reading: [Cross section (physics)](https://en.wikipedia.org/wiki/Cross_section_(physics)) on English Wikipedia.
 pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Error> {
     check_non_negative("c", c)?;
     check_positive("radius", radius)?;
@@ -309,6 +321,7 @@ pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Err
 }
 
 /// Mass extinction coefficient in inverse density-length units of the caller.
+/// It computes extinction per unit mass. Use it for dust and aerosol mass budgets.
 ///
 /// # Usage
 ///
@@ -345,6 +358,7 @@ pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Err
 ///
 /// - [`crate::q_ext`]: compute the extinction efficiency.
 /// - [`cross_section`]: convert an efficiency to an area.
+/// - Reading: [Mass attenuation coefficient](https://en.wikipedia.org/wiki/Mass_attenuation_coefficient) on English Wikipedia.
 pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) -> Result<T, Error> {
     check_non_negative("q_ext", q_ext)?;
     check_positive("radius", radius)?;

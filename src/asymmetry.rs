@@ -42,6 +42,7 @@ use crate::error::{Error, value};
 use crate::float::Float;
 
 /// The asymmetry parameter `g = <cos theta>` of a homogeneous sphere.
+/// It computes the mean cosine of the scattering angle. Use it to see whether light goes mostly forward or backward.
 ///
 /// `g = 2 G / s_sca`, where `G` is the sum of adjacent-order and same-order
 /// coefficient products in the module formula, and
@@ -85,12 +86,14 @@ use crate::float::Float;
 ///
 /// - [`q_pr`]: the radiation pressure efficiency, which uses `g`.
 /// - [`q_sca`](crate::efficiency::q_sca): the scattering efficiency that `g` weights.
+/// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
 pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let (_, s_sca, g) = sums(x, m, work)?;
     value(T::TWO * g / s_sca)
 }
 
 /// The radiation pressure efficiency `q_pr = q_ext - g q_sca` of a sphere.
+/// It computes the radiation pressure efficiency. Use it to find the push of light on a particle.
 ///
 /// Computes `2 (s_ext - 2 G) / x^2` using the module formula for `G` and
 /// `s_ext = sum (2n + 1) Re(a_n + b_n)`. `x` is the size parameter and `m`
@@ -133,6 +136,7 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// - [`asymmetry`]: the asymmetry parameter `g`.
 /// - [`q_ext`](crate::efficiency::q_ext): the extinction efficiency.
 /// - [`q_sca`](crate::efficiency::q_sca): the scattering efficiency.
+/// - Reading: [Radiation pressure](https://en.wikipedia.org/wiki/Radiation_pressure) on English Wikipedia.
 pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let (s_ext, _, g) = sums(x, m, work)?;
     value(T::TWO * (s_ext - T::TWO * g) / (x * x))
