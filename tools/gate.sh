@@ -164,7 +164,8 @@ EXTRA = ("docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
          "docs/sverif/report.md", "docs/sverif/dod.md", "docs/sverif/followups.md",
          "tools/lint/check_fn_docs.py", "PLAN.md", "spec/", "docs/c-api.md", "docs/excel.md",
          "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md",
-         "docs/wasm.md", "tools/oracle/gen_fixtures.py")
+         "docs/wasm.md", "tools/oracle/gen_fixtures.py",
+         "docs/uncertainty-scope.md", "capi/include/ricemath_mie.h")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
@@ -340,6 +341,7 @@ cmp docs/validation-report.json target/validation-report.json
 
 step "batch benchmark document and README checks"
 cargo test --offline --locked $J --bench batch
+cargo test --offline --locked $J --bench plain_calls
 
 step "cargo test --features simd (AVX2 kernels and the forced scalar kernel)"
 cargo test --offline --locked $J --features simd --test batch

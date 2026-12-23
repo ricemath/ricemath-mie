@@ -23,6 +23,7 @@ include = [
     "/tools/lint/check_fn_docs.py", "/PLAN.md", "/spec/**", "/docs/c-api.md", "/docs/excel.md",
     "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md",
     "/docs/wasm.md", "/tools/oracle/gen_fixtures.py",
+    "/docs/uncertainty-scope.md", "/capi/include/ricemath_mie.h",
 ]
 
 [lib]

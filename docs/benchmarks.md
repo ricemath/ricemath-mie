@@ -55,3 +55,34 @@ These measurements do not promise a speed gain for every input or processor.
 
 The normal gate runs the report format and README tests in `benches/batch.rs`.
 It does not run the timing test. Run the command above to measure again.
+
+## Plain efficiency calls
+
+The three primary scalar efficiencies are `q_ext`, `q_sca`, and `q_abs`.
+They are selected as the core extinction, scattering, and absorption entry points;
+no caller telemetry is available to rank actual use.
+
+Repeat from the repository root:
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls -- --ignored --nocapture --test-threads=1
+```
+
+Baseline: the library sources of the head before uncertainty support, version 0.1.2,
+with source fingerprint SHA-256 `d1f0cee773ce7e377b8dc6436345ca1777d2e4291d046408f19830cf191272cf`,
+with rustc 1.100.1 (20ddd0171 2026-11-25). The benchmark changes no library code and adds no dependency. The fingerprint hashes
+sorted src/**/*.rs paths, a NUL separator, and each file's bytes in order.
+Inputs are `x = 1`, `m = 1.5 + 0.125i`, in both precisions. Each number is the
+median of seven samples of 10,000 calls, after one warm-up call. The timer includes
+input checks, coefficient calculation, and result handling. Work allocation is
+outside the timer. Inputs, scratch slices, and results pass through `black_box`.
+These timings describe this run; clock and load changes affect later measurements.
+
+| Function | Type | Median ns/call |
+|---|---|---:|
+| q_ext | f64 | 1692.84 |
+| q_sca | f64 | 1596.54 |
+| q_abs | f64 | 1599.95 |
+| q_ext | f32 | 1633.38 |
+| q_sca | f32 | 1946.72 |
+| q_abs | f32 | 2080.83 |
