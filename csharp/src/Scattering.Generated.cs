@@ -1121,7 +1121,6 @@ public static unsafe partial class Scattering
         Detail detail = default;
         Complex dummy = default;
         double dummydouble = 0;
-        double dummydouble = 0;
         fixed (Complex* pw0 = work)
         {
             Complex* pw = pw0 == null ? &dummy : pw0;
@@ -1150,7 +1149,6 @@ public static unsafe partial class Scattering
         float result = 0;
         Detail detail = default;
         ComplexF32 dummy = default;
-        float dummyfloat = 0;
         float dummyfloat = 0;
         fixed (ComplexF32* pw0 = work)
         {
@@ -1181,7 +1179,6 @@ public static unsafe partial class Scattering
         Detail detail = default;
         Complex dummy = default;
         double dummydouble = 0;
-        double dummydouble = 0;
         fixed (Complex* pw0 = work)
         {
             Complex* pw = pw0 == null ? &dummy : pw0;
@@ -1210,7 +1207,6 @@ public static unsafe partial class Scattering
         float result = 0;
         Detail detail = default;
         ComplexF32 dummy = default;
-        float dummyfloat = 0;
         float dummyfloat = 0;
         fixed (ComplexF32* pw0 = work)
         {
@@ -1241,7 +1237,6 @@ public static unsafe partial class Scattering
         Detail detail = default;
         Complex dummy = default;
         double dummydouble = 0;
-        double dummydouble = 0;
         fixed (Complex* pw0 = work)
         {
             Complex* pw = pw0 == null ? &dummy : pw0;
@@ -1270,7 +1265,6 @@ public static unsafe partial class Scattering
         float result = 0;
         Detail detail = default;
         ComplexF32 dummy = default;
-        float dummyfloat = 0;
         float dummyfloat = 0;
         fixed (ComplexF32* pw0 = work)
         {
