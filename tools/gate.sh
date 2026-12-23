@@ -814,5 +814,48 @@ RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" dotnet "$CS_TEST"
 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" dotnet "$CS_TEST" loader success
 env -u RICEMATH_MIE_LIB LD_LIBRARY_PATH="$PWD/target/release" dotnet "$CS_TEST" loader success
 RICEMATH_MIE_LIB=/nonexistent/libricemath_mie_capi.so dotnet "$CS_TEST" loader failure
+step "C#: NuGet package for this platform, replay from the package"
+case "$(uname -m)" in
+  x86_64) CS_RID=linux-x64 ;;
+  aarch64) CS_RID=linux-arm64 ;;
+  *) echo "no NuGet runtime id for $(uname -m)" >&2; exit 1 ;;
+esac
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+CS_NATIVE="$PWD/target/csharp/native"
+CS_PKG="$PWD/target/csharp/package"
+rm -rf "$CS_NATIVE" "$CS_PKG" "$PWD/target/csharp/packages"
+mkdir -p "$CS_NATIVE/runtimes/$CS_RID/native" "$CS_PKG"
+cp target/release/libricemath_mie_capi.so "$CS_NATIVE/runtimes/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.Mie.csproj --nologo -v quiet -c Release -p:NativeRoot="$CS_NATIVE" -o "$CS_PKG"
+CS_NUPKG="$CS_PKG/RiceMath.Mie.$CS_VERSION.nupkg"
+test -f "$CS_NUPKG" || { echo "the package version is not the version of Cargo.toml ($CS_VERSION)" >&2; exit 1; }
+python3 -I - "$CS_NUPKG" "$CS_VERSION" "$CS_RID" <<'PY'
+import re, sys, zipfile
+path, version, rid = sys.argv[1:4]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+def field(tag):
+    m = re.search(r"<%s[^>]*>([^<]*)</%s>" % (tag, tag), spec)
+    return m.group(1) if m else ""
+faults = []
+if field("id") != "RiceMath.Mie": faults.append("id")
+if field("version") != version: faults.append("version " + field("version"))
+if field("license") != "MIT OR Apache-2.0": faults.append("license")
+if field("readme") != "README.md": faults.append("readme")
+if not re.search(r'<repository [^>]*url="https://[^"]+"', spec): faults.append("repository")
+if "<dependency " in spec: faults.append("the package has a dependency")
+for need in ("README.md", "runtimes/%s/native/libricemath_mie_capi.so" % rid, "lib/net10.0/RiceMath.Mie.dll", "lib/net10.0/RiceMath.Mie.xml"):
+    if need not in names: faults.append("missing " + need)
+if faults:
+    sys.exit("NuGet package check failed: " + ", ".join(faults))
+print("NuGet package metadata: OK")
+PY
+# Restore only from the local folder and keep the NuGet cache inside target/.
+dotnet build csharp/package-tests/RiceMath.Mie.PackageTests.csproj --nologo -v quiet -warnaserror \
+  -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$CS_PKG" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+CS_PKG_TEST=target/csharp/bin/RiceMath.Mie.PackageTests/Debug/net10.0/RiceMath.Mie.PackageTests.dll
+env -u RICEMATH_MIE_LIB dotnet "$CS_PKG_TEST" target/csharp/fixture_results.tsv target/csharp/extended_results.tsv
+env -u RICEMATH_MIE_LIB dotnet "$CS_PKG_TEST" loader success
 
 printf '\nGATE GREEN\n'
