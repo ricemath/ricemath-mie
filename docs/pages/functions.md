@@ -55,7 +55,7 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance between wave peaks, measured in vacuum unless stated otherwise.
 - **[Medium](https://en.wikipedia.org/wiki/Transmission_medium):** the material around the particle.
 - **[Refractive index](https://en.wikipedia.org/wiki/Refractive_index):** a number that describes how a material changes the speed of light.
-- **Relative index:** the particle index divided by the medium index.
+- **[Relative index](https://en.wikipedia.org/wiki/Refractive_index):** the particle index divided by the medium index.
 - **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** a number with real and imaginary parts that can describe wave strength and timing.
 - **[Imaginary part](https://en.wikipedia.org/wiki/Complex_number):** the second part of a complex number, which describes absorption in a refractive index.
 - **[Conjugate](https://en.wikipedia.org/wiki/Complex_conjugate):** a complex number with the same real part and the opposite imaginary part.
@@ -64,19 +64,19 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - **[Dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity):** a value with no physical unit.
 - **[Finite](https://en.wikipedia.org/wiki/NaN):** a value that is neither infinite nor NaN, the computer value for an undefined number.
 - **[Cross section](https://en.wikipedia.org/wiki/Cross_section_(physics)):** an effective area that measures how strongly a particle affects light.
-- **Efficiency:** a cross section divided by the area of the particle's circular outline.
+- **[Efficiency](https://en.wikipedia.org/wiki/Scattering_cross_section):** a cross section divided by the area of the particle's circular outline.
 - **[Backscattering](https://en.wikipedia.org/wiki/Backscatter):** light returns toward its source.
 - **[Intensity](https://en.wikipedia.org/wiki/Intensity_(physics)):** the amount of light power per area.
 - **[Amplitude](https://en.wikipedia.org/wiki/Amplitude):** a complex number that describes the strength and timing of a wave.
 - **[Polarization](https://en.wikipedia.org/wiki/Polarization_(waves)):** the direction and pattern of the light wave's electric vibration.
-- **Scattering plane:** the plane through the incoming and outgoing directions.
+- **[Scattering plane](https://en.wikipedia.org/wiki/Plane_of_scattering):** the plane through the incoming and outgoing directions.
 - **[Mueller matrix](https://en.wikipedia.org/wiki/Mueller_calculus):** a table that describes how scattering changes intensity and polarization.
-- **Phase function:** a measure of how likely scattered light is to travel in each direction.
+- **[Phase function](https://en.wikipedia.org/wiki/Phase_function):** a measure of how likely scattered light is to travel in each direction.
 - **[Steradian (sr)](https://en.wikipedia.org/wiki/Steradian):** a unit of solid angle, which measures how much of the view a direction covers.
 - **[Radian](https://en.wikipedia.org/wiki/Radian):** an angle unit, with two pi radians in a full turn.
 - **[Azimuth](https://en.wikipedia.org/wiki/Azimuth):** the angle around the incoming direction.
 - **[Cosine](https://en.wikipedia.org/wiki/Trigonometric_functions):** a number that describes an angle, with 1 forward, 0 sideways, and -1 backward here.
-- **Asymmetry parameter:** the mean cosine of the scattering angle, which measures the forward bias.
+- **[Asymmetry parameter](https://en.wikipedia.org/wiki/Mie_scattering):** the mean cosine of the scattering angle, which measures the forward bias.
 - **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a number that gives the contribution of one part of a calculation.
 - **[Mie series](https://en.wikipedia.org/wiki/Mie_scattering):** a sum of wave contributions that solves scattering by a uniform sphere.
 - **[Recurrence](https://en.wikipedia.org/wiki/Recurrence_relation):** a calculation that uses earlier values to obtain the next value.
@@ -86,9 +86,43 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - **[Henyey-Greenstein model](https://en.wikipedia.org/wiki/Henyey%E2%80%93Greenstein_phase_function):** a simple phase function set by one forward-bias value.
 - **[Uniform sample](https://en.wikipedia.org/wiki/Continuous_uniform_distribution):** a random number drawn with equal likelihood over a stated interval.
 - **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration):** an estimate of an integral from values at chosen points and their weights.
-- **Slice:** a view of a sequence of values in memory.
-- **Work slice:** memory that the caller supplies for temporary values.
+- **[Slice](https://en.wikipedia.org/wiki/Array_slicing):** a view of a sequence of values in memory.
+- **[Work slice](https://en.wikipedia.org/wiki/Scratchpad_memory):** memory that the caller supplies for temporary values.
 - **[Floating point](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a computer number format with limited precision and range, here `f32` or `f64`.
+
+- **[Multipole](https://en.wikipedia.org/wiki/Multipole_expansion):** one wave pattern in a sequence of increasingly detailed angular patterns.
+- **[Riccati-Bessel functions](https://en.wikipedia.org/wiki/Bessel_function#Riccati%E2%80%93Bessel_functions):** radial wave functions multiplied by their argument, used to match waves at a sphere surface.
+- **[Logarithmic derivative](https://en.wikipedia.org/wiki/Logarithmic_derivative):** the derivative of a function divided by the function itself; a derivative measures how fast a value changes.
+- **[Optical theorem](https://en.wikipedia.org/wiki/Optical_theorem):** the relation between the forward scattered wave and total removal from the incident beam.
+- **[Normalization](https://en.wikipedia.org/wiki/Normalization_(statistics)):** scaling a result so its total over the allowed directions is one.
+- **[Probability density](https://en.wikipedia.org/wiki/Probability_density_function):** a value that gives probability after integration over an interval or region.
+- **[Cumulative distribution](https://en.wikipedia.org/wiki/Cumulative_distribution_function):** the probability accumulated up to a chosen value.
+- **[Inverse transform sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling):** drawing a value by inverting a cumulative distribution at a uniform random number.
+- **[Taylor series](https://en.wikipedia.org/wiki/Taylor_series):** a sum of powers that describes a function near a chosen argument.
+- **[Cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation):** loss of relative precision when nearly equal rounded values are subtracted.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a calculation whose magnitude exceeds the finite range of the number type.
+- **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow):** a calculation whose nonzero magnitude is too small to retain full precision in the number type.
+- **[NaN](https://en.wikipedia.org/wiki/NaN):** not a number, the floating-point marker for an undefined numeric value.
+- **[Hypotenuse](https://en.wikipedia.org/wiki/Hypot):** the length opposite the right angle in a right triangle, computed from its two shorter sides.
+- **[Round to nearest, ties to even](https://en.wikipedia.org/wiki/IEEE_754#Rounding_rules):** choose the closest representable value; a tie chooses the value with an even last significand bit.
+- **[Cartesian representation](https://en.wikipedia.org/wiki/Complex_number):** the real and imaginary parts used as two coordinates of a complex number.
+- **[Geometric area](https://en.wikipedia.org/wiki/Area_of_a_circle):** the area pi times radius squared of the sphere outline.
+- **[Solid angle](https://en.wikipedia.org/wiki/Solid_angle):** the amount of directional space covered by a region, measured in steradians.
+- **[Circular polarization](https://en.wikipedia.org/wiki/Circular_polarization):** a wave whose electric vibration rotates around its direction of travel.
+- **[Batch](https://en.wikipedia.org/wiki/Batch_processing):** a group of particles processed in one call.
+- **[Lane](https://en.wikipedia.org/wiki/SIMD):** one particle position in a batch, with its own input and output.
+- **[SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data):** single instruction, multiple data: applying one operation to several values together.
+- **[Scalar computation](https://en.wikipedia.org/wiki/Scalar_processor):** processing one value at a time.
+- **[Boolean](https://en.wikipedia.org/wiki/Boolean_data_type):** a value that is either true or false.
+- **[libm](https://en.wikipedia.org/wiki/C_mathematical_functions):** the math library used here for roots and trigonometric functions.
+- **[Float type](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** the chosen number format: `f32` has less precision and range than `f64`.
+- **[Pole](https://en.wikipedia.org/wiki/Pole_(complex_analysis)):** an argument where a formula grows without a finite bound.
+- **[Wave delay](https://en.wikipedia.org/wiki/Phase_(waves)):** the timing shift of one wave relative to another.
+- **[Momentum](https://en.wikipedia.org/wiki/Radiation_pressure):** the quantity carried by light that can produce a force when transferred.
+- **[Uniform sphere](https://en.wikipedia.org/wiki/Homogeneity_(physics)):** a sphere with the same material properties throughout.
+
+Wikipedia links are optional reading aids for the named concepts and methods.
+The explanations here follow the library implementation, not those linked articles.
 
 All calculation functions accept `f32` or `f64` through `Float`.
 They return `Result`: either `Ok` with a value or `Err` with an `Error`.
@@ -98,6 +132,11 @@ A function can reject a nonfinite intermediate value even when its inputs pass t
 The `Complex` and `Float` methods below return values directly and do not return `Error`.
 
 ## How the parts fit together
+
+![Call flow from physical inputs through work storage to Mie efficiencies and angular results](../images/mie-call-flow.svg)
+
+The drawing shows call choices; each Mie result call fills its own supplied work storage.
+This is an illustration, not to scale.
 
 The functions fall into groups. Most calls follow the same order.
 
@@ -123,6 +162,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients.
 
+**More detail:** The result counts the wave orders retained in the [Mie series](https://en.wikipedia.org/wiki/Mie_scattering).
+The term rule takes the integer part of the size parameter plus eight times its cube root plus three.
+It uses `f64` even for `f32` inputs, so the count avoids rounding in the narrower type.
+
+**How it fits:** Call this before [`coefficients`](#coefficients) to size each output slice; use [`work_len`](#work_len) for temporary storage.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -137,6 +182,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
 
+**More detail:** The result counts temporary complex values rather than bytes.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) method stores one sequence for each of its two coefficient families, so it doubles the term count.
+The integer result uses the same checked size range as the term rule.
+
+**How it fits:** Call this before [`q_ext`](#q_ext) or [`amplitude_s1`](#amplitude_s1), then supply that many complex values as work storage.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -150,6 +201,13 @@ The functions fall into groups. Most calls follow the same order.
 ### coefficients
 
 **In plain words:** Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation.
+
+**More detail:** The two output sequences give the electric and magnetic multipole contributions outside the sphere.
+The [Riccati-Bessel recurrence](https://en.wikipedia.org/wiki/Bessel_function#Riccati%E2%80%93Bessel_functions) method matches the fields at the sphere surface through ratios of radial wave functions.
+It computes logarithmic derivatives downward and switches to radial ratios above the size parameter to avoid loss of small values in an upward recurrence.
+Arithmetic stays in the chosen float type, apart from the term count; a nonfinite coefficient gives `NoValue`.
+
+**How it fits:** Size each output with [`terms`](#terms); use [`internal_coefficients`](#internal_coefficients) for fields inside the sphere, or [`q_sca`](#q_sca) for a summed result.
 
 **Inputs:**
 
@@ -166,6 +224,12 @@ The functions fall into groups. Most calls follow the same order.
 ### internal_coefficients
 
 **In plain words:** Gives the separate wave contributions inside the particle. Use them to study the light within the material.
+
+**More detail:** The output sequences describe the wave inside the sphere rather than the wave sent outward.
+The [Riccati-Bessel recurrence](https://en.wikipedia.org/wiki/Bessel_function#Riccati%E2%80%93Bessel_functions) method combines logarithmic derivatives with ratios that enforce the surface conditions.
+Its internal radial functions can overflow for a large imaginary part of the index times size, so valid inputs can still give `NoValue`.
+
+**How it fits:** Use [`terms`](#terms) for the two output lengths; choose [`coefficients`](#coefficients) when you need the external scattering contributions.
 
 **Inputs:**
 
@@ -185,6 +249,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
 
+**More detail:** The result measures removal from the incoming beam relative to the sphere outline area.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) weights the real part of each coefficient pair by its wave order, then scales the sum by two divided by size squared.
+The full series uses the stated Mie input range and arithmetic in the selected float type.
+
+**How it fits:** Prepare storage with [`work_len`](#work_len), then compare with [`q_sca`](#q_sca) and [`q_abs`](#q_abs) or convert the result with [`cross_section`](#cross_section).
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -200,6 +270,12 @@ The functions fall into groups. Most calls follow the same order.
 ### q_sca
 
 **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
+
+**More detail:** The result measures power redirected into all outgoing directions relative to the sphere outline area.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) weights the squared moduli of both coefficient families and scales their sum by two divided by size squared.
+It uses the full checked Mie range rather than a small-sphere approximation.
+
+**How it fits:** Use [`work_len`](#work_len) first; combine this result with [`q_abs`](#q_abs) to interpret [`q_ext`](#q_ext).
 
 **Inputs:**
 
@@ -217,6 +293,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how much light energy the particle takes in. Use it to estimate heating by light.
 
+**More detail:** The result measures energy retained by the sphere relative to its outline area.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) subtracts the scattering sum from the extinction sum before applying their common size factor.
+Cancellation can leave a small negative result for a nonabsorbing sphere; the implementation does not clamp it.
+
+**How it fits:** Compare with [`q_ext`](#q_ext) and [`q_sca`](#q_sca); use [`rayleigh_q_abs`](#rayleigh_q_abs) when the small-sphere conditions apply.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -232,6 +314,12 @@ The functions fall into groups. Most calls follow the same order.
 ### q_back
 
 **In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
+
+**More detail:** The result measures the return in exactly the backward direction using the stated four-pi convention.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) alternates signs between wave orders in the difference of the coefficient families, then squares the sum modulus and divides by size squared.
+It uses the full checked Mie range; small backward returns can be sensitive to cancellation.
+
+**How it fits:** Use [`back_amplitude`](#back_amplitude) for the complex return wave, or [`lidar_ratio`](#lidar_ratio) to compare that return with beam loss.
 
 **Inputs:**
 
@@ -249,6 +337,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how strongly light pushes the particle along the incoming beam. Use it to estimate force from light.
 
+**More detail:** The result measures the momentum transferred along the incoming beam relative to the incident momentum on the sphere outline.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) subtracts direction-weighted scattering from extinction, equivalent to extinction minus asymmetry times scattering efficiency.
+It computes this combination directly from the sums, so it does not divide by a possibly zero scattering efficiency.
+
+**How it fits:** Compare with [`asymmetry`](#asymmetry), [`q_ext`](#q_ext) and [`q_sca`](#q_sca) to separate beam loss from the effect of scattering direction.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -264,6 +358,12 @@ The functions fall into groups. Most calls follow the same order.
 ### asymmetry
 
 **In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
+
+**More detail:** The result is the average outgoing angle cosine, weighted by scattered power.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) combines products from neighboring wave orders and the two coefficient families, then divides by total scattering.
+Zero scattering makes the ratio undefined, and the finite-result check returns `NoValue`.
+
+**How it fits:** Use it with [`q_sca`](#q_sca) to interpret [`q_pr`](#q_pr), or as a bias for the approximate [`henyey_greenstein_phase`](#henyey_greenstein_phase).
 
 **Inputs:**
 
@@ -281,6 +381,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how beam loss compares with the light returned to its source. Use it to interpret a laser return from particles.
 
+**More detail:** The result compares removal from a beam with the return per unit solid angle toward its source.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) forms extinction and the alternating backward sum, then divides their corresponding powers with the four-pi factor.
+A zero backward return cannot define the ratio and gives `NoValue`.
+
+**How it fits:** Use [`q_ext`](#q_ext) for the beam-loss efficiency alone, or [`q_back`](#q_back) for the backward efficiency alone.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -296,6 +402,12 @@ The functions fall into groups. Most calls follow the same order.
 ### single_scattering_albedo
 
 **In plain words:** Tells you what share of the removed light is redirected rather than taken in. Use it to distinguish reflective particles from absorbing particles.
+
+**More detail:** The result is the fraction of removed power that is scattered rather than absorbed.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) divides its scattering sum by its extinction sum.
+It rejects zero extinction and an index equal to the medium, then clamps a finite ratio to the physical interval after rounding.
+
+**How it fits:** Compare [`q_sca`](#q_sca) with [`q_ext`](#q_ext) to see the two parts of this ratio; use [`q_abs`](#q_abs) for absorbed power.
 
 **Inputs:**
 
@@ -315,6 +427,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the mean efficiency for light removed from the beam by particles of different sizes. Use it when you have chosen sizes and their weights.
 
+**More detail:** The result averages the efficiency for light removed from the beam, giving larger particle outlines more weight.
+The [quadrature method](https://en.wikipedia.org/wiki/Numerical_integration) multiplies each supplied weight by size squared and its individual efficiency, then divides by the sum of area weights.
+Weights are scaled by their largest value before summing to reduce overflow risk, but the caller must assess the integration error.
+
+**How it fits:** Use [`q_ext`](#q_ext) for one size, and [`work_len`](#work_len) at the largest size to prepare shared storage.
+
 **Inputs:**
 
 - `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
@@ -331,6 +449,12 @@ The functions fall into groups. Most calls follow the same order.
 ### mean_q_sca
 
 **In plain words:** Tells you the mean efficiency for light redirected by particles of different sizes. Use it when you have chosen sizes and their weights.
+
+**More detail:** The result averages the efficiency for light redirected, giving larger particle outlines more weight.
+The [quadrature method](https://en.wikipedia.org/wiki/Numerical_integration) multiplies each supplied weight by size squared and its individual efficiency, then divides by the sum of area weights.
+Weights are scaled by their largest value before summing to reduce overflow risk, but the caller must assess the integration error.
+
+**How it fits:** Use [`q_sca`](#q_sca) for one size, and [`work_len`](#work_len) at the largest size to prepare shared storage.
 
 **Inputs:**
 
@@ -349,6 +473,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the mean efficiency for light taken in by particles of different sizes. Use it when you have chosen sizes and their weights.
 
+**More detail:** The result averages the efficiency for light absorbed, giving larger particle outlines more weight.
+The [quadrature method](https://en.wikipedia.org/wiki/Numerical_integration) multiplies each supplied weight by size squared and its individual efficiency, then divides by the sum of area weights.
+Weights are scaled by their largest value before summing to reduce overflow risk, but the caller must assess the integration error.
+
+**How it fits:** Use [`q_abs`](#q_abs) for one size, and [`work_len`](#work_len) at the largest size to prepare shared storage.
+
 **Inputs:**
 
 - `xs`: nonempty slice of dimensionless size parameters; each must be finite and meet the `x` limit of [2^-20, 1e4].
@@ -364,9 +494,18 @@ The functions fall into groups. Most calls follow the same order.
 
 ## Wave strength in a chosen direction
 
+The lower panel of the [call-flow and angle drawing](../images/mie-call-flow.svg) shows the `mu` convention.
+Forward is 1, sideways is 0, and backward is -1.
+
 ### amplitude_s1
 
 **In plain words:** Tells you the scattered wave strength and timing for light polarized perpendicular to the scattering plane. Use it at the direction you want to observe.
+
+**More detail:** The complex result describes the outgoing wave for the perpendicular polarization component.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) combines both coefficient families with angle-dependent factors generated by recurrence.
+The cosine range includes both endpoints, and arithmetic uses the chosen float type.
+
+**How it fits:** Call [`work_len`](#work_len) first; pair this with [`amplitude_s2`](#amplitude_s2) or use [`mueller_s11`](#mueller_s11) for unpolarized intensity.
 
 **Inputs:**
 
@@ -385,6 +524,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
 
+**More detail:** The complex result describes the outgoing wave for the parallel polarization component.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) exchanges the angular factors attached to the two coefficient families compared with the perpendicular amplitude.
+The cosine range includes both endpoints, and arithmetic uses the chosen float type.
+
+**How it fits:** Pair it with [`amplitude_s1`](#amplitude_s1) for polarization calculations; use [`forward_amplitude`](#forward_amplitude) when only the forward direction matters.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -402,6 +547,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the wave strength and timing straight ahead. Use it when you only need the forward direction.
 
+**More detail:** The result is the common value of the two amplitudes straight ahead.
+The endpoint [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) sums coefficient pairs with half their wave-order weight, from highest order to lowest.
+This avoids the angular recurrence at the endpoint but still uses the full Mie range and work storage.
+
+**How it fits:** Use [`amplitude_s1`](#amplitude_s1) for other directions, or [`q_ext_optical_theorem`](#q_ext_optical_theorem) to turn the forward wave into extinction.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -418,6 +569,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the wave strength and timing straight back toward the source. Use it when you only need the return direction.
 
+**More detail:** The result is the perpendicular amplitude straight back toward the source.
+The endpoint [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) sums alternating coefficient differences with half their wave-order weight, from highest order to lowest.
+The parallel amplitude has the opposite sign there; both use the same full Mie input range.
+
+**How it fits:** Use [`amplitude_s2`](#amplitude_s2) for the parallel wave at an arbitrary angle, or [`q_back`](#q_back) for backward power efficiency.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -433,6 +590,12 @@ The functions fall into groups. Most calls follow the same order.
 ### q_ext_optical_theorem
 
 **In plain words:** Tells you the beam loss from the wave that travels straight ahead. Use it to connect forward wave strength with total light removal.
+
+**More detail:** The result is extinction recovered from the forward scattered wave.
+The [optical theorem](https://en.wikipedia.org/wiki/Optical_theorem) uses four times the real forward amplitude divided by size squared in this library convention.
+It inherits the forward-amplitude input checks and finite-result checks.
+
+**How it fits:** Compare with [`q_ext`](#q_ext) as a consistency check; use [`forward_amplitude`](#forward_amplitude) when you need the complex wave itself.
 
 **Inputs:**
 
@@ -452,6 +615,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the scattered intensity factor for light with no preferred polarization. Use it to compare brightness at different angles.
 
+**More detail:** The result gives the intensity factor for incident light with no preferred polarization.
+The [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) method averages the squared moduli of the two amplitudes.
+It inherits the Mie size and index limits and checks the final intensity for finiteness.
+
+**How it fits:** Use [`amplitude_s1`](#amplitude_s1) and [`amplitude_s2`](#amplitude_s2) for wave information, or [`phase_function`](#phase_function) for a normalized angular density.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -468,6 +637,12 @@ The functions fall into groups. Most calls follow the same order.
 ### mueller_s12
 
 **In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
+
+**More detail:** The result records the signed difference between the two linear polarization intensity factors.
+The [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) method subtracts the perpendicular squared amplitude from the parallel one and halves the difference.
+Cancellation can reduce precision when the two intensities nearly agree; the full Mie input limits still apply.
+
+**How it fits:** Read it with [`mueller_s11`](#mueller_s11); [`linear_polarization`](#linear_polarization) returns the corresponding perpendicular preference as a ratio.
 
 **Inputs:**
 
@@ -486,6 +661,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you how scattering keeps part of the relation between two polarization directions. Use it as the S33 part of a Mueller matrix.
 
+**More detail:** The result retains information about the relative timing of the two polarization components.
+The [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) method takes the real part of the parallel amplitude times the conjugate of the perpendicular amplitude.
+The amplitude input limits apply, and a nonfinite product gives `NoValue`.
+
+**How it fits:** Use [`mueller_s34`](#mueller_s34) for the imaginary part of the same product, together with [`mueller_s11`](#mueller_s11) and [`mueller_s12`](#mueller_s12).
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -502,6 +683,12 @@ The functions fall into groups. Most calls follow the same order.
 ### mueller_s34
 
 **In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
+
+**More detail:** The result describes coupling between tilted linear and circular polarization components.
+The [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) method takes the imaginary part of the parallel amplitude times the conjugate of the perpendicular amplitude.
+Its sign follows the stated time convention; a nonfinite product gives `NoValue`.
+
+**How it fits:** Pair it with [`mueller_s33`](#mueller_s33) for the real part, or inspect [`amplitude_s1`](#amplitude_s1) and [`amplitude_s2`](#amplitude_s2) directly.
 
 **Inputs:**
 
@@ -520,6 +707,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you which directions scattered light is likely to take. Use it to compare directions without changing the total scattered power.
 
+**More detail:** The result is an angular probability density whose integral over the sphere is one.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) method divides the sum of squared amplitudes by four pi times the scattering sum.
+The normalization is undefined when scattering vanishes, so a nonfinite ratio gives `NoValue`.
+
+**How it fits:** Use [`mueller_s11`](#mueller_s11) for the intensity before normalization, or [`henyey_greenstein_phase`](#henyey_greenstein_phase) for a simpler angular model.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite, from `2^-20` to `1e4`, inclusive.
@@ -536,6 +729,12 @@ The functions fall into groups. Most calls follow the same order.
 ### linear_polarization
 
 **In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
+
+**More detail:** The result measures preference for perpendicular over parallel linear polarization.
+The [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) method divides the perpendicular-minus-parallel intensity difference by their sum.
+A direction with zero total intensity has no defined polarization ratio and gives `NoValue`.
+
+**How it fits:** Compare [`mueller_s12`](#mueller_s12) with [`mueller_s11`](#mueller_s11), remembering the opposite sign of the S12 difference.
 
 **Inputs:**
 
@@ -556,6 +755,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
 
+**More detail:** The result is an angular probability density specified by one mean-cosine parameter.
+The [Henyey-Greenstein method](https://en.wikipedia.org/wiki/Henyey%E2%80%93Greenstein_phase_function) divides one minus bias squared by four pi times an angle-dependent factor raised to the three-halves power.
+The implementation requires bias strictly between the endpoints; it does not reproduce all details of a Mie angular pattern.
+
+**How it fits:** Use [`asymmetry`](#asymmetry) to obtain a sphere bias, [`henyey_greenstein_sample`](#henyey_greenstein_sample) to draw directions, or [`phase_function`](#phase_function) for the Mie pattern.
+
 **Inputs:**
 
 - `g`: dimensionless forward bias; finite and strictly between -1 and 1.
@@ -570,6 +775,12 @@ The functions fall into groups. Most calls follow the same order.
 ### henyey_greenstein_sample
 
 **In plain words:** Chooses a scattering direction from a random number and a forward bias. Use it to follow light through many scattering events.
+
+**More detail:** The result turns a uniform random number into an outgoing angle cosine with the requested forward bias.
+The [inverse transform sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling) method solves the cumulative Henyey-Greenstein distribution.
+It uses a first-order expansion for bias modulus below 0.001 to avoid cancellation near zero bias, and returns the backward and forward endpoints exactly for the two uniform endpoints.
+
+**How it fits:** Use [`henyey_greenstein_phase`](#henyey_greenstein_phase) to evaluate the density; choose [`rayleigh_phase_sample`](#rayleigh_phase_sample) for the small-sphere angular model.
 
 **Inputs:**
 
@@ -586,6 +797,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Gives the relative chance of each direction for scattering by a very small sphere. Use it for light that starts with no preferred polarization.
 
+**More detail:** The result is the angular density for unpolarized light in the dipole limit.
+The [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) method multiplies one plus cosine squared by three divided by sixteen pi.
+It checks the cosine interval but takes no size or index, so the caller must decide whether the dipole model applies.
+
+**How it fits:** Use [`rayleigh_phase_sample`](#rayleigh_phase_sample) to draw an angle from this density, or [`phase_function`](#phase_function) for the full sphere calculation.
+
 **Inputs:**
 
 - `mu`: dimensionless cosine of the scattering angle; finite, from -1 to 1, inclusive.
@@ -599,6 +816,12 @@ The functions fall into groups. Most calls follow the same order.
 ### rayleigh_phase_sample
 
 **In plain words:** Chooses a scattering direction for a very small sphere from a random number. Use it to follow light through many small-particle scattering events.
+
+**More detail:** The result is an angle cosine drawn from the unpolarized dipole angular distribution.
+The [inverse transform sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling) method solves its cubic cumulative equation using square and cube roots.
+A rearranged expression avoids subtracting nearly equal roots near the middle, and the uniform input includes both endpoints.
+
+**How it fits:** Use [`rayleigh_phase`](#rayleigh_phase) to evaluate this density, or [`henyey_greenstein_sample`](#henyey_greenstein_sample) for a model with adjustable forward bias.
 
 **Inputs:**
 
@@ -616,6 +839,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength.
 
+**More detail:** The result estimates total scattering efficiency from the sphere dipole response.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) multiplies the squared modulus of the index response by size to the fourth power and eight thirds.
+Both size and index modulus times size must be much smaller than one for the approximation; the implementation checks positive size but does not enforce those conditions.
+
+**How it fits:** Use [`q_sca`](#q_sca) for the full Mie series, or combine with [`rayleigh_q_abs`](#rayleigh_q_abs) through [`rayleigh_q_ext`](#rayleigh_q_ext).
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
@@ -630,6 +859,12 @@ The functions fall into groups. Most calls follow the same order.
 ### rayleigh_q_abs
 
 **In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
+
+**More detail:** The result estimates absorption efficiency from the sphere dipole response.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) multiplies the imaginary part of the index response by four times size.
+The approximation needs both size and index modulus times size much smaller than one; a pole of the response or overflow gives `NoValue`.
+
+**How it fits:** Use [`q_abs`](#q_abs) for the full Mie series, or [`rayleigh_q_ext`](#rayleigh_q_ext) to include small-sphere scattering.
 
 **Inputs:**
 
@@ -646,6 +881,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Estimates how much light a very small sphere removes from a beam. Use it when a small-sphere estimate is sufficient.
 
+**More detail:** The result estimates beam removal as dipole scattering plus dipole absorption.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) adds the size-to-the-fourth scattering contribution and the size-linear absorption contribution from the same index response.
+Small-size validity is the caller responsibility, and the result is checked for finiteness.
+
+**How it fits:** Use [`rayleigh_q_sca`](#rayleigh_q_sca) and [`rayleigh_q_abs`](#rayleigh_q_abs) for the parts, or [`q_ext`](#q_ext) outside the small-sphere limit.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
@@ -661,6 +902,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Estimates how much light a very small sphere returns toward its source. Use it for a simple return-signal calculation.
 
+**More detail:** The result estimates backward efficiency with the same convention as the full-series backward result.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) multiplies the squared modulus of the index response by four times size to the fourth power.
+It needs size and index modulus times size much smaller than one, although the function does not enforce that regime.
+
+**How it fits:** Compare with [`rayleigh_q_sca`](#rayleigh_q_sca) for all directions, or use [`q_back`](#q_back) for the full Mie result.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
@@ -675,6 +922,12 @@ The functions fall into groups. Most calls follow the same order.
 ### rayleigh_q_ext_second_order
 
 **In plain words:** Estimates beam loss with a correction to the simplest small-sphere model. Use it when you need that extra small-size correction.
+
+**More detail:** The result refines the leading small-sphere extinction estimate.
+The [Rayleigh expansion](https://en.wikipedia.org/wiki/Rayleigh_scattering) adds a size-squared correction to the absorption response before including the dipole scattering contribution.
+It remains a small-size approximation rather than an error estimate, and its validity is not checked automatically.
+
+**How it fits:** Compare with [`rayleigh_q_ext`](#rayleigh_q_ext), or choose [`q_ext`](#q_ext) when the full series is needed.
 
 **Inputs:**
 
@@ -693,6 +946,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Estimates how much light a large sphere removes from the beam. Use it when the particle index is close to the medium index.
 
+**More detail:** The result estimates beam removal for a large sphere with a relative index close to one.
+The [anomalous diffraction method](https://en.wikipedia.org/wiki/Anomalous_diffraction_theory) combines attenuation and the wave delay across the sphere in a complex expression.
+The implementation switches to a Taylor series near zero to avoid cancellation, but does not check the physical approximation conditions.
+
+**How it fits:** Use [`anomalous_diffraction_q_abs`](#anomalous_diffraction_q_abs) for the absorbed part, or [`q_ext`](#q_ext) for the full Mie series within its range.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
@@ -707,6 +966,12 @@ The functions fall into groups. Most calls follow the same order.
 ### anomalous_diffraction_q_abs
 
 **In plain words:** Estimates how much light a large sphere takes in. Use it when the particle index is close to the medium index.
+
+**More detail:** The result estimates absorption for a large sphere whose relative index is close to one.
+The [anomalous diffraction method](https://en.wikipedia.org/wiki/Anomalous_diffraction_theory) uses an attenuation argument of four times size times the imaginary index.
+A Taylor series handles arguments near zero; positive size alone does not ensure that this approximation is physically suitable.
+
+**How it fits:** Pair it with [`anomalous_diffraction_q_ext`](#anomalous_diffraction_q_ext), or use [`q_abs`](#q_abs) for the full Mie calculation within its range.
 
 **Inputs:**
 
@@ -725,6 +990,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
 
+**More detail:** The result compares the sphere radius with the wavelength inside the surrounding medium.
+The [size-parameter definition](https://en.wikipedia.org/wiki/Size_parameter) multiplies radius by two pi and medium index, then divides by vacuum wavelength.
+The two lengths must share a unit; the output can lie outside the range accepted by the Mie functions.
+
+**How it fits:** Pair it with [`relative_index`](#relative_index) before [`q_ext`](#q_ext); use [`radius_from_size_parameter`](#radius_from_size_parameter) to reverse the conversion.
+
 **Inputs:**
 
 - `radius`: particle radius in your chosen length unit; finite and greater than 0.
@@ -741,6 +1012,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
 
+**More detail:** The result expresses the particle optical index relative to its surroundings.
+The [relative refractive index](https://en.wikipedia.org/wiki/Refractive_index) method divides both complex parts of the particle index by the positive real medium index.
+It checks the particle index first, but does not cap the modulus of the divided result for a subsequent Mie call.
+
+**How it fits:** Use it with [`size_parameter`](#size_parameter) before [`coefficients`](#coefficients) or another Mie result function.
+
 **Inputs:**
 
 - `m_particle`: dimensionless particle complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
@@ -756,6 +1033,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
 
+**More detail:** The result expresses the light interaction as an effective area.
+The [scattering cross-section definition](https://en.wikipedia.org/wiki/Scattering_cross_section) multiplies efficiency by pi times radius squared.
+The function accepts only nonnegative efficiency, so a small negative absorption value from rounding must be resolved before conversion.
+
+**How it fits:** Feed it an efficiency from [`q_ext`](#q_ext) or [`q_sca`](#q_sca); reverse the conversion with [`efficiency_from_cross_section`](#efficiency_from_cross_section).
+
 **Inputs:**
 
 - `q`: dimensionless efficiency; finite and at least 0.
@@ -770,6 +1053,12 @@ The functions fall into groups. Most calls follow the same order.
 ### radius_from_size_parameter
 
 **In plain words:** Tells you the particle radius for a chosen optical size. Use it when you know the wavelength and surrounding material.
+
+**More detail:** The result recovers the sphere radius in the same length unit as the vacuum wavelength.
+The [size-parameter definition](https://en.wikipedia.org/wiki/Size_parameter) is rearranged to divide size times wavelength by two pi times the medium index.
+Every input must be positive and finite, but size is not limited to the full Mie range.
+
+**How it fits:** Use [`size_parameter`](#size_parameter) to check the reverse conversion, or [`wavelength_from_size_parameter`](#wavelength_from_size_parameter) when wavelength is unknown.
 
 **Inputs:**
 
@@ -787,6 +1076,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you which vacuum wavelength gives a chosen optical size. Use it to choose light for a particle of known radius.
 
+**More detail:** The result recovers the vacuum wavelength in the radius length unit.
+The [size-parameter definition](https://en.wikipedia.org/wiki/Size_parameter) is rearranged to divide two pi times radius times medium index by size.
+Positive finite inputs are required, and overflow of the computed wavelength gives `NoValue`.
+
+**How it fits:** Use [`size_parameter`](#size_parameter) for the forward conversion, or [`radius_from_size_parameter`](#radius_from_size_parameter) when radius is unknown.
+
 **Inputs:**
 
 - `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
@@ -803,6 +1098,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Turns an effective area into an efficiency. Use it to compare results for particles with different radii.
 
+**More detail:** The result removes the geometric area scale from an effective cross section.
+The [scattering cross-section definition](https://en.wikipedia.org/wiki/Scattering_cross_section) divides the supplied area by pi times radius squared.
+The area must use the square of the radius unit, and overflow or division producing a nonfinite result gives `NoValue`.
+
+**How it fits:** Use [`cross_section`](#cross_section) for the reverse conversion; compare the resulting efficiency with [`q_ext`](#q_ext) or [`q_sca`](#q_sca).
+
 **Inputs:**
 
 - `c`: cross section in the radius length unit squared; finite and at least 0.
@@ -817,6 +1118,12 @@ The functions fall into groups. Most calls follow the same order.
 ### mass_extinction_coefficient
 
 **In plain words:** Tells you the beam loss per unit mass of particles. Use it when your particle amount is given as a mass.
+
+**More detail:** The result measures beam-removal area per unit particle mass.
+The [mass attenuation coefficient](https://en.wikipedia.org/wiki/Mass_attenuation_coefficient) method divides the sphere extinction area by its mass, giving three times efficiency divided by four times density times radius.
+Consistent length and density units are required, and the calculation assumes one uniform sphere.
+
+**How it fits:** Obtain the efficiency with [`q_ext`](#q_ext); use [`cross_section`](#cross_section) when area per particle is the desired result.
 
 **Inputs:**
 
@@ -836,6 +1143,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Builds a complex number from its two parts. Use it for a material that can absorb light.
 
+**More detail:** The result holds the supplied real and imaginary parts as a single value.
+The [Cartesian complex-number representation](https://en.wikipedia.org/wiki/Complex_number) stores the pair without arithmetic or rounding beyond the input representation.
+No range check is applied here, so an index built this way still needs validation by the consuming calculation.
+
+**How it fits:** Use [`Complex::real`](#complexreal) for a zero imaginary part, or [`Complex::is_finite`](#complexis_finite) to check both parts.
+
 **Inputs:**
 
 - `re`, `im`: real and imaginary parts in the same unit; any values are accepted.
@@ -849,6 +1162,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Complex::real
 
 **In plain words:** Builds a complex number with no imaginary part. Use it for a material that does not absorb light.
+
+**More detail:** The result represents a real value as a complex pair with zero imaginary part.
+The [Cartesian complex-number representation](https://en.wikipedia.org/wiki/Complex_number) stores the supplied real part and an exact zero.
+This constructor accepts nonfinite real values without a check.
+
+**How it fits:** Use [`Complex::new`](#complexnew) when both parts are known, then [`relative_index`](#relative_index) to express a particle index relative to a medium.
 
 **Inputs:**
 
@@ -864,6 +1183,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Reverses the sign of the imaginary part. Use it to combine wave amplitudes in intensity calculations.
 
+**More detail:** The result reflects a complex value across the real axis.
+The [complex conjugation](https://en.wikipedia.org/wiki/Complex_conjugate) method keeps the real part and negates the imaginary part.
+For finite values this changes a sign without rounding the magnitude.
+
+**How it fits:** Use it when forming amplitude products such as [`mueller_s33`](#mueller_s33); [`Complex::norm_sqr`](#complexnorm_sqr) gives the real product with the conjugate.
+
 **Inputs:**
 
 - `self`: a complex number; any component values are accepted; units depend on the value you represent.
@@ -877,6 +1202,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Complex::norm_sqr
 
 **In plain words:** Tells you the squared size of a complex number. Use it to get intensity from a wave amplitude.
+
+**More detail:** The result is the squared distance of the complex value from zero.
+The [squared-modulus formula](https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers) adds the squares of the real and imaginary parts without taking a square root.
+Squaring can overflow or underflow even when both input parts are finite.
+
+**How it fits:** Use [`Complex::abs`](#complexabs) for a magnitude with safer intermediate scaling; squared moduli enter [`q_sca`](#q_sca).
 
 **Inputs:**
 
@@ -892,6 +1223,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Tells you the size of a complex number. Use it to check how large an index or amplitude is.
 
+**More detail:** The result is the distance of the complex value from zero.
+The [hypotenuse method](https://en.wikipedia.org/wiki/Hypot) computes the length of the two-component vector without directly overflowing the component squares.
+The final magnitude can still overflow when the true length exceeds the float range.
+
+**How it fits:** Choose [`Complex::norm_sqr`](#complexnorm_sqr) when squared magnitude is needed; [`Float::hypot`](#floathypot) exposes the same real calculation.
+
 **Inputs:**
 
 - `self`: a complex number; any component values are accepted; units depend on the value you represent.
@@ -905,6 +1242,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Complex::scale
 
 **In plain words:** Changes the size of a complex number by a real factor. Use it to adjust both parts by the same amount.
+
+**More detail:** The result multiplies a complex wave value by one real factor.
+The [complex scalar multiplication](https://en.wikipedia.org/wiki/Complex_number#Multiplication_and_square) method multiplies both stored parts independently.
+Each product rounds in the chosen type and can overflow without returning an error.
+
+**How it fits:** Build the initial value with [`Complex::new`](#complexnew), and inspect the result with [`Complex::is_finite`](#complexis_finite) when range matters.
 
 **Inputs:**
 
@@ -920,6 +1263,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Complex::is_finite
 
 **In plain words:** Checks whether both parts are ordinary finite numbers. Use it before you accept a complex result.
+
+**More detail:** The result reports whether both parts can represent ordinary finite numbers.
+The [floating-point classification](https://en.wikipedia.org/wiki/IEEE_754#Comparison_predicates) method combines the finiteness tests of the two parts.
+It accepts finite parts even when a later squared modulus would overflow.
+
+**How it fits:** Use [`Float::is_finite`](#floatis_finite) for one real value, or [`Complex::abs`](#complexabs) to obtain the complex magnitude.
 
 **Inputs:**
 
@@ -937,6 +1286,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Converts a double-precision value to the number type in use. Use it to make a constant for either precision.
 
+**More detail:** The result converts a value into the selected library float type.
+The [round-to-nearest, ties-to-even method](https://en.wikipedia.org/wiki/IEEE_754#Rounding_rules) narrows to `f32`, while `f64` keeps the input value.
+A finite value can become infinity or zero when the narrower range cannot represent it.
+
+**How it fits:** Use [`Float::to_f64`](#floatto_f64) for the widening direction, or [`Float::is_finite`](#floatis_finite) to inspect the converted value.
+
 **Inputs:**
 
 - `v`: f64 value in any unit; any value is accepted.
@@ -950,6 +1305,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Float::to_f64
 
 **In plain words:** Converts a value to double precision. Use it when an interface needs f64.
+
+**More detail:** The result expresses the stored value in the wider supported float format.
+The [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) method widens `f32` exactly or leaves `f64` unchanged.
+It does not recover precision lost in earlier arithmetic.
+
+**How it fits:** Use [`Float::from_f64`](#floatfrom_f64) to convert in the other direction, with possible rounding for `f32`.
 
 **Inputs:**
 
@@ -965,6 +1326,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Removes the sign from a real number. Use it to compare a size with a limit.
 
+**More detail:** The result is the nonnegative magnitude of a real value.
+The [absolute-value method](https://en.wikipedia.org/wiki/Absolute_value) clears the sign bit without arithmetic rounding.
+This turns negative zero into positive zero and leaves a NaN classified as NaN.
+
+**How it fits:** Use [`Complex::abs`](#complexabs) for a complex value, or [`Float::is_nan`](#floatis_nan) to test an undefined value.
+
 **Inputs:**
 
 - `self`: a floating point value; any value is accepted; units follow your quantity.
@@ -978,6 +1345,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Float::min
 
 **In plain words:** Chooses the smaller of two numbers. Use it to set an upper bound on a value.
+
+**More detail:** The result selects the smaller of two comparable values.
+The [floating-point comparison](https://en.wikipedia.org/wiki/IEEE_754#Comparison_predicates) method returns the receiver only when it is strictly less than the other value.
+An unordered comparison with NaN returns the other argument, so reversing the argument order can change the result.
+
+**How it fits:** Use [`Float::max`](#floatmax) for the larger value, and [`Float::is_nan`](#floatis_nan) when NaN needs separate handling.
 
 **Inputs:**
 
@@ -994,6 +1367,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Chooses the larger of two numbers. Use it to set a lower bound on a value.
 
+**More detail:** The result selects the larger of two comparable values.
+The [floating-point comparison](https://en.wikipedia.org/wiki/IEEE_754#Comparison_predicates) method returns the receiver only when it is strictly greater than the other value.
+An unordered comparison with NaN returns the other argument, so reversing the argument order can change the result.
+
+**How it fits:** Use [`Float::min`](#floatmin) for the smaller value, and [`Float::is_nan`](#floatis_nan) when NaN needs separate handling.
+
 **Inputs:**
 
 - `self`: a floating point value; any value is accepted; units follow your quantity.
@@ -1009,6 +1388,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Finds the nonnegative number whose square is the input. Use it to turn a squared size back into a size.
 
+**More detail:** The result is the nonnegative value whose square equals the input, within floating-point rounding.
+The [square-root method](https://en.wikipedia.org/wiki/Square_root) is delegated to `libm` in the input type.
+Negative inputs give NaN through this direct numeric method rather than a library `Error`.
+
+**How it fits:** Use [`Float::hypot`](#floathypot) for a two-component length without directly squaring the parts, or [`Float::cbrt`](#floatcbrt) for a cube root.
+
 **Inputs:**
 
 - `self`: a floating point value; any value is accepted; units follow your quantity.
@@ -1022,6 +1407,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Float::cbrt
 
 **In plain words:** Finds the real number whose cube is the input. Use it when a size rule needs a cube root.
+
+**More detail:** The result is a real value whose cube equals the input, within floating-point rounding.
+The [cube-root method](https://en.wikipedia.org/wiki/Cube_root) is delegated to `libm` in the input type.
+Negative inputs have negative real cube roots, so they do not need the domain rejection of a real square root.
+
+**How it fits:** Compare with [`Float::sqrt`](#floatsqrt); the library uses cube roots in [`terms`](#terms) and [`rayleigh_phase_sample`](#rayleigh_phase_sample).
 
 **Inputs:**
 
@@ -1037,6 +1428,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Finds the sine of an angle. Use it in a wave or direction calculation.
 
+**More detail:** The result is the sine of an angle measured in radians.
+The [trigonometric sine method](https://en.wikipedia.org/wiki/Trigonometric_functions) delegates to the matching `libm` function for the input type.
+The float representation limits how accurately a very large input can specify an angle.
+
+**How it fits:** Use [`Float::cos`](#floatcos) for the complementary angular component; both support the radial calculations behind [`coefficients`](#coefficients).
+
 **Inputs:**
 
 - `self`: angle in radians; any value is accepted; infinite angles give NaN.
@@ -1051,6 +1448,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Finds the cosine of an angle. Use it to turn an angle into the direction input for scattering.
 
+**More detail:** The result is the cosine of an angle measured in radians.
+The [trigonometric cosine method](https://en.wikipedia.org/wiki/Trigonometric_functions) delegates to the matching `libm` function for the input type.
+The float representation limits how accurately a very large input can specify an angle.
+
+**How it fits:** Use [`Float::sin`](#floatsin) for the other angular component, or pass an angle cosine as `mu` to [`amplitude_s1`](#amplitude_s1).
+
 **Inputs:**
 
 - `self`: angle in radians; any value is accepted; infinite angles give NaN.
@@ -1064,6 +1467,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Float::hypot
 
 **In plain words:** Finds a distance from two perpendicular components. Use it to find the size of a complex number without squaring large parts directly.
+
+**More detail:** The result is the length of a vector with the two supplied components.
+The [hypotenuse method](https://en.wikipedia.org/wiki/Hypot) delegates to `libm` without directly overflowing or underflowing the component squares.
+The final distance can still exceed the representable range.
+
+**How it fits:** Use [`Complex::abs`](#complexabs) for the same operation on a complex pair; use [`Float::sqrt`](#floatsqrt) when you already have a safe squared value.
 
 **Inputs:**
 
@@ -1080,6 +1489,12 @@ The functions fall into groups. Most calls follow the same order.
 
 **In plain words:** Checks whether a number represents an undefined value. Use it when you need to identify NaN.
 
+**More detail:** The result identifies the special floating-point value used for undefined numeric results.
+The [NaN classification](https://en.wikipedia.org/wiki/NaN) method examines the float representation without a tolerance comparison.
+Infinity is not NaN, so this test alone does not establish finiteness.
+
+**How it fits:** Use [`Float::is_finite`](#floatis_finite) to reject both infinity and NaN, or [`Complex::is_finite`](#complexis_finite) for two parts.
+
 **Inputs:**
 
 - `self`: a floating point value; any value is accepted; units follow your quantity.
@@ -1093,6 +1508,12 @@ The functions fall into groups. Most calls follow the same order.
 ### Float::is_finite
 
 **In plain words:** Checks whether a number is finite. Use it to reject infinite or undefined results.
+
+**More detail:** The result distinguishes ordinary finite numbers from infinity and NaN.
+The [floating-point classification](https://en.wikipedia.org/wiki/IEEE_754#Comparison_predicates) method examines the input representation.
+Zero and underflowed values that remain finite pass this test; it does not check the physical input range.
+
+**How it fits:** Use [`Float::is_nan`](#floatis_nan) to distinguish NaN from infinity, or [`Complex::is_finite`](#complexis_finite) for a complex value.
 
 **Inputs:**
 
@@ -1109,21 +1530,45 @@ The functions fall into groups. Most calls follow the same order.
 ### rayleigh_q_sca_batch
 
 **In plain words:** Calculates small-sphere scattering for a list of particles.
+
+**More detail:** Each output lane holds the small-sphere efficiency for light redirected, or its scalar input error.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) applies the same dipole formula to each paired size and index.
+Small-sphere validity remains the caller responsibility, and a length mismatch returns before any output is written.
+
+**How it fits:** Use [`rayleigh_q_sca`](#rayleigh_q_sca) for one particle, or [`batch_kernel`](#batch_kernel) to identify the batch calculation path.
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_sca`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
 
 ### rayleigh_q_abs_batch
 
 **In plain words:** Calculates small-sphere absorption for a list of particles.
+
+**More detail:** Each output lane holds the small-sphere efficiency for light absorbed, or its scalar input error.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) applies the same dipole formula to each paired size and index.
+Small-sphere validity remains the caller responsibility, and a length mismatch returns before any output is written.
+
+**How it fits:** Use [`rayleigh_q_abs`](#rayleigh_q_abs) for one particle, or [`batch_kernel`](#batch_kernel) to identify the batch calculation path.
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_abs`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
 
 ### rayleigh_q_ext_batch
 
 **In plain words:** Calculates small-sphere extinction for a list of particles.
+
+**More detail:** Each output lane holds the small-sphere efficiency for light removed from the beam, or its scalar input error.
+The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) applies the same dipole formula to each paired size and index.
+Small-sphere validity remains the caller responsibility, and a length mismatch returns before any output is written.
+
+**How it fits:** Use [`rayleigh_q_ext`](#rayleigh_q_ext) for one particle, or [`batch_kernel`](#batch_kernel) to identify the batch calculation path.
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_ext`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
 
 ### batch_kernel
 
 **In plain words:** Tells you which batch calculation method is in use.
+
+**More detail:** The result names the active implementation of the batch operations.
+The default [scalar computation](https://en.wikipedia.org/wiki/Scalar_processor) path handles each particle separately; an optional SIMD build can select a vector implementation.
+This reports the selected path rather than an accuracy estimate or a particle count.
+
+**How it fits:** Read it alongside [`rayleigh_q_sca_batch`](#rayleigh_q_sca_batch) or [`rayleigh_q_ext_batch`](#rayleigh_q_ext_batch) when identifying the batch execution path.
 **Languages:** Rust only. **Inputs:** None. **Result:** The string `"scalar"`. **It fails when:** It cannot fail. **Method:** Returns the name of the scalar backend.
 
 ---

@@ -37,10 +37,22 @@ fn preserve_function_contracts_and_translations() {
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
     for (name, body) in sections() {
         for value in std::iter::once(name).chain(
-            ["In plain words", "Inputs", "Result", "It fails when", "Method"]
-                .map(|label| field(body, label)),
+            [
+                "In plain words",
+                "Inputs",
+                "Result",
+                "It fails when",
+                "Method",
+            ]
+            .map(|label| field(body, label)),
         ) {
-            for byte in value.split_whitespace().collect::<Vec<_>>().join(" ").bytes().chain([b'\n']) {
+            for byte in value
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .bytes()
+                .chain([b'\n'])
+            {
                 hash = (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3);
             }
         }
@@ -52,7 +64,11 @@ fn preserve_function_contracts_and_translations() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
 }
 
 #[test]
@@ -60,15 +76,22 @@ fn explain_every_result_and_method() {
     // Given each function, when reading after its plain paragraph, then detail and fit precede inputs.
     for (name, body) in sections() {
         let plain = body.find("**In plain words:**").unwrap();
-        let detail = body.find("**More detail:**").unwrap_or_else(|| panic!("{name}: detail"));
-        let fit = body.find("**How it fits:**").unwrap_or_else(|| panic!("{name}: fit"));
+        let detail = body
+            .find("**More detail:**")
+            .unwrap_or_else(|| panic!("{name}: detail"));
+        let fit = body
+            .find("**How it fits:**")
+            .unwrap_or_else(|| panic!("{name}: fit"));
         let inputs = body.find("**Inputs:**").unwrap();
         assert!(plain < detail && detail < fit && fit < inputs, "{name}");
         let text = field(body, "More detail");
         let sentences: Vec<_> = text.lines().filter(|l| !l.trim().is_empty()).collect();
         assert!((2..=6).contains(&sentences.len()), "{name}: {text}");
         assert!(sentences.iter().all(|l| l.ends_with('.')), "{name}");
-        assert!(text.contains("https://en.wikipedia.org/wiki/"), "{name}: method link");
+        assert!(
+            text.contains("https://en.wikipedia.org/wiki/"),
+            "{name}: method link"
+        );
     }
 }
 
@@ -79,12 +102,19 @@ fn connect_related_functions() {
     for (name, body) in &sections {
         let fit = field(body, "How it fits");
         assert!((1..=3).contains(&fit.lines().count()), "{name}");
-        let targets: Vec<_> = fit.split("](#").skip(1)
-            .map(|s| s.split(')').next().unwrap()).collect();
+        let targets: Vec<_> = fit
+            .split("](#")
+            .skip(1)
+            .map(|s| s.split(')').next().unwrap())
+            .collect();
         assert!(!targets.is_empty(), "{name}");
         for target in targets {
-            assert!(sections.iter().any(|(other, _)| other != name && anchor(other) == target),
-                "{name}: broken or self link {target}");
+            assert!(
+                sections
+                    .iter()
+                    .any(|(other, _)| other != name && anchor(other) == target),
+                "{name}: broken or self link {target}"
+            );
         }
     }
 }
@@ -92,13 +122,34 @@ fn connect_related_functions() {
 #[test]
 fn complete_terminology_coverage() {
     // Given added numerical vocabulary, when the glossary is read, then definitions and reading links exist.
-    let glossary = PAGE.split_once("## Words to know\n").unwrap().1
-        .split("\n## ").next().unwrap();
-    for term in ["Logarithmic derivative", "Riccati-Bessel functions", "Multipole",
-        "Optical theorem", "Cumulative distribution", "Inverse transform sampling",
-        "Taylor series", "Cancellation", "Overflow", "Underflow", "NaN",
-        "Hypotenuse", "Round to nearest, ties to even", "Batch", "Lane", "SIMD"] {
-        let entry = glossary.lines().find(|line| line.contains(&format!("[{term}]")))
+    let glossary = PAGE
+        .split_once("## Words to know\n")
+        .unwrap()
+        .1
+        .split("\n## ")
+        .next()
+        .unwrap();
+    for term in [
+        "Logarithmic derivative",
+        "Riccati-Bessel functions",
+        "Multipole",
+        "Optical theorem",
+        "Cumulative distribution",
+        "Inverse transform sampling",
+        "Taylor series",
+        "Cancellation",
+        "Overflow",
+        "Underflow",
+        "NaN",
+        "Hypotenuse",
+        "Round to nearest, ties to even",
+        "Batch",
+        "Lane",
+        "SIMD",
+    ] {
+        let entry = glossary
+            .lines()
+            .find(|line| line.contains(&format!("[{term}]")))
             .unwrap_or_else(|| panic!("missing glossary definition: {term}"));
         assert!(entry.contains("https://en.wikipedia.org/wiki/"), "{term}");
         assert!(entry.contains(":** "), "{term}");
@@ -137,9 +188,16 @@ for path in images:
     assert 'illustration, not to scale' in text
 print('SVG XML, accessibility, size and self-containment: OK')
 "#;
-    let output = Command::new("python3").args(["-I", "-c", script])
-        .current_dir(env!("CARGO_MANIFEST_DIR")).output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -164,10 +222,16 @@ fn readable_and_accurate_illustrations() {
 #[test]
 fn documentation_consistency() {
     // Given the guide, when all local section links are followed, then every destination exists.
-    let anchors: Vec<_> = PAGE.lines().filter(|line| line.starts_with("##"))
+    let anchors: Vec<_> = PAGE
+        .lines()
+        .filter(|line| line.starts_with("##"))
         .map(|line| anchor(line.trim_start_matches('#').trim()).replace(' ', "-"))
         .collect();
-    for target in PAGE.split("](#").skip(1).map(|s| s.split(')').next().unwrap()) {
+    for target in PAGE
+        .split("](#")
+        .skip(1)
+        .map(|s| s.split(')').next().unwrap())
+    {
         assert!(anchors.iter().any(|a| a == target), "broken link: {target}");
     }
 }
