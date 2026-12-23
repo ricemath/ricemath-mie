@@ -395,6 +395,10 @@ step "C library: C99 propagate test and C++ header-order test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c \
   target/release/libricemath_mie_capi.a -ldl -lpthread -lm -o target/capi/propagate
 target/capi/propagate
+step "C library: C99 measured _u test"
+cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c \
+  target/release/libricemath_mie_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
 g++ -std=c++11 -Wall -Werror -I capi/include capi/tests/types.cpp -o target/capi/types
 target/capi/types
 step "C library: no_std static library for thumbv7em-none-eabihf"
