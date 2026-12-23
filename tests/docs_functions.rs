@@ -161,7 +161,6 @@ fn complete_terminology_coverage() {
 fn safe_self_contained_drawings() {
     // Given the drawings, when parsed as XML, then accessibility and local-only content are enforced.
     let script = r#"
-import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 images = list(Path('docs/images').glob('*.svg'))

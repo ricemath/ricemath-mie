@@ -133,11 +133,6 @@ The `Complex` and `Float` methods below return values directly and do not return
 
 ## How the parts fit together
 
-![Call flow from physical inputs through work storage to Mie efficiencies and angular results](../images/mie-call-flow.svg)
-
-The drawing shows call choices; each Mie result call fills its own supplied work storage.
-This is an illustration, not to scale.
-
 The functions fall into groups. Most calls follow the same order.
 
 - **Prepare the numbers.** Use [`size_parameter`](#size_parameter) for `x` and [`relative_index`](#relative_index) for `m`. Check that `x` is in the Mie range and that the modulus of `m` is at most 1000.
@@ -245,12 +240,17 @@ Its internal radial functions can overflow for a large imaginary part of the ind
 
 ## Light removed, redirected, or absorbed
 
+![Call flow from physical inputs through work storage to Mie efficiencies and angular results](../images/mie-call-flow.svg)
+
+The drawing shows call choices; each Mie result call fills its own supplied work storage.
+This is an illustration, not to scale.
+
 ### q_ext
 
 **In plain words:** Tells you how much light the particle removes from the original beam. Use it to estimate the loss of light through a cloud of particles.
 
 **More detail:** The result measures removal from the incoming beam relative to the sphere outline area.
-The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) weights the real part of each coefficient pair by its wave order, then scales the sum by two divided by size squared.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) weights the real part of each coefficient pair by twice its order plus one, then scales the sum by two divided by size squared.
 The full series uses the stated Mie input range and arithmetic in the selected float type.
 
 **How it fits:** Prepare storage with [`work_len`](#work_len), then compare with [`q_sca`](#q_sca) and [`q_abs`](#q_abs) or convert the result with [`cross_section`](#cross_section).
@@ -272,7 +272,7 @@ The full series uses the stated Mie input range and arithmetic in the selected f
 **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
 
 **More detail:** The result measures power redirected into all outgoing directions relative to the sphere outline area.
-The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) weights the squared moduli of both coefficient families and scales their sum by two divided by size squared.
+The [Mie series](https://en.wikipedia.org/wiki/Mie_scattering) weights the squared moduli of both coefficient families by twice their order plus one and scales their sum by two divided by size squared.
 It uses the full checked Mie range rather than a small-sphere approximation.
 
 **How it fits:** Use [`work_len`](#work_len) first; combine this result with [`q_abs`](#q_abs) to interpret [`q_ext`](#q_ext).
