@@ -438,6 +438,37 @@ env -u RICEMATH_MIE_LIB java --enable-native-access=ALL-UNNAMED -Djava.library.p
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest failure
 java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest packaged
+step "Java: jar with the library for this platform, replay from the jar, pom.xml"
+python3 -I - java/pom.xml Cargo.toml <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse(sys.argv[1]).getroot()
+def text(path):
+    node = root.find(path, ns)
+    return (node.text or "").strip() if node is not None else ""
+for field in ("groupId", "artifactId", "version", "name", "description", "url"):
+    assert text("m:" + field), "pom.xml lacks " + field
+assert text("m:groupId") == "com.ricemath" and text("m:artifactId") == "ricemath-mie"
+assert text("m:url") == "https://ricemath.com"
+assert len(root.findall("m:licenses/m:license/m:name", ns)) == 2, "pom.xml needs both licences"
+assert root.find("m:developers/m:developer", ns) is not None, "pom.xml lacks a developer"
+assert text("m:scm/m:url") and text("m:scm/m:connection"), "pom.xml lacks scm"
+assert root.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+cargo = re.search(r'^version = "([^"]+)"', open(sys.argv[2]).read(), re.M).group(1)
+assert text("m:version") == cargo, "pom.xml version %s differs from Cargo.toml %s" % (text("m:version"), cargo)
+PY
+JAR_PLATFORM=$(java -XshowSettings:properties -version 2>&1 | awk -F' = ' '
+  /os.name/ {os=tolower($2)} /os.arch/ {arch=$2}
+  END {sub(/.*linux.*/,"linux",os); sub(/.*(mac|darwin).*/,"macos",os); sub(/.*windows.*/,"windows",os);
+       if (arch=="amd64") arch="x86_64"; if (arch=="arm64") arch="aarch64"; print os "-" arch}')
+rm -rf target/java/jarroot
+mkdir -p "target/java/jarroot/native/$JAR_PLATFORM"
+cp target/release/libricemath_mie_capi.so "target/java/jarroot/native/$JAR_PLATFORM/"
+jar --create --file target/java/ricemath-mie.jar -C target/java/classes . -C target/java/jarroot native
+env -u RICEMATH_MIE_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -Djava.library.path=/nonexistent \
+  -cp target/java/ricemath-mie.jar:target/java/test-classes com.ricemath.mie.BindingTest \
+  target/java/fixture_results.tsv target/java/extended_results.tsv
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-mie-wasm
