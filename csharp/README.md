@@ -86,6 +86,8 @@ These C functions have no method:
 - `rm_mie_error_kind`: the exception gives the kind as `MieException.Kind`, so a status code never reaches you.
 - `rm_mie_error_kind_name`: the name of the kind is the name of the enum value.
 
+Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel
+
 ### Terms
 
 ```csharp
