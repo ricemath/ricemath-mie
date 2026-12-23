@@ -5,7 +5,9 @@ no Rust derivative was read. mpmath.diff takes the derivatives. Writes tests/dat
 function, input values (semicolon list), derivative index, derivative value (30 digits).
 Run: python3 tools/oracle/uncertain_reference.py
 """
+
 import os
+
 import mpmath as mp
 
 mp.mp.dps = 50
@@ -41,11 +43,11 @@ def hg_sample(g, u):
 def rayleigh_sample(u):
     # Root of mu^3 + 3 mu = 4 (2u - 1), the inverse of the cumulative distribution.
     q = 4 * (2 * u - 1)
-    return mp.findroot(lambda mu: mu ** 3 + 3 * mu - q, q / 4)
+    return mp.findroot(lambda mu: mu**3 + 3 * mu - q, q / 4)
 
 
 def K(w):
-    return mp.mpf(1) / 2 + mp.exp(-w) / w + (mp.exp(-w) - 1) / w ** 2
+    return mp.mpf(1) / 2 + mp.exp(-w) / w + (mp.exp(-w) - 1) / w**2
 
 
 def ada_ext(x, re, im):
@@ -64,22 +66,41 @@ CASES = [
     ("henyey_greenstein_phase", hg_phase, [(0.7, 0.2), (-0.4, 0.9)]),
     ("henyey_greenstein_sample", hg_sample, [(0.7, 0.2), (-0.4, 0.9)]),
     ("rayleigh_phase_sample", rayleigh_sample, [(0.2,), (0.85,)]),
-    ("anomalous_diffraction_q_ext", ada_ext, [(10.0, 1.05, 0.01), (0.3, 1.02, 0.05), (200.0, 1.3, 0.2), (5.0, 1.1, 0.4)]),
-    ("anomalous_diffraction_q_abs", ada_abs, [(10.0, 1.05, 0.01), (0.3, 1.02, 0.05), (200.0, 1.3, 0.2), (5.0, 1.1, 0.4)]),
+    (
+        "anomalous_diffraction_q_ext",
+        ada_ext,
+        [(10.0, 1.05, 0.01), (0.3, 1.02, 0.05), (200.0, 1.3, 0.2), (5.0, 1.1, 0.4)],
+    ),
+    (
+        "anomalous_diffraction_q_abs",
+        ada_abs,
+        [(10.0, 1.05, 0.01), (0.3, 1.02, 0.05), (200.0, 1.3, 0.2), (5.0, 1.1, 0.4)],
+    ),
 ]
 
 
 def main():
-    rows = ["# generator: tools/oracle/uncertain_reference.py; mpmath %s; 50 digits" % mp.__version__,
-            "# function\tinputs\tindex\tderivative"]
+    rows = [
+        f"# generator: tools/oracle/uncertain_reference.py; mpmath {mp.__version__}; 50 digits",
+        "# function\tinputs\tindex\tderivative",
+    ]
     for name, f, points in CASES:
         for p in points:
             args = [mp.mpf(str(v)) for v in p]
             for i in range(len(args)):
                 orders = [1 if j == i else 0 for j in range(len(args))]
                 d = mp.diff(f, args, tuple(orders))
-                rows.append("%s\t%s\t%d\t%s" % (name, ";".join(repr(v) for v in p), i, mp.nstr(d, 30)))
-    out = os.path.join(os.path.dirname(__file__), "..", "..", "tests", "data", "uncertain_reference.tsv")
+                rows.append(
+                    f"{name}\t{';'.join(repr(v) for v in p)}\t{i}\t{mp.nstr(d, 30)}"
+                )
+    out = os.path.join(
+        os.path.dirname(__file__),
+        "..",
+        "..",
+        "tests",
+        "data",
+        "uncertain_reference.tsv",
+    )
     with open(out, "w") as fh:
         fh.write("\n".join(rows) + "\n")
 
