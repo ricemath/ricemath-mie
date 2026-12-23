@@ -1,0 +1,169 @@
+name: NuGet package
+
+# A tag v* builds, tests and publishes. A manual start builds and tests only.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    # The C library on real runners. The platform win-arm64 is not built here (c-release.yml does not build it).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_mie_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_mie_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_mie_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_mie_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_mie_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "${{ matrix.target }}"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "${{ matrix.target }}" -p ricemath-mie-capi
+      - name: Stage the library in the runtimes folder
+        run: |
+          mkdir -p "native/runtimes/${{ matrix.rid }}/native"
+          cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "native/runtimes/${{ matrix.rid }}/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: native
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: native
+      - name: Pack the package with the library of every platform
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            test "${GITHUB_REF_NAME}" = "v${version}" || { echo "The tag ${GITHUB_REF_NAME} is not v${version} (Cargo.toml)" >&2; exit 1; }
+          fi
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            test -n "$(ls native/runtimes/$rid/native)" || { echo "no library for $rid" >&2; exit 1; }
+          done
+          dotnet pack csharp/src/RiceMath.Mie.csproj -c Release -p:NativeRoot="$PWD/native" -o package
+          test -s "package/RiceMath.Mie.${version}.nupkg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg
+          path: package/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    # The C# replay over the package, on each platform, with no library variable set.
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: package
+      - name: Make the fixture results
+        run: |
+          cargo fetch --locked
+          mkdir -p target/csharp
+          cargo run --offline --locked --quiet -p ricemath-mie-wasm --example fixture_results > target/csharp/fixture_results.tsv
+          cargo run --offline --locked --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/csharp/extended_results.tsv
+      - name: Build the replay against the package
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          dotnet build csharp/package-tests/RiceMath.Mie.PackageTests.csproj -warnaserror \
+            -p:PackageVersion="$version" -p:RestoreSources="$PWD/package" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+      - name: Run the replay with no library variable
+        run: |
+          test="target/csharp/bin/RiceMath.Mie.PackageTests/Debug/net10.0/RiceMath.Mie.PackageTests.dll"
+          env -u RICEMATH_MIE_LIB dotnet "$test" target/csharp/fixture_results.tsv target/csharp/extended_results.tsv
+          env -u RICEMATH_MIE_LIB dotnet "$test" loader success
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: package
+      - name: Push to NuGet
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "The secret NUGET_API_KEY is not set in the environment nuget. Nothing is published." >&2
+            exit 1
+          fi
+          package=$(ls package/RiceMath.Mie.*.nupkg)
+          version="${package#package/RiceMath.Mie.}"
+          version="${version%.nupkg}"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/ricemath.mie/${version}/ricemath.mie.nuspec")
+          if [ "$code" = 200 ]; then
+            echo "RiceMath.Mie ${version} is already on NuGet. Nothing to do."
+            exit 0
+          fi
+          dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
