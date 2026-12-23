@@ -16,3 +16,4 @@ Added Precision docs to _u fns; sverif count 48->56. Next: run gate.
 - 2026-12-23T11:42:16Z launcher: no commit for 60 s; 967 s elapsed. Files changed so far: docs/worker-notes/demand-0c6adedf555a4faca115af7ea8444dd5.md, go/rayleigh_test.go, src/phase.rs, src/physical.rs, tests/sverif.rs.
 - 2026-12-23T11:43:16Z launcher: no commit for 60 s; 1027 s elapsed. Files changed so far: docs/worker-notes/demand-0c6adedf555a4faca115af7ea8444dd5.md, go/rayleigh_test.go, src/phase.rs, src/physical.rs, tests/sverif.rs.
 - 2026-12-23T11:44:17Z launcher: no commit for 60 s; 1087 s elapsed. Files changed so far: docs/worker-notes/demand-0c6adedf555a4faca115af7ea8444dd5.md, go/rayleigh_test.go, src/phase.rs, src/physical.rs, tests/sverif.rs.
+- 2026-12-23T11:45:17Z launcher: no commit for 60 s; 1148 s elapsed. Files changed so far: docs/worker-notes/demand-0c6adedf555a4faca115af7ea8444dd5.md, go/rayleigh_test.go, src/phase.rs, src/physical.rs, tests/sverif.rs.
