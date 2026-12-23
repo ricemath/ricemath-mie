@@ -12,7 +12,7 @@ use ricemath_mie::{efficiency as ef, phase as ph, physical as py, rayleigh as ry
 
 use crate::{
     Fault, RM_MIE_INVALID_INPUT, RM_MIE_UNKNOWN_ERROR, RmMieErrorDetail, fault_of, finish,
-    null_check, null_code, run,
+    null_code, run,
 };
 
 /// A standard deviation is negative, infinite or NaN.
@@ -113,7 +113,7 @@ fn write_rows<const N: usize>(
 }
 
 macro_rules! propagate {
-    ($doc:literal, $n:ident, $core:path, $rows:literal, $nin:literal, [$($name:literal),+], $pack:expr) => {
+    ($doc:literal, $n:ident, $core:path, $rows:literal, $nin:literal, [$($name:literal),+], $p:ident => $pack:expr) => {
         #[doc = $doc]
         ///
         /// # Safety
@@ -152,7 +152,8 @@ macro_rules! propagate {
                 }
                 let corr = if correlation.is_null() { None } else { Some(&r) };
                 let p = $core(v, s, corr).map_err(|e| ufault(&e))?;
-                let rows: [&Propagated<f64, $nin>; $rows] = $pack(&p);
+                let $p = &p;
+                let rows: [&Propagated<f64, $nin>; $rows] = $pack;
                 write_rows(&rows, &NAMES, out_value, out_std_dev, out_note, out_grad);
                 Ok(())
             });
@@ -163,7 +164,7 @@ macro_rules! propagate {
 
 macro_rules! one {
     ($doc:literal, $n:ident, $core:path, $nin:literal, [$($name:literal),+]) => {
-        propagate!($doc, $n, $core, 1, $nin, [$($name),+], |p| [p]);
+        propagate!($doc, $n, $core, 1, $nin, [$($name),+], p => [p]);
     };
 }
 
@@ -183,7 +184,7 @@ one!("Size parameter with uncertainty.",
     rm_mie_size_parameter_propagate, py::size_parameter_propagate, 3, ["radius", "wavelength", "n_medium"]);
 propagate!("Relative index with uncertainty; two outputs (real, imaginary).",
     rm_mie_relative_index_propagate, py::relative_index_propagate, 2, 3, ["m_re", "m_im", "n_medium"],
-    |p: &(Propagated<f64, 3>, Propagated<f64, 3>)| [&p.0, &p.1]);
+    p => [&p.0, &p.1]);
 one!("Cross section with uncertainty.",
     rm_mie_cross_section_propagate, py::cross_section_propagate, 2, ["q", "radius"]);
 one!("Radius from size parameter with uncertainty.",

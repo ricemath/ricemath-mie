@@ -193,6 +193,9 @@ pub extern "C" fn rm_mie_error_kind_name(code: i32) -> *const c_char {
         RM_MIE_NULL_POINTER => c"null_pointer",
         RM_MIE_PANIC => c"panic",
         RM_MIE_UNKNOWN_ERROR => c"unknown_error",
+        RM_MIE_BAD_STD_DEV => c"bad_std_dev",
+        RM_MIE_BAD_CORRELATION => c"bad_correlation",
+        RM_MIE_UNAVAILABLE => c"unavailable",
         _ => c"unknown",
     };
     s.as_ptr()
@@ -989,3 +992,6 @@ mod tests {
         check_detail(detail, 4, "", "the library had an internal error");
     }
 }
+
+mod uncertain;
+pub use uncertain::*;
