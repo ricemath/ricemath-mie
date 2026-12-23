@@ -261,7 +261,8 @@ pub(crate) fn read_corr<T: Float, const N: usize>(
                 }
                 set(&mut l, i, i, if s > 0.0 { libm::sqrt(s) } else { 0.0 });
             } else if el(&l, j, j) > 1e-6 {
-                set(&mut l, i, j, s / el(&l, j, j));
+                let piv = el(&l, j, j);
+                set(&mut l, i, j, s / piv);
             } else if !(-1e-9..=1e-9).contains(&s) {
                 return Err(not_psd);
             }
@@ -289,12 +290,12 @@ pub(crate) fn combine<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N];
 pub(crate) fn near_limit(value: f64, sd: f64, lo: Option<f64>, hi: Option<f64>, open: bool) -> bool {
     let (a, b) = (value - 2.0 * sd, value + 2.0 * sd);
     if let Some(lo) = lo {
-        if a < lo || (open && !(a > lo)) {
+        if a < lo || (open && a <= lo) {
             return true;
         }
     }
     if let Some(hi) = hi {
-        if b > hi || (open && !(b < hi)) {
+        if b > hi || (open && b >= hi) {
             return true;
         }
     }
