@@ -4,7 +4,9 @@
 #include "ricemath_mie_uncertain.h"
 
 int main(void) {
-    rm_measured radius = {0.5, 0.3}, wavelength = {0.55, 0.001}, n_medium = {1.33, 0.001};
+    rm_measured radius = {0.5, 0.3};
+    rm_measured wavelength = {0.55, 0.001};
+    rm_measured n_medium = {1.33, 0.001};
     rm_measured_out x;
     rm_mie_error_detail detail;
     int32_t status = rm_mie_size_parameter_u(radius, wavelength, n_medium, &x, &detail);
