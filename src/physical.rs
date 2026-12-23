@@ -375,6 +375,10 @@ use crate::uncertain::{
 
 /// `size_parameter` with a standard deviation: the value is the plain result, bit for bit.
 ///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
 /// `radius`, `wavelength` and `n_medium` are measured numbers in the order of [`size_parameter`].
 /// The result carries a `near_limit` warning when a nominal value plus or minus 2 standard
 /// deviations reaches 0 or below.
@@ -397,6 +401,10 @@ use crate::uncertain::{
 /// assert!(x.std_dev > 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`size_parameter`]: the plain call.
 pub fn size_parameter_u<T: Float>(
     radius: Measured<T>,
     wavelength: Measured<T>,
@@ -419,6 +427,10 @@ fn values_near(v: &[f64; 3], u: &[f64; 3], names: &[&'static str; 3]) -> Option<
 }
 
 /// `size_parameter` with arrays of values and standard deviations (`radius`, `wavelength`,
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
 /// `n_medium`), an optional correlation matrix, and the full gradient.
 ///
 /// # Errors
@@ -435,6 +447,10 @@ fn values_near(v: &[f64; 3], u: &[f64; 3], names: &[&'static str; 3]) -> Option<
 /// assert!(p.gradient[0] > 0.0 && p.gradient[1] < 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`size_parameter`]: the plain call.
 pub fn size_parameter_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -454,6 +470,10 @@ pub fn size_parameter_propagate<T: Float>(
 }
 
 /// `relative_index` with standard deviations. The inputs are `m_particle.re`, `m_particle.im` and
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
 /// `n_medium`; the result has a measured real part and a measured imaginary part.
 ///
 /// # Errors
@@ -475,6 +495,10 @@ pub fn size_parameter_propagate<T: Float>(
 /// assert_eq!(m.im.unwrap().std_dev, 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`relative_index`]: the plain call.
 pub fn relative_index_u<T: Float>(
     m_re: Measured<T>,
     m_im: Measured<T>,
@@ -492,6 +516,10 @@ pub fn relative_index_u<T: Float>(
 pub type RelativeIndexGradients<T> = (Propagated<T, 3>, Propagated<T, 3>);
 
 /// `relative_index` with arrays (`m_particle.re`, `m_particle.im`, `n_medium`), an optional
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
 /// correlation matrix, and the gradient of the real part and of the imaginary part.
 ///
 /// # Errors
@@ -508,6 +536,10 @@ pub type RelativeIndexGradients<T> = (Propagated<T, 3>, Propagated<T, 3>);
 /// assert_eq!(im.gradient[0], 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`relative_index`]: the plain call.
 pub fn relative_index_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

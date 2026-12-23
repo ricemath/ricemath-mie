@@ -21,6 +21,10 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// A measured number. The value is not checked here: the function that receives it checks its range.
     ///
+    /// # Usage
+    ///
+    /// Read the stored number, or its standard deviation, of a measured input.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
@@ -32,6 +36,10 @@ impl<T: Float> Measured<T> {
     /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
     /// assert!(Measured::new(1.0_f64, -0.1).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the measured input type.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -41,22 +49,62 @@ impl<T: Float> Measured<T> {
 
     /// An exact number: standard deviation 0.
     ///
+    /// # Usage
+    ///
+    /// Read the stored number, or its standard deviation, of a measured input.
+    ///
     /// # Examples
     ///
     /// ```
     /// use ricemath_mie::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the measured input type.
     pub fn exact(value: T) -> Self {
         Self { value, std_dev: T::ZERO }
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Read the stored number, or its standard deviation, of a measured input.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(m.value(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the measured input type.
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the stored number, or its standard deviation, of a measured input.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_mie::uncertain::Measured;
+    /// let m = Measured::new(1.0_f64, 0.1).unwrap();
+    /// assert_eq!(m.std_dev(), 0.1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured`]: the measured input type.
     pub fn std_dev(&self) -> T {
         self.std_dev
     }

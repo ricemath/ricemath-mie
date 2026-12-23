@@ -399,6 +399,10 @@ use crate::uncertain::{
 
 /// `rayleigh_phase` with a standard deviation: the value is the plain result, bit for bit.
 ///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+///
 /// A `near_limit` warning names `mu` when `mu` plus or minus 2 standard deviations leaves `[-1, 1]`.
 ///
 /// # Errors
@@ -415,11 +419,19 @@ use crate::uncertain::{
 /// assert_eq!(p.value.to_bits(), rayleigh_phase(0.5)?.to_bits());
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_phase`]: the plain call.
 pub fn rayleigh_phase_u<T: Float>(mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(rayleigh_phase_propagate([mu.value()], [mu.std_dev()], None)?.output)
 }
 
 /// `rayleigh_phase` with arrays (`mu`), an optional correlation matrix, and the gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
 ///
 /// # Errors
 ///
@@ -434,6 +446,10 @@ pub fn rayleigh_phase_u<T: Float>(mu: Measured<T>) -> Result<Uncertain<T>, Uncer
 /// assert_eq!(p.gradient[0], 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_phase`]: the plain call.
 pub fn rayleigh_phase_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -450,6 +466,10 @@ pub fn rayleigh_phase_propagate<T: Float>(
 }
 
 /// `henyey_greenstein_phase` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
 ///
 /// Inputs `g` and `mu`. A `near_limit` warning names the first input whose nominal value plus or
 /// minus 2 standard deviations leaves its range (`g` in the open interval (-1, 1), `mu` in `[-1, 1]`).
@@ -468,6 +488,10 @@ pub fn rayleigh_phase_propagate<T: Float>(
 /// assert_eq!(p.value.to_bits(), henyey_greenstein_phase(0.5, 0.3)?.to_bits());
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`henyey_greenstein_phase`]: the plain call.
 pub fn henyey_greenstein_phase_u<T: Float>(
     g: Measured<T>,
     mu: Measured<T>,
@@ -482,6 +506,10 @@ pub fn henyey_greenstein_phase_u<T: Float>(
 
 /// `henyey_greenstein_phase` with arrays (`g`, `mu`), an optional correlation matrix, and the gradient.
 ///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
@@ -495,6 +523,10 @@ pub fn henyey_greenstein_phase_u<T: Float>(
 /// assert_eq!(p.gradient[1], 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
+///
+/// # See also
+///
+/// - [`henyey_greenstein_phase`]: the plain call.
 pub fn henyey_greenstein_phase_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
