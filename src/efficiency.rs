@@ -41,6 +41,7 @@
 use crate::complex::Complex;
 use crate::error::{Error, check_m, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::UncertainError;
 
 /// The extinction and scattering sums, in ascending coefficient order.
 pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
@@ -536,11 +537,10 @@ pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, E
 fn ada_k_prime(w: Complex<f64>) -> Complex<f64> {
     if w.norm_sqr() < 0.25 {
         // Series sum_{j>=1} (-1)^(j+1) (j+1) j w^(j-1) / (j+2)!.
-        let mut term = Complex::new(2.0 / 6.0, 0.0);
+        let mut term = Complex::new(1.0 / 3.0, 0.0);
         let mut sum = term;
-        for j in 2..60_u32 {
-            // ratio of term j to term j-1: -(j+1) j / ((j) (j-1)... ) computed from the coefficients
-            let f = -f64::from((j + 1) * j) / (f64::from(j * (j - 1)) * f64::from(j + 2)) * f64::from(j - 1);
+        for j in 1..60_u32 {
+            let f = -f64::from(j + 2) / (f64::from(j) * f64::from(j + 3));
             term = term * w;
             term = Complex::new(term.re * f, term.im * f);
             sum = sum + term;
@@ -557,15 +557,13 @@ fn ada_k_prime(w: Complex<f64>) -> Complex<f64> {
     let a = e / w;
     let b = e / w2;
     let c = (e - one) / (w2 * w);
-    Complex::new(-(a.re + 2.0 * b.re + 2.0 * c.re), -(a.im + 2.0 * b.im + 2.0 * c.im))
+    Complex::new(
+        -(a.re + 2.0 * b.re + 2.0 * c.re),
+        -(a.im + 2.0 * b.im + 2.0 * c.im),
+    )
 }
 
-fn ada_near(
-    x: f64,
-    m_re: f64,
-    m_im: f64,
-    u: &[f64; 3],
-) -> Option<crate::uncertain::Warning> {
+fn ada_near(x: f64, m_re: f64, m_im: f64, u: &[f64; 3]) -> Option<crate::uncertain::Warning> {
     use crate::uncertain::{near_limit, warn};
     if near_limit(x, u[0], Some(0.0), None, true) {
         Some(warn("x"))
@@ -615,7 +613,7 @@ pub fn anomalous_diffraction_q_ext_u<T: Float>(
     x: crate::uncertain::Measured<T>,
     m_re: crate::uncertain::Measured<T>,
     m_im: crate::uncertain::Measured<T>,
-) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+) -> Result<crate::uncertain::Uncertain<T>, UncertainError> {
     Ok(anomalous_diffraction_q_ext_propagate(
         [x.value(), m_re.value(), m_im.value()],
         [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
@@ -656,7 +654,7 @@ pub fn anomalous_diffraction_q_ext_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
     correlation: Option<&[[T; 3]; 3]>,
-) -> Result<crate::uncertain::Propagated<T, 3>, crate::uncertain::UncertainError> {
+) -> Result<crate::uncertain::Propagated<T, 3>, UncertainError> {
     use crate::uncertain::{check_std_devs, make, read_corr, to_f64s};
     const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
     check_std_devs(&std_devs, &NAMES)?;
@@ -711,7 +709,7 @@ pub fn anomalous_diffraction_q_abs_u<T: Float>(
     x: crate::uncertain::Measured<T>,
     m_re: crate::uncertain::Measured<T>,
     m_im: crate::uncertain::Measured<T>,
-) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+) -> Result<crate::uncertain::Uncertain<T>, UncertainError> {
     Ok(anomalous_diffraction_q_abs_propagate(
         [x.value(), m_re.value(), m_im.value()],
         [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
@@ -752,7 +750,7 @@ pub fn anomalous_diffraction_q_abs_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
     correlation: Option<&[[T; 3]; 3]>,
-) -> Result<crate::uncertain::Propagated<T, 3>, crate::uncertain::UncertainError> {
+) -> Result<crate::uncertain::Propagated<T, 3>, UncertainError> {
     use crate::uncertain::{check_std_devs, make, read_corr, to_f64s};
     const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
     check_std_devs(&std_devs, &NAMES)?;
