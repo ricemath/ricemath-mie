@@ -11,3 +11,4 @@ turn5: writing /tmp/addwiki.py to add intro sentence + Wikipedia reading bullet 
 - 2026-12-23T07:00:54Z launcher: no commit for 60 s; 664 s elapsed. Files changed so far: docs/worker-notes/demand-31a5cf3cc85d40bea03ea2a33fbcefb9.md, src/amplitude.rs, src/asymmetry.rs, src/backscatter.rs, src/batch.rs, src/coefficients.rs, src/complex.rs, src/efficiency.rs, src/mueller.rs, src/phase.rs, src/physical.rs, src/rayleigh.rs.
 turn10: fixed clippy doc-markdown; gate running in background
 - 2026-12-23T07:02:24Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/worker-notes/demand-31a5cf3cc85d40bea03ea2a33fbcefb9.md, src/amplitude.rs, src/asymmetry.rs, src/backscatter.rs, src/batch.rs, src/coefficients.rs, src/complex.rs, src/efficiency.rs, src/mueller.rs, src/phase.rs, src/physical.rs, src/rayleigh.rs.
+turn14: gate GREEN, diff doc-only checked
