@@ -666,9 +666,9 @@ pub fn henyey_greenstein_sample_propagate<T: Float>(
         let d = 1.0 - g + 2.0 * g * u;
         let q = (1.0 - g * g) / d;
         let n = 1.0 + g * g - q * q;
-        let dq_dg = (-2.0 * g * d - (1.0 - g * g) * (2.0 * u - 1.0)) / (d * d);
-        let dn_dg = 2.0 * g - 2.0 * q * dq_dg;
-        [dn_dg / (2.0 * g) - n / (2.0 * g * g), 2.0 * q * q / d]
+        let dq = (-2.0 * g * d - (1.0 - g * g) * (2.0 * u - 1.0)) / (d * d);
+        let dnum = 2.0 * g - 2.0 * q * dq;
+        [dnum / (2.0 * g) - n / (2.0 * g * g), 2.0 * q * q / d]
     };
     let warning = if near_limit(g, g_u, Some(-1.0), Some(1.0), true) {
         Some(warn("g"))

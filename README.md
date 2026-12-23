@@ -2679,6 +2679,87 @@ true
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+### henyey_greenstein_sample_u
+
+**In plain words:** Gives a sampled scattering cosine and its standard deviation from a measured mean cosine and a measured uniform number.
+
+**More detail:** The value is the plain result. The standard deviation uses the exact derivatives with respect to `g` and `u`.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`henyey_greenstein_sample`](#henyey_greenstein_sample) when the inputs are measured.
+
+**Inputs:**
+
+- `g`: measured mean cosine; greater than -1 and less than 1.
+- `u`: measured uniform number; from 0 to 1.
+
+**Result:** The cosine with its standard deviation. The warning `near_limit` names the first input that may leave its range.
+
+**It fails when:** A standard deviation is not valid, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### henyey_greenstein_sample_propagate
+
+**In plain words:** Gives the same result as `henyey_greenstein_sample_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the derivative with respect to `g` and to `u`, also when an input is exact.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** See [`henyey_greenstein_sample_u`](#henyey_greenstein_sample_u).
+
+**Inputs:**
+
+- `values`: `g` and `u`.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of two numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_phase_sample_u
+
+**In plain words:** Gives a sampled scattering cosine and its standard deviation from a measured uniform number.
+
+**More detail:** The value is the plain result. The standard deviation uses the implicit derivative `8 / (3 (1 + mu^2))` of the equation that the sample solves.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`rayleigh_phase_sample`](#rayleigh_phase_sample) when the uniform number is measured.
+
+**Inputs:**
+
+- `u`: measured uniform number; from 0 to 1.
+
+**Result:** The cosine with its standard deviation. The warning `near_limit` names `u` when it may leave the range.
+
+**It fails when:** The standard deviation is not valid, or the plain call fails.
+
+**Method:** Multiplies the implicit derivative by the standard deviation.
+
+### rayleigh_phase_sample_propagate
+
+**In plain words:** Gives the same result as `rayleigh_phase_sample_u` from arrays, and also the gradient.
+
+**More detail:** One input, so the correlation matrix has one entry, 1.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** See [`rayleigh_phase_sample_u`](#rayleigh_phase_sample_u).
+
+**Inputs:**
+
+- `values`: the uniform number in an array of one.
+- `std_devs`: its standard deviation in an array of one.
+- `correlation`: none, or the matrix with one entry, 1.
+
+**Result:** The output with its standard deviation and the gradient of one number.
+
+**It fails when:** The standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Multiplies the implicit derivative by the standard deviation.
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
