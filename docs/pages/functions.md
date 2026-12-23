@@ -1552,6 +1552,7 @@ The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) applies
 Small-sphere validity remains the caller responsibility, and a length mismatch returns before any output is written.
 
 **How it fits:** Use [`rayleigh_q_sca`](#rayleigh_q_sca) for one particle, or [`batch_kernel`](#batch_kernel) to identify the batch calculation path.
+
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_sca`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
 
 ### rayleigh_q_abs_batch
@@ -1563,6 +1564,7 @@ The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) applies
 Small-sphere validity remains the caller responsibility, and a length mismatch returns before any output is written.
 
 **How it fits:** Use [`rayleigh_q_abs`](#rayleigh_q_abs) for one particle, or [`batch_kernel`](#batch_kernel) to identify the batch calculation path.
+
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_abs`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
 
 ### rayleigh_q_ext_batch
@@ -1574,6 +1576,7 @@ The [Rayleigh method](https://en.wikipedia.org/wiki/Rayleigh_scattering) applies
 Small-sphere validity remains the caller responsibility, and a length mismatch returns before any output is written.
 
 **How it fits:** Use [`rayleigh_q_ext`](#rayleigh_q_ext) for one particle, or [`batch_kernel`](#batch_kernel) to identify the batch calculation path.
+
 **Languages:** Rust only. **Inputs:** Equal length slices `xs`, `m`, and `out`, in `f32` or `f64`. Uses the scalar input rules of `rayleigh_q_ext`. **Result:** The scalar bits or error per lane. Empty batches succeed. Lane errors do not stop other lanes. **It fails when:** Lengths differ. Checks `m` before `out`. Returns `BatchError::LengthMismatch` with the name, expected length, and actual length; writes nothing. **Method:** Scalar calls in groups of at most 64 on the stack, with no allocation.
 
 ### batch_kernel
@@ -1585,6 +1588,7 @@ The default [scalar computation](https://en.wikipedia.org/wiki/Scalar_processor)
 This reports the selected path rather than an accuracy estimate or a particle count.
 
 **How it fits:** Read it alongside [`rayleigh_q_sca_batch`](#rayleigh_q_sca_batch) or [`rayleigh_q_ext_batch`](#rayleigh_q_ext_batch) when identifying the batch execution path.
+
 **Languages:** Rust only. **Inputs:** None. **Result:** The string `"scalar"`. **It fails when:** It cannot fail. **Method:** Returns the name of the scalar backend.
 
 ---
