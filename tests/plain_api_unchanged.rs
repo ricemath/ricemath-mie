@@ -1,5 +1,5 @@
 //! Pin the plain API. Regenerate explicitly with:
-//! `python3 -I tools/oracle/gen_plain_api.py`
+//! `nice -n 10 cargo test --offline --locked -j 2 --test plain_api_unchanged emit_plain_baseline -- --ignored --nocapture | python3 -I tools/oracle/gen_plain_api.py`
 //! The test reads sources and prints candidate data; only the generator writes the baseline.
 use std::{collections::BTreeMap, fs, io::{self, Write}, path::Path};
 use ricemath_mie::{amplitude, asymmetry, backscatter, coefficients, efficiency, mueller,
@@ -15,7 +15,7 @@ fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>>
         let module = path.file_stem().and_then(|s| s.to_str()).ok_or("module name")?;
         let source = fs::read_to_string(&path)?;
         let source = source.split("\n#[cfg(test)]").next().ok_or("source")?;
-        let source = if module == "float" { source.split("impl Float").next().ok_or("trait")? } else { source };
+        let source = if module == "float" { source.split("pub(crate) fn").next().ok_or("trait")? } else { source };
         let lines: Vec<_> = source.lines().filter(|l| !l.trim_start().starts_with("//")).collect();
         let text = lines.join("\n");
         for (i, line) in lines.iter().enumerate() {
