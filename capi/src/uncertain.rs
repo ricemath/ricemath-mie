@@ -3,7 +3,7 @@
 //! Arguments of every export, in order (0-based position for the code): `values` (0),
 //! `std_devs` (1), `correlation` (2, row-major, null for independent inputs), `out_value` (3),
 //! `out_std_dev` (4), `out_note` (5), `out_grad` (6, null to omit; row-major, one row per
-//! output) and `detail` (7). A note is 0, or `kind + 256 * (input + 1)`; kind 1 is near_limit.
+//! output) and `detail` (7). A note is 0, or `kind + 256 * (input + 1)`; kind 1 is `near_limit`.
 //! Outputs are written only when the call returns 0.
 use core::ffi::{CStr, c_char};
 
@@ -98,16 +98,22 @@ fn write_rows<const N: usize>(
                 .map_or(0, |k| k + 1);
             RM_MIE_NOTE_NEAR_LIMIT + 256 * i32::try_from(pos).unwrap_or(0)
         });
+        let (pv, ps, pn) = (
+            out_value.wrapping_add(r),
+            out_std_dev.wrapping_add(r),
+            out_note.wrapping_add(r),
+        );
         // SAFETY: the caller guarantees each output holds one element per output row.
-        unsafe {
-            out_value.add(r).write(p.output.value);
-            out_std_dev.add(r).write(p.output.std_dev);
-            out_note.add(r).write(note);
-            if !out_grad.is_null() {
-                for (j, g) in p.gradient.iter().enumerate() {
-                    out_grad.add(r * N + j).write(*g);
-                }
-            }
+        unsafe { pv.write(p.output.value) };
+        // SAFETY: as above.
+        unsafe { ps.write(p.output.std_dev) };
+        // SAFETY: as above.
+        unsafe { pn.write(note) };
+        if !out_grad.is_null() {
+            let pg = out_grad.wrapping_add(r * N);
+            // SAFETY: the caller guarantees `out_grad` holds one row of N per output row.
+            let row = unsafe { core::slice::from_raw_parts_mut(pg, N) };
+            row.copy_from_slice(&p.gradient);
         }
     }
 }

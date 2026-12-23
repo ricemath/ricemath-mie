@@ -1,3 +1,4 @@
+#![allow(clippy::panic, reason = "a test helper may panic on an unknown name")]
 //! Replays `tests/data/uncertain_reference.tsv` through the exported `_propagate` functions.
 use core::ptr::{null, null_mut};
 use ricemath_mie_capi::*;
@@ -97,9 +98,9 @@ fn invalid_inputs_leave_outputs_unchanged() {
                 v.as_ptr(),
                 s.as_ptr(),
                 null(),
-                &mut val,
-                &mut sd,
-                &mut note,
+                core::ptr::addr_of_mut!(val),
+                core::ptr::addr_of_mut!(sd),
+                core::ptr::addr_of_mut!(note),
                 grad.as_mut_ptr(),
                 detail.as_mut_ptr(),
             )
