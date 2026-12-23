@@ -8,7 +8,13 @@
 #include "ricemath_mie.h"
 
 static int failures = 0;
-#define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); failures++; } } while (0)
+static void check(int ok, int line) {
+    if (!ok) {
+        printf("FAIL line %d\n", line);
+        failures++;
+    }
+}
+#define CHECK(c) check((c) ? 1 : 0, __LINE__)
 
 static int same_bits(double a, double b) {
     uint64_t x = 0;
