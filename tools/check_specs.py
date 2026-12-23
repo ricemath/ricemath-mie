@@ -151,6 +151,14 @@ def check_spec(
     check_status((mod, top["status"], where), listed, fns, text, errors)
 
 
+def plain_name(name: str) -> str:
+    """Return the plain function that an uncertain form `_u`, `_u_f32` or `_propagate` extends."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return name.removesuffix(suffix)
+    return name
+
+
 def main() -> None:
     """Check all specs and report inconsistencies in deterministic order."""
     errors: list[str] = []
@@ -169,7 +177,9 @@ def main() -> None:
     for spec in specs:
         check_spec(spec, fns, owner, fixture_functions, errors)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner and plain_name(n) not in owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
