@@ -575,3 +575,186 @@ pub fn henyey_greenstein_phase_propagate<T: Float>(
     };
     make(p, grad, &std_devs, &r, warning)
 }
+
+/// `henyey_greenstein_sample` with standard deviations: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when `g` and `u` are measured numbers with a standard deviation; the plain call needs none.
+///
+/// Inputs `g` and `u`. A `near_limit` warning names the first input whose nominal value plus or
+/// minus 2 standard deviations leaves its range (`g` in the open interval (-1, 1), `u` in `[0, 1]`).
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`henyey_greenstein_sample`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::phase::{henyey_greenstein_sample, henyey_greenstein_sample_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let s = henyey_greenstein_sample_u(Measured::exact(0.3_f64), Measured::new(0.4, 0.01)?)?;
+/// assert_eq!(s.value.to_bits(), henyey_greenstein_sample(0.3_f64, 0.4)?.to_bits());
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`henyey_greenstein_sample`]: the plain call.
+pub fn henyey_greenstein_sample_u<T: Float>(
+    g: Measured<T>,
+    u: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = henyey_greenstein_sample_propagate(
+        [g.value(), u.value()],
+        [g.std_dev(), u.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `henyey_greenstein_sample` with arrays (`g`, `u`), an optional correlation matrix, and the gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+/// The derivatives are the exact derivatives of the closed form; for `abs(g)` below `1e-5` they are
+/// the first-order series in `g`.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::phase::henyey_greenstein_sample_propagate;
+///
+/// let p = henyey_greenstein_sample_propagate([0.0_f64, 0.5], [0.0, 0.0], None)?;
+/// assert_eq!(p.gradient[1], 2.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`henyey_greenstein_sample`]: the plain call.
+pub fn henyey_greenstein_sample_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    check_std_devs(&std_devs, &["g", "u"])?;
+    let r = read_corr(correlation)?;
+    let [g_t, u_t] = values;
+    let p = henyey_greenstein_sample(g_t, u_t)?;
+    let [g, u] = to_f64s(&values);
+    let [g_u, u_u] = to_f64s(&std_devs);
+    let grad = if libm::fabs(g) < 1e-5 {
+        let v = 2.0 * u - 1.0;
+        [1.5 * (1.0 - v * v), 2.0 - 6.0 * g * v]
+    } else {
+        let d = 1.0 - g + 2.0 * g * u;
+        let q = (1.0 - g * g) / d;
+        let n = 1.0 + g * g - q * q;
+        let dq_dg = (-2.0 * g * d - (1.0 - g * g) * (2.0 * u - 1.0)) / (d * d);
+        let dn_dg = 2.0 * g - 2.0 * q * dq_dg;
+        [dn_dg / (2.0 * g) - n / (2.0 * g * g), 2.0 * q * q / d]
+    };
+    let warning = if near_limit(g, g_u, Some(-1.0), Some(1.0), true) {
+        Some(warn("g"))
+    } else if near_limit(u, u_u, Some(0.0), Some(1.0), false) {
+        Some(warn("u"))
+    } else {
+        None
+    };
+    make(p, grad, &std_devs, &r, warning)
+}
+
+/// `rayleigh_phase_sample` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// # Usage
+///
+/// Use it when `u` is a measured number with a standard deviation; the plain call needs none.
+///
+/// A `near_limit` warning names `u` when `u` plus or minus 2 standard deviations leaves `[0, 1]`.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`rayleigh_phase_sample`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::phase::{rayleigh_phase_sample, rayleigh_phase_sample_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let s = rayleigh_phase_sample_u(Measured::new(0.3_f64, 0.01)?)?;
+/// assert_eq!(s.value.to_bits(), rayleigh_phase_sample(0.3_f64)?.to_bits());
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_phase_sample`]: the plain call.
+pub fn rayleigh_phase_sample_u<T: Float>(u: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(rayleigh_phase_sample_propagate([u.value()], [u.std_dev()], None)?.output)
+}
+
+/// `rayleigh_phase_sample` with an array (`u`), an optional correlation matrix, and the gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+/// The sample `mu` solves `(mu^3 + 3 mu + 4) / 8 = u`; the derivative is the implicit one,
+/// `8 / (3 (1 + mu^2))`.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::phase::rayleigh_phase_sample_propagate;
+///
+/// let p = rayleigh_phase_sample_propagate([0.5_f64], [0.0], None)?;
+/// assert_eq!(p.gradient[0], 8.0 / 3.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`rayleigh_phase_sample`]: the plain call.
+pub fn rayleigh_phase_sample_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    check_std_devs(&std_devs, &["u"])?;
+    let r = read_corr(correlation)?;
+    let [u_t] = values;
+    let p = rayleigh_phase_sample(u_t)?;
+    let [u] = to_f64s(&values);
+    let [u_u] = to_f64s(&std_devs);
+    let [mu] = to_f64s(&[p]);
+    let warning = near_limit(u, u_u, Some(0.0), Some(1.0), false).then(|| warn("u"));
+    make(p, [8.0 / (3.0 * (1.0 + mu * mu))], &std_devs, &r, warning)
+}
