@@ -69,7 +69,9 @@ nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls -- -
 ```
 
 Baseline: the library sources of the head before uncertainty support, version 0.1.2,
-with rustc 1.100.1 (20ddd0171 2026-11-25). The benchmark changes no library code and adds no dependency.
+with source fingerprint SHA-256 `d1f0cee773ce7e377b8dc6436345ca1777d2e4291d046408f19830cf191272cf`,
+with rustc 1.100.1 (20ddd0171 2026-11-25). The benchmark changes no library code and adds no dependency. The fingerprint hashes
+sorted src/**/*.rs paths, a NUL separator, and each file's bytes in order.
 Inputs are `x = 1`, `m = 1.5 + 0.125i`, in both precisions. Each number is the
 median of seven samples of 10,000 calls, after one warm-up call. The timer includes
 input checks, coefficient calculation, and result handling. Work allocation is
