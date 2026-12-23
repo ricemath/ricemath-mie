@@ -114,7 +114,7 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 }
 
 /// The Mie coefficients `a_n` and `b_n` of a homogeneous sphere, `n = 1..=terms(x)`.
-/// It computes the Mie coefficients a_n and b_n. Use it when you need the raw series terms.
+/// It computes the Mie coefficients `a_n` and `b_n`. Use it when you need the raw series terms.
 ///
 /// `x` is the size parameter `2 pi r n_medium / wavelength` and `m` the refractive index of
 /// the sphere relative to the medium (`m.im >= 0` for an absorbing sphere). The function
