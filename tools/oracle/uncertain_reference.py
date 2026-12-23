@@ -8,38 +8,40 @@ Run: python3 tools/oracle/uncertain_reference.py
 """
 
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
 mp.mp.dps = 50
 PI = mp.pi
+Num = Any  # mpmath numbers are runtime-typed
 ADA_POINTS = [(10.0, 1.05, 0.01), (0.3, 1.02, 0.05), (200.0, 1.3, 0.2), (5.0, 1.1, 0.4)]
 
 
-def k_func(w: mp.mpc) -> mp.mpc:
+def k_func(w: Num) -> Num:
     """Return the van de Hulst function K(w) = 1/2 + e^-w/w + (e^-w - 1)/w^2."""
     return mp.mpf(1) / 2 + mp.exp(-w) / w + (mp.exp(-w) - 1) / w**2
 
 
-def rayleigh_sample(u: mp.mpf) -> mp.mpf:
+def rayleigh_sample(u: Num) -> Num:
     """Root of mu^3 + 3 mu = 4 (2u - 1), the inverse of the cumulative distribution."""
     q = 4 * (2 * u - 1)
     return mp.findroot(lambda mu: mu**3 + 3 * mu - q, q / 4)
 
 
-def hg_sample(g: mp.mpf, u: mp.mpf) -> mp.mpf:
+def hg_sample(g: Num, u: Num) -> Num:
     """Inverse of the cumulative distribution of the Henyey-Greenstein phase function."""
     s = (1 - g * g) / (1 - g + 2 * g * u)
     return (1 + g * g - s * s) / (2 * g)
 
 
-def rayleigh_k(re: mp.mpf, im: mp.mpf) -> mp.mpc:
+def rayleigh_k(re: Num, im: Num) -> Num:
     """Return K = (m^2 - 1) / (m^2 + 2) for m = re + i im."""
     m2 = mp.mpc(re, im) ** 2
     return (m2 - 1) / (m2 + 2)
 
 
-def rayleigh_second_order(x: mp.mpf, re: mp.mpf, im: mp.mpf) -> mp.mpf:
+def rayleigh_second_order(x: Num, re: Num, im: Num) -> Num:
     """Return the Rayleigh extinction with the x^2 correction of the spec."""
     m2 = mp.mpc(re, im) ** 2
     k = rayleigh_k(re, im)
@@ -104,7 +106,7 @@ CASES = [
     ),
     (
         "rayleigh_q_sca",
-        lambda x, re, im: mp.mpf(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2,
+        lambda x, re, im: Num(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2,
         RAY_POINTS,
     ),
     ("rayleigh_q_abs", lambda x, re, im: 4 * x * mp.im(rayleigh_k(re, im)), RAY_POINTS),
