@@ -284,7 +284,6 @@ fn scalar_rows_4<T: Float>(
     for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
         let x = T::from_f64(x);
         let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
-        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
         macro_rules! scalar {
             ($name:literal, $value:expr) => {
                 rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
@@ -328,7 +327,6 @@ fn scalar_rows_5<T: Float>(
         let x = T::from_f64(x);
         let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
         let mu = T::from_f64(0.25);
-        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
         macro_rules! scalar {
             ($name:literal, $value:expr) => {
                 rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
@@ -375,7 +373,6 @@ fn scalar_rows_6<T: Float>(
 ) -> Check {
     for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
         let x = T::from_f64(x);
-        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
         macro_rules! scalar {
             ($name:literal, $value:expr) => {
                 rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
@@ -390,6 +387,63 @@ fn scalar_rows_6<T: Float>(
     Ok(())
 }
 
+fn helper_rows<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, input) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(input);
+        let z = Complex::new(x, T::HALF);
+        let values = [
+            ("float::from_f64", vec![T::from_f64(input)]),
+            ("float::to_f64", vec![T::from_f64(x.to_f64())]),
+            ("float::abs", vec![Float::abs(-x)]),
+            ("float::min", vec![Float::min(x, T::ONE)]),
+            ("float::max", vec![Float::max(x, T::ONE)]),
+            ("float::sqrt", vec![Float::sqrt(x)]),
+            ("float::cbrt", vec![Float::cbrt(x)]),
+            ("float::sin", vec![Float::sin(x)]),
+            ("float::cos", vec![Float::cos(x)]),
+            ("float::hypot", vec![Float::hypot(x, T::HALF)]),
+            ("complex::new", vec![z.re, z.im]),
+            (
+                "complex::real",
+                vec![Complex::real(x).re, Complex::real(x).im],
+            ),
+            ("complex::conj", vec![z.conj().re, z.conj().im]),
+            ("complex::norm_sqr", vec![z.norm_sqr()]),
+            ("complex::abs", vec![z.abs()]),
+            ("complex::scale", vec![z.scale(x).re, z.scale(x).im]),
+        ];
+        for (name, values) in values {
+            let value = values.into_iter().map(&bits).collect::<Vec<_>>().join(",");
+            rows.insert(format!("bits|{name}|{kind}|{point}"), value);
+        }
+        rows.insert(
+            format!("integer|coefficients::terms|{kind}|{point}"),
+            coefficients::terms(x)?.to_string(),
+        );
+        rows.insert(
+            format!("integer|coefficients::work_len|{kind}|{point}"),
+            coefficients::work_len(x)?.to_string(),
+        );
+        rows.insert(
+            format!("bool|float::is_finite|{kind}|{point}"),
+            Float::is_finite(x).to_string(),
+        );
+        rows.insert(
+            format!("bool|float::is_nan|{kind}|{point}"),
+            Float::is_nan(x).to_string(),
+        );
+        rows.insert(
+            format!("bool|complex::is_finite|{kind}|{point}"),
+            z.is_finite().to_string(),
+        );
+    }
+    Ok(())
+}
+
 fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut rows = signatures()?;
     macro_rules! collect {
@@ -398,6 +452,7 @@ fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
             $function::<f32>("f32", |v| format!("{:08x}", v.to_bits()), &mut rows)?;
         };
     }
+    collect!(helper_rows);
     collect!(scalar_rows_0);
     collect!(scalar_rows_1);
     collect!(scalar_rows_2);

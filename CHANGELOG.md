@@ -1,5 +1,11 @@
 # Release notes
 
+## Unreleased
+
+Pin plain Rust and C signatures and scalar result bits in both precisions.
+Add dependency-free scalar timings and a source-based uncertainty scope survey
+with 50-digit seam calculations. The plain library API and implementation are unchanged.
+
 ## Python 0.1.2 (2026-12-14)
 
 Add Rust batch functions for Rayleigh scattering, absorption, and extinction.

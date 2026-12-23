@@ -152,12 +152,18 @@ def measurements() -> list[str]:
     slope1 = mp.diff(lambda u: hg(mp.mpf("0.5"), u), 1)
     lines.extend(
         [
-            f"| S4: u=0 at g=0.5, valid-side derivative | 0 "
-            f"| unavailable (domain) | {fmt(slope)} | boundary |",
-            f"| S4: u=1 at g=0.5, valid-side derivative | 0 | {fmt(slope1)} "
-            f"| unavailable (domain) | boundary |",
-            "| S5: u=0.5 (zero/sign branch) | 0 | 2.666666666666667 "
-            "| 2.666666666666667 | corner (smooth) |",
+            (
+                f"| S4: u=0 at g=0.5, valid-side derivative | 0 "
+                f"| unavailable (domain) | {fmt(slope)} | boundary |"
+            ),
+            (
+                f"| S4: u=1 at g=0.5, valid-side derivative | 0 | {fmt(slope1)} "
+                f"| unavailable (domain) | boundary |"
+            ),
+            (
+                "| S5: u=0.5 (zero/sign branch) | 0 | 2.666666666666667 "
+                "| 2.666666666666667 | corner (smooth) |"
+            ),
         ]
     )
     return lines
@@ -194,8 +200,10 @@ def smith_measurements() -> list[str]:
             "seams rather than changes in the mathematical model. The same identity covers",
             "the w and w² division seams of the anomalous diffraction closed form.",
             "",
-            "| Smith seam path, output | Value step | Left slope d/db "
-            "| Right slope d/db | Result |",
+            (
+                "| Smith seam path, output | Value step | Left slope d/db "
+                "| Right slope d/db | Result |"
+            ),
             "|---|---:|---:|---:|---|",
         ]
     )
