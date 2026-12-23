@@ -1,1 +1,2 @@
 Plan: run tools/gate.sh, fix gofumpt/goimports formatting in go/uncertain_funcs*.go, uncertain_scatter.go.
+- 2026-12-23T23:49:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: capi/include/ricemath_mie_uncertain.h, capi/src/lib.rs, capi/src/uncertain.rs, capi/tests/propagate.c, capi/tests/propagate.rs, capi/tests/types.cpp, docs/worker-notes/demand-e45a96eb801b40bc839e76c2abdbc5a6.md, tools/gate.sh, tools/oracle/uncertain_reference.py.
