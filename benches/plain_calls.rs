@@ -1,7 +1,10 @@
 //! Dependency-free timing of the three primary efficiency calls.
 use core::hint::black_box;
-use std::{io::{self, Write}, time::Instant};
-use ricemath_mie::{Complex, Error, Float, q_ext, q_sca, q_abs, work_len};
+use ricemath_mie::{Complex, Error, Float, q_abs, q_ext, q_sca, work_len};
+use std::{
+    io::{self, Write},
+    time::Instant,
+};
 
 type Scalar<T> = fn(T, Complex<T>, &mut [Complex<T>]) -> Result<T, Error>;
 
@@ -21,7 +24,11 @@ fn report<T: Float>(kind: &str, out: &mut impl Write) -> Result<(), Box<dyn core
             *sample = start.elapsed().as_secs_f64() * 1e9 / 10_000.0;
         }
         samples.sort_by(f64::total_cmp);
-        writeln!(out, "| {name} | {kind} | {:.2} |", samples.get(3).ok_or("median")?)?;
+        writeln!(
+            out,
+            "| {name} | {kind} | {:.2} |",
+            samples.get(3).ok_or("median")?
+        )?;
     }
     Ok(())
 }
