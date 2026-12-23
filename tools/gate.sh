@@ -801,4 +801,18 @@ mkdir -p target/xll/windows-gnu
 WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
   wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - XLL_START)) s"
+step "C#: .NET binding, format, replay, loader and user page"
+command -v dotnet >/dev/null || { echo "dotnet is not installed: the C# steps cannot run" >&2; exit 1; }
+dotnet build csharp/tests/RiceMath.Mie.Tests.csproj --nologo -v quiet -warnaserror
+dotnet format csharp/src/RiceMath.Mie.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Mie.Tests.csproj --verify-no-changes --no-restore
+mkdir -p target/csharp
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/csharp/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/csharp/extended_results.tsv
+CS_TEST=target/csharp/bin/RiceMath.Mie.Tests/Debug/net10.0/RiceMath.Mie.Tests.dll
+RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" dotnet "$CS_TEST" target/csharp/fixture_results.tsv target/csharp/extended_results.tsv
+RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" dotnet "$CS_TEST" loader success
+env -u RICEMATH_MIE_LIB LD_LIBRARY_PATH="$PWD/target/release" dotnet "$CS_TEST" loader success
+RICEMATH_MIE_LIB=/nonexistent/libricemath_mie_capi.so dotnet "$CS_TEST" loader failure
+
 printf '\nGATE GREEN\n'
