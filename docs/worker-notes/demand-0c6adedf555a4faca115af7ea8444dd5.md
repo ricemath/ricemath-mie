@@ -1,2 +1,3 @@
 Start: fix check_specs (map _u/_propagate to plain spec) and sverif doc_contract failure.
 Added Precision docs to _u fns; sverif count 48->56. Next: run gate.
+- 2026-12-23T11:28:10Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-0c6adedf555a4faca115af7ea8444dd5.md, src/phase.rs, src/physical.rs, tests/sverif.rs.
