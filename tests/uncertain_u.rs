@@ -19,13 +19,13 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 #[test]
 fn value_bits_equal_plain_and_exact_gives_zero() {
     let x = size_parameter_u(m(0.5, 0.0), m(0.55, 0.0), m(1.33, 0.0)).unwrap();
-    assert_eq!(x.value.to_bits(), size_parameter(0.5, 0.55, 1.33).unwrap().to_bits());
+    assert_eq!(x.value.to_bits(), size_parameter(0.5_f64, 0.55, 1.33).unwrap().to_bits());
     assert_eq!(x.std_dev, 0.0);
     let h = henyey_greenstein_phase_u(m(0.7, 0.0), m(0.2, 0.0)).unwrap();
-    assert_eq!(h.value.to_bits(), henyey_greenstein_phase(0.7, 0.2).unwrap().to_bits());
+    assert_eq!(h.value.to_bits(), henyey_greenstein_phase(0.7_f64, 0.2).unwrap().to_bits());
     assert_eq!(h.std_dev, 0.0);
     let r = rayleigh_phase_u(m(0.3, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), rayleigh_phase(0.3).unwrap().to_bits());
+    assert_eq!(r.value.to_bits(), rayleigh_phase(0.3_f64).unwrap().to_bits());
     assert_eq!(r.std_dev, 0.0);
     let f = size_parameter_u(
         Measured::new(0.5_f32, 0.0).unwrap(),
@@ -69,7 +69,7 @@ fn gradients_match_central_difference() {
 #[test]
 fn linked_inputs_use_the_correlation() {
     // x = 2 pi r n / l: r and n fully correlated double the relative std_dev of the product.
-    let v = [0.5, 0.55, 1.33];
+    let v = [0.5_f64, 0.55, 1.33];
     let s = [0.01, 0.0, 0.01];
     let ind = size_parameter_propagate(v, s, None).unwrap().output.std_dev;
     let c = [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
@@ -137,18 +137,18 @@ fn monte_carlo_size_parameter_correlated() {
     let (r0, l0, n0, sr, sn) = (0.5_f64, 0.55_f64, 1.33_f64, 0.01_f64, 0.02_f64);
     let mut state = 12345_u64;
     let mut next = || {
-        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(state >> 32).unwrap_or(1) | 1) / 4_294_967_296.0
     };
-    let (mut s1, mut s2, k) = (0.0, 0.0, 20000);
+    let (mut s1, mut s2, k) = (0.0, 0.0, 20000_u32);
     for _ in 0..k {
         let z = (-2.0 * next().ln()).sqrt() * (2.0 * core::f64::consts::PI * next()).cos();
         let x = size_parameter(r0 + sr * z, l0, n0 + sn * z).unwrap();
         s1 += x;
         s2 += x * x;
     }
-    let mean = s1 / k as f64;
-    let mc = (s2 / k as f64 - mean * mean).sqrt();
+    let mean = s1 / f64::from(k);
+    let mc = (s2 / f64::from(k) - mean * mean).sqrt();
     let c = [[1.0, 0.0, 1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
     let u = size_parameter_propagate([r0, l0, n0], [sr, 0.0, sn], Some(&c)).unwrap().output.std_dev;
     assert!((u - mc).abs() <= 0.03 * mc, "{u} {mc}");
