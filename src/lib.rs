@@ -63,6 +63,7 @@ pub mod mueller;
 pub mod phase;
 pub mod physical;
 pub mod rayleigh;
+pub mod uncertain;
 
 pub use complex::Complex;
 pub use error::{Error, MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
