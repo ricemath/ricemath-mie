@@ -1,6 +1,6 @@
 //! Checks of the overview in docs/pages/functions.md.
 use ricemath_mie::{
-    asymmetry, q_abs, q_ext, q_sca, relative_index, size_parameter, terms, work_len, Complex,
+    Complex, asymmetry, q_abs, q_ext, q_sca, relative_index, size_parameter, terms, work_len,
 };
 
 const PAGE: &str = include_str!("../docs/pages/functions.md");
