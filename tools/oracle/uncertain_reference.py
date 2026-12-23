@@ -47,7 +47,12 @@ def rayleigh_second_order(x: mp.mpf, re: mp.mpf, im: mp.mpf) -> mp.mpf:
     return mp.im(k * corr) * 4 * x + mp.re(k * k) * mp.mpf(8) / 3 * x**4
 
 
-RAY_POINTS = [(0.1, 1.5, 0.01), (0.2, 1.4, 0.1), (0.1, 1.5, 6.5**0.5 - 1.5), (0.15, 1.5, 6.0**0.5 - 1.5)]
+RAY_POINTS = [
+    (0.1, 1.5, 0.01),
+    (0.2, 1.4, 0.1),
+    (0.1, 1.5, 6.5**0.5 - 1.5),
+    (0.15, 1.5, 6.0**0.5 - 1.5),
+]
 
 
 CASES = [
