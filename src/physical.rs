@@ -365,3 +365,170 @@ pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) ->
     check_positive("density", density)?;
     value(T::from_f64(3.0) * q_ext / (T::from_f64(4.0) * density * radius))
 }
+
+// ---- Uncertain forms (see `crate::uncertain`) ----
+
+use crate::uncertain::{
+    check_std_devs, make, near_limit, read_corr, to_f64s, warn, ComplexUncertain, Measured,
+    Propagated, Uncertain, UncertainError,
+};
+
+/// `size_parameter` with a standard deviation: the value is the plain result, bit for bit.
+///
+/// `radius`, `wavelength` and `n_medium` are measured numbers in the order of [`size_parameter`].
+/// The result carries a `near_limit` warning when a nominal value plus or minus 2 standard
+/// deviations reaches 0 or below.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`size_parameter`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::{size_parameter, size_parameter_u};
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let r = Measured::new(0.5_f64, 0.01)?;
+/// let l = Measured::exact(0.5_f64);
+/// let n = Measured::exact(1.33_f64);
+/// let x = size_parameter_u(r, l, n)?;
+/// assert_eq!(x.value.to_bits(), size_parameter(0.5, 0.5, 1.33)?.to_bits());
+/// assert!(x.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+pub fn size_parameter_u<T: Float>(
+    radius: Measured<T>,
+    wavelength: Measured<T>,
+    n_medium: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let p = size_parameter_propagate(
+        [radius.value(), wavelength.value(), n_medium.value()],
+        [radius.std_dev(), wavelength.std_dev(), n_medium.std_dev()],
+        None,
+    )?;
+    Ok(p.output)
+}
+
+/// `size_parameter` with arrays of values and standard deviations (`radius`, `wavelength`,
+/// `n_medium`), an optional correlation matrix, and the full gradient.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::size_parameter_propagate;
+///
+/// let p = size_parameter_propagate([0.5_f64, 0.5, 1.33], [0.0, 0.0, 0.0], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0] > 0.0 && p.gradient[1] < 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+pub fn size_parameter_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    const NAMES: [&str; 3] = ["radius", "wavelength", "n_medium"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let x = size_parameter(values[0], values[1], values[2])?;
+    let v = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let xf = 2.0 * core::f64::consts::PI * v[0] * v[2] / v[1];
+    let grad = [xf / v[0], -xf / v[1], xf / v[2]];
+    let mut warning = None;
+    for i in 0..3 {
+        if warning.is_none() && near_limit(v[i], u[i], Some(0.0), None, true) {
+            warning = Some(warn(NAMES[i]));
+        }
+    }
+    make(x, grad, &std_devs, &r, warning)
+}
+
+/// `relative_index` with standard deviations. The inputs are `m_particle.re`, `m_particle.im` and
+/// `n_medium`; the result has a measured real part and a measured imaginary part.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`relative_index`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::relative_index_u;
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let m = relative_index_u(
+///     Measured::new(1.5_f64, 0.01)?,
+///     Measured::exact(0.0),
+///     Measured::new(1.33, 0.005)?,
+/// )?;
+/// assert_eq!(m.re.unwrap().value, 1.5 / 1.33);
+/// assert_eq!(m.im.unwrap().std_dev, 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+pub fn relative_index_u<T: Float>(
+    m_re: Measured<T>,
+    m_im: Measured<T>,
+    n_medium: Measured<T>,
+) -> Result<ComplexUncertain<T>, UncertainError> {
+    let (re, im) = relative_index_propagate(
+        [m_re.value(), m_im.value(), n_medium.value()],
+        [m_re.std_dev(), m_im.std_dev(), n_medium.std_dev()],
+        None,
+    )?;
+    Ok(ComplexUncertain { re: Ok(re.output), im: Ok(im.output) })
+}
+
+/// `relative_index` with arrays (`m_particle.re`, `m_particle.im`, `n_medium`), an optional
+/// correlation matrix, and the gradient of the real part and of the imaginary part.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::physical::relative_index_propagate;
+///
+/// let (re, im) = relative_index_propagate([1.5_f64, 0.1, 1.5], [0.0; 3], None)?;
+/// assert_eq!(re.gradient[0], 1.0 / 1.5);
+/// assert_eq!(im.gradient[0], 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+#[allow(clippy::type_complexity)]
+pub fn relative_index_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<(Propagated<T, 3>, Propagated<T, 3>), UncertainError> {
+    const NAMES: [&str; 3] = ["m_re", "m_im", "n_medium"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let m = relative_index(Complex::new(values[0], values[1]), values[2])?;
+    let v = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let n = v[2];
+    let modulus = libm::hypot(v[0], v[1]);
+    let modulus_sd = libm::hypot(u[0], u[1]);
+    let max = crate::error::MAX_INDEX_MODULUS;
+    let warning = if near_limit(v[0], u[0], Some(0.0), None, false) {
+        Some(warn("m_re"))
+    } else if near_limit(v[1], u[1], Some(0.0), None, false) {
+        Some(warn("m_im"))
+    } else if near_limit(modulus, modulus_sd, None, Some(max), false) {
+        Some(warn("m_particle"))
+    } else if near_limit(n, u[2], Some(0.0), None, true) {
+        Some(warn("n_medium"))
+    } else {
+        None
+    };
+    let re = make(m.re, [1.0 / n, 0.0, -v[0] / (n * n)], &std_devs, &r, warning)?;
+    let im = make(m.im, [0.0, 1.0 / n, -v[1] / (n * n)], &std_devs, &r, warning)?;
+    Ok((re, im))
+}
