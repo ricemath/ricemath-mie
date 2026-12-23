@@ -106,7 +106,7 @@ CASES = [
     ),
     (
         "rayleigh_q_sca",
-        lambda x, re, im: Num(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2,
+        lambda x, re, im: mp.mpf(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2,
         RAY_POINTS,
     ),
     ("rayleigh_q_abs", lambda x, re, im: 4 * x * mp.im(rayleigh_k(re, im)), RAY_POINTS),
