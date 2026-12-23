@@ -14,6 +14,31 @@ use std::{
 
 type Check = Result<(), Box<dyn core::error::Error>>;
 
+fn exports(text: &str, rows: &mut BTreeMap<String, String>) -> Check {
+    for tail in text.split("pub use ").skip(1) {
+        let statement = tail.split(';').next().ok_or("export")?;
+        if let Some((prefix, names)) = statement.split_once('{') {
+            for name in names
+                .trim_end_matches('}')
+                .split(',')
+                .map(str::trim)
+                .filter(|n| !n.is_empty())
+            {
+                rows.insert(
+                    format!("export|{prefix}{name}"),
+                    format!("pub use {prefix}{name};"),
+                );
+            }
+        } else {
+            rows.insert(
+                format!("export|{statement}"),
+                format!("pub use {statement};"),
+            );
+        }
+    }
+    Ok(())
+}
+
 fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut rows = BTreeMap::new();
     for entry in fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src"))? {
@@ -65,27 +90,7 @@ fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>>
             rows.insert(format!("rust|{module}::{name}"), signature);
         }
         if module == "lib" {
-            for tail in text.split("pub use ").skip(1) {
-                let statement = tail.split(';').next().ok_or("export")?;
-                if let Some((prefix, names)) = statement.split_once('{') {
-                    for name in names
-                        .trim_end_matches('}')
-                        .split(',')
-                        .map(str::trim)
-                        .filter(|n| !n.is_empty())
-                    {
-                        rows.insert(
-                            format!("export|{prefix}{name}"),
-                            format!("pub use {prefix}{name};"),
-                        );
-                    }
-                } else {
-                    rows.insert(
-                        format!("export|{statement}"),
-                        format!("pub use {statement};"),
-                    );
-                }
-            }
+            exports(&text, &mut rows)?;
         }
     }
     let header = fs::read_to_string("capi/include/ricemath_mie.h")?;
@@ -109,7 +114,36 @@ fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>>
     Ok(rows)
 }
 
-fn scalar_rows<T: Float>(
+fn scalar_rows_0<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(x);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mu = T::from_f64(0.25);
+        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! scalar {
+            ($name:literal, $value:expr) => {
+                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            };
+        }
+
+        scalar!("efficiency::q_ext", efficiency::q_ext(x, m, &mut work));
+        scalar!("efficiency::q_sca", efficiency::q_sca(x, m, &mut work));
+        scalar!("efficiency::q_abs", efficiency::q_abs(x, m, &mut work));
+        scalar!(
+            "efficiency::single_scattering_albedo",
+            efficiency::single_scattering_albedo(x, m, &mut work)
+        );
+        scalar!("asymmetry::asymmetry", asymmetry(x, m, &mut work));
+        scalar!("asymmetry::q_pr", asymmetry::q_pr(x, m, &mut work));
+    }
+    Ok(())
+}
+
+fn scalar_rows_1<T: Float>(
     kind: &str,
     bits: impl Fn(T) -> String,
     rows: &mut BTreeMap<String, String>,
@@ -133,15 +167,6 @@ fn scalar_rows<T: Float>(
                 );
             };
         }
-        scalar!("efficiency::q_ext", efficiency::q_ext(x, m, &mut work));
-        scalar!("efficiency::q_sca", efficiency::q_sca(x, m, &mut work));
-        scalar!("efficiency::q_abs", efficiency::q_abs(x, m, &mut work));
-        scalar!(
-            "efficiency::single_scattering_albedo",
-            efficiency::single_scattering_albedo(x, m, &mut work)
-        );
-        scalar!("asymmetry::asymmetry", asymmetry(x, m, &mut work));
-        scalar!("asymmetry::q_pr", asymmetry::q_pr(x, m, &mut work));
         scalar!("backscatter::q_back", backscatter::q_back(x, m, &mut work));
         scalar!(
             "backscatter::lidar_ratio",
@@ -163,6 +188,26 @@ fn scalar_rows<T: Float>(
             "amplitude::amplitude_s1",
             amplitude::amplitude_s1(x, m, mu, &mut work)
         );
+    }
+    Ok(())
+}
+
+fn scalar_rows_2<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(x);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mu = T::from_f64(0.25);
+        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! scalar {
+            ($name:literal, $value:expr) => {
+                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            };
+        }
+
         complex!(
             "amplitude::amplitude_s2",
             amplitude::amplitude_s2(x, m, mu, &mut work)
@@ -187,6 +232,26 @@ fn scalar_rows<T: Float>(
             "phase::phase_function",
             phase::phase_function(x, m, mu, &mut work)
         );
+    }
+    Ok(())
+}
+
+fn scalar_rows_3<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(x);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mu = T::from_f64(0.25);
+        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! scalar {
+            ($name:literal, $value:expr) => {
+                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            };
+        }
+
         scalar!(
             "phase::linear_polarization",
             phase::linear_polarization(x, m, mu, &mut work)
@@ -199,6 +264,25 @@ fn scalar_rows<T: Float>(
             "rayleigh::rayleigh_q_ext_second_order",
             rayleigh::rayleigh_q_ext_second_order(x, m)
         );
+    }
+    Ok(())
+}
+
+fn scalar_rows_4<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(x);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! scalar {
+            ($name:literal, $value:expr) => {
+                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            };
+        }
+
         scalar!(
             "efficiency::anomalous_diffraction_q_ext",
             efficiency::anomalous_diffraction_q_ext(x, m)
@@ -223,6 +307,34 @@ fn scalar_rows<T: Float>(
             "physical::wavelength_from_size_parameter",
             physical::wavelength_from_size_parameter(x, T::ONE, T::ONE)
         );
+    }
+    Ok(())
+}
+
+fn scalar_rows_5<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(x);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mu = T::from_f64(0.25);
+        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! scalar {
+            ($name:literal, $value:expr) => {
+                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            };
+        }
+        macro_rules! complex {
+            ($name:literal, $value:expr) => {
+                let v = $value?;
+                rows.insert(
+                    format!("bits|{}|{kind}|{point}", $name),
+                    format!("{},{}", bits(v.re), bits(v.im)),
+                );
+            };
+        }
         scalar!(
             "physical::efficiency_from_cross_section",
             physical::efficiency_from_cross_section(x, T::ONE)
@@ -244,6 +356,25 @@ fn scalar_rows<T: Float>(
             "phase::rayleigh_phase",
             phase::rayleigh_phase(x / T::from_f64(4.0))
         );
+    }
+    Ok(())
+}
+
+fn scalar_rows_6<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, x) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(x);
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mut work = vec![Complex::default(); coefficients::work_len(x)?];
+        macro_rules! scalar {
+            ($name:literal, $value:expr) => {
+                rows.insert(format!("bits|{}|{kind}|{point}", $name), bits($value?));
+            };
+        }
+
         scalar!(
             "phase::rayleigh_phase_sample",
             phase::rayleigh_phase_sample(x / T::from_f64(4.0))
@@ -254,8 +385,20 @@ fn scalar_rows<T: Float>(
 
 fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut rows = signatures()?;
-    scalar_rows::<f64>("f64", |v| format!("{:016x}", v.to_bits()), &mut rows)?;
-    scalar_rows::<f32>("f32", |v| format!("{:08x}", v.to_bits()), &mut rows)?;
+    macro_rules! collect {
+        ($function:ident) => {
+            $function::<f64>("f64", |v| format!("{:016x}", v.to_bits()), &mut rows)?;
+            $function::<f32>("f32", |v| format!("{:08x}", v.to_bits()), &mut rows)?;
+        };
+    }
+    collect!(scalar_rows_0);
+    collect!(scalar_rows_1);
+    collect!(scalar_rows_2);
+    collect!(scalar_rows_3);
+    collect!(scalar_rows_4);
+    collect!(scalar_rows_5);
+    collect!(scalar_rows_6);
+
     Ok(rows)
 }
 
@@ -291,7 +434,7 @@ fn plain_signatures_and_result_bits_are_unchanged() -> Check {
 }
 
 #[test]
-fn changed_or_missing_pin_names_the_function() -> Check {
+fn changed_or_missing_pin_names_the_function() {
     // Given changed or missing entries, when compared, then failures name the function; additions pass.
     let baseline = "bits|physical::size_parameter|f64|0 = 1234";
     let key = "bits|physical::size_parameter|f64|0".to_owned();
@@ -306,7 +449,6 @@ fn changed_or_missing_pin_names_the_function() -> Check {
         let pin = format!("{prefix}|size_parameter = old signature");
         assert!(compare(&pin, &rows).is_err_and(|e| e.contains("size_parameter")));
     }
-    Ok(())
 }
 
 #[test]
