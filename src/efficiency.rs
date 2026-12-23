@@ -531,3 +531,236 @@ pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, E
     let w = T::from_f64(4.0) * x * m.im;
     value(T::TWO * ada_k(Complex::real(w)).re)
 }
+
+/// Derivative `K'(w)` of the van de Hulst function, in `f64` (series near 0, closed form elsewhere).
+fn ada_k_prime(w: Complex<f64>) -> Complex<f64> {
+    if w.norm_sqr() < 0.25 {
+        // Series sum_{j>=1} (-1)^(j+1) (j+1) j w^(j-1) / (j+2)!.
+        let mut term = Complex::new(2.0 / 6.0, 0.0);
+        let mut sum = term;
+        for j in 2..60_u32 {
+            // ratio of term j to term j-1: -(j+1) j / ((j) (j-1)... ) computed from the coefficients
+            let f = -f64::from((j + 1) * j) / (f64::from(j * (j - 1)) * f64::from(j + 2)) * f64::from(j - 1);
+            term = term * w;
+            term = Complex::new(term.re * f, term.im * f);
+            sum = sum + term;
+            if term.norm_sqr() <= 1e-34 * sum.norm_sqr() {
+                break;
+            }
+        }
+        return sum;
+    }
+    let mag = libm::exp(-w.re);
+    let e = Complex::new(mag * libm::cos(w.im), -(mag * libm::sin(w.im)));
+    let one = Complex::real(1.0);
+    let w2 = w * w;
+    let a = e / w;
+    let b = e / w2;
+    let c = (e - one) / (w2 * w);
+    Complex::new(-(a.re + 2.0 * b.re + 2.0 * c.re), -(a.im + 2.0 * b.im + 2.0 * c.im))
+}
+
+fn ada_near(
+    x: f64,
+    m_re: f64,
+    m_im: f64,
+    u: &[f64; 3],
+) -> Option<crate::uncertain::Warning> {
+    use crate::uncertain::{near_limit, warn};
+    if near_limit(x, u[0], Some(0.0), None, true) {
+        Some(warn("x"))
+    } else if near_limit(m_re, u[1], Some(0.0), None, false) {
+        Some(warn("m_re"))
+    } else if near_limit(m_im, u[2], Some(0.0), None, false) {
+        Some(warn("m_im"))
+    } else {
+        None
+    }
+}
+
+/// `anomalous_diffraction_q_ext` with standard deviations. The inputs are `x`, `m.re` and `m.im`.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+/// The Smith division seams of the closed form have a value step of 0, so no output is unavailable.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`anomalous_diffraction_q_ext`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::efficiency::anomalous_diffraction_q_ext_u;
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let q = anomalous_diffraction_q_ext_u(
+///     Measured::new(100.0_f64, 1.0)?,
+///     Measured::exact(1.05),
+///     Measured::exact(0.01),
+/// )?;
+/// assert!(q.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`anomalous_diffraction_q_ext`]: the plain call.
+pub fn anomalous_diffraction_q_ext_u<T: Float>(
+    x: crate::uncertain::Measured<T>,
+    m_re: crate::uncertain::Measured<T>,
+    m_im: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    Ok(anomalous_diffraction_q_ext_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?
+    .output)
+}
+
+/// `anomalous_diffraction_q_ext` with arrays of values and standard deviations (`x`, `m.re`, `m.im`),
+/// an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::efficiency::anomalous_diffraction_q_ext_propagate;
+///
+/// let p = anomalous_diffraction_q_ext_propagate([100.0_f64, 1.05, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`anomalous_diffraction_q_ext`]: the plain call.
+pub fn anomalous_diffraction_q_ext_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<crate::uncertain::Propagated<T, 3>, crate::uncertain::UncertainError> {
+    use crate::uncertain::{check_std_devs, make, read_corr, to_f64s};
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let q = anomalous_diffraction_q_ext(values[0], Complex::new(values[1], values[2]))?;
+    let [x, re, im] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let w = Complex::new(2.0 * x * im, -(2.0 * x * (re - 1.0)));
+    let k = ada_k_prime(w);
+    let grad = [
+        4.0 * (k.re * w.re - k.im * w.im) / x,
+        8.0 * x * k.im,
+        8.0 * x * k.re,
+    ];
+    make(q, grad, &std_devs, &r, ada_near(x, re, im, &u))
+}
+
+/// `anomalous_diffraction_q_abs` with standard deviations. The inputs are `x`, `m.re` and `m.im`.
+///
+/// # Usage
+///
+/// Use it when the inputs are measured numbers with a standard deviation; the plain call needs none.
+/// The result does not depend on `m.re`; its derivative is 0.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with the error of [`anomalous_diffraction_q_abs`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::efficiency::anomalous_diffraction_q_abs_u;
+/// use ricemath_mie::uncertain::Measured;
+///
+/// let q = anomalous_diffraction_q_abs_u(
+///     Measured::new(100.0_f64, 1.0)?,
+///     Measured::exact(1.05),
+///     Measured::new(0.01, 0.001)?,
+/// )?;
+/// assert!(q.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`anomalous_diffraction_q_abs`]: the plain call.
+pub fn anomalous_diffraction_q_abs_u<T: Float>(
+    x: crate::uncertain::Measured<T>,
+    m_re: crate::uncertain::Measured<T>,
+    m_im: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    Ok(anomalous_diffraction_q_abs_propagate(
+        [x.value(), m_re.value(), m_im.value()],
+        [x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+        None,
+    )?
+    .output)
+}
+
+/// `anomalous_diffraction_q_abs` with arrays of values and standard deviations (`x`, `m.re`, `m.im`),
+/// an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when you need the full gradient or a correlation matrix; use the `_u` form for one result.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::efficiency::anomalous_diffraction_q_abs_propagate;
+///
+/// let p = anomalous_diffraction_q_abs_propagate([100.0_f64, 1.05, 0.01], [0.0; 3], None)?;
+/// assert_eq!(p.gradient[1], 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`anomalous_diffraction_q_abs`]: the plain call.
+pub fn anomalous_diffraction_q_abs_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<crate::uncertain::Propagated<T, 3>, crate::uncertain::UncertainError> {
+    use crate::uncertain::{check_std_devs, make, read_corr, to_f64s};
+    const NAMES: [&str; 3] = ["x", "m_re", "m_im"];
+    check_std_devs(&std_devs, &NAMES)?;
+    let r = read_corr(correlation)?;
+    let q = anomalous_diffraction_q_abs(values[0], Complex::new(values[1], values[2]))?;
+    let [x, re, im] = to_f64s(&values);
+    let u = to_f64s(&std_devs);
+    let k = ada_k_prime(Complex::real(4.0 * x * im));
+    let grad = [8.0 * im * k.re, 0.0, 8.0 * x * k.re];
+    make(q, grad, &std_devs, &r, ada_near(x, re, im, &u))
+}
