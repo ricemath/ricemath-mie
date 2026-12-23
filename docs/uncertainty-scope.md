@@ -32,7 +32,7 @@ functions. The hidden scalar-kernel control is included as a helper.
 | `backscatter::q_back` | Out: arrays | See function input checks | Caller slices (including scratch work) | [body](../src/backscatter.rs#L84) |
 | `backscatter::lidar_ratio` | Out: arrays | See function input checks | Caller slices (including scratch work) | [body](../src/backscatter.rs#L141) |
 | `batch::batch_kernel` | Out: batch/SIMD helper or arrays | See batch contract | Array or kernel control | [body](../src/batch.rs#L58) |
-| `batch::force_scalar_kernel` | Out: batch/SIMD helper or arrays | See batch contract | Array or kernel control | [body](../src/batch.rs#L84) |
+| `batch::test_hook::force_scalar_kernel` | Out: batch/SIMD helper or arrays | See batch contract | Array or kernel control | [body](../src/batch.rs#L84) |
 | `batch::rayleigh_q_sca_batch` | Out: batch/SIMD helper or arrays | See batch contract | Array or kernel control | [body](../src/batch.rs#L106) |
 | `batch::rayleigh_q_abs_batch` | Out: batch/SIMD helper or arrays | See batch contract | Array or kernel control | [body](../src/batch.rs#L138) |
 | `batch::rayleigh_q_ext_batch` | Out: batch/SIMD helper or arrays | See batch contract | Array or kernel control | [body](../src/batch.rs#L170) |

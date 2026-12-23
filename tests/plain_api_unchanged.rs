@@ -39,6 +39,17 @@ fn exports(text: &str, rows: &mut BTreeMap<String, String>) -> Check {
     Ok(())
 }
 
+fn qualified_name(module: &str, name: &str, before: &[&str], indented: bool) -> String {
+    let parent = before.iter().rev().find_map(|line| {
+        line.strip_prefix("pub mod ")
+            .and_then(|text| text.split_whitespace().next())
+    });
+    match (indented, parent) {
+        (true, Some(parent)) => format!("{module}::{parent}::{name}"),
+        _ => format!("{module}::{name}"),
+    }
+}
+
 fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut rows = BTreeMap::new();
     for entry in fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src"))? {
@@ -87,7 +98,15 @@ fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>>
                 .split(['<', '('])
                 .next()
                 .ok_or("name")?;
-            rows.insert(format!("rust|{module}::{name}"), signature);
+            let name = qualified_name(
+                module,
+                name,
+                lines.get(..i).ok_or("prefix")?,
+                lines
+                    .get(i)
+                    .is_some_and(|line| line.starts_with("    pub ")),
+            );
+            rows.insert(format!("rust|{name}"), signature);
         }
         if module == "lib" {
             exports(&text, &mut rows)?;

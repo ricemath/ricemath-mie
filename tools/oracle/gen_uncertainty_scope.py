@@ -21,12 +21,17 @@ def public_functions() -> list[tuple[str, str, str]]:
         source = path.read_text(encoding="utf-8").split("\n#[cfg(test)]")[0]
         if path.stem == "float":
             source = source.split("pub(crate) fn")[0]
-        pattern = r"^\s*pub (?:const )?fn (\w+)([^\{;]*)"
+        pattern = r"^[ \t]*pub (?:const )?fn (\w+)([^\{;]*)"
         if path.stem == "float":
             pattern = r"^    fn (\w+)([^\{;]*)"
         for match in re.finditer(pattern, source, re.MULTILINE):
             line = source[: match.start()].count("\n") + 1
-            items.append((f"{path.stem}::{match[1]}", f"../src/{path.name}#L{line}", match[2]))
+            module = path.stem
+            if match[0].startswith("    pub "):
+                parents = re.findall(r"^pub mod (\w+) \{", source[: match.start()], re.MULTILINE)
+                if parents:
+                    module += f"::{parents[-1]}"
+            items.append((f"{module}::{match[1]}", f"../src/{path.name}#L{line}", match[2]))
     return items
 
 
@@ -49,7 +54,7 @@ def exclusion_reason(module: str, function: str, signature: str) -> tuple[str, s
 
 def classify(name: str, signature: str) -> tuple[str, str, str]:
     """Classify input shape and give source-derived domains and seam references."""
-    module, function = name.split("::")
+    module, function = name.split("::", 1)
     exclusion = exclusion_reason(module, function, signature)
     if exclusion:
         return exclusion
