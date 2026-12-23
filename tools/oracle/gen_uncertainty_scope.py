@@ -11,7 +11,6 @@ from pathlib import Path
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
 
 
 def public_functions() -> list[tuple[str, str, str]]:
@@ -96,31 +95,31 @@ def classify(name: str, signature: str) -> tuple[str, str, str]:
 
 def fmt(value: object) -> str:
     """Format measured high-precision results without implying float exactness."""
-    return mp.nstr(value, 16)
+    return str(mp.nstr(value, 16))
 
 
-def hg(g: object, u: object) -> object:
+def hg(g: mp.mpf, u: mp.mpf) -> mp.mpf:
     """Evaluate the closed-form inverse used outside the small-g branch."""
     return (1 + g * g - ((1 - g * g) / (1 - g + 2 * g * u)) ** 2) / (2 * g)
 
 
-def small(g: object, u: object) -> object:
+def small(g: mp.mpf, u: mp.mpf) -> mp.mpf:
     """Evaluate the first-order branch, including its truncation error."""
     v = 2 * u - 1
     return v + mp.mpf("1.5") * g * (1 - v * v)
 
 
-def k_closed(w: object) -> object:
+def k_closed(w: mp.mpf | mp.mpc) -> mp.mpf | mp.mpc:
     """Evaluate the complex closed form used by anomalous diffraction."""
     return mp.mpf("0.5") + mp.exp(-w) / w + (mp.exp(-w) - 1) / (w * w)
 
 
-def k_series(w: object, n: int) -> object:
+def k_series(w: mp.mpf | mp.mpc, n: int) -> mp.mpf | mp.mpc:
     """Sum the first n terms of the implemented analytic series."""
     return mp.fsum((-1) ** (j + 1) * (j + 1) * w**j / mp.factorial(j + 2) for j in range(1, n + 1))
 
 
-def stopping_order(w: object, epsilon: object) -> int:
+def stopping_order(w: mp.mpf, epsilon: mp.mpf) -> int:
     """Apply the source stopping condition using high-precision arithmetic."""
     for n in range(2, 61):
         term = (-1) ** (n + 1) * (n + 1) * w**n / mp.factorial(n + 2)
@@ -146,7 +145,7 @@ def measurements() -> list[str]:
         "| Seam and path | Value step | Left slope | Right slope | Result |",
         "|---|---:|---:|---:|---|",
     ]
-    for boundary in [mp.mpf("-0.001"), mp.mpf("0.001")]:
+    for boundary in (mp.mpf("-0.001"), mp.mpf("0.001")):
         u = mp.mpf("0.25")
         left, right = (hg, small) if boundary < 0 else (small, hg)
         step = right(boundary, u) - left(boundary, u)
@@ -179,9 +178,9 @@ def diffraction_measurements() -> list[str]:
     """Measure the radial series-to-closed-form transition."""
     lines = []
     w = mp.mpf("0.5")
-    for precision, epsilon in [("f32", mp.mpf(2) ** -23), ("f64", mp.mpf(2) ** -52)]:
+    for precision, epsilon in (("f32", mp.mpf(2) ** -23), ("f64", mp.mpf(2) ** -52)):
         n = stopping_order(w, epsilon)
-        for label, factor in [("extinction", 4), ("absorption", 2)]:
+        for label, factor in (("extinction", 4), ("absorption", 2)):
             step = factor * (k_closed(w) - k_series(w, n))
             dl = factor * mp.diff(lambda z, n=n: k_series(z, n), w)
             dr = factor * mp.diff(k_closed, w)
@@ -192,7 +191,7 @@ def diffraction_measurements() -> list[str]:
     return lines
 
 
-def rayleigh_index_path(b: object, name: str) -> object:
+def rayleigh_index_path(b: mp.mpf, name: str) -> mp.mpf:
     """Evaluate each Rayleigh result on the stated m=1.5+i b, x=0.1 path."""
     x = mp.mpf("0.1")
     m2 = (mp.mpf("1.5") + 1j * b) ** 2
@@ -233,7 +232,7 @@ def smith_measurements() -> list[str]:
         ]
     )
     a, x = mp.mpf("1.5"), mp.mpf("0.1")
-    for label, b in [("S1", mp.sqrt(mp.mpf("6.5")) - a), ("S2", mp.sqrt(6) - a)]:
+    for label, b in (("S1", mp.sqrt(mp.mpf("6.5")) - a), ("S2", mp.sqrt(6) - a)):
         names = (
             [
                 "rayleigh_q_sca",
@@ -251,7 +250,7 @@ def smith_measurements() -> list[str]:
                 f"| {label}, {name}, x={x}, b={fmt(b)} | 0 "
                 f"| {derivative} | {derivative} | corner (smooth) |"
             )
-    for angle in [-3, -2, -1, 1, 2, 3]:
+    for angle in (-3, -2, -1, 1, 2, 3):
         theta = angle * mp.pi / 8
         derivative = fmt(mp.diff(lambda t: 4 * mp.re(k_closed(mp.exp(1j * t))), theta))
         lines.append(
@@ -283,10 +282,10 @@ def stopping_measurements() -> list[str]:
             "|---|---:|---:|---:|---|",
         ]
     )
-    for precision, epsilon in [("f32", mp.mpf(2) ** -23), ("f64", mp.mpf(2) ** -52)]:
+    for precision, epsilon in (("f32", mp.mpf(2) ** -23), ("f64", mp.mpf(2) ** -52)):
         for n in range(2, 20):
 
-            def condition(w: object, n: int = n, epsilon: object = epsilon) -> object:
+            def condition(w: mp.mpf, n: int = n, epsilon: mp.mpf = epsilon) -> mp.mpf:
                 """Locate a stopping equality on the positive-real path."""
                 term = abs((n + 1) * w**n / mp.factorial(n + 2))
                 return term / abs(k_series(w, n)) - epsilon
@@ -370,4 +369,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
