@@ -992,3 +992,6 @@ mod tests {
 
 mod uncertain;
 pub use uncertain::*;
+
+mod measured;
+pub use measured::*;
