@@ -82,10 +82,12 @@ func rayleighGradient(kind int, x, a, b float64) []float64 {
 }
 
 func rayleighSpec[T Float](kind int, plain func(x T, m Complex[T]) (T, error)) scalarSpec[T] {
-	return scalarSpec[T]{names: xmNames,
+	return scalarSpec[T]{
+		names: xmNames,
 		plain: func(v []T) (T, error) { return plain(v[0], NewComplex(v[1], v[2])) },
 		grad:  func(f []float64) []float64 { return rayleighGradient(kind, f[0], f[1], f[2]) },
-		warn:  func(f, u []float64) *Warning { return xmNear(f, u, true) }}
+		warn:  func(f, u []float64) *Warning { return xmNear(f, u, true) },
+	}
 }
 
 // RayleighQScaU is RayleighQSca with one Measured per input (x, m_re, m_im).
@@ -168,7 +170,8 @@ func adaKPrime(w c64) c64 {
 }
 
 func adaExtSpec[T Float]() scalarSpec[T] {
-	return scalarSpec[T]{names: xmNames,
+	return scalarSpec[T]{
+		names: xmNames,
 		plain: func(v []T) (T, error) { return AnomalousDiffractionQExt(v[0], NewComplex(v[1], v[2])) },
 		grad: func(f []float64) []float64 {
 			x, re, im := f[0], f[1], f[2]
@@ -180,7 +183,8 @@ func adaExtSpec[T Float]() scalarSpec[T] {
 				float64(8*x) * k.Re,
 			}
 		},
-		warn: func(f, u []float64) *Warning { return xmNear(f, u, false) }}
+		warn: func(f, u []float64) *Warning { return xmNear(f, u, false) },
+	}
 }
 
 // AnomalousDiffractionQExtU is AnomalousDiffractionQExt with one Measured per input (x, m_re, m_im).
@@ -194,14 +198,16 @@ func AnomalousDiffractionQExtPropagate[T Float](values, stdDevs []T, correlation
 }
 
 func adaAbsSpec[T Float]() scalarSpec[T] {
-	return scalarSpec[T]{names: xmNames,
+	return scalarSpec[T]{
+		names: xmNames,
 		plain: func(v []T) (T, error) { return AnomalousDiffractionQAbs(v[0], NewComplex(v[1], v[2])) },
 		grad: func(f []float64) []float64 {
 			x, im := f[0], f[2]
 			k := adaKPrime(ComplexReal(float64(4*x) * im))
 			return []float64{float64(8*im) * k.Re, 0, float64(8*x) * k.Re}
 		},
-		warn: func(f, u []float64) *Warning { return xmNear(f, u, false) }}
+		warn: func(f, u []float64) *Warning { return xmNear(f, u, false) },
+	}
 }
 
 // AnomalousDiffractionQAbsU is AnomalousDiffractionQAbs with one Measured per input (x, m_re, m_im).

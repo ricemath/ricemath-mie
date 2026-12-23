@@ -99,8 +99,10 @@ func near1(name string, v, u, lo, hi float64, open bool) *Warning {
 const pi64 = math.Pi
 
 func physSpec[T Float](names []string, plain func(v []T) (T, error), grad func(f []float64) []float64, open []bool) scalarSpec[T] {
-	return scalarSpec[T]{names: names, plain: plain, grad: grad,
-		warn: func(f, u []float64) *Warning { return nearAny(names, f, u, open) }}
+	return scalarSpec[T]{
+		names: names, plain: plain, grad: grad,
+		warn: func(f, u []float64) *Warning { return nearAny(names, f, u, open) },
+	}
 }
 
 func sizeParameterSpec[T Float]() scalarSpec[T] {
@@ -273,10 +275,12 @@ func MassExtinctionCoefficientPropagate[T Float](values, stdDevs []T, correlatio
 // ---- phase ----
 
 func rayleighPhaseSpec[T Float]() scalarSpec[T] {
-	return scalarSpec[T]{names: []string{"mu"},
+	return scalarSpec[T]{
+		names: []string{"mu"},
 		plain: func(v []T) (T, error) { return RayleighPhase(v[0]) },
 		grad:  func(f []float64) []float64 { return []float64{float64(3*f[0]) / float64(8*pi64)} },
-		warn:  func(f, u []float64) *Warning { return near1("mu", f[0], u[0], -1, 1, false) }}
+		warn:  func(f, u []float64) *Warning { return near1("mu", f[0], u[0], -1, 1, false) },
+	}
 }
 
 // RayleighPhaseU is RayleighPhase with a Measured mu.
@@ -290,7 +294,8 @@ func RayleighPhasePropagate[T Float](values, stdDevs []T, correlation [][]T) (Pr
 }
 
 func hgPhaseSpec[T Float]() scalarSpec[T] {
-	return scalarSpec[T]{names: []string{"g", "mu"},
+	return scalarSpec[T]{
+		names: []string{"g", "mu"},
 		plain: func(v []T) (T, error) { return HenyeyGreensteinPhase(v[0], v[1]) },
 		grad: func(f []float64) []float64 {
 			g, mu := f[0], f[1]
@@ -307,7 +312,8 @@ func hgPhaseSpec[T Float]() scalarSpec[T] {
 				return w
 			}
 			return near1("mu", f[1], u[1], -1, 1, false)
-		}}
+		},
+	}
 }
 
 // HenyeyGreensteinPhaseU is HenyeyGreensteinPhase with one Measured per input (g, mu).
@@ -321,7 +327,8 @@ func HenyeyGreensteinPhasePropagate[T Float](values, stdDevs []T, correlation []
 }
 
 func hgSampleSpec[T Float]() scalarSpec[T] {
-	return scalarSpec[T]{names: []string{"g", "u"},
+	return scalarSpec[T]{
+		names: []string{"g", "u"},
 		plain: func(v []T) (T, error) { return HenyeyGreensteinSample(v[0], v[1]) },
 		grad: func(f []float64) []float64 {
 			g, u := f[0], f[1]
@@ -345,7 +352,8 @@ func hgSampleSpec[T Float]() scalarSpec[T] {
 				return w
 			}
 			return near1("u", f[1], u[1], 0, 1, false)
-		}}
+		},
+	}
 }
 
 // HenyeyGreensteinSampleU is HenyeyGreensteinSample with one Measured per input (g, u).
