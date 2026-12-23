@@ -2684,7 +2684,6 @@ true
 **In plain words:** Gives a sampled scattering cosine and its standard deviation from a measured mean cosine and a measured uniform number.
 
 **More detail:** The value is the plain result. The standard deviation uses the exact derivatives with respect to `g` and `u`.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it in place of [`henyey_greenstein_sample`](#henyey_greenstein_sample) when the inputs are measured.
 
@@ -2704,7 +2703,6 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives the same result as `henyey_greenstein_sample_u` from arrays, with an optional correlation matrix, and also the gradient.
 
 **More detail:** The gradient holds the derivative with respect to `g` and to `u`, also when an input is exact.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** See [`henyey_greenstein_sample_u`](#henyey_greenstein_sample_u).
 
@@ -2725,7 +2723,6 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives a sampled scattering cosine and its standard deviation from a measured uniform number.
 
 **More detail:** The value is the plain result. The standard deviation uses the implicit derivative `8 / (3 (1 + mu^2))` of the equation that the sample solves.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it in place of [`rayleigh_phase_sample`](#rayleigh_phase_sample) when the uniform number is measured.
 
@@ -2744,7 +2741,6 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives the same result as `rayleigh_phase_sample_u` from arrays, and also the gradient.
 
 **More detail:** One input, so the correlation matrix has one entry, 1.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** See [`rayleigh_phase_sample_u`](#rayleigh_phase_sample_u).
 
