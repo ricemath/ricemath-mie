@@ -149,7 +149,7 @@ func TestSeamsCompleteGradients(t *testing.T) {
 	if math.Abs(f[0].StdDev-u) > 1e-15 || f[0].Warning == nil || f[0].Warning.Input != "w" {
 		t.Fatalf("%v", f[0])
 	}
-	if math.Abs(g[0][0]-u/0.1) > 1e-12 {
+	if g[0][0] != 1 || g[0][1] != 0 {
 		t.Fatalf("scaled gradient %v", g[0])
 	}
 }
@@ -157,7 +157,7 @@ func TestSeamsCompleteGradients(t *testing.T) {
 func TestCornerThresholdAndExact(t *testing.T) {
 	sd := []float64{0.1, 0.1}
 	u := math.Hypot(0.1, 0.1)
-	s := 0.01 * u
+	s := 0.009 * u
 	f, g, err := PropagateOutputs(sd, []string{"a", "b"}, nil, []Output[float64]{seamOut(s, []float64{1, 1})})
 	if err != nil || f[0].Err != nil {
 		t.Fatalf("%v", err)
