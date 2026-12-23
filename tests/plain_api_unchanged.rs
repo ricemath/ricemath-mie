@@ -466,6 +466,41 @@ fn helper_rows<T: Float>(
     Ok(())
 }
 
+fn mean_rows<T: Float>(
+    kind: &str,
+    bits: impl Fn(T) -> String,
+    rows: &mut BTreeMap<String, String>,
+) -> Check {
+    for (point, input) in [0.125, 0.75, 2.5].into_iter().enumerate() {
+        let x = T::from_f64(input);
+        let xs = [x, T::TWO * x];
+        let weights = [T::from_f64(0.25), T::from_f64(0.75)];
+        let m = Complex::new(T::from_f64(1.5), T::from_f64(0.125));
+        let mut work = vec![Complex::default(); coefficients::work_len(T::TWO * x)?];
+        let values = [
+            (
+                "mean_q_ext",
+                efficiency::mean_q_ext(&xs, &weights, m, &mut work)?,
+            ),
+            (
+                "mean_q_sca",
+                efficiency::mean_q_sca(&xs, &weights, m, &mut work)?,
+            ),
+            (
+                "mean_q_abs",
+                efficiency::mean_q_abs(&xs, &weights, m, &mut work)?,
+            ),
+        ];
+        for (name, value) in values {
+            rows.insert(
+                format!("bits|efficiency::{name}|{kind}|{point}"),
+                bits(value),
+            );
+        }
+    }
+    Ok(())
+}
+
 fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let mut rows = signatures()?;
     macro_rules! collect {
@@ -475,6 +510,7 @@ fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
         };
     }
     collect!(helper_rows);
+    collect!(mean_rows);
     collect!(scalar_rows_0);
     collect!(scalar_rows_1);
     collect!(scalar_rows_2);
