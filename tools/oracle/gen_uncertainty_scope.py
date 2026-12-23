@@ -150,6 +150,7 @@ def measurements() -> list[str]:
         lines.append(f"| S3: g={boundary}, u=0.25 | {fmt(step)} | {fmt(dl)} | {fmt(dr)} | corner |")
     slope = mp.diff(lambda u: hg(mp.mpf("0.5"), u), 0)
     slope1 = mp.diff(lambda u: hg(mp.mpf("0.5"), u), 1)
+    median_slope = fmt(mp.diff(lambda u: 2 * mp.sinh(mp.asinh(4 * u - 2) / 3), mp.mpf("0.5")))
     lines.extend(
         [
             (
@@ -161,8 +162,8 @@ def measurements() -> list[str]:
                 f"| unavailable (domain) | boundary |"
             ),
             (
-                "| S5: u=0.5 (zero/sign branch) | 0 | 2.666666666666667 "
-                "| 2.666666666666667 | corner (smooth) |"
+                f"| S5: u=0.5 (zero/sign branch) | 0 | {median_slope} "
+                f"| {median_slope} | corner (smooth) |"
             ),
         ]
     )
@@ -184,6 +185,25 @@ def diffraction_measurements() -> list[str]:
                 f"| {fmt(step)} | {fmt(dl)} | {fmt(dr)} | corner |"
             )
     return lines
+
+
+def rayleigh_index_path(b: object, name: str) -> object:
+    """Evaluate each Rayleigh result on the stated m=1.5+i b, x=0.1 path."""
+    x = mp.mpf("0.1")
+    m2 = (mp.mpf("1.5") + 1j * b) ** 2
+    k = (m2 - 1) / (m2 + 2)
+    scattering = mp.mpf(8) / 3 * x**4 * abs(k) ** 2
+    absorption = 4 * x * mp.im(k)
+    correction = 1 + k * (m2 * m2 + 27 * m2 + 38) / (2 * m2 + 3) * x * x / 15
+    values = {
+        "rayleigh_q_sca": scattering,
+        "rayleigh_q_abs": absorption,
+        "rayleigh_q_ext": scattering + absorption,
+        "rayleigh_q_back": 4 * x**4 * abs(k) ** 2,
+        "rayleigh_q_ext_second_order": 4 * x * mp.im(k * correction)
+        + mp.mpf(8) / 3 * x**4 * mp.re(k * k),
+    }
+    return values[name]
 
 
 def smith_measurements() -> list[str]:
@@ -209,19 +229,29 @@ def smith_measurements() -> list[str]:
     )
     a, x = mp.mpf("1.5"), mp.mpf("0.1")
     for label, b in [("S1", mp.sqrt(mp.mpf("6.5")) - a), ("S2", mp.sqrt(6) - a)]:
-
-        def result(b: object, label: str = label) -> object:
-            """Evaluate the real extinction along the selected index path."""
-            m2 = (a + 1j * b) ** 2
-            k = (m2 - 1) / (m2 + 2)
-            if label == "S2":
-                correction = 1 + k * (m2 * m2 + 27 * m2 + 38) / (2 * m2 + 3) * x * x / 15
-                return 4 * x * mp.im(k * correction) + mp.mpf(8) / 3 * x**4 * mp.re(k * k)
-            return mp.mpf(8) / 3 * x**4 * abs(k) ** 2 + 4 * x * mp.im(k)
-
-        derivative = fmt(mp.diff(result, b))
+        names = (
+            [
+                "rayleigh_q_sca",
+                "rayleigh_q_abs",
+                "rayleigh_q_ext",
+                "rayleigh_q_back",
+                "rayleigh_q_ext_second_order",
+            ]
+            if label == "S1"
+            else ["rayleigh_q_ext_second_order"]
+        )
+        for name in names:
+            derivative = fmt(mp.diff(lambda z, name=name: rayleigh_index_path(z, name), b))
+            lines.append(
+                f"| {label}, {name}, x={x}, b={fmt(b)} | 0 "
+                f"| {derivative} | {derivative} | corner (smooth) |"
+            )
+    for angle in [-3, -2, -1, 1, 2, 3]:
+        theta = angle * mp.pi / 8
+        derivative = fmt(mp.diff(lambda t: 4 * mp.re(k_closed(mp.exp(1j * t))), theta))
         lines.append(
-            f"| {label}, x=0.1, b={fmt(b)} | 0 | {derivative} | {derivative} | corner (smooth) |"
+            f"| S1, diffraction extinction, w=exp(i theta), theta={angle} pi/8 | 0 "
+            f"| {derivative} | {derivative} | corner (smooth) |"
         )
     return lines
 

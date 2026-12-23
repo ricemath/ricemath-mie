@@ -124,8 +124,18 @@ the w and w² division seams of the anomalous diffraction closed form.
 
 | Smith seam path, output | Value step | Left slope d/db | Right slope d/db | Result |
 |---|---:|---:|---:|---|
-| S1, x=0.1, b=1.049509756796392 | 0 | 0.1272509042534859 | 0.1272509042534859 | corner (smooth) |
-| S2, x=0.1, b=0.9494897427831781 | 0 | 0.1487673218632815 | 0.1487673218632815 | corner (smooth) |
+| S1, rayleigh_q_sca, x=0.1, b=1.049509756796392 | 0 | 0.0002074609030108495 | 0.0002074609030108495 | corner (smooth) |
+| S1, rayleigh_q_abs, x=0.1, b=1.049509756796392 | 0 | 0.1270434433504751 | 0.1270434433504751 | corner (smooth) |
+| S1, rayleigh_q_ext, x=0.1, b=1.049509756796392 | 0 | 0.1272509042534859 | 0.1272509042534859 | corner (smooth) |
+| S1, rayleigh_q_back, x=0.1, b=1.049509756796392 | 0 | 0.0003111913545162742 | 0.0003111913545162742 | corner (smooth) |
+| S1, rayleigh_q_ext_second_order, x=0.1, b=1.049509756796392 | 0 | 0.1297603051810298 | 0.1297603051810298 | corner (smooth) |
+| S2, rayleigh_q_ext_second_order, x=0.1, b=0.9494897427831781 | 0 | 0.1487673218632815 | 0.1487673218632815 | corner (smooth) |
+| S1, diffraction extinction, w=exp(i theta), theta=-3 pi/8 | 0 | 0.4712751839335949 | 0.4712751839335949 | corner (smooth) |
+| S1, diffraction extinction, w=exp(i theta), theta=-2 pi/8 | 0 | 0.2125515775631779 | 0.2125515775631779 | corner (smooth) |
+| S1, diffraction extinction, w=exp(i theta), theta=-1 pi/8 | 0 | 0.08086270154211457 | 0.08086270154211457 | corner (smooth) |
+| S1, diffraction extinction, w=exp(i theta), theta=1 pi/8 | 0 | -0.08086270154211457 | -0.08086270154211457 | corner (smooth) |
+| S1, diffraction extinction, w=exp(i theta), theta=2 pi/8 | 0 | -0.2125515775631779 | -0.2125515775631779 | corner (smooth) |
+| S1, diffraction extinction, w=exp(i theta), theta=3 pi/8 | 0 | -0.4712751839335949 | -0.4712751839335949 | corner (smooth) |
 
 S7: within abs(w)<0.5, each stopping surface is
 abs(t_n)=epsilon*abs(S_n), n=2..60, with
