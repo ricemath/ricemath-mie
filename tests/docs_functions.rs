@@ -36,7 +36,7 @@ fn preserve_function_contracts_and_translations() {
     // Given the original contracts, when additions are ignored, then every field is unchanged.
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
     for (name, body) in sections() {
-        for value in std::iter::once(name).chain(
+        for value in core::iter::once(name).chain(
             [
                 "In plain words",
                 "Inputs",
@@ -51,7 +51,7 @@ fn preserve_function_contracts_and_translations() {
                 .collect::<Vec<_>>()
                 .join(" ")
                 .bytes()
-                .chain([b'\n'])
+                .chain(*b"\n")
             {
                 hash = (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3);
             }
@@ -160,7 +160,7 @@ fn complete_terminology_coverage() {
 #[test]
 fn safe_self_contained_drawings() {
     // Given the drawings, when parsed as XML, then accessibility and local-only content are enforced.
-    let script = r#"
+    let script = r"
 import xml.etree.ElementTree as ET
 from pathlib import Path
 images = list(Path('docs/images').glob('*.svg'))
@@ -186,7 +186,7 @@ for path in images:
             assert float(e.attrib['font-size']) >= 12
     assert 'illustration, not to scale' in text
 print('SVG XML, accessibility, size and self-containment: OK')
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

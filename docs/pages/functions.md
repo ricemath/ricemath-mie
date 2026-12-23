@@ -9,8 +9,8 @@ It tells you how much light changes direction and how much the particle takes in
 It also tells you which directions the light travels after it meets the particle.
 Scientists and engineers use these results to study drops, dust, and small beads.
 For example, you can estimate how a glass bead changes the light in a sensor.
-The model treats each particle as a sphere made of one material.
-The light arrives as a flat wave in a surrounding material that does not take in light.
+The model treats each particle as a <abbr title="a round object with the same radius in every direction.">sphere</abbr> made of one material.
+The light arrives as a <abbr title="a plane wave: a wave whose equal-phase surfaces are parallel planes.">flat wave</abbr> in a surrounding material that does not take in light.
 
 **What you can do with it:**
 
@@ -25,7 +25,7 @@ The light arrives as a flat wave in a surrounding material that does not take in
 **Who uses it:**
 
 - Atmospheric scientists estimate how <abbr title="Tiny drops or solid bits carried in air.">aerosol</abbr> and cloud drops dim sunlight, with [`q_ext`](#q_ext) and [`asymmetry`](#asymmetry).
-- Lidar engineers predict the light that dust or smoke sends back to a laser, with [`q_back`](#q_back) and [`lidar_ratio`](#lidar_ratio).
+- <abbr title="light detection and ranging: using returned laser light to sense objects or particles.">Lidar</abbr> engineers predict the light that dust or smoke sends back to a laser, with [`q_back`](#q_back) and [`lidar_ratio`](#lidar_ratio).
 - Paint and coatings chemists choose pigment sizes that scatter light well, with [`q_sca`](#q_sca).
 - Sensor designers predict how beads or droplets change a measured signal, with [`phase_function`](#phase_function).
 
@@ -37,7 +37,7 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - [Refractive index](https://en.wikipedia.org/wiki/Refractive_index): the number that tells how a material slows light, used by [`relative_index`](#relative_index).
 - [Polarization](https://en.wikipedia.org/wiki/Polarization_(waves)): the direction of the light wave's vibration, used by the Mueller functions.
 
-**A short worked example.** A glass bead has radius 0.1 µm. The light has vacuum wavelength 0.5 µm. The medium is vacuum, so its index is 1. The bead index is 1.5, with no absorption.
+**A short worked example.** A glass bead has radius 0.1 µm. The light has vacuum wavelength 0.5 µm. The medium is <abbr title="space with no material, used here as a medium with refractive index one.">vacuum</abbr>, so its index is 1. The bead index is 1.5, with no absorption.
 
 1. `size_parameter(0.1, 0.5, 1.0)` gives `x = 1.2566370614359172`.
 2. `relative_index(Complex::new(1.5, 0.0), 1.0)` gives `m = 1.5 + 0i`.
@@ -120,6 +120,16 @@ The light arrives as a flat wave in a surrounding material that does not take in
 - **[Wave delay](https://en.wikipedia.org/wiki/Phase_(waves)):** the timing shift of one wave relative to another.
 - **[Momentum](https://en.wikipedia.org/wiki/Radiation_pressure):** the quantity carried by light that can produce a force when transferred.
 - **[Uniform sphere](https://en.wikipedia.org/wiki/Homogeneity_(physics)):** a sphere with the same material properties throughout.
+
+- **[Vacuum](https://en.wikipedia.org/wiki/Vacuum):** space with no material, used here as the reference medium with index one.
+- **[Plane wave](https://en.wikipedia.org/wiki/Plane_wave):** a wave with parallel flat surfaces at the same stage of vibration.
+- **[Lidar](https://en.wikipedia.org/wiki/Lidar):** light detection and ranging: using the return from laser light to sense objects or particles.
+- **[Wave order](https://en.wikipedia.org/wiki/Multipole_expansion):** the position of a wave contribution in the Mie sequence, starting at order one.
+- **[Field](https://en.wikipedia.org/wiki/Electromagnetic_field):** the electric or magnetic influence whose strength and timing describe the light wave.
+- **[Precision](https://en.wikipedia.org/wiki/Precision_(computer_science)):** how much numerical detail a number format can retain.
+- **[Weight](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean):** a supplied nonnegative value that sets how much a chosen size contributes to an average.
+- **[Bit](https://en.wikipedia.org/wiki/Bit):** one binary digit in a computer representation.
+- **[Scalar backend](https://en.wikipedia.org/wiki/Scalar_processor):** the implementation that processes individual values instead of several values together.
 
 Wikipedia links are optional reading aids for the named concepts and methods.
 The explanations here follow the library implementation, not those linked articles.
