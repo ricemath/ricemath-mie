@@ -6,6 +6,10 @@ Pin plain Rust and C signatures and scalar result bits in both precisions.
 Add dependency-free scalar timings and a source-based uncertainty scope survey
 with 50-digit seam calculations. The plain library API and implementation are unchanged.
 
+Add Rust `_u` and `_propagate` forms for the helpers of `physical` (cross section, radius and
+wavelength from the size parameter, efficiency from a cross section, mass extinction coefficient)
+and for the five Rayleigh efficiencies. The value keeps the bits of the plain result.
+
 ## Python 0.1.2 (2026-12-14)
 
 Add Rust batch functions for Rayleigh scattering, absorption, and extinction.

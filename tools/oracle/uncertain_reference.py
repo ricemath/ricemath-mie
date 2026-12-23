@@ -33,6 +33,28 @@ def hg_sample(g: mp.mpf, u: mp.mpf) -> mp.mpf:
     return (1 + g * g - s * s) / (2 * g)
 
 
+def rayleigh_k(re: mp.mpf, im: mp.mpf) -> mp.mpc:
+    """Return K = (m^2 - 1) / (m^2 + 2) for m = re + i im."""
+    m2 = mp.mpc(re, im) ** 2
+    return (m2 - 1) / (m2 + 2)
+
+
+def rayleigh_second_order(x: mp.mpf, re: mp.mpf, im: mp.mpf) -> mp.mpf:
+    """Return the Rayleigh extinction with the x^2 correction of the spec."""
+    m2 = mp.mpc(re, im) ** 2
+    k = rayleigh_k(re, im)
+    corr = 1 + k * (m2**2 + 27 * m2 + 38) / (2 * m2 + 3) * x * x / 15
+    return mp.im(k * corr) * 4 * x + mp.re(k * k) * mp.mpf(8) / 3 * x**4
+
+
+RAY_POINTS = [
+    (0.1, 1.5, 0.01),
+    (0.2, 1.4, 0.1),
+    (0.1, 1.5, 6.5**0.5 - 1.5),
+    (0.15, 1.5, 6.0**0.5 - 1.5),
+]
+
+
 CASES = [
     (
         "size_parameter",
@@ -48,9 +70,7 @@ CASES = [
     ("rayleigh_phase", lambda mu: 3 * (1 + mu * mu) / (16 * PI), [(0.3,), (-0.8,)]),
     (
         "henyey_greenstein_phase",
-        lambda g, mu: (
-            (1 - g * g) / (4 * PI * (1 + g * g - 2 * g * mu) ** mp.mpf("1.5"))
-        ),
+        lambda g, mu: (1 - g * g) / (4 * PI * (1 + g * g - 2 * g * mu) ** mp.mpf("1.5")),
         [(0.7, 0.2), (-0.4, 0.9)],
     ),
     ("henyey_greenstein_sample", hg_sample, [(0.7, 0.2), (-0.4, 0.9)]),
@@ -65,6 +85,38 @@ CASES = [
         lambda x, re, im: 2 * mp.re(k_func(mp.mpc(4 * x * im, 0))) + 0 * re,
         ADA_POINTS,
     ),
+    ("cross_section", lambda q, r: q * PI * r * r, [(0.5, 2.0), (2.0, 0.3)]),
+    (
+        "radius_from_size_parameter",
+        lambda x, wl, n: x * wl / (2 * PI * n),
+        [(10.0, 0.5, 1.33), (0.3, 0.6, 1.0)],
+    ),
+    (
+        "wavelength_from_size_parameter",
+        lambda x, r, n: 2 * PI * r * n / x,
+        [(10.0, 0.5, 1.33), (0.3, 0.6, 1.0)],
+    ),
+    ("efficiency_from_cross_section", lambda c, r: c / (PI * r * r), [(0.5, 2.0), (3.0, 0.4)]),
+    (
+        "mass_extinction_coefficient",
+        lambda q, r, rho: 3 * q / (4 * rho * r),
+        [(2.0, 1.0e-6, 1500.0), (0.5, 0.2, 900.0)],
+    ),
+    (
+        "rayleigh_q_sca",
+        lambda x, re, im: mp.mpf(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2,
+        RAY_POINTS,
+    ),
+    ("rayleigh_q_abs", lambda x, re, im: 4 * x * mp.im(rayleigh_k(re, im)), RAY_POINTS),
+    (
+        "rayleigh_q_ext",
+        lambda x, re, im: (
+            mp.mpf(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2 + 4 * x * mp.im(rayleigh_k(re, im))
+        ),
+        RAY_POINTS,
+    ),
+    ("rayleigh_q_back", lambda x, re, im: 4 * x**4 * abs(rayleigh_k(re, im)) ** 2, RAY_POINTS),
+    ("rayleigh_q_ext_second_order", rayleigh_second_order, RAY_POINTS),
 ]
 
 
@@ -82,12 +134,7 @@ def main() -> None:
                 d = mp.diff(f, args, orders)
                 values = ";".join(repr(v) for v in p)
                 rows.append(f"{name}\t{values}\t{i}\t{mp.nstr(d, 30)}")
-    out = (
-        Path(__file__).resolve().parents[2]
-        / "tests"
-        / "data"
-        / "uncertain_reference.tsv"
-    )
+    out = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
     out.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
