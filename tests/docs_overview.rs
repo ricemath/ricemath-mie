@@ -1,12 +1,21 @@
 //! Checks of the overview in docs/pages/functions.md.
-use ricemath_mie::{asymmetry, q_abs, q_ext, q_sca, relative_index, size_parameter, terms, work_len, Complex};
+use ricemath_mie::{
+    asymmetry, q_abs, q_ext, q_sca, relative_index, size_parameter, terms, work_len, Complex,
+};
 
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 fn block<'a>(start: &str) -> &'a str {
-    let a = PAGE.find(start).unwrap_or_else(|| panic!("missing {start}"));
+    let a = PAGE
+        .find(start)
+        .unwrap_or_else(|| panic!("missing {start}"));
     let rest = &PAGE[a + start.len()..];
-    let end = rest.find("\n**").into_iter().chain(rest.find("\n## ")).min().unwrap_or(rest.len());
+    let end = rest
+        .find("\n**")
+        .into_iter()
+        .chain(rest.find("\n## "))
+        .min()
+        .unwrap_or(rest.len());
     &rest[..end]
 }
 fn bullets(s: &str) -> Vec<&str> {
@@ -42,7 +51,10 @@ fn tasks_link_to_existing_sections() {
     let b = bullets(block("**What you can do with it:**"));
     assert!((3..=8).contains(&b.len()));
     for l in b {
-        let fn_links: Vec<_> = links(l).into_iter().filter(|(n, _)| n.starts_with('`')).collect();
+        let fn_links: Vec<_> = links(l)
+            .into_iter()
+            .filter(|(n, _)| n.starts_with('`'))
+            .collect();
         assert!(!fn_links.is_empty());
         for (n, u) in fn_links {
             let name = n.trim_matches('`');
@@ -58,7 +70,12 @@ fn users_and_topics() {
     let topics = bullets(block("**Main topics:**"));
     assert!((2..=5).contains(&topics.len()));
     for t in topics {
-        assert!(links(t).iter().any(|(_, u)| u.starts_with("https://en.wikipedia.org/wiki/")), "{t}");
+        assert!(
+            links(t)
+                .iter()
+                .any(|(_, u)| u.starts_with("https://en.wikipedia.org/wiki/")),
+            "{t}"
+        );
         assert!(t.contains(": "));
     }
 }
@@ -76,7 +93,10 @@ fn worked_example_agrees_with_library() {
         asymmetry(x, m, &mut w).unwrap(),
     );
     for v in [x, e, s, g] {
-        assert!(PAGE.contains(&format!("`{v:?}`")) || PAGE.contains(&format!("`x = {v:?}`")), "{v:?}");
+        assert!(
+            PAGE.contains(&format!("`{v:?}`")) || PAGE.contains(&format!("`x = {v:?}`")),
+            "{v:?}"
+        );
     }
     assert!(PAGE.contains("`0.0`") && a == 0.0);
 }
@@ -85,7 +105,10 @@ fn worked_example_agrees_with_library() {
 fn glossary_links_and_hovers() {
     let g = block("## Words to know");
     let glossary = bullets(g);
-    let linked = glossary.iter().filter(|l| l.contains("(https://en.wikipedia.org/wiki/")).count();
+    let linked = glossary
+        .iter()
+        .filter(|l| l.contains("(https://en.wikipedia.org/wiki/"))
+        .count();
     assert!(linked >= 25, "{linked}");
     let intro = &PAGE[..PAGE.find("## Words to know").unwrap()];
     assert!(intro.matches("<abbr title=\"").count() >= 3);
@@ -103,15 +126,25 @@ fn fit_section_follows_glossary_and_names_real_functions() {
     assert!(fns.len() > 30);
     for (n, u) in fns {
         let name = n.trim_matches('`');
-        assert!(u.starts_with('#') && (has_section(name) || has_section(&format!("Complex::{}", "new")) ), "{name}");
+        assert!(
+            u.starts_with('#')
+                && (has_section(name) || has_section(&format!("Complex::{}", "new"))),
+            "{name}"
+        );
     }
 }
 
 #[test]
 fn wikipedia_links_are_reading_aids_only() {
     // Network fetch is not run here; the link form is checked and no link enters a citation list.
-    for (_, u) in links(PAGE).into_iter().filter(|(_, u)| u.contains("wikipedia")) {
-        assert!(u.starts_with("https://en.wikipedia.org/wiki/") && !u.contains(' '), "{u}");
+    for (_, u) in links(PAGE)
+        .into_iter()
+        .filter(|(_, u)| u.contains("wikipedia"))
+    {
+        assert!(
+            u.starts_with("https://en.wikipedia.org/wiki/") && !u.contains(' '),
+            "{u}"
+        );
     }
     assert!(!PAGE.to_lowercase().contains("## citations") && !PAGE.contains("## Sources"));
 }
