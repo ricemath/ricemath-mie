@@ -128,7 +128,7 @@ test('gate keeps only repository-presence skips', () => {
 });
 
 test('release workflow pins actions and runs setup, tests, then gate', () => {
-  const workflow = readFileSync(resolve('.github/workflows/release-ci.yml'), 'utf8');
+  const workflow = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   const result = run({ workflow });
   assert.equal(result.status, 73, result.stdout + result.stderr);
   const setup = workflow.indexOf('- run: bash .github/workflows/gate-setup.sh');

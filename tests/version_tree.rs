@@ -87,6 +87,9 @@ fn tree(name: &str, python_version: &str) -> PathBuf {
 
 #[test]
 fn the_gate_check_rejects_another_python_version() {
+    if !python_available() {
+        return;
+    }
     // Given a pyproject.toml with another version, when the check runs, then it fails.
     if !in_repository() {
         return;
@@ -97,4 +100,13 @@ fn the_gate_check_rejects_another_python_version() {
     assert!(check(&tree("version_equal", VERSION)).status.success());
     let gate = read("tools/gate.sh");
     assert!(gate.contains("\npython3 -I tools/check_versions.py\n"));
+}
+
+/// True when `python3` can start. Otherwise print a SKIP reason.
+fn python_available() -> bool {
+    let ok = Command::new("python3").arg("-V").output().is_ok();
+    if !ok {
+        eprintln!("SKIP: python3 cannot start");
+    }
+    ok
 }

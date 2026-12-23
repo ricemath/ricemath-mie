@@ -135,10 +135,10 @@ def self_test(text: str) -> list[str]:
         f"self-test: {name} was not detected" for name, bad in broken.items() if not check(bad)
     )
     for current, retired in (("macos-15-intel", "macos-13"), ("macos-15", "macos-14")):
-        old = f"os: {current}\n"
+        old = f"os: {current},"
         if old not in text:
             errors.append(f"self-test: runner {current} not found in the workflow")
-        elif not runner_faults("wheels.yml", text.replace(old, f"os: {retired}\n", 1)):
+        elif not runner_faults("wheels.yml", text.replace(old, f"os: {retired},", 1)):
             errors.append(f"self-test: retired runner {retired} was not detected")
     errors.extend(f"real workflow: {f}" for f in runner_faults("wheels.yml", text))
     return errors
