@@ -35,6 +35,7 @@ use crate::error::{Error, value};
 use crate::float::Float;
 
 /// The Mueller element `S11 = (|S1|^2 + |S2|^2) / 2`.
+/// It computes the Mueller matrix element S11 for one angle. Use it as the unpolarized intensity.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
 /// of the scattering angle. `work` must contain at least
@@ -81,6 +82,7 @@ use crate::float::Float;
 /// - [`mueller_s33`]: another Mueller element.
 /// - [`mueller_s34`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+/// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
 pub fn mueller_s11<T: Float>(
     x: T,
     m: Complex<T>,
@@ -92,6 +94,7 @@ pub fn mueller_s11<T: Float>(
 }
 
 /// The Mueller element `S12 = (|S2|^2 - |S1|^2) / 2`.
+/// It computes the Mueller matrix element S12 for one angle. Use it for the polarization that unpolarized light gains.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
 /// of the scattering angle. `work` must contain at least
@@ -138,6 +141,7 @@ pub fn mueller_s11<T: Float>(
 /// - [`mueller_s33`]: another Mueller element.
 /// - [`mueller_s34`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+/// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
 pub fn mueller_s12<T: Float>(
     x: T,
     m: Complex<T>,
@@ -149,6 +153,7 @@ pub fn mueller_s12<T: Float>(
 }
 
 /// The Mueller element `S33 = Re(S2 S1*)`.
+/// It computes the Mueller matrix element S33 for one angle. Use it for the linear polarization at 45 degrees.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
 /// of the scattering angle. `work` must contain at least
@@ -195,6 +200,7 @@ pub fn mueller_s12<T: Float>(
 /// - [`mueller_s12`]: another Mueller element.
 /// - [`mueller_s34`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+/// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
 pub fn mueller_s33<T: Float>(
     x: T,
     m: Complex<T>,
@@ -206,6 +212,7 @@ pub fn mueller_s33<T: Float>(
 }
 
 /// The Mueller element `S34 = Im(S2 S1*)`.
+/// It computes the Mueller matrix element S34 for one angle. Use it for circular polarization effects.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine
 /// of the scattering angle. `work` must contain at least
@@ -252,6 +259,7 @@ pub fn mueller_s33<T: Float>(
 /// - [`mueller_s12`]: another Mueller element.
 /// - [`mueller_s33`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
+/// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
 pub fn mueller_s34<T: Float>(
     x: T,
     m: Complex<T>,

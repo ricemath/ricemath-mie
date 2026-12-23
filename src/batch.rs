@@ -52,6 +52,8 @@ impl core::error::Error for BatchError {}
 /// ```
 /// # See also
 /// [`rayleigh_q_sca_batch`] uses this backend.
+/// It reports which batch kernel runs on this machine. Use it to log or test the code path.
+/// - Reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) on English Wikipedia.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -77,6 +79,8 @@ pub mod test_hook {
     /// ```
     /// # See also
     /// [`crate::batch_kernel`] reports the selected backend.
+    /// It forces the scalar batch kernel on or off. Use it in tests to compare the code paths.
+    /// - Reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) on English Wikipedia.
     pub fn force_scalar_kernel(on: bool) {
         crate::simd::force_scalar(on);
     }
@@ -97,6 +101,8 @@ pub mod test_hook {
 /// ```
 /// # See also
 /// [`rayleigh_q_sca`] defines the input domain.
+/// It computes the Rayleigh scattering efficiency for many sizes in one call. Use it for large arrays of small particles.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_sca_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
@@ -127,6 +133,8 @@ pub fn rayleigh_q_sca_batch<T: Float>(
 /// ```
 /// # See also
 /// [`rayleigh_q_abs`] defines the input domain.
+/// It computes the Rayleigh absorption efficiency for many sizes in one call. Use it for large arrays of small particles.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_abs_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
@@ -157,6 +165,8 @@ pub fn rayleigh_q_abs_batch<T: Float>(
 /// ```
 /// # See also
 /// [`rayleigh_q_ext`] defines the input domain.
+/// It computes the Rayleigh extinction efficiency for many sizes in one call. Use it for large arrays of small particles.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_q_ext_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],

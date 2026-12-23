@@ -42,6 +42,7 @@ use crate::error::{Error, check_m, check_mu, check_x, complex_value};
 use crate::float::Float;
 
 /// The forward amplitude `S(0) = 1/2 sum (2n+1)(a_n + b_n)`.
+/// It computes the scattering amplitude at angle zero. Use it to study forward scattering or to check extinction.
 ///
 /// # Errors
 ///
@@ -73,6 +74,7 @@ use crate::float::Float;
 ///
 /// - [`back_amplitude`]: the amplitude in the backward direction.
 /// - [`q_ext_optical_theorem`]: extinction from this forward amplitude.
+/// - Reading: [Forward scatter](https://en.wikipedia.org/wiki/Forward_scatter) on English Wikipedia.
 pub fn forward_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -99,6 +101,7 @@ pub fn forward_amplitude<T: Float>(
 }
 
 /// The backward amplitude `S1(pi) = 1/2 sum (2n+1)(-1)^(n+1)(a_n - b_n)`.
+/// It computes the scattering amplitude at 180 degrees. Use it for backscatter work such as radar and lidar.
 ///
 /// # Errors
 ///
@@ -130,6 +133,7 @@ pub fn forward_amplitude<T: Float>(
 ///
 /// - [`forward_amplitude`]: the amplitude in the forward direction.
 /// - [`amplitude_s1`]: the angular form of the perpendicular amplitude.
+/// - Reading: [Backscatter](https://en.wikipedia.org/wiki/Backscatter) on English Wikipedia.
 pub fn back_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -158,6 +162,7 @@ pub fn back_amplitude<T: Float>(
 }
 
 /// Extinction efficiency from the optical theorem: `4 Re(S(0)) / x^2`.
+/// It computes extinction from the forward amplitude. Use it as an independent check of the series result.
 ///
 /// # Errors
 ///
@@ -189,6 +194,7 @@ pub fn back_amplitude<T: Float>(
 ///
 /// - [`forward_amplitude`]: the forward amplitude used by this calculation.
 /// - [`crate::efficiency::q_ext`]: the coefficient sum for extinction.
+/// - Reading: [Optical theorem](https://en.wikipedia.org/wiki/Optical_theorem) on English Wikipedia.
 pub fn q_ext_optical_theorem<T: Float>(
     x: T,
     m: Complex<T>,
@@ -199,6 +205,7 @@ pub fn q_ext_optical_theorem<T: Float>(
 }
 
 /// The perpendicular amplitude `S1 = sum (2n+1)/(n(n+1)) (a_n pi_n + b_n tau_n)`.
+/// It computes the complex amplitude S1 for one angle. Use it when you need the perpendicular polarization part.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine of
 /// the scattering angle. The angular functions and summation method are in the module doc.
@@ -244,6 +251,7 @@ pub fn q_ext_optical_theorem<T: Float>(
 /// - [`amplitude_s2`]: the parallel amplitude `S2`.
 /// - [`mueller_s11`](crate::mueller::mueller_s11): the intensity built from both amplitudes.
 /// - [`phase_function`](crate::phase::phase_function): the normalized intensity.
+/// - Reading: [Scattering amplitude](https://en.wikipedia.org/wiki/Scattering_amplitude) on English Wikipedia.
 pub fn amplitude_s1<T: Float>(
     x: T,
     m: Complex<T>,
@@ -254,6 +262,7 @@ pub fn amplitude_s1<T: Float>(
 }
 
 /// The parallel amplitude `S2 = sum (2n+1)/(n(n+1)) (a_n tau_n + b_n pi_n)`.
+/// It computes the complex amplitude S2 for one angle. Use it when you need the parallel polarization part.
 ///
 /// `x` is the size parameter, `m` the relative refractive index, and `mu` the cosine of
 /// the scattering angle. The angular functions and summation method are in the module doc.
@@ -299,6 +308,7 @@ pub fn amplitude_s1<T: Float>(
 /// - [`amplitude_s1`]: the perpendicular amplitude `S1`.
 /// - [`mueller_s12`](crate::mueller::mueller_s12): the difference of the two intensities.
 /// - [`linear_polarization`](crate::phase::linear_polarization): the polarization degree.
+/// - Reading: [Scattering amplitude](https://en.wikipedia.org/wiki/Scattering_amplitude) on English Wikipedia.
 pub fn amplitude_s2<T: Float>(
     x: T,
     m: Complex<T>,

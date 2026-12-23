@@ -46,6 +46,7 @@ impl<T: Float> Complex<T> {
     }
 
     /// The real number `re + i 0`.
+    /// It builds a complex number with a zero imaginary part. Use it for a lossless refractive index.
     ///
     /// # Usage
     ///
@@ -61,11 +62,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::new`]: a value from both parts.
+    /// - Reading: [Complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
 
     /// The complex conjugate `re - i im`.
+    /// It returns the complex conjugate. Use it when a formula needs the conjugate of a coefficient.
     ///
     /// # Usage
     ///
@@ -82,6 +85,7 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::norm_sqr`]: the real part of `z` times its conjugate.
+    /// - Reading: [Complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate) on English Wikipedia.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -91,6 +95,7 @@ impl<T: Float> Complex<T> {
     }
 
     /// `re^2 + im^2`.
+    /// It computes the squared magnitude. Use it to avoid a square root.
     ///
     /// # Usage
     ///
@@ -106,11 +111,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus.
+    /// - Reading: [Absolute value](https://en.wikipedia.org/wiki/Absolute_value) on English Wikipedia.
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
     /// The modulus `|z|`, computed with `hypot`.
+    /// It computes the magnitude of a complex number. Use it to check the size of a value.
     ///
     /// # Usage
     ///
@@ -126,11 +133,13 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::norm_sqr`]: the squared modulus.
+    /// - Reading: [Absolute value](https://en.wikipedia.org/wiki/Absolute_value) on English Wikipedia.
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
     /// The product with a real number: `(re s, im s)`.
+    /// It multiplies both parts by a real number. Use it to rescale a complex value.
     ///
     /// # Usage
     ///
@@ -147,6 +156,7 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::real`]: a real number as a complex value.
+    /// - Reading: [Complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -156,6 +166,7 @@ impl<T: Float> Complex<T> {
     }
 
     /// True when both parts are finite.
+    /// It tells whether both parts are finite. Use it to check inputs before a call.
     ///
     /// # Usage
     ///
@@ -172,6 +183,7 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::abs`]: the modulus, which can overflow for finite parts.
+    /// - Reading: [Complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

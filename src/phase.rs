@@ -39,6 +39,7 @@ use crate::float::Float;
 
 /// The phase function `p(mu) = (|S1|^2 + |S2|^2) / (4 pi s_sca)`, where
 /// `s_sca = sum (2n+1)(|a_n|^2 + |b_n|^2)`. Its integral over the sphere is 1.
+/// It computes how much light goes to one angle. Use it for radiative transfer and rendering.
 ///
 /// Inputs are checked in order: finite `x` in `[2^-20, 1e4]`; finite,
 /// nonnegative parts of `m` with `0 < |m| <= 1000`; finite `mu` in `[-1, 1]`;
@@ -84,6 +85,7 @@ use crate::float::Float;
 /// - [`linear_polarization`]: the polarization at the same angle.
 /// - [`mueller_s11`](crate::mueller::mueller_s11): the unnormalized intensity.
 /// - [`q_sca`](crate::efficiency::q_sca): the normalization.
+/// - Reading: [Phase function](https://en.wikipedia.org/wiki/Phase_function) on English Wikipedia.
 pub fn phase_function<T: Float>(
     x: T,
     m: Complex<T>,
@@ -109,6 +111,7 @@ pub fn phase_function<T: Float>(
 
 /// The degree of linear polarization `P(mu) = (|S1|^2 - |S2|^2) / (|S1|^2 + |S2|^2)`.
 /// Positive values mean polarization perpendicular to the scattering plane.
+/// It computes the degree of linear polarization at one angle. Use it to compare with polarimetry.
 ///
 /// Inputs are checked in order: finite `x` in `[2^-20, 1e4]`; finite,
 /// nonnegative parts of `m` with `0 < |m| <= 1000`; finite `mu` in `[-1, 1]`;
@@ -153,6 +156,7 @@ pub fn phase_function<T: Float>(
 /// - [`phase_function`]: the intensity at the same angle.
 /// - [`mueller_s12`](crate::mueller::mueller_s12): the numerator-like element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes it is made from.
+/// - Reading: [Polarization (waves)](https://en.wikipedia.org/wiki/Polarization_(waves)) on English Wikipedia.
 pub fn linear_polarization<T: Float>(
     x: T,
     m: Complex<T>,
@@ -166,6 +170,7 @@ pub fn linear_polarization<T: Float>(
 }
 
 /// The normalized Henyey-Greenstein phase function, with mean cosine `g`.
+/// It computes a simple phase function from the asymmetry g. Use it as a cheap stand-in for a Mie phase function.
 ///
 /// `g` must be finite and strictly between -1 and 1; `mu` must be finite in [-1, 1].
 ///
@@ -205,6 +210,7 @@ pub fn linear_polarization<T: Float>(
 /// - [`henyey_greenstein_sample`]: draw `mu` from this density.
 /// - [`rayleigh_phase`]: the density for a small sphere.
 /// - [`phase_function`]: the density for a Mie sphere.
+/// - Reading: [Henyey–Greenstein phase function](https://en.wikipedia.org/wiki/Henyey%E2%80%93Greenstein_phase_function) on English Wikipedia.
 pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -218,6 +224,7 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 }
 
 /// Inverse-CDF sample of `mu` for the normalized Henyey-Greenstein phase function.
+/// It draws a scattering cosine from a uniform number. Use it in Monte Carlo light transport.
 ///
 /// # Usage
 ///
@@ -253,6 +260,7 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 ///
 /// - [`henyey_greenstein_phase`]: the density that this function samples.
 /// - [`rayleigh_phase_sample`]: the sample for a small sphere.
+/// - Reading: [Henyey–Greenstein phase function](https://en.wikipedia.org/wiki/Henyey%E2%80%93Greenstein_phase_function) on English Wikipedia.
 pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -283,6 +291,7 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
 }
 
 /// The normalized Rayleigh phase function.
+/// It computes the Rayleigh phase function at one cosine. Use it for light scattered by very small particles.
 ///
 /// # Usage
 ///
@@ -319,6 +328,7 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
 /// - [`rayleigh_phase_sample`]: draw `mu` from this density.
 /// - [`henyey_greenstein_phase`]: a density with a mean cosine `g`.
 /// - [`phase_function`]: the density for a Mie sphere.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
     crate::error::check_mu(mu)?;
     let result = T::from_f64(3.0) * (T::ONE + mu * mu) / (T::from_f64(16.0) * T::PI);
@@ -326,6 +336,7 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 }
 
 /// Inverse-CDF sample of `mu` for the normalized Rayleigh phase function.
+/// It draws a Rayleigh scattering cosine from a uniform number. Use it in Monte Carlo light transport.
 ///
 /// # Usage
 ///
@@ -361,6 +372,7 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 ///
 /// - [`rayleigh_phase`]: the density that this function samples.
 /// - [`henyey_greenstein_sample`]: the sample for a density with a mean cosine `g`.
+/// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
 pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
     if !u.is_finite() || u < T::ZERO || u > T::ONE {
         return Err(Error::InvalidInput {

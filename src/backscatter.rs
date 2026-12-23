@@ -37,6 +37,7 @@ use crate::float::Float;
 
 /// The backscattering efficiency of a homogeneous sphere:
 /// `q_back = |sum (2n + 1) (-1)^n (a_n - b_n)|^2 / x^2`.
+/// It computes the backscattering efficiency. Use it for radar and lidar returns.
 ///
 /// This is `4 pi` times the differential scattering cross section at 180 degrees,
 /// divided by the geometric cross section. `x` is the size parameter and `m` the
@@ -79,6 +80,7 @@ use crate::float::Float;
 /// - [`q_sca`](crate::efficiency::q_sca): scattering into all directions.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitude at `mu = -1` for one angle.
 /// - [`phase_function`](crate::phase::phase_function): the normalized angular intensity.
+/// - Reading: [Lidar](https://en.wikipedia.org/wiki/Lidar) on English Wikipedia.
 pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let mut back = Complex::real(T::ZERO);
@@ -99,6 +101,7 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
 }
 
 /// The lidar ratio `S = C_ext / (dC_sca/dOmega at 180 degrees)`, in steradians.
+/// It computes the ratio of extinction to backscatter. Use it to turn lidar returns into extinction.
 ///
 /// It evaluates the extinction and backscatter series in one pass. `x` and `m` follow
 /// [`q_back`] input rules, and `work` must contain at least `work_len(x)` elements.
@@ -134,6 +137,7 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
 /// # See also
 ///
 /// [`q_back`], [`crate::efficiency::q_ext`].
+/// - Reading: [Lidar](https://en.wikipedia.org/wiki/Lidar) on English Wikipedia.
 pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let (mut s_ext, mut back) = (T::ZERO, Complex::real(T::ZERO));
