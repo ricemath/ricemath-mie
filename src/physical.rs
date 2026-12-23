@@ -387,6 +387,10 @@ use crate::uncertain::{
 ///
 /// [`UncertainError::Plain`] with the error of [`size_parameter`].
 ///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
 /// # Examples
 ///
 /// ```
@@ -441,6 +445,10 @@ fn values_near(
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
 ///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
 /// # Examples
 ///
 /// ```
@@ -483,6 +491,10 @@ pub fn size_parameter_propagate<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::Plain`] with the error of [`relative_index`].
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
 ///
 /// # Examples
 ///
@@ -532,6 +544,10 @@ pub type RelativeIndexGradients<T> = (Propagated<T, 3>, Propagated<T, 3>);
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
 ///
 /// # Examples
 ///

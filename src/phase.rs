@@ -409,6 +409,10 @@ use crate::uncertain::{
 ///
 /// [`UncertainError::Plain`] with the error of [`rayleigh_phase`].
 ///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
 /// # Examples
 ///
 /// ```
@@ -436,6 +440,10 @@ pub fn rayleigh_phase_u<T: Float>(mu: Measured<T>) -> Result<Uncertain<T>, Uncer
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
 ///
 /// # Examples
 ///
@@ -484,6 +492,10 @@ pub fn rayleigh_phase_propagate<T: Float>(
 ///
 /// [`UncertainError::Plain`] with the error of [`henyey_greenstein_phase`].
 ///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
+///
 /// # Examples
 ///
 /// ```
@@ -519,6 +531,10 @@ pub fn henyey_greenstein_phase_u<T: Float>(
 /// # Errors
 ///
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] or the plain error.
+///
+/// # Precision
+///
+/// For `f32` the value is the plain result, bit for bit; the derivatives run in `f64` and are rounded once to `f32`.
 ///
 /// # Examples
 ///
