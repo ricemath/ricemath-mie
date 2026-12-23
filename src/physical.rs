@@ -401,7 +401,7 @@ use crate::uncertain::{
 /// let l = Measured::exact(0.5_f64);
 /// let n = Measured::exact(1.33_f64);
 /// let x = size_parameter_u(r, l, n)?;
-/// assert_eq!(x.value.to_bits(), size_parameter(0.5, 0.5, 1.33)?.to_bits());
+/// assert_eq!(x.value.to_bits(), size_parameter(0.5_f64, 0.5, 1.33)?.to_bits());
 /// assert!(x.std_dev > 0.0);
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```

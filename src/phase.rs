@@ -420,7 +420,7 @@ use crate::uncertain::{
 /// use ricemath_mie::uncertain::Measured;
 ///
 /// let p = rayleigh_phase_u(Measured::new(0.5_f64, 0.01)?)?;
-/// assert_eq!(p.value.to_bits(), rayleigh_phase(0.5)?.to_bits());
+/// assert_eq!(p.value.to_bits(), rayleigh_phase(0.5_f64)?.to_bits());
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
 ///
@@ -503,7 +503,7 @@ pub fn rayleigh_phase_propagate<T: Float>(
 /// use ricemath_mie::uncertain::Measured;
 ///
 /// let p = henyey_greenstein_phase_u(Measured::new(0.5_f64, 0.01)?, Measured::exact(0.3))?;
-/// assert_eq!(p.value.to_bits(), henyey_greenstein_phase(0.5, 0.3)?.to_bits());
+/// assert_eq!(p.value.to_bits(), henyey_greenstein_phase(0.5_f64, 0.3)?.to_bits());
 /// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
 /// ```
 ///
