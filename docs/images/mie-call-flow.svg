@@ -7,7 +7,7 @@
     <rect x="28" y="64" width="255" height="90" rx="8" fill="#e8f1ff" stroke="#172b4d" stroke-width="2"/>
     <text x="42" y="91" font-size="18">size_parameter → x</text>
     <text x="42" y="120" font-size="18">relative_index → m</text>
-    <text x="42" y="143" font-size="14">From radius, wavelength and indices</text>
+    <text x="42" y="143" font-size="14">From physical inputs</text>
     <path d="M 287,109 H 326 M 316,101 L 326,109 L 316,117" fill="none" stroke="#172b4d" stroke-width="3"/>
     <rect x="334" y="64" width="260" height="90" rx="8" fill="#e8f1ff" stroke="#172b4d" stroke-width="2"/>
     <text x="348" y="91" font-size="18">work_len(x) → work length</text>
