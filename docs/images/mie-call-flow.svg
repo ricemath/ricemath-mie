@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" role="img" aria-labelledby="title description">
+  <title id="title">Mie calculation choices and scattering directions</title>
+  <desc id="description">Prepare size and relative index, size work storage, then choose efficiencies or angular results. Each Mie result call fills its own work storage. The angle cosine is one forward, zero sideways and minus one backward. Illustration, not to scale.</desc>
+  <rect x="1" y="1" width="958" height="618" rx="16" fill="#ffffff" stroke="#172b4d" stroke-width="2"/>
+  <g fill="#172b4d" font-family="sans-serif">
+    <text x="28" y="38" font-size="24">Choose the result you need</text>
+    <rect x="28" y="64" width="255" height="90" rx="8" fill="#e8f1ff" stroke="#172b4d" stroke-width="2"/>
+    <text x="42" y="91" font-size="18">size_parameter → x</text>
+    <text x="42" y="120" font-size="18">relative_index → m</text>
+    <text x="42" y="143" font-size="14">From physical inputs</text>
+    <path d="M 287,109 H 326 M 316,101 L 326,109 L 316,117" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <rect x="334" y="64" width="260" height="90" rx="8" fill="#e8f1ff" stroke="#172b4d" stroke-width="2"/>
+    <text x="348" y="91" font-size="18">work_len(x) → work length</text>
+    <text x="348" y="120" font-size="18">terms(x) → coefficient count</text>
+    <text x="348" y="143" font-size="14">Caller supplies the storage</text>
+    <path d="M 600,109 H 638 M 628,101 L 638,109 L 628,117" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <rect x="646" y="64" width="286" height="90" rx="8" fill="#e8f1ff" stroke="#172b4d" stroke-width="2"/>
+    <text x="660" y="91" font-size="18">Choose a Mie result call</text>
+    <text x="660" y="120" font-size="18">x, m, work; also mu for angles</text>
+    <text x="660" y="143" font-size="14">Each call fills work again</text>
+    <path d="M 745,158 V 180 H 265 V 200 M 257,190 L 265,200 L 273,190 M 745,180 V 200 M 737,190 L 745,200 L 753,190" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <rect x="28" y="208" width="440" height="94" rx="8" fill="#eaf7ef" stroke="#172b4d" stroke-width="2"/>
+    <text x="42" y="236" font-size="18">Beam loss and scattered power</text>
+    <text x="42" y="263" font-size="18">q_ext, q_sca, q_abs → efficiency</text>
+    <text x="42" y="289" font-size="18">cross_section(efficiency, radius) → area</text>
+    <rect x="494" y="208" width="438" height="94" rx="8" fill="#eaf7ef" stroke="#172b4d" stroke-width="2"/>
+    <text x="508" y="236" font-size="18">Wave, intensity or angular density</text>
+    <text x="508" y="263" font-size="18">amplitude_s1, amplitude_s2 → wave</text>
+    <text x="508" y="289" font-size="18">mueller_s11 or phase_function</text>
+    <path d="M 28,323 H 932" stroke="#172b4d" stroke-width="2"/>
+    <text x="28" y="357" font-size="24">Direction is measured from the incoming beam</text>
+    <text x="28" y="392" font-size="18">Incoming light</text>
+    <path d="M 32,466 H 374 M 362,457 L 374,466 L 362,475" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <circle cx="416" cy="466" r="32" fill="#e8f1ff" stroke="#172b4d" stroke-width="2"/>
+    <text x="380" y="520" font-size="18">Sphere</text>
+    <path d="M 448,466 H 850 M 838,457 L 850,466 L 838,475" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <text x="735" y="498" font-size="18">Forward: mu = 1</text>
+    <path d="M 416,431 V 380 M 408,390 L 416,380 L 424,390" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <text x="438" y="396" font-size="18">Sideways: mu = 0</text>
+    <path d="M 379,486 H 190 M 202,478 L 190,486 L 202,494" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <text x="185" y="525" font-size="18">Backward: mu = -1</text>
+    <path d="M 445,447 L 647,388 M 632,384 L 647,388 L 638,400" fill="none" stroke="#172b4d" stroke-width="3"/>
+    <text x="668" y="394" font-size="18">Chosen direction</text>
+    <text x="590" y="435" font-size="18">mu is the angle cosine</text>
+    <text x="28" y="584" font-size="16">illustration, not to scale</text>
+  </g>
+</svg>
