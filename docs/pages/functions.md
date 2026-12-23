@@ -1591,13 +1591,6 @@ This reports the selected path rather than an accuracy estimate or a particle co
 
 **Languages:** Rust only. **Inputs:** None. **Result:** The string `"scalar"`. **It fails when:** It cannot fail. **Method:** Returns the name of the scalar backend.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Numbers with an uncertainty (Rust)
 
 Each function below takes a measured number for each real input, in the order of its plain function. A measured number is a value and a standard deviation. The value of the result has the same bits as the plain result. A standard deviation of 0 means an exact input. The warning `near_limit` names an input whose value plus or minus 2 standard deviations leaves its range; the result is still complete. These functions have no corner and no jump.
@@ -1758,3 +1751,10 @@ Each function below takes a measured number for each real input, in the order of
 **It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

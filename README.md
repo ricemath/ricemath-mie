@@ -2522,6 +2522,163 @@ true
 
 **Method:** Tests the floating point representation. --- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option. <!-- user-page -->
 
+### size_parameter_u
+
+**In plain words:** Gives the size parameter and its standard deviation from a measured radius, wavelength and medium index.
+
+**More detail:** The value is the plain `size_parameter` result. The standard deviation comes from the exact partial derivatives of the formula.
+
+**How it fits:** Use it in place of [`size_parameter`](#size_parameter) when the inputs are measured.
+
+**Inputs:**
+
+- `radius`: measured radius; finite and greater than 0.
+- `wavelength`: measured vacuum wavelength in the same unit; finite and greater than 0.
+- `n_medium`: measured dimensionless index; finite and greater than 0.
+
+**Result:** The size parameter with its standard deviation and an optional `near_limit` warning.
+
+**It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### size_parameter_propagate
+
+**In plain words:** Gives the same result as `size_parameter_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+
+**How it fits:** Use it when inputs are linked; see [`size_parameter_u`](#size_parameter_u) for independent inputs.
+
+**Inputs:**
+
+- `values`: radius, wavelength and medium index, as in the plain call.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of three numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### relative_index_u
+
+**In plain words:** Gives the relative refractive index and its standard deviations from a measured particle index and medium index.
+
+**More detail:** The inputs are the real part, the imaginary part and the medium index. The result has a real part and an imaginary part, each with a standard deviation.
+
+**How it fits:** Use it in place of [`relative_index`](#relative_index) when the inputs are measured.
+
+**Inputs:**
+
+- `m_re`: measured real part of the particle index; at least 0.
+- `m_im`: measured imaginary part; at least 0.
+- `n_medium`: measured medium index; finite and greater than 0.
+
+**Result:** A real part and an imaginary part, each with a standard deviation and an optional `near_limit` warning.
+
+**It fails when:** A standard deviation is not valid, or the plain call fails.
+
+**Method:** Divides each part by the medium index and uses the exact derivatives.
+
+### relative_index_propagate
+
+**In plain words:** Gives the same result as `relative_index_u` from arrays, with an optional correlation matrix, and also the gradients.
+
+**More detail:** It returns the real part and the imaginary part, each with its gradient of three numbers.
+
+**How it fits:** Use it when inputs are linked; see [`relative_index_u`](#relative_index_u).
+
+**Inputs:**
+
+- `values`: real part, imaginary part and medium index.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** Two outputs with their gradients.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+### rayleigh_phase_u
+
+**In plain words:** Gives the Rayleigh phase density and its standard deviation from a measured scattering cosine.
+
+**More detail:** The value is the plain result. The standard deviation uses the exact derivative `3 mu / (8 pi)`.
+
+**How it fits:** Use it in place of [`rayleigh_phase`](#rayleigh_phase) when the cosine is measured.
+
+**Inputs:**
+
+- `mu`: measured scattering cosine; from -1 to 1.
+
+**Result:** The density with its standard deviation. The warning `near_limit` names `mu` when it may leave the range.
+
+**It fails when:** The standard deviation is not valid, or the plain call fails.
+
+**Method:** Multiplies the exact derivative by the standard deviation.
+
+### rayleigh_phase_propagate
+
+**In plain words:** Gives the same result as `rayleigh_phase_u` from arrays, and also the gradient.
+
+**More detail:** One input, so the correlation matrix has one entry, 1.
+
+**How it fits:** See [`rayleigh_phase_u`](#rayleigh_phase_u).
+
+**Inputs:**
+
+- `values`: the cosine in an array of one.
+- `std_devs`: its standard deviation in an array of one.
+- `correlation`: none, or the matrix with one entry, 1.
+
+**Result:** The output with its standard deviation and the gradient of one number.
+
+**It fails when:** The standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Multiplies the exact derivative by the standard deviation.
+
+### henyey_greenstein_phase_u
+
+**In plain words:** Gives the Henyey-Greenstein phase density and its standard deviation from a measured mean cosine and scattering cosine.
+
+**More detail:** The value is the plain result. The standard deviation uses the exact derivatives with respect to `g` and `mu`.
+
+**How it fits:** Use it in place of [`henyey_greenstein_phase`](#henyey_greenstein_phase) when the inputs are measured.
+
+**Inputs:**
+
+- `g`: measured mean cosine; greater than -1 and less than 1.
+- `mu`: measured scattering cosine; from -1 to 1.
+
+**Result:** The density with its standard deviation. The warning `near_limit` names the first input that may leave its range.
+
+**It fails when:** A standard deviation is not valid, or the plain call fails.
+
+**Method:** Adds the squares of each partial derivative times each standard deviation.
+
+### henyey_greenstein_phase_propagate
+
+**In plain words:** Gives the same result as `henyey_greenstein_phase_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+**More detail:** The gradient holds the derivative with respect to `g` and to `mu`, also when an input is exact.
+
+**How it fits:** See [`henyey_greenstein_phase_u`](#henyey_greenstein_phase_u).
+
+**Inputs:**
+
+- `values`: `g` and `mu`.
+- `std_devs`: one standard deviation for each value; at least 0.
+- `correlation`: none, or a symmetric matrix with a diagonal of 1 that is positive semidefinite.
+
+**Result:** The output with its standard deviation and the gradient of two numbers.
+
+**It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
+
+**Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
