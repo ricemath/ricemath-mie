@@ -6,7 +6,15 @@ RiceMath.Mie calculates how light scatters off a sphere (Mie theory). Give it th
 
 ## Install
 
-Add the assembly `RiceMath.Mie.dll` to your project and tell .NET where the C library is. The library file is `libricemath_mie_capi.so` on Linux, `libricemath_mie_capi.dylib` on macOS and `ricemath_mie_capi.dll` on Windows. The loader looks in this order:
+Add the NuGet package. It has the C library inside, so you install nothing else:
+
+```text
+dotnet add package RiceMath.Mie
+```
+
+The package carries the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so the package has no library for it. On a platform that is not in the list, build the C library yourself and set `RICEMATH_MIE_LIB`.
+
+The library file is `libricemath_mie_capi.so` on Linux, `libricemath_mie_capi.dylib` on macOS and `ricemath_mie_capi.dll` on Windows. The loader looks in this order:
 
 1. The file that the environment variable `RICEMATH_MIE_LIB` names.
 2. The `runtimes/<rid>/native/` folder beside the assembly (the NuGet package puts the file there).
