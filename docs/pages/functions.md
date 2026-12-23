@@ -69,7 +69,7 @@ The light arrives as a <abbr title="a plane wave: a wave whose equal-phase surfa
 - **[Intensity](https://en.wikipedia.org/wiki/Intensity_(physics)):** the amount of light power per area.
 - **[Amplitude](https://en.wikipedia.org/wiki/Amplitude):** a complex number that describes the strength and timing of a wave.
 - **[Polarization](https://en.wikipedia.org/wiki/Polarization_(waves)):** the direction and pattern of the light wave's electric vibration.
-- **[Scattering plane](https://en.wikipedia.org/wiki/Plane_of_scattering):** the plane through the incoming and outgoing directions.
+- **[Scattering plane](https://en.wikipedia.org/wiki/Scattering):** the plane through the incoming and outgoing directions.
 - **[Mueller matrix](https://en.wikipedia.org/wiki/Mueller_calculus):** a table that describes how scattering changes intensity and polarization.
 - **[Phase function](https://en.wikipedia.org/wiki/Phase_function):** a measure of how likely scattered light is to travel in each direction.
 - **[Steradian (sr)](https://en.wikipedia.org/wiki/Steradian):** a unit of solid angle, which measures how much of the view a direction covers.
