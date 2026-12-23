@@ -1,5 +1,5 @@
 //! The `_u` and `_f32_u` exports: reference replay, nominal bits, notes, errors, threads.
-#![allow(
+#![expect(
     clippy::indexing_slicing,
     clippy::panic,
     clippy::unwrap_used,
