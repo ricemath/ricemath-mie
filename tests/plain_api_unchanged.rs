@@ -397,7 +397,6 @@ fn helper_rows<T: Float>(
         let z = Complex::new(x, T::HALF);
         let values = [
             ("float::from_f64", vec![T::from_f64(input)]),
-            ("float::to_f64", vec![T::from_f64(x.to_f64())]),
             ("float::abs", vec![Float::abs(-x)]),
             ("float::min", vec![Float::min(x, T::ONE)]),
             ("float::max", vec![Float::max(x, T::ONE)]),
@@ -420,6 +419,10 @@ fn helper_rows<T: Float>(
             let value = values.into_iter().map(&bits).collect::<Vec<_>>().join(",");
             rows.insert(format!("bits|{name}|{kind}|{point}"), value);
         }
+        rows.insert(
+            format!("bits|float::to_f64|{kind}|{point}"),
+            format!("{:016x}", x.to_f64().to_bits()),
+        );
         rows.insert(
             format!("integer|coefficients::terms|{kind}|{point}"),
             coefficients::terms(x)?.to_string(),
