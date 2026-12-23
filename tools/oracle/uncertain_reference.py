@@ -70,9 +70,7 @@ CASES = [
     ("rayleigh_phase", lambda mu: 3 * (1 + mu * mu) / (16 * PI), [(0.3,), (-0.8,)]),
     (
         "henyey_greenstein_phase",
-        lambda g, mu: (
-            (1 - g * g) / (4 * PI * (1 + g * g - 2 * g * mu) ** mp.mpf("1.5"))
-        ),
+        lambda g, mu: (1 - g * g) / (4 * PI * (1 + g * g - 2 * g * mu) ** mp.mpf("1.5")),
         [(0.7, 0.2), (-0.4, 0.9)],
     ),
     ("henyey_greenstein_sample", hg_sample, [(0.7, 0.2), (-0.4, 0.9)]),
@@ -112,8 +110,9 @@ CASES = [
     ("rayleigh_q_abs", lambda x, re, im: 4 * x * mp.im(rayleigh_k(re, im)), RAY_POINTS),
     (
         "rayleigh_q_ext",
-        lambda x, re, im: mp.mpf(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2
-        + 4 * x * mp.im(rayleigh_k(re, im)),
+        lambda x, re, im: (
+            mp.mpf(8) / 3 * x**4 * abs(rayleigh_k(re, im)) ** 2 + 4 * x * mp.im(rayleigh_k(re, im))
+        ),
         RAY_POINTS,
     ),
     ("rayleigh_q_back", lambda x, re, im: 4 * x**4 * abs(rayleigh_k(re, im)) ** 2, RAY_POINTS),
@@ -135,12 +134,7 @@ def main() -> None:
                 d = mp.diff(f, args, orders)
                 values = ";".join(repr(v) for v in p)
                 rows.append(f"{name}\t{values}\t{i}\t{mp.nstr(d, 30)}")
-    out = (
-        Path(__file__).resolve().parents[2]
-        / "tests"
-        / "data"
-        / "uncertain_reference.tsv"
-    )
+    out = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
     out.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
