@@ -1,4 +1,11 @@
 //! The `_u` and `_f32_u` exports: reference replay, nominal bits, notes, errors, threads.
+#![allow(
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::unwrap_used,
+    clippy::cast_sign_loss,
+    reason = "test helpers outside test functions index slices and panic on a bad case table"
+)]
 use core::ffi::CStr;
 use core::ptr::null_mut;
 use ricemath_mie_capi::*;
@@ -114,7 +121,10 @@ fn replay_reference_deviation_and_exact_inputs() {
         assert_eq!(o[row].value.to_bits(), exact[row].value.to_bits(), "{line}");
         let got = o[row].std_dev;
         let expect = want.abs() * s[i];
-        assert!((got - expect).abs() <= 1e-8 * expect.max(1e-300), "{line}: {got} {expect}");
+        assert!(
+            (got - expect).abs() <= 1e-8 * expect.max(1e-300),
+            "{line}: {got} {expect}"
+        );
         n += 1;
     }
     assert!(n > 40);
@@ -134,11 +144,22 @@ fn nominal_bits_equal_the_plain_call_in_both_precisions() {
     // SAFETY: as above.
     let st = unsafe { rm_mie_size_parameter_f32(0.5, 0.55, 1.33, &raw mut plain32, null_mut()) };
     assert_eq!(st, 0);
-    let a = |v: f32| RmMeasured { value: v, std_dev: 1e-3 };
-    let mut o32 = RmMeasuredOut { value: 0.0_f32, std_dev: 0.0, note: -1 };
+    let a = |v: f32| RmMeasured {
+        value: v,
+        std_dev: 1e-3,
+    };
+    let mut o32 = RmMeasuredOut {
+        value: 0.0_f32,
+        std_dev: 0.0,
+        note: -1,
+    };
     // SAFETY: as above.
-    let st = unsafe { rm_mie_size_parameter_f32_u(a(0.5), a(0.55), a(1.33), &raw mut o32, null_mut()) };
-    assert_eq!((st, o32.value.to_bits(), o32.note), (0, plain32.to_bits(), 0));
+    let st =
+        unsafe { rm_mie_size_parameter_f32_u(a(0.5), a(0.55), a(1.33), &raw mut o32, null_mut()) };
+    assert_eq!(
+        (st, o32.value.to_bits(), o32.note),
+        (0, plain32.to_bits(), 0)
+    );
     assert!(o32.std_dev > 0.0);
 
     // A complex input and a complex result, f32.
@@ -148,11 +169,17 @@ fn nominal_bits_equal_the_plain_call_in_both_precisions() {
     let st = unsafe { rm_mie_relative_index_f32(mc32, 1.33, &raw mut pc, null_mut()) };
     assert_eq!(st, 0);
     let mut oc = RmMeasuredComplexOut { re: o32, im: o32 };
-    let mm = RmMeasuredComplex { re: a(1.5), im: a(0.1) };
+    let mm = RmMeasuredComplex {
+        re: a(1.5),
+        im: a(0.1),
+    };
     // SAFETY: as above.
     let st = unsafe { rm_mie_relative_index_f32_u(mm, a(1.33), &raw mut oc, null_mut()) };
     assert_eq!(st, 0);
-    assert_eq!((oc.re.value.to_bits(), oc.im.value.to_bits()), (pc.re.to_bits(), pc.im.to_bits()));
+    assert_eq!(
+        (oc.re.value.to_bits(), oc.im.value.to_bits()),
+        (pc.re.to_bits(), pc.im.to_bits())
+    );
 }
 
 #[test]
@@ -173,14 +200,23 @@ fn errors_name_std_dev_and_write_nothing() {
     }
     let mut d = core::mem::MaybeUninit::<RmMieErrorDetail>::zeroed();
     let mut o = SENTINEL;
-    let bad = M { value: 0.5, std_dev: -1.0 };
-    let ok = M { value: 0.55, std_dev: 0.0 };
+    let bad = M {
+        value: 0.5,
+        std_dev: -1.0,
+    };
+    let ok = M {
+        value: 0.55,
+        std_dev: 0.0,
+    };
     // SAFETY: valid pointers.
     let st = unsafe { rm_mie_size_parameter_u(bad, ok, ok, &raw mut o, d.as_mut_ptr()) };
     // SAFETY: the call wrote the detail.
     let d = unsafe { d.assume_init() };
     assert_eq!(st & 255, RM_MIE_BAD_STD_DEV);
-    assert_eq!(d.field[..7].iter().map(|c| *c as u8).collect::<Vec<_>>(), b"std_dev");
+    assert_eq!(
+        d.field[..7].iter().map(|c| *c as u8).collect::<Vec<_>>(),
+        b"std_dev"
+    );
     assert_eq!(o, SENTINEL);
     // A nominal input out of range.
     let (st, o) = call("size_parameter", &[-0.5, 0.55, 1.33], &[0.0; 3]);
