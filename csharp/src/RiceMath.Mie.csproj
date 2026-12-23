@@ -3,8 +3,23 @@
     <AssemblyName>RiceMath.Mie</AssemblyName>
     <RootNamespace>RiceMath.Mie</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>RiceMath.Mie</PackageId>
     <Version>0.1.2</Version>
-    <Description>Light scattering by spheres (Mie theory) over the ricemath_mie_capi C library.</Description>
+    <Description>Light scattering by spheres (Mie theory) over the ricemath_mie_capi C library. The package holds the C library for each platform.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>mie;scattering;optics;light-scattering;sphere</PackageTags>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-mie</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- The gate and the workflow pass a folder that holds runtimes/&lt;rid&gt;/native/ files. -->
+    <NativeRoot></NativeRoot>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeRoot)' != ''">
+    <None Include="$(NativeRoot)/runtimes/**/*" Pack="true" PackagePath="runtimes/" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

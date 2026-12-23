@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as csharp/tests, but over the RiceMath.Mie package from a local folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Mie.PackageTests</AssemblyName>
+    <RootNamespace>RiceMath.Mie.PackageTests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Mie" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>
