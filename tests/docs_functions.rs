@@ -4,7 +4,20 @@ use std::{path::Path, process::Command};
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
 fn sections() -> Vec<(&'static str, &'static str)> {
-    PAGE.split("\n### ")
+    sections_of(PAGE)
+}
+
+/// The sections that existed before the uncertain forms: their contracts are pinned.
+fn plain_sections() -> Vec<(&'static str, &'static str)> {
+    sections_of(
+        PAGE.split("\n## Numbers with an uncertainty")
+            .next()
+            .unwrap(),
+    )
+}
+
+fn sections_of(page: &'static str) -> Vec<(&'static str, &'static str)> {
+    page.split("\n### ")
         .skip(1)
         .map(|s| {
             let (name, body) = s.split_once('\n').unwrap();
@@ -35,7 +48,7 @@ fn anchor(name: &str) -> String {
 fn preserve_function_contracts_and_translations() {
     // Given the original contracts, when additions are ignored, then every field is unchanged.
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
-    for (name, body) in sections() {
+    for (name, body) in plain_sections() {
         for value in core::iter::once(name).chain(
             [
                 "In plain words",

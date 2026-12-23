@@ -1600,6 +1600,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the size parameter and its standard deviation from a measured radius, wavelength and medium index.
 
 **More detail:** The value is the plain `size_parameter` result. The standard deviation comes from the exact partial derivatives of the formula.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it in place of [`size_parameter`](#size_parameter) when the inputs are measured.
 
@@ -1620,6 +1621,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the same result as `size_parameter_u` from arrays, with an optional correlation matrix, and also the gradient.
 
 **More detail:** The gradient holds the partial derivative of every input, also of an exact input.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it when inputs are linked; see [`size_parameter_u`](#size_parameter_u) for independent inputs.
 
@@ -1640,6 +1642,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the relative refractive index and its standard deviations from a measured particle index and medium index.
 
 **More detail:** The inputs are the real part, the imaginary part and the medium index. The result has a real part and an imaginary part, each with a standard deviation.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it in place of [`relative_index`](#relative_index) when the inputs are measured.
 
@@ -1660,6 +1663,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the same result as `relative_index_u` from arrays, with an optional correlation matrix, and also the gradients.
 
 **More detail:** It returns the real part and the imaginary part, each with its gradient of three numbers.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it when inputs are linked; see [`relative_index_u`](#relative_index_u).
 
@@ -1680,6 +1684,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the Rayleigh phase density and its standard deviation from a measured scattering cosine.
 
 **More detail:** The value is the plain result. The standard deviation uses the exact derivative `3 mu / (8 pi)`.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it in place of [`rayleigh_phase`](#rayleigh_phase) when the cosine is measured.
 
@@ -1698,6 +1703,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the same result as `rayleigh_phase_u` from arrays, and also the gradient.
 
 **More detail:** One input, so the correlation matrix has one entry, 1.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** See [`rayleigh_phase_u`](#rayleigh_phase_u).
 
@@ -1718,6 +1724,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the Henyey-Greenstein phase density and its standard deviation from a measured mean cosine and scattering cosine.
 
 **More detail:** The value is the plain result. The standard deviation uses the exact derivatives with respect to `g` and `mu`.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** Use it in place of [`henyey_greenstein_phase`](#henyey_greenstein_phase) when the inputs are measured.
 
@@ -1737,6 +1744,7 @@ Each function below takes a measured number for each real input, in the order of
 **In plain words:** Gives the same result as `henyey_greenstein_phase_u` from arrays, with an optional correlation matrix, and also the gradient.
 
 **More detail:** The gradient holds the derivative with respect to `g` and to `mu`, also when an input is exact.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** See [`henyey_greenstein_phase_u`](#henyey_greenstein_phase_u).
 
