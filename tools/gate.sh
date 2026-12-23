@@ -391,6 +391,12 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c \
   target/release/libricemath_mie_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: C99 propagate test and C++ header-order test"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c \
+  target/release/libricemath_mie_capi.a -ldl -lpthread -lm -o target/capi/propagate
+target/capi/propagate
+g++ -std=c++11 -Wall -Werror -I capi/include capi/tests/types.cpp -o target/capi/types
+target/capi/types
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-mie-capi --lib --crate-type staticlib \
   --no-default-features --target thumbv7em-none-eabihf -- -D warnings
