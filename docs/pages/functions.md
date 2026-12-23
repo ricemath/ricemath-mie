@@ -12,50 +12,83 @@ For example, you can estimate how a glass bead changes the light in a sensor.
 The model treats each particle as a sphere made of one material.
 The light arrives as a flat wave in a surrounding material that does not take in light.
 
+**What you can do with it:**
+
+- Turn a radius, a <abbr title="the distance between wave peaks, measured in vacuum unless stated otherwise.">wavelength</abbr> and a <abbr title="the material around the particle.">medium</abbr> into a <abbr title="a number that compares the particle radius with the wavelength in the medium.">size parameter</abbr> with [`size_parameter`](#size_parameter), and the two indices into one with [`relative_index`](#relative_index).
+- Find how much light a sphere removes from a beam with [`q_ext`](#q_ext), and split that loss into redirected light with [`q_sca`](#q_sca) and absorbed light with [`q_abs`](#q_abs).
+- Find the share of redirected light with [`single_scattering_albedo`](#single_scattering_albedo), and its forward bias with [`asymmetry`](#asymmetry).
+- Find the light that returns toward its source with [`q_back`](#q_back) and [`lidar_ratio`](#lidar_ratio).
+- Find the wave strength in one direction with [`amplitude_s1`](#amplitude_s1) and [`amplitude_s2`](#amplitude_s2), and the <abbr title="the amount of light power per area.">intensity</abbr> and <abbr title="the direction and pattern of the light wave's electric vibration.">polarization</abbr> with [`mueller_s11`](#mueller_s11) and [`linear_polarization`](#linear_polarization).
+- Average over a mixture of sizes with [`mean_q_ext`](#mean_q_ext), or draw a random scattering direction with [`henyey_greenstein_sample`](#henyey_greenstein_sample).
+- Convert an efficiency to an area with [`cross_section`](#cross_section), or to a mass-based value with [`mass_extinction_coefficient`](#mass_extinction_coefficient).
+
+**Who uses it:**
+
+- Atmospheric scientists estimate how <abbr title="Tiny drops or solid bits carried in air.">aerosol</abbr> and cloud drops dim sunlight, with [`q_ext`](#q_ext) and [`asymmetry`](#asymmetry).
+- Lidar engineers predict the light that dust or smoke sends back to a laser, with [`q_back`](#q_back) and [`lidar_ratio`](#lidar_ratio).
+- Paint and coatings chemists choose pigment sizes that scatter light well, with [`q_sca`](#q_sca).
+- Sensor designers predict how beads or droplets change a measured signal, with [`phase_function`](#phase_function).
+
+**Main topics:**
+
+- [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering): the exact solution for light that meets one uniform sphere; the Mie series functions start with [`coefficients`](#coefficients).
+- [Light scattering by particles](https://en.wikipedia.org/wiki/Light_scattering_by_particles): the general study of how small objects redirect light.
+- [Absorption](https://en.wikipedia.org/wiki/Absorption_(electromagnetic_radiation)): the part of the lost light that the particle keeps.
+- [Refractive index](https://en.wikipedia.org/wiki/Refractive_index): the number that tells how a material slows light, used by [`relative_index`](#relative_index).
+- [Polarization](https://en.wikipedia.org/wiki/Polarization_(waves)): the direction of the light wave's vibration, used by the Mueller functions.
+
+**A short worked example.** A glass bead has radius 0.1 µm. The light has vacuum wavelength 0.5 µm. The medium is vacuum, so its index is 1. The bead index is 1.5, with no absorption.
+
+1. `size_parameter(0.1, 0.5, 1.0)` gives `x = 1.2566370614359172`.
+2. `relative_index(Complex::new(1.5, 0.0), 1.0)` gives `m = 1.5 + 0i`.
+3. `terms(x)` gives 12, so `work_len(x)` sizes the work slice.
+4. `q_ext(x, m, &mut work)` and `q_sca(x, m, &mut work)` both give `0.4541540910257133`, and `q_abs` gives `0.0`. The bead does not absorb, so all lost light is redirected.
+5. `asymmetry(x, m, &mut work)` gives `0.3333137666869805`, which shows a bias toward the forward direction.
+
 ## Words to know
 
-- **Scattering:** light changes direction when it meets a particle.
-- **Absorption:** a particle takes energy from light, for example as heat.
-- **Extinction:** light leaves the original beam through scattering and absorption.
-- **Sphere:** a round object with the same radius in every direction.
-- **Radius:** the distance from the centre of a sphere to its surface.
-- **Wavelength:** the distance between wave peaks, measured in vacuum unless stated otherwise.
-- **Medium:** the material around the particle.
-- **Refractive index:** a number that describes how a material changes the speed of light.
+- **[Scattering](https://en.wikipedia.org/wiki/Scattering):** light changes direction when it meets a particle.
+- **[Absorption](https://en.wikipedia.org/wiki/Absorption_(electromagnetic_radiation)):** a particle takes energy from light, for example as heat.
+- **[Extinction](https://en.wikipedia.org/wiki/Attenuation):** light leaves the original beam through scattering and absorption.
+- **[Sphere](https://en.wikipedia.org/wiki/Sphere):** a round object with the same radius in every direction.
+- **[Radius](https://en.wikipedia.org/wiki/Radius):** the distance from the centre of a sphere to its surface.
+- **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance between wave peaks, measured in vacuum unless stated otherwise.
+- **[Medium](https://en.wikipedia.org/wiki/Transmission_medium):** the material around the particle.
+- **[Refractive index](https://en.wikipedia.org/wiki/Refractive_index):** a number that describes how a material changes the speed of light.
 - **Relative index:** the particle index divided by the medium index.
-- **Complex number:** a number with real and imaginary parts that can describe wave strength and timing.
-- **Imaginary part:** the second part of a complex number, which describes absorption in a refractive index.
-- **Conjugate:** a complex number with the same real part and the opposite imaginary part.
-- **Modulus:** the nonnegative size of a real or complex number.
-- **Size parameter:** a number that compares the particle radius with the wavelength in the medium.
-- **Dimensionless:** a value with no physical unit.
-- **Finite:** a value that is neither infinite nor NaN, the computer value for an undefined number.
-- **Cross section:** an effective area that measures how strongly a particle affects light.
+- **[Complex number](https://en.wikipedia.org/wiki/Complex_number):** a number with real and imaginary parts that can describe wave strength and timing.
+- **[Imaginary part](https://en.wikipedia.org/wiki/Complex_number):** the second part of a complex number, which describes absorption in a refractive index.
+- **[Conjugate](https://en.wikipedia.org/wiki/Complex_conjugate):** a complex number with the same real part and the opposite imaginary part.
+- **[Modulus](https://en.wikipedia.org/wiki/Absolute_value):** the nonnegative size of a real or complex number.
+- **[Size parameter](https://en.wikipedia.org/wiki/Size_parameter):** a number that compares the particle radius with the wavelength in the medium.
+- **[Dimensionless](https://en.wikipedia.org/wiki/Dimensionless_quantity):** a value with no physical unit.
+- **[Finite](https://en.wikipedia.org/wiki/NaN):** a value that is neither infinite nor NaN, the computer value for an undefined number.
+- **[Cross section](https://en.wikipedia.org/wiki/Cross_section_(physics)):** an effective area that measures how strongly a particle affects light.
 - **Efficiency:** a cross section divided by the area of the particle's circular outline.
-- **Backscattering:** light returns toward its source.
-- **Intensity:** the amount of light power per area.
-- **Amplitude:** a complex number that describes the strength and timing of a wave.
-- **Polarization:** the direction and pattern of the light wave's electric vibration.
+- **[Backscattering](https://en.wikipedia.org/wiki/Backscatter):** light returns toward its source.
+- **[Intensity](https://en.wikipedia.org/wiki/Intensity_(physics)):** the amount of light power per area.
+- **[Amplitude](https://en.wikipedia.org/wiki/Amplitude):** a complex number that describes the strength and timing of a wave.
+- **[Polarization](https://en.wikipedia.org/wiki/Polarization_(waves)):** the direction and pattern of the light wave's electric vibration.
 - **Scattering plane:** the plane through the incoming and outgoing directions.
-- **Mueller matrix:** a table that describes how scattering changes intensity and polarization.
+- **[Mueller matrix](https://en.wikipedia.org/wiki/Mueller_calculus):** a table that describes how scattering changes intensity and polarization.
 - **Phase function:** a measure of how likely scattered light is to travel in each direction.
-- **Steradian (sr):** a unit of solid angle, which measures how much of the view a direction covers.
-- **Radian:** an angle unit, with two pi radians in a full turn.
-- **Azimuth:** the angle around the incoming direction.
-- **Cosine:** a number that describes an angle, with 1 forward, 0 sideways, and -1 backward here.
+- **[Steradian (sr)](https://en.wikipedia.org/wiki/Steradian):** a unit of solid angle, which measures how much of the view a direction covers.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** an angle unit, with two pi radians in a full turn.
+- **[Azimuth](https://en.wikipedia.org/wiki/Azimuth):** the angle around the incoming direction.
+- **[Cosine](https://en.wikipedia.org/wiki/Trigonometric_functions):** a number that describes an angle, with 1 forward, 0 sideways, and -1 backward here.
 - **Asymmetry parameter:** the mean cosine of the scattering angle, which measures the forward bias.
-- **Coefficient:** a number that gives the contribution of one part of a calculation.
-- **Mie series:** a sum of wave contributions that solves scattering by a uniform sphere.
-- **Recurrence:** a calculation that uses earlier values to obtain the next value.
-- **Rayleigh approximation:** a simpler model for a sphere much smaller than the wavelength.
-- **Dipole:** the simplest pattern of electric or magnetic wave response.
-- **Anomalous diffraction approximation:** a simpler model for a large sphere with an index close to the medium index.
-- **Henyey-Greenstein model:** a simple phase function set by one forward-bias value.
-- **Uniform sample:** a random number drawn with equal likelihood over a stated interval.
-- **Quadrature:** an estimate of an integral from values at chosen points and their weights.
+- **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a number that gives the contribution of one part of a calculation.
+- **[Mie series](https://en.wikipedia.org/wiki/Mie_scattering):** a sum of wave contributions that solves scattering by a uniform sphere.
+- **[Recurrence](https://en.wikipedia.org/wiki/Recurrence_relation):** a calculation that uses earlier values to obtain the next value.
+- **[Rayleigh approximation](https://en.wikipedia.org/wiki/Rayleigh_scattering):** a simpler model for a sphere much smaller than the wavelength.
+- **[Dipole](https://en.wikipedia.org/wiki/Dipole):** the simplest pattern of electric or magnetic wave response.
+- **[Anomalous diffraction approximation](https://en.wikipedia.org/wiki/Anomalous_diffraction_theory):** a simpler model for a large sphere with an index close to the medium index.
+- **[Henyey-Greenstein model](https://en.wikipedia.org/wiki/Henyey%E2%80%93Greenstein_phase_function):** a simple phase function set by one forward-bias value.
+- **[Uniform sample](https://en.wikipedia.org/wiki/Continuous_uniform_distribution):** a random number drawn with equal likelihood over a stated interval.
+- **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration):** an estimate of an integral from values at chosen points and their weights.
 - **Slice:** a view of a sequence of values in memory.
 - **Work slice:** memory that the caller supplies for temporary values.
-- **Floating point:** a computer number format with limited precision and range, here `f32` or `f64`.
+- **[Floating point](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a computer number format with limited precision and range, here `f32` or `f64`.
 
 All calculation functions accept `f32` or `f64` through `Float`.
 They return `Result`: either `Ok` with a value or `Err` with an `Error`.
@@ -63,6 +96,26 @@ They return `Result`: either `Ok` with a value or `Err` with an `Error`.
 `NoValue` reports a calculation with no finite result.
 A function can reject a nonfinite intermediate value even when its inputs pass the checks.
 The `Complex` and `Float` methods below return values directly and do not return `Error`.
+
+## How the parts fit together
+
+The functions fall into groups. Most calls follow the same order.
+
+- **Prepare the numbers.** Use [`size_parameter`](#size_parameter) for `x` and [`relative_index`](#relative_index) for `m`. Check that `x` is in the Mie range and that the modulus of `m` is at most 1000.
+- **Size the memory.** Call [`work_len`](#work_len) with `x`. Make a complex work slice of that length. Most Mie functions write their temporary values there. Call [`terms`](#terms) with `x` to size the two output slices for [`coefficients`](#coefficients) or [`internal_coefficients`](#internal_coefficients).
+- **Choose the result.** Each of these takes `x`, `m` and the work slice, and returns a number:
+  - Efficiencies: [`q_ext`](#q_ext), [`q_sca`](#q_sca), [`q_abs`](#q_abs), [`q_back`](#q_back) and [`q_pr`](#q_pr).
+  - Ratios built from those results: [`asymmetry`](#asymmetry), [`lidar_ratio`](#lidar_ratio) and [`single_scattering_albedo`](#single_scattering_albedo).
+  - Direction results, which also take the cosine `mu`: [`amplitude_s1`](#amplitude_s1), [`amplitude_s2`](#amplitude_s2), the Mueller functions ([`mueller_s11`](#mueller_s11), [`mueller_s12`](#mueller_s12), [`mueller_s33`](#mueller_s33), [`mueller_s34`](#mueller_s34)), [`phase_function`](#phase_function) and [`linear_polarization`](#linear_polarization).
+- **Hand results on.** An efficiency from a Mie function feeds [`cross_section`](#cross_section) to give an area, and [`mass_extinction_coefficient`](#mass_extinction_coefficient) to give area per mass. [`efficiency_from_cross_section`](#efficiency_from_cross_section) goes the other way. [`radius_from_size_parameter`](#radius_from_size_parameter) and [`wavelength_from_size_parameter`](#wavelength_from_size_parameter) undo [`size_parameter`](#size_parameter) for one unknown.
+- **Mix sizes.** [`mean_q_ext`](#mean_q_ext), [`mean_q_sca`](#mean_q_sca) and [`mean_q_abs`](#mean_q_abs) take slices of size parameters and weights, and use the same `m` for all sizes.
+- **Check a result.** [`q_ext_optical_theorem`](#q_ext_optical_theorem) finds extinction from the forward amplitude, so you can compare it with [`q_ext`](#q_ext). [`forward_amplitude`](#forward_amplitude) and [`back_amplitude`](#back_amplitude) give the two end directions.
+- **Choose an alternative.**
+  - Use the Rayleigh functions ([`rayleigh_q_sca`](#rayleigh_q_sca), [`rayleigh_q_abs`](#rayleigh_q_abs), [`rayleigh_q_ext`](#rayleigh_q_ext), [`rayleigh_q_back`](#rayleigh_q_back), [`rayleigh_q_ext_second_order`](#rayleigh_q_ext_second_order)) when the sphere is much smaller than the wavelength. They need no work slice.
+  - Use [`anomalous_diffraction_q_ext`](#anomalous_diffraction_q_ext) and [`anomalous_diffraction_q_abs`](#anomalous_diffraction_q_abs) for a large sphere with an index close to the medium index. They need no work slice.
+  - Use [`henyey_greenstein_phase`](#henyey_greenstein_phase) or [`rayleigh_phase`](#rayleigh_phase) when you want a simple direction model instead of the exact [`phase_function`](#phase_function). Draw random directions with [`henyey_greenstein_sample`](#henyey_greenstein_sample) or [`rayleigh_phase_sample`](#rayleigh_phase_sample).
+  - Use [`rayleigh_q_sca_batch`](#rayleigh_q_sca_batch), [`rayleigh_q_abs_batch`](#rayleigh_q_abs_batch) and [`rayleigh_q_ext_batch`](#rayleigh_q_ext_batch) (Rust only) for many small spheres at once. [`batch_kernel`](#batch_kernel) names the backend.
+- **Helper types.** The [`Complex`](#complexnew) and [`Float`](#floatfrom_f64) methods are small tools that the other functions use. You rarely need them first.
 
 ## Choose memory and calculate wave contributions
 
