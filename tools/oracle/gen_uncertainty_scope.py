@@ -7,8 +7,11 @@ Run: python3 tools/oracle/gen_uncertainty_scope.py
 
 import re
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
+
+Val = Any  # Like formulas.py: mpmath real and complex values are duck-typed.
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -98,28 +101,28 @@ def fmt(value: object) -> str:
     return str(mp.nstr(value, 16))
 
 
-def hg(g: mp.mpf, u: mp.mpf) -> mp.mpf:
+def hg(g: Val, u: Val) -> Val:
     """Evaluate the closed-form inverse used outside the small-g branch."""
     return (1 + g * g - ((1 - g * g) / (1 - g + 2 * g * u)) ** 2) / (2 * g)
 
 
-def small(g: mp.mpf, u: mp.mpf) -> mp.mpf:
+def small(g: Val, u: Val) -> Val:
     """Evaluate the first-order branch, including its truncation error."""
     v = 2 * u - 1
     return v + mp.mpf("1.5") * g * (1 - v * v)
 
 
-def k_closed(w: mp.mpf | mp.mpc) -> mp.mpf | mp.mpc:
+def k_closed(w: Val) -> Val:
     """Evaluate the complex closed form used by anomalous diffraction."""
     return mp.mpf("0.5") + mp.exp(-w) / w + (mp.exp(-w) - 1) / (w * w)
 
 
-def k_series(w: mp.mpf | mp.mpc, n: int) -> mp.mpf | mp.mpc:
+def k_series(w: Val, n: int) -> Val:
     """Sum the first n terms of the implemented analytic series."""
     return mp.fsum((-1) ** (j + 1) * (j + 1) * w**j / mp.factorial(j + 2) for j in range(1, n + 1))
 
 
-def stopping_order(w: mp.mpf, epsilon: mp.mpf) -> int:
+def stopping_order(w: Val, epsilon: Val) -> int:
     """Apply the source stopping condition using high-precision arithmetic."""
     for n in range(2, 61):
         term = (-1) ** (n + 1) * (n + 1) * w**n / mp.factorial(n + 2)
@@ -191,7 +194,7 @@ def diffraction_measurements() -> list[str]:
     return lines
 
 
-def rayleigh_index_path(b: mp.mpf, name: str) -> mp.mpf:
+def rayleigh_index_path(b: Val, name: str) -> Val:
     """Evaluate each Rayleigh result on the stated m=1.5+i b, x=0.1 path."""
     x = mp.mpf("0.1")
     m2 = (mp.mpf("1.5") + 1j * b) ** 2
@@ -285,7 +288,7 @@ def stopping_measurements() -> list[str]:
     for precision, epsilon in (("f32", mp.mpf(2) ** -23), ("f64", mp.mpf(2) ** -52)):
         for n in range(2, 20):
 
-            def condition(w: mp.mpf, n: int = n, epsilon: mp.mpf = epsilon) -> mp.mpf:
+            def condition(w: Val, n: int = n, epsilon: Val = epsilon) -> Val:
                 """Locate a stopping equality on the positive-real path."""
                 term = abs((n + 1) * w**n / mp.factorial(n + 2))
                 return term / abs(k_series(w, n)) - epsilon
