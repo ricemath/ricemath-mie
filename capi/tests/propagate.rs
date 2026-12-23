@@ -1,4 +1,3 @@
-#![allow(clippy::panic, reason = "a test helper may panic on an unknown name")]
 //! Replays `tests/data/uncertain_reference.tsv` through the exported `_propagate` functions.
 use core::ptr::{null, null_mut};
 use ricemath_mie_capi::*;
@@ -14,7 +13,7 @@ type Prop = unsafe extern "C" fn(
     *mut RmMieErrorDetail,
 ) -> i32;
 
-fn lookup(name: &str) -> (Prop, usize, usize, usize) {
+fn lookup(name: &str) -> Option<(Prop, usize, usize, usize)> {
     let (f, n_in, n_out, row): (Prop, usize, usize, usize) = match name {
         "anomalous_diffraction_q_ext" => (rm_mie_anomalous_diffraction_q_ext_propagate, 3, 1, 0),
         "anomalous_diffraction_q_abs" => (rm_mie_anomalous_diffraction_q_abs_propagate, 3, 1, 0),
@@ -39,9 +38,9 @@ fn lookup(name: &str) -> (Prop, usize, usize, usize) {
         "rayleigh_q_ext" => (rm_mie_rayleigh_q_ext_propagate, 3, 1, 0),
         "rayleigh_q_back" => (rm_mie_rayleigh_q_back_propagate, 3, 1, 0),
         "rayleigh_q_ext_second_order" => (rm_mie_rayleigh_q_ext_second_order_propagate, 3, 1, 0),
-        _ => panic!("unknown function {name}"),
+        _ => return None,
     };
-    (f, n_in, n_out, row)
+    Some((f, n_in, n_out, row))
 }
 
 #[test]
@@ -56,7 +55,7 @@ fn c_gradients_match_the_reference() {
         let v: Vec<f64> = f[1].split(';').map(|s| s.parse().unwrap()).collect();
         let i: usize = f[2].parse().unwrap();
         let want: f64 = f[3].parse().unwrap();
-        let (func, n_in, n_out, row) = lookup(f[0]);
+        let (func, n_in, n_out, row) = lookup(f[0]).unwrap();
         let zero = vec![0.0; n_in];
         let (mut val, mut sd, mut note) = (vec![0.0; n_out], vec![0.0; n_out], vec![-1; n_out]);
         let mut grad = vec![f64::NAN; n_out * n_in];
