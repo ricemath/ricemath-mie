@@ -780,6 +780,37 @@ call mie_mass_extinction_coefficient(q_ext, radius, density, out, status)
 
 **Result:** Area per mass; metres and kg/m^3 give m^2/kg.
 
+## Uncertainty
+
+The module `ricemath_mie_uncertain` adds same-name generic interfaces for inputs with a standard deviation.
+It covers the size parameter, the relative index, the cross-section conversions, the Rayleigh functions, the
+anomalous diffraction functions and the phase and sampling functions. The plain calls do not change: their
+signatures, results, errors and dependencies stay as they are. Both calls side by side:
+
+```fortran
+use ricemath_mie
+use ricemath_mie_uncertain
+! plain call
+call mie_size_parameter(radius, wavelength, n_medium, out, status)
+! call with uncertainty: each input is a mie_measured (value, std_dev)
+call mie_size_parameter(mie_measured(radius, 0.01_c_double), mie_measured(wavelength, 0), &
+    mie_measured(n_medium, 0), result, status)
+print *, result%value, result%std_dev, result%grad
+if (result%note /= 0) print *, mie_note_text(result%note)
+```
+
+The inputs are in the plain order. A complex input is a `mie_measured_complex`; a complex result is a
+`mie_complex_result` with `re` and `im`. `result%value` has the bits of the plain call. `result%grad` is the
+full gradient, also for exact inputs (`std_dev` 0). The standard deviation uses the full covariance sum; the
+default is independent inputs, and `correlation=` takes a symmetric matrix with one row for each input.
+A `std_dev` that is negative, infinite or NaN gives status kind 6 and the field `std_dev`; an invalid matrix
+gives kind 7. Plain errors keep their kind and reason.
+
+Look at `result%note` after status 0: a call can succeed and still carry a note. `mie_note_text(result%note)`
+gives the text, for example `near_limit: x` when an input plus or minus 2 standard deviations leaves its
+range or a seam is within reach. An output that jumps at a seam has `available` false and no value; a call
+with no available output returns status kind 8. The plain calls do not change.
+
 ## Release notes
 
 - 0.1.1: the first Fortran module, for the functions of the C library.
