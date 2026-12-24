@@ -53,8 +53,10 @@ func refTable() map[string]refGrad {
 }
 
 // The module alone has no ../tests, so the replay reads the identical copy in testdata.
-const referencePath = "testdata/uncertain_reference.tsv"
-const canonicalPath = "../tests/data/uncertain_reference.tsv"
+const (
+	referencePath = "testdata/uncertain_reference.tsv"
+	canonicalPath = "../tests/data/uncertain_reference.tsv"
+)
 
 // TestUncertainReferenceReplay checks gradient, value and standard deviation against the reference table.
 func TestUncertainReferenceReplay(t *testing.T) {
