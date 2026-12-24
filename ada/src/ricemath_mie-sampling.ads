@@ -15,8 +15,7 @@ package Ricemath_Mie.Sampling with SPARK_Mode => Off is
    procedure Henyey_Greenstein_Sample
      (G, U : Real; Value : out Real; Fault : out Error);
    --  3*(1+mu^2)/(16*pi), in sr^-1. Invalid_Input names mu (finite, [-1,1]).
-   procedure Rayleigh_Phase
-     (Mu : Real; Value : out Real; Fault : out Error);
+   procedure Rayleigh_Phase (Mu : Real; Value : out Real; Fault : out Error);
    --  Inverse-CDF cosine of the Rayleigh phase function; u=0.5 gives 0.
    --  Invalid_Input names u (finite, [0,1]).
    procedure Rayleigh_Phase_Sample

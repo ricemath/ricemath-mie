@@ -8,6 +8,24 @@ package body Ricemath_Mie.Physical is
    function Positive_Input (V : Real) return Boolean
    is (F.Is_Finite (V) and then V > 0.0);
 
+   procedure Finish (V : Real; Value : out Real; Fault : out Error);
+
+   procedure Cross_Section
+     (Q : Real; Radius : Real; Value : out Real; Fault : out Error) is
+   begin
+      Value := 0.0;
+      if not (F.Is_Finite (Q) and then Q >= 0.0) then
+         Fault := Bad (Ricemath_Mie.Q, Not_Nonnegative);
+      elsif not Positive_Input (Radius) then
+         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
+      else
+         Finish (Q * F.Pi * Radius * Radius, Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Cross_Section;
+
    procedure Finish (V : Real; Value : out Real; Fault : out Error) is
    begin
       Value := V;
@@ -20,6 +38,24 @@ package body Ricemath_Mie.Physical is
          Value := 0.0;
          Fault := (No_Value, Not_Finite_Result);
    end Finish;
+
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error) is
+   begin
+      Value := 0.0;
+      if not Positive_Input (X) then
+         Fault := Bad (Ricemath_Mie.X, Not_Positive);
+      elsif not Positive_Input (Wavelength) then
+         Fault := Bad (Ricemath_Mie.Wavelength, Not_Positive);
+      elsif not Positive_Input (N_Medium) then
+         Fault := Bad (Ricemath_Mie.N_Medium, Not_Positive);
+      else
+         Finish (X * Wavelength / (F.Two * F.Pi * N_Medium), Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Radius_From_Size_Parameter;
 
    procedure Relative_Index
      (M_Particle : Complex;
@@ -55,40 +91,6 @@ package body Ricemath_Mie.Physical is
          Value := (0.0, 0.0);
          Fault := (No_Value, Not_Finite_Result);
    end Relative_Index;
-
-   procedure Cross_Section
-     (Q : Real; Radius : Real; Value : out Real; Fault : out Error) is
-   begin
-      Value := 0.0;
-      if not (F.Is_Finite (Q) and then Q >= 0.0) then
-         Fault := Bad (Ricemath_Mie.Q, Not_Nonnegative);
-      elsif not Positive_Input (Radius) then
-         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
-      else
-         Finish (Q * F.Pi * Radius * Radius, Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Cross_Section;
-
-   procedure Radius_From_Size_Parameter
-     (X, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error) is
-   begin
-      Value := 0.0;
-      if not Positive_Input (X) then
-         Fault := Bad (Ricemath_Mie.X, Not_Positive);
-      elsif not Positive_Input (Wavelength) then
-         Fault := Bad (Ricemath_Mie.Wavelength, Not_Positive);
-      elsif not Positive_Input (N_Medium) then
-         Fault := Bad (Ricemath_Mie.N_Medium, Not_Positive);
-      else
-         Finish (X * Wavelength / (F.Two * F.Pi * N_Medium), Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Radius_From_Size_Parameter;
 
    procedure Wavelength_From_Size_Parameter
      (X, Radius, N_Medium : Real; Value : out Real; Fault : out Error) is

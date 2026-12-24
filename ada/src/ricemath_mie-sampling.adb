@@ -8,6 +8,8 @@ package body Ricemath_Mie.Sampling is
    function Unit_U (U : Real) return Boolean
    is (F.Is_Finite (U) and then U >= 0.0 and then U <= 1.0);
 
+   procedure Finish (V : Real; Value : out Real; Fault : out Error);
+
    procedure Finish (V : Real; Value : out Real; Fault : out Error) is
    begin
       Value := V;
@@ -29,7 +31,8 @@ package body Ricemath_Mie.Sampling is
          declare
             D : constant Real := (1.0 - G) * (1.0 - G) + 2.0 * G * (1.0 - Mu);
          begin
-            Finish ((1.0 - G * G) / (4.0 * F.Pi * D * F.Sqrt (D)), Value, Fault);
+            Finish
+              ((1.0 - G * G) / (4.0 * F.Pi * D * F.Sqrt (D)), Value, Fault);
          end;
       end if;
    exception
@@ -61,9 +64,11 @@ package body Ricemath_Mie.Sampling is
                Finish (V + Real (1.5) * G * (1.0 - V * V), Value, Fault);
             else
                declare
-                  Ratio : constant Real := (1.0 - G2) / (1.0 - G + 2.0 * G * U);
+                  Ratio : constant Real :=
+                    (1.0 - G2) / (1.0 - G + 2.0 * G * U);
                begin
-                  Finish ((1.0 + G2 - Ratio * Ratio) / (2.0 * G), Value, Fault);
+                  Finish
+                    ((1.0 + G2 - Ratio * Ratio) / (2.0 * G), Value, Fault);
                end;
             end if;
          end;
@@ -74,14 +79,14 @@ package body Ricemath_Mie.Sampling is
          Fault := (No_Value, Not_Finite_Result);
    end Henyey_Greenstein_Sample;
 
-   procedure Rayleigh_Phase
-     (Mu : Real; Value : out Real; Fault : out Error) is
+   procedure Rayleigh_Phase (Mu : Real; Value : out Real; Fault : out Error) is
    begin
       Value := 0.0;
       if not Unit_Mu (Mu) then
          Fault := (Invalid_Input, Ricemath_Mie.Mu, Not_Unit_Range);
       else
-         Finish (Real (3.0) * (1.0 + Mu * Mu) / (Real (16.0) * F.Pi), Value, Fault);
+         Finish
+           (Real (3.0) * (1.0 + Mu * Mu) / (Real (16.0) * F.Pi), Value, Fault);
       end if;
    exception
       when Constraint_Error =>
