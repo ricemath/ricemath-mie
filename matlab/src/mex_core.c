@@ -330,6 +330,31 @@ static mxArray *measured_row(double v, double s, const double *g, size_t n, int 
     return row;
 }
 
+/* One output: a normal row, or NaN with its reason in lost when it is unavailable. */
+static mxArray *output_row(const rmx_mentry *m, size_t k, double plain, double dev, int32_t note,
+                           const double *g, int single, mxArray *lost)
+{
+    int bad = (note & 255) == RM_MIE_NOTE_UNAVAILABLE || !(dev - dev == 0.0);
+    for (size_t j = 0; j < m->slots; j++) {
+        bad = bad || !(g[j] - g[j] == 0.0);
+    }
+    if (bad) {
+        const double nan = nan_value();
+        double ng[RMX_MAX_IN] = {0.0};
+        char text[160];
+        const char *label = m->outs == 2 ? (k == 0 ? "re" : "im") : "value";
+        for (size_t j = 0; j < m->slots; j++) { ng[j] = nan; }
+        (void)snprintf(text, sizeof text, "unavailable: %s", slot_label(m, note));
+        (void)mxAddField(lost, label);
+        mxSetField(lost, 0, label, mxCreateString(text));
+        return measured_row(nan, nan, ng, m->slots, single);
+    }
+    if ((note & 255) == RM_MIE_NOTE_NEAR_LIMIT) {
+        mexWarnMsgIdAndTxt("ricemath:mie:near_limit", "near_limit: %s", slot_label(m, note));
+    }
+    return measured_row(plain, dev, g, m->slots, single);
+}
+
 static void fail_status(int32_t code, const rm_mie_error_detail *detail, mxArray **result)
 {
     result[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
@@ -371,30 +396,9 @@ static void run_measured(const rmx_entry *e, const mxArray *const *args, mxArray
     }
     mxArray *rows[2] = {NULL, NULL};
     mxArray *lost = mxCreateStructMatrix(1, 1, 0, NULL);
-    const char *labels[2] = {m->outs == 2 ? "re" : "value", "im"};
     const size_t outs = m->outs < 2U ? m->outs : 2U;
     for (size_t k = 0; k < outs; k++) {
-        const double *g = &grad[k * m->slots];
-        int bad = (note[k] & 255) == RM_MIE_NOTE_UNAVAILABLE || !(dev[k] - dev[k] == 0.0);
-        for (size_t j = 0; j < m->slots; j++) {
-            bad = bad || !(g[j] - g[j] == 0.0);
-        }
-        if (bad) {
-            const double nan = nan_value();
-            double ng[RMX_MAX_IN] = {0.0};
-            char text[160];
-            for (size_t j = 0; j < m->slots; j++) { ng[j] = nan; }
-            rows[k] = measured_row(nan, nan, ng, m->slots, single);
-            (void)snprintf(text, sizeof text, "unavailable: %s", slot_label(m, note[k]));
-            (void)mxAddField(lost, labels[k]);
-            mxSetField(lost, 0, labels[k], mxCreateString(text));
-            continue;
-        }
-        if ((note[k] & 255) == RM_MIE_NOTE_NEAR_LIMIT) {
-            mexWarnMsgIdAndTxt("ricemath:mie:near_limit", "near_limit: %s",
-                               slot_label(m, note[k]));
-        }
-        rows[k] = measured_row(plain[k], dev[k], g, m->slots, single);
+        rows[k] = output_row(m, k, plain[k], dev[k], note[k], &grad[k * m->slots], single, lost);
     }
     mxArray *out;
     if (m->outs == 2) {
