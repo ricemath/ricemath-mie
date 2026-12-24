@@ -25,6 +25,7 @@ Ops.uncertain <- function(e1, e2) {
     "*" = u(a$v * b$v, a$v * db + b$v * da),
     stop("unsupported")))
 }
+registerS3method("Ops", "uncertain", Ops.uncertain, envir = asNamespace("base"))
 registerS3method("nominal", "uncertain", nominal.uncertain, envir = asNamespace("ricemath"))
 registerS3method("std_dev", "uncertain", std_dev.uncertain, envir = asNamespace("ricemath"))
 registerS3method("covariance", "uncertain", covariance.uncertain, envir = asNamespace("ricemath"))

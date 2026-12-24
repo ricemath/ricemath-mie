@@ -69,6 +69,7 @@ covariance.default <- function(a, b) NULL
     if (isu && length(nom) != 1L) {
       .rm_type_error(paste0(fname, ": ", argnames[k], " must be a scalar; uncertain arrays are not accepted"))
     }
+    if (identical(argnames[k], "m")) nom <- as.complex(nom)
     sd <- if (isu) as.double(std_dev(a)) else 0
     nominals[[k]] <- nom
     if (isu) {
