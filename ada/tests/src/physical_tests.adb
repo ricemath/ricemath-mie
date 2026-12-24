@@ -1,7 +1,7 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
-with Fixtures;
+with Fixtures; with Ada.Text_IO;
 with Ricemath_Mie.Physical;
 with Ricemath_Mie.Sampling;
 with Ricemath_Mie; use Ricemath_Mie;
@@ -82,6 +82,10 @@ package body Physical_Tests with SPARK_Mode => Off is
          return Boolean'Pos (not (abs (Long_Float (Got) - Want) <= Bound));
       end Differs;
 
+      --  A '-' cell belongs to another function of the same file.
+      function Num (Text : String) return Real
+      is (if Text = "-" then 0.0 else Real (Fixtures.Number (Text)));
+
       function Error_Name (Fault : Error) return String
       is (if Fault.Kind = Invalid_Input
           then (case Fault.Name is
@@ -109,6 +113,7 @@ package body Physical_Tests with SPARK_Mode => Off is
             Oracle, Scale, K, Err : Positive)
          is
             Want : constant String := Row.Element (Err);
+            F1 : constant Natural := Failures;
          begin
             Seen (Id) := Seen (Id) + 1;
             if Want /= "-" then
@@ -119,6 +124,7 @@ package body Physical_Tests with SPARK_Mode => Off is
             else
                Failures := Failures + Differs (Got, Row, Oracle, Scale, K);
             end if;
+            if Failures /= F1 then Ada.Text_IO.Put_Line (Id'Image & Real'Image (Got) & Fault.Kind'Image & Row.Element (2) & " " & Row.Element (3)); end if;
          end Judge;
       begin
          --  Given the sampling rows, each function matches the oracle.
@@ -127,9 +133,9 @@ package body Physical_Tests with SPARK_Mode => Off is
             declare
                Name : constant String := Row.Element (1);
                A    : constant Real :=
-                 Real (Fixtures.Number (Row.Element (2)));
+                 Num (Row.Element (2));
                B    : constant Real :=
-                 Real (Fixtures.Number (Row.Element (3)));
+                 Num (Row.Element (3));
                Y    : Real := 0.0;
                F    : Error;
             begin
@@ -153,9 +159,9 @@ package body Physical_Tests with SPARK_Mode => Off is
          for Row of Physical_Rows loop
             declare
                Name : constant String := Row.Element (1);
-               A    : constant Real := Real (Fixtures.Number (Row.Element (2)));
-               B    : constant Real := Real (Fixtures.Number (Row.Element (3)));
-               C    : constant Real := Real (Fixtures.Number (Row.Element (4)));
+               A    : constant Real := Num (Row.Element (2));
+               B    : constant Real := Num (Row.Element (3));
+               C    : constant Real := Num (Row.Element (4));
                Y    : Real := 0.0;
                F    : Error;
             begin
@@ -169,6 +175,7 @@ package body Physical_Tests with SPARK_Mode => Off is
             end;
          end loop;
          for I in Seen'Range loop
+            Ada.Text_IO.Put_Line (I'Image & Seen (I)'Image);
             Assert (Seen (I) > 0, "rows of function" & I'Image);
          end loop;
          Assert (Errors > 0, "error rows");
