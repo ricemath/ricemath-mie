@@ -122,7 +122,12 @@ A plain call is unchanged. Numbers go in, a number comes out, with the same erro
 
 ```perl
 use Math::RiceMath::Mie qw(size_parameter);
-my $x = size_parameter( 0.5, 0.55, 1.33 );    # 5.71198664289053
+my $x = size_parameter( 0.5, 0.55, 1.33 );
+print "$x\n";
+```
+
+```text
+5.71198664289053
 ```
 
 To pass a measured input, give a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument position and under the same function name. The standard deviation is in the unit of the input. Plain numbers in the same call count as exact. The library looks at records only after it finds an argument that is not a number, so a plain call does no extra work.

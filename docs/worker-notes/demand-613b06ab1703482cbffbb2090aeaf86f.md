@@ -17,3 +17,4 @@ perltidy clean on all perl files with PERL5LIB set; running gate
 - 2026-12-24T21:40:37Z launcher: no commit for 60 s; 998 s elapsed. Files changed so far: docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md.
 - 2026-12-24T21:41:38Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md.
 - 2026-12-24T21:42:38Z launcher: no commit for 60 s; 1120 s elapsed. Files changed so far: docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md.
+gate: perltidy ok; failing: perl/MANIFEST ordering/missing files (00-dist.t), perl/t/22-pages.t example 2 syntax (docs/perl.md)
