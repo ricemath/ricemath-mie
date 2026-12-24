@@ -109,6 +109,7 @@ final class Native {
         }
     }
 
+    static String noteText(int note) { return stringCall("rm_mie_note_text", note); }
     static String version() { return stringCall("rm_mie_version", null); }
     static String errorKindName(int code) { return stringCall("rm_mie_error_kind_name", code); }
     static MieException.Kind errorKind(int code) {

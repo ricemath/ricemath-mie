@@ -2534,6 +2534,87 @@ See the [full release notes](https://github.com/ricemath/ricemath-mie/blob/main/
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-mie/issues).
 
+## Numbers with an uncertainty
+
+The optional header `ricemath_mie_uncertain.h` adds a measured form of each plain call.
+It includes `ricemath_mie.h`, which stays unchanged. The C archive holds both headers in `include/`.
+A measured call takes each input as a pair `{value, std_dev}` and returns the result as
+`{value, std_dev, note}`. Use `_f32_u` for `float` values.
+
+`std_dev` is one standard deviation of the input or result. It has the same units as `value`
+(a radius in micrometres has a `std_dev` in micrometres; a size parameter has none).
+A `std_dev` of 0 means the input is exact. A negative, infinite or NaN `std_dev` is an error.
+
+| Plain call | Measured call |
+|---|---|
+| `rm_mie_size_parameter(r, w, n, &x, &d)` | `rm_mie_size_parameter_u(r, w, n, &o, &d)` |
+| `rm_mie_size_parameter_f32(r, w, n, &x, &d)` | `rm_mie_size_parameter_f32_u(r, w, n, &o, &d)` |
+| `double x` | `rm_measured_out o` with `o.value`, `o.std_dev`, `o.note` |
+
+How to check a result:
+
+1. Read the status. A status other than 0 is an error: the output memory is unchanged and
+   `rm_mie_error_kind(status)` names the reason. The new kinds are 6 `bad_std_dev`,
+   7 `bad_correlation` and 8 `unavailable` (the only output has no value).
+2. When the status is 0, read `note`. A `note` of 0 means nothing to report.
+   Otherwise `note & 255` is the kind and `note >> 8` is the input position plus 1 (0 for none).
+   `rm_mie_note_text(note)` gives a static text such as `near_limit: input 1`.
+3. `near_limit` (kind 1): a corner or an input limit is within 2 standard deviations.
+   The status is 0 and the value is valid, but the `std_dev` is less reliable.
+4. `unavailable` (kind 2): one of several outputs has a jump. The status is 0, only that
+   output has the note, and its `value` and `std_dev` are NaN. The other outputs are valid.
+
+```c
+#include "ricemath_mie_uncertain.h"
+#include <stdio.h>
+static void show(const char *label, int32_t status, double plain, rm_measured_out o) {
+    if (status != 0) {
+        printf("%s: error kind %d\n", label, (int)rm_mie_error_kind(status));
+    } else if (o.note != 0) {
+        printf("%s: note %s\n", label, rm_mie_note_text(o.note));
+    } else {
+        printf("%s: %.6f %.6f %.6f\n", label, plain, o.value, o.std_dev);
+    }
+}
+int main(void) {
+    rm_measured r = {0.5, 0.001};
+    rm_measured w = {0.55, 0.001};
+    rm_measured n = {1.33, 0.001};
+    rm_measured_out o = {0.0, 0.0, 0};
+    double plain = 0.0;
+    int32_t status;
+    rm_measured_complex_f32 m = {{1.5f, 3e37f}, {0.1f, 0.0f}};
+    rm_measured_complex_out_f32 c;
+    rm_measured_f32 n32 = {0.01f, 0.0f};
+    rm_mie_size_parameter(r.value, w.value, n.value, &plain, NULL);
+    status = rm_mie_size_parameter_u(r, w, n, &o, NULL);
+    show("ordinary", status, plain, o);
+    r.std_dev = 0.3;
+    status = rm_mie_size_parameter_u(r, w, n, &o, NULL);
+    show("warning", status, plain, o);
+    r.std_dev = -1.0;
+    status = rm_mie_size_parameter_u(r, w, n, &o, NULL);
+    show("error", status, plain, o);
+    c.re.note = 9;
+    status = rm_mie_relative_index_f32_u(m, n32, &c, NULL);
+    printf("unavailable: kind %d note %d\n", (int)rm_mie_error_kind(status), (int)c.re.note);
+    return 0;
+}
+```
+
+```text
+ordinary: 7.596942 7.596942 0.021314
+warning: note near_limit: input 1
+error: error kind 6
+unavailable: kind 8 note 9
+```
+
+The lower-level form works on arrays and returns the result, the `std_dev` and the gradient
+at once. Each function has a `_propagate` form, for example
+`rm_mie_size_parameter_propagate(values, std_devs, correlation, &value, &std_dev, &note, grad, &detail)`.
+`correlation` is a row-major n by n array, or NULL for independent inputs. `grad` has one row per
+output and one column per input, or NULL. The outputs are written only when the status is 0.
+
 ## Technical notes
 
 The C layer calls the Rust core. It has no formulas of its own.

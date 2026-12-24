@@ -16,7 +16,7 @@ try {
   function members(name) {
     const body = types.match(new RegExp(`^export interface ${name} \\{([\\s\\S]*?)^\\}`, 'm'));
     assert(body, `missing interface ${name}`);
-    return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]);
+    return [...new Set([...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]))];
   }
   for (const precision of ['f64', 'f32']) equal(members('Functions'), Object.keys(m[precision]), `Functions versus ${precision}`);
   equal(members('Mie'), Object.keys(m), 'Mie interface versus runtime');

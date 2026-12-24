@@ -14,7 +14,7 @@ after(() => rm(work, { recursive: true, force: true }));
 
 test('Given C examples, when compiled and run, then every following output block agrees', () => {
   const blocks = [...page.matchAll(/```c\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
-  assert.equal(blocks.length, 49);
+  assert.equal(blocks.length, 50);
   assert.equal(blocks.length, [...page.matchAll(/^int main\(void\)/gm)].length, 'every program needs an output block');
   // Compile once to keep the document replay below a minute.
   const source = blocks.map(([, code], i) => code.replace('int main(void)', `int example_${i}(void)`));
@@ -37,7 +37,8 @@ test('Given the C header, when compared with the page, then every declaration is
   }
   const headings = [...page.matchAll(/^## .+$/gm)].map((m) => m[0]);
   assert.deepEqual(headings, ['## Install', '## Prebuilt archives', '## Quick start', '## Functions', '## Errors',
-    '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
+    '## Number types', '## Accuracy', '## Release notes', '## Help', '## Numbers with an uncertainty',
+    '## Technical notes']);
   for (const section of page.split(/^### /m).slice(1)) {
     for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
       assert.ok(section.includes(`**${label}:**`), `${section.split('\n')[0]}: ${label}`);

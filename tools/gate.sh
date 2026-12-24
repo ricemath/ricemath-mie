@@ -436,6 +436,10 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/
   target/java/fixture_results.tsv target/java/extended_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.PageTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.UncertainTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.OverloadTest
 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" \
   java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
 RICEMATH_MIE_LIB=/nonexistent/ignored.so \
@@ -487,6 +491,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_mie_wasm.wasm target/wasm/ricemath_mie_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_mie_wasm.wasm
+RICEMATH_MIE_WASM="$PWD/target/wasm/ricemath_mie_wasm.wasm" node --test wasm/tests/uncertain.mjs
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_mie_wasm.wasm < target/wasm/fixture_results.tsv
 step "WebAssembly: example of docs/wasm.md, output as in the document"
