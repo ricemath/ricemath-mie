@@ -1540,7 +1540,7 @@ The batch functions are available in the Rust library only.
 
 ## Release notes
 
-- **Unreleased:** the Perl module `Math::RiceMath::Mie` has all numerical functions in double and single precision. It is not on CPAN and has no release. Build it from a checkout, as the Install section shows.
+- **Released:** the Perl module `Math::RiceMath::Mie` v0.1.2 has all numerical functions in double and single precision. Install it with `cpanm Math::RiceMath::Mie`, or build it from a checkout, as the Install section shows.
 - For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
 
 ## Help

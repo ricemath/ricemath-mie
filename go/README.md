@@ -16,7 +16,13 @@ The Go package is `mie`. It uses only the Go standard library and needs no cgo.
 
 ## Install
 
-The package is not released yet, so `go get` does not work today. Build it from a checkout:
+Install the released version v0.1.2 from the module proxy:
+
+```sh
+go get ricemath.com/mie@v0.1.2
+```
+
+To build it from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-mie
@@ -1863,7 +1869,7 @@ The batch functions are available in the Rust library only.
 
 ## Release notes
 
-- **Unreleased:** the Go package has all 44 numerical functions of the Rust library, in `float32` and `float64`. It is not released: build it from a checkout, as the Install section shows. `go get` does not work yet.
+- **Released:** the Go package v0.1.2 has all 44 numerical functions of the Rust library, in `float32` and `float64`. Install it with `go get ricemath.com/mie@v0.1.2`, or build it from a checkout, as the Install section shows.
 - Version v0 makes no promise that the interface stays the same.
 - For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
 
