@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add Ada uncertainty overloads of the five `Rayleigh` functions: `Measured` inputs (`Value`, `Std_Dev`),
+results with the full gradient and a per-output `Note`, an optional correlation matrix, and `Image`
+(package `Ricemath_Mie.Uncertain`). The plain Ada calls are unchanged.
+
 Add C measured calls `rm_mie_<name>_u` and `rm_mie_<name>_f32_u` for every in-scope function of
 docs/uncertainty-scope.md, declared in the optional header `ricemath_mie_uncertain.h`. Real inputs
 become `rm_measured`, results `rm_measured_out` (value, std_dev, note); read the note also after
