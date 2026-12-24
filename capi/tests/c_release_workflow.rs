@@ -84,7 +84,13 @@ fn docs_have_prebuilt_section() {
 #[test]
 fn workflow_has_ten_archives_and_no_fma() {
     let w = read(".github/workflows/c-release.yml");
-    let matrix = w.split("    runs-on:").next().unwrap().split("include:").nth(1).unwrap();
+    let matrix = w
+        .split("    runs-on:")
+        .next()
+        .unwrap()
+        .split("include:")
+        .nth(1)
+        .unwrap();
     assert_eq!(matrix.matches("- target:").count(), 10);
     assert_eq!(matrix.matches("level: baseline").count(), 6);
     assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
@@ -103,10 +109,16 @@ fn workflow_has_ten_archives_and_no_fma() {
 #[test]
 fn docs_have_archive_table_with_normal_first() {
     let d = read("docs/c-api.md");
-    let table = d.split("## Prebuilt archives").nth(1).unwrap().split("\n## ").next().unwrap();
-    let base = table.find("| baseline").expect("baseline row");
-    let v3 = table.find("| x86-64-v3").expect("v3 row");
-    assert!(base < v3);
+    let table = d
+        .split("## Prebuilt archives")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
+    let base = table.find("| baseline").unwrap_or(usize::MAX);
+    let v3 = table.find("| x86-64-v3").unwrap_or(usize::MAX);
+    assert!(base < v3 && v3 != usize::MAX);
     assert!(table.contains("/lib64/ld-linux-x86-64.so.2 --help"));
     assert!(table.contains("aarch64-pc-windows-msvc"));
 }
