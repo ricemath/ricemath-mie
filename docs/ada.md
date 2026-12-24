@@ -754,6 +754,8 @@ Q_Sca ((0.1, 0.001), ((1.5, 0.01), (0.01, 0.0)), Result, Fault);
 Ada.Text_IO.Put_Line (U.Image (Result));
 ```
 
+The inputs are `U.Measured` values (`Value`, `Std_Dev`); the complex index is a `U.Measured_Complex`.
+
 `Result.Value` has the bits of the plain call. `Result.Grad` is the full gradient for x, m_re and m_im,
 also for exact inputs (`Std_Dev = 0.0`). The standard deviation uses the full covariance sum; the default
 is independent inputs, and a `U.Correlation` matrix can come before `Result`. `Fault` is the plain error.
