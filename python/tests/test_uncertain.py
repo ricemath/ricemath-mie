@@ -11,7 +11,9 @@ import pytest
 class M:
     """A tiny measured type: first-order propagation through linear forms."""
 
-    def __init__(self, nominal: float, std_dev: float, terms: dict[int, float] | None = None) -> None:
+    def __init__(
+        self, nominal: float, std_dev: float, terms: dict[int, float] | None = None
+    ) -> None:
         """Start a fresh independent variable unless terms are given."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = terms if terms is not None else {id(self): std_dev}
@@ -92,6 +94,5 @@ def test_near_limit_warns() -> None:
         warnings.simplefilter("always")
         mie.size_parameter(M(0.01, 0.01), 0.5, 1.0)
     assert any(
-        issubclass(w.category, mie.NearLimitWarning) and "radius" in str(w.message)
-        for w in caught
+        issubclass(w.category, mie.NearLimitWarning) and "radius" in str(w.message) for w in caught
     )

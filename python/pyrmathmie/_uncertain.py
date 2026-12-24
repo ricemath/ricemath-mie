@@ -99,7 +99,9 @@ def _propagate(name: str, plain: Callable, args: tuple, kwargs: dict, errors: di
     for key, value in values.items():
         if isinstance(value, (list, tuple)) or type(value).__name__ == "ndarray":
             if any(_is_measured(v) for v in value):
-                message = f"{name}: {key} must be a scalar; measured array elements are not accepted"
+                message = (
+                    f"{name}: {key} must be a scalar; measured array elements are not accepted"
+                )
                 raise TypeError(message)
     nominal_args, measured, slots, flat, sds, deltas = {}, [], [], [], [], []
     for key in arg_names:
@@ -198,11 +200,7 @@ def wrap(name: str, plain: Callable) -> Callable:
             else:
                 return plain(*args, **kwargs)
         every = (*args, *kwargs.values())
-        arrays = [
-            v
-            for v in every
-            if isinstance(v, (list, tuple)) or type(v).__name__ == "ndarray"
-        ]
+        arrays = [v for v in every if isinstance(v, (list, tuple)) or type(v).__name__ == "ndarray"]
         if not any(_is_measured(v) for v in every) and not any(
             _is_measured(e) for a in arrays for e in a
         ):
