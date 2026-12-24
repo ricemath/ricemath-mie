@@ -1,8 +1,5 @@
 package com.ricemath.mie;
 
-import java.util.function.BiFunction;
-import java.util.function.Function;
-
 /** Checks of the measured overloads and the array propagation methods of every scoped function. */
 public final class OverloadTest {
     private OverloadTest() {}
@@ -46,20 +43,12 @@ public final class OverloadTest {
             Mie.rayleighPhasePropagate(new double[] {0.2}, new double[] {0.01}, null), "rayleighPhase");
         same(Mie.rayleighPhaseSample(new Measured(0.2, 0.01)),
             Mie.rayleighPhaseSamplePropagate(new double[] {0.2}, new double[] {0.01}, null), "rayleighPhaseSample");
-        BiFunction<Measured, MeasuredComplex, MeasuredResult>[] over = overloads();
-        @SuppressWarnings("unchecked")
-        Function<double[][], MeasuredResult>[] arrays = new Function[] {
-            a -> Mie.rayleighQScaPropagate(a[0], a[1], null), a -> Mie.rayleighQAbsPropagate(a[0], a[1], null),
-            a -> Mie.rayleighQExtPropagate(a[0], a[1], null), a -> Mie.rayleighQBackPropagate(a[0], a[1], null),
-            a -> Mie.rayleighQExtSecondOrderPropagate(a[0], a[1], null),
-            a -> Mie.anomalousDiffractionQExtPropagate(a[0], a[1], null),
-            a -> Mie.anomalousDiffractionQAbsPropagate(a[0], a[1], null)};
-        for (int i = 0; i < over.length; i++) {
-            same(over[i].apply(X, M), arrays[i].apply(new double[][] {XM_VALUES, XM_DEVS}), "x,m function " + i);
+        for (int i = 0; i < 7; i++) {
+            same(over(i, X, M), arr(i, XM_VALUES, XM_DEVS), "x,m function " + i);
             // Preserve nominal bits.
-            check(over[i].apply(X, M).value() == nominal(i), "nominal bits " + i);
+            check(over(i, X, M).value() == nominal(i), "nominal bits " + i);
             // Exact inputs give zero deviation.
-            check(over[i].apply(Measured.exact(0.3), MeasuredComplex.exact(new Mie.Complex(1.5, 0.1))).stdDev() == 0.0,
+            check(over(i, Measured.exact(0.3), MeasuredComplex.exact(new Mie.Complex(1.5, 0.1))).stdDev() == 0.0,
                 "exact " + i);
         }
         MeasuredResult[] ri = Mie.relativeIndex(M, new Measured(1.33, 0.01));
@@ -119,16 +108,28 @@ public final class OverloadTest {
         System.out.println("overloads: measured overloads and array propagation agree");
     }
 
-    @SuppressWarnings("unchecked")
-    private static BiFunction<Measured, MeasuredComplex, MeasuredResult>[] overloads() {
-        return new BiFunction[] {
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::rayleighQSca,
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::rayleighQAbs,
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::rayleighQExt,
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::rayleighQBack,
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::rayleighQExtSecondOrder,
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::anomalousDiffractionQExt,
-            (BiFunction<Measured, MeasuredComplex, MeasuredResult>) Mie::anomalousDiffractionQAbs};
+    private static MeasuredResult over(int i, Measured x, MeasuredComplex m) {
+        return switch (i) {
+            case 0 -> Mie.rayleighQSca(x, m);
+            case 1 -> Mie.rayleighQAbs(x, m);
+            case 2 -> Mie.rayleighQExt(x, m);
+            case 3 -> Mie.rayleighQBack(x, m);
+            case 4 -> Mie.rayleighQExtSecondOrder(x, m);
+            case 5 -> Mie.anomalousDiffractionQExt(x, m);
+            default -> Mie.anomalousDiffractionQAbs(x, m);
+        };
+    }
+
+    private static MeasuredResult arr(int i, double[] v, double[] u) {
+        return switch (i) {
+            case 0 -> Mie.rayleighQScaPropagate(v, u, null);
+            case 1 -> Mie.rayleighQAbsPropagate(v, u, null);
+            case 2 -> Mie.rayleighQExtPropagate(v, u, null);
+            case 3 -> Mie.rayleighQBackPropagate(v, u, null);
+            case 4 -> Mie.rayleighQExtSecondOrderPropagate(v, u, null);
+            case 5 -> Mie.anomalousDiffractionQExtPropagate(v, u, null);
+            default -> Mie.anomalousDiffractionQAbsPropagate(v, u, null);
+        };
     }
 
     private static double nominal(int i) {
