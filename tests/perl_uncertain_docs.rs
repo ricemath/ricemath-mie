@@ -10,9 +10,7 @@ fn page() -> String {
 #[test]
 fn plain_call_comes_before_the_measured_call() {
     let p = page();
-    let section = p
-        .find("## Measured inputs and uncertainty")
-        .expect("section");
+    let section = p.find("## Measured inputs and uncertainty").unwrap();
     let plain = p[section..]
         .find("size_parameter( 0.5, 0.55, 1.33 )")
         .unwrap();
