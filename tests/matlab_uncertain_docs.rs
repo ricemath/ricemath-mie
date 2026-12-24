@@ -50,7 +50,10 @@ fn generated_gateway_has_a_measured_entry_for_every_propagation_export() {
     ))
     .unwrap();
     let mut count = 0;
-    for line in h.lines().filter(|l| l.starts_with("/* ") && l.contains(" inputs, ")) {
+    for line in h
+        .lines()
+        .filter(|l| l.starts_with("/* ") && l.contains(" inputs, "))
+    {
         let name = line[3..].split(':').next().unwrap();
         assert!(t.contains(&format!("{{\"{name}\", ")), "{name}");
         assert!(t.contains(&format!("rm_mie_{name}_propagate}}")), "{name}");
