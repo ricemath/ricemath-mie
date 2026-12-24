@@ -1,0 +1,12 @@
+MIE-UNCERTAIN-03-C-ABI-3: ship the uncertainty header in the C release and document it
+
+The C archive workflow now stages ricemath_mie_uncertain.h next to ricemath_mie.h,
+checks both in the archive listing and builds the measured test against the staged package.
+docs/c-api.md gets the section "Numbers with an uncertainty" (before Technical notes, as
+tools/check_pages.py needs). New test capi/tests/c_release_uncertain.rs checks the symbol
+inventory, the page order and the workflow. No binding inventory needed an exclusion:
+they read only the plain header.
+Unavailable with status 0 for one of several outputs could not be shown: relative_index
+returns status 8 when its std_dev is not finite.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
