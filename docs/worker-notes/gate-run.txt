@@ -2675,3 +2675,17 @@ All checks passed!
    Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
    Compiling once_cell v1.21.4
    Compiling ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathmie-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 24.58s
+...................                                                      [100%]
+19 passed in 0.28s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathmie-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/python/pyo3)
