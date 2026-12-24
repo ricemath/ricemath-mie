@@ -605,3 +605,56 @@ check_specs: 19 specs, 48 functions, 84 implemented, all consistent
 check_fn_docs: 96 public functions, all sections present
 
 == cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+    Checking ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
+    Checking ricemath-mie-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.28s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: ok, 1 baseline exceptions
+check_lints: src/lib.rs: allow( lint attribute
+check_lints: Cargo.toml: [workspace.lints.clippy] differs from lint standard v1
+check_lints: src/lib.rs: 2 exceptions, baseline says 1
+check_lints: src/lib.rs: missing #![cfg_attr(feature = "simd", deny(unsafe_code))]
+check_lints: src/lib.rs: plain #![deny(unsafe_code)] is not allowed
+check_lints: src/lib.rs: missing the cfg(feature = simd) unsafe exception on mod simd
+check_lints: src/lib.rs: missing #![cfg_attr(feature = "simd", deny(unsafe_code))]
+check_lints: src/float.rs: unsafe_code exception is only allowed once, on mod simd
+check_lints: src/float.rs: 1 exceptions, baseline says 0
+check_lints: src/float.rs: unsafe_code exception is only allowed once, on mod simd
+check_lints: src/float.rs: 1 exceptions, baseline says 0
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+   Compiling ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.51s
+[1/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi/examples/example.c.
+1693 warnings generated.
+[2/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi/examples/measured_example.c.
+3145 warnings generated.
+[3/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi/tests/measured.c.
+8200 warnings generated.
+[4/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi/tests/propagate.c.
+12321 warnings generated.
+[5/5] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi/tests/smoke.c.
+16420 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== Fortran: every function of the header is bound (fortran/)
+
+== Fortran: fpm tests and example (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.03s
