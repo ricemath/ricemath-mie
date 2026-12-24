@@ -10,9 +10,15 @@ fn page() -> String {
 #[test]
 fn plain_call_comes_before_the_measured_call() {
     let p = page();
-    let section = p.find("## Measured inputs and uncertainty").expect("section");
-    let plain = p[section..].find("size_parameter( 0.5, 0.55, 1.33 )").unwrap();
-    let measured = p[section..].find("{ value => 0.5, std_dev => 0.01 }").unwrap();
+    let section = p
+        .find("## Measured inputs and uncertainty")
+        .expect("section");
+    let plain = p[section..]
+        .find("size_parameter( 0.5, 0.55, 1.33 )")
+        .unwrap();
+    let measured = p[section..]
+        .find("{ value => 0.5, std_dev => 0.01 }")
+        .unwrap();
     assert!(plain < measured);
     assert!(p[section..].contains("A plain call is unchanged"));
 }
@@ -28,7 +34,12 @@ fn independence_sits_beside_the_example_and_gradient_uses_full_matrix() {
     assert!(independence > example && independence - example < 900);
     assert!(s.contains("full covariance matrix"));
     assert!(s.contains("g' C g"));
-    for name in ["BadStdDev", "near_limit", "unavailable", "correlations would be lost"] {
+    for name in [
+        "BadStdDev",
+        "near_limit",
+        "unavailable",
+        "correlations would be lost",
+    ] {
         assert!(s.contains(name), "{name}");
     }
 }
