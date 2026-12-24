@@ -211,4 +211,5 @@ def wrap(name: str, plain: Callable) -> Callable:
             holder[0] = make_errors(MieError)  # type: ignore[assignment]
         return _propagate(name, plain, args, kwargs, holder[0])  # type: ignore[arg-type]
 
+    function.__annotations__ = dict(plain.__annotations__)
     return function
