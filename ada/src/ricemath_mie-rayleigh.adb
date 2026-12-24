@@ -111,4 +111,217 @@ package body Ricemath_Mie.Rayleigh is
    procedure Q_Ext_Second_Order
      (X : Real; M : Complex; Value : out Real; Fault : out Error)
    renames Q_Second_Impl;
+
+   package Wide is new Ricemath_Mie.Bessel (Long_Float);
+
+   --  d/d(x, m_re, m_im) of the output of the given kind, in Long_Float.
+   function Wide_Gradient_Of
+     (Kind : Formula_Kind; X, A, B : Long_Float) return U.Wide_Gradient
+   is
+      use Wide;
+      subtype WC is Wide.Complex;
+      M    : constant WC := (A, B);
+      Wv   : constant WC := M * M;
+      Den  : constant WC := (Wv.Re + 2.0, Wv.Im);
+      K    : constant WC := (Wv.Re - 1.0, Wv.Im) / Den;
+      Dk   : constant WC := (3.0, 0.0) / (Den * Den);
+      Wa   : constant WC := Scale (M, 2.0);
+      Wb   : constant WC := (-Wa.Im, Wa.Re);
+      Ka   : constant WC := Dk * Wa;
+      Kb   : constant WC := Dk * Wb;
+      K2   : constant Long_Float := Norm_Sqr (K);
+      X2   : constant Long_Float := X * X;
+      X3   : constant Long_Float := X2 * X;
+      X4   : constant Long_Float := X2 * X2;
+      C83  : constant Long_Float := 8.0 / 3.0;
+
+      function Dk2 (D : WC) return Long_Float
+      is (2.0 * (K.Re * D.Re + K.Im * D.Im));
+
+      function Second return U.Wide_Gradient is
+         P   : constant WC := Wv * Wv + Scale (Wv, 27.0) + (38.0, 0.0);
+         D   : constant WC := (2.0 * Wv.Re + 3.0, 2.0 * Wv.Im);
+         N   : constant WC := K * P;
+         Q   : constant WC := N / D;
+
+         function Dq (Dkk, Dw : WC) return WC is
+            Dp : constant WC := (Scale (Wv, 2.0) + (27.0, 0.0)) * Dw;
+            Dn : constant WC := Dkk * P + K * Dp;
+         begin
+            return (Dn * D - N * Scale (Dw, 2.0)) / (D * D);
+         end Dq;
+
+         C   : constant WC := (1.0, 0.0) + Scale (Q, X2 / 15.0);
+         Dcx : constant WC := Scale (Q, 2.0 * X / 15.0);
+         Dca : constant WC := Scale (Dq (Ka, Wa), X2 / 15.0);
+         Dcb : constant WC := Scale (Dq (Kb, Wb), X2 / 15.0);
+         Kc  : constant WC := K * C;
+         Kk  : constant WC := K * K;
+         Kcx : constant WC := K * Dcx;
+         Kka : constant WC := K * Ka;
+         Kkb : constant WC := K * Kb;
+         Ga  : constant WC := Ka * C + K * Dca;
+         Gb  : constant WC := Kb * C + K * Dcb;
+      begin
+         return
+           (4.0 * Kc.Im + 4.0 * X * Kcx.Im + 4.0 * C83 * X3 * Kk.Re,
+            4.0 * X * Ga.Im + C83 * X4 * (2.0 * Kka.Re),
+            4.0 * X * Gb.Im + C83 * X4 * (2.0 * Kkb.Re));
+      end Second;
+   begin
+      case Kind is
+         when Sca    =>
+            return (4.0 * C83 * X3 * K2, C83 * X4 * Dk2 (Ka), C83 * X4 * Dk2 (Kb));
+
+         when Ab     =>
+            return (4.0 * K.Im, 4.0 * X * Ka.Im, 4.0 * X * Kb.Im);
+
+         when Ext    =>
+            return
+              (4.0 * C83 * X3 * K2 + 4.0 * K.Im,
+               C83 * X4 * Dk2 (Ka) + 4.0 * X * Ka.Im,
+               C83 * X4 * Dk2 (Kb) + 4.0 * X * Kb.Im);
+
+         when Back   =>
+            return (16.0 * X3 * K2, 4.0 * X4 * Dk2 (Ka), 4.0 * X4 * Dk2 (Kb));
+
+         when Second =>
+            return Second;
+      end case;
+   end Wide_Gradient_Of;
+
+   procedure Measured_Call
+     (Kind   : Formula_Kind;
+      X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error)
+   is
+      Sd     : constant U.Std_Devs := (X.Std_Dev, M.Re.Std_Dev, M.Im.Std_Dev);
+      Wsd    : U.Wide_Gradient;
+      Wval   : U.Wide_Gradient;
+      Spec   : U.Spec;
+      Value  : Real;
+   begin
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      U.Check_Std_Devs (Sd);
+      U.Check_Correlation (Corr);
+      case Kind is
+         when Sca    => Q_Sca_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Ab     => Q_Abs_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Ext    => Q_Ext_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Back   => Q_Back_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Second => Q_Second_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+      end case;
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      Wval := (Long_Float (X.Value), Long_Float (M.Re.Value), Long_Float (M.Im.Value));
+      Wsd := (Long_Float (Sd (1)), Long_Float (Sd (2)), Long_Float (Sd (3)));
+      Spec.Value := Value;
+      Spec.Grad := Wide_Gradient_Of (Kind, Wval (1), Wval (2), Wval (3));
+      Spec.Warning := U.Near_Limit_Note (Wval, Wsd, With_Modulus => True);
+      declare
+         Out_List : constant U.Output_Array := U.Propagate ((1 => Spec), Sd, Corr);
+      begin
+         Result := Out_List (Out_List'First);
+      end;
+   end Measured_Call;
+
+   procedure Q_Sca
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Sca, X, M, U.Identity, Result, Fault);
+   end Q_Sca;
+
+   procedure Q_Sca
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Sca, X, M, Corr, Result, Fault);
+   end Q_Sca;
+
+   procedure Q_Abs
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Ab, X, M, U.Identity, Result, Fault);
+   end Q_Abs;
+
+   procedure Q_Abs
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Ab, X, M, Corr, Result, Fault);
+   end Q_Abs;
+
+   procedure Q_Ext
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Ext, X, M, U.Identity, Result, Fault);
+   end Q_Ext;
+
+   procedure Q_Ext
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Ext, X, M, Corr, Result, Fault);
+   end Q_Ext;
+
+   procedure Q_Back
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Back, X, M, U.Identity, Result, Fault);
+   end Q_Back;
+
+   procedure Q_Back
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Back, X, M, Corr, Result, Fault);
+   end Q_Back;
+
+   procedure Q_Ext_Second_Order
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Second, X, M, U.Identity, Result, Fault);
+   end Q_Ext_Second_Order;
+
+   procedure Q_Ext_Second_Order
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error) is
+   begin
+      Measured_Call (Second, X, M, Corr, Result, Fault);
+   end Q_Ext_Second_Order;
 end Ricemath_Mie.Rayleigh;
