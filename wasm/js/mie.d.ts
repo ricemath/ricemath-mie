@@ -16,6 +16,16 @@ export interface Complex { readonly re: number; readonly im: number; }
 export type ComplexInput = number | Complex;
 export interface Coefficients { terms: number; a: Complex[]; b: Complex[]; }
 export interface InternalCoefficients { terms: number; c: Complex[]; d: Complex[]; }
+/** A measured input: the nominal value and its standard deviation. */
+export interface MeasuredInput { readonly value: number; readonly stdDev: number; }
+/** A complex index whose parts are numbers or measured inputs. */
+export interface MeasuredComplex { readonly re: number | MeasuredInput; readonly im: number | MeasuredInput; }
+/** One output with its gradient over all inputs, exact ones included (complex inputs: real part, then imaginary part). */
+export interface UncertainOutput { value: number; stdDev: number; gradient: number[]; }
+/** Result of a call with measured inputs. */
+export interface UncertainResult extends UncertainOutput { warnings: string[]; unavailable: Record<string, string | null>; }
+/** Result of relativeIndex with measured inputs. */
+export interface RelativeIndexUncertain { re: UncertainOutput; im: UncertainOutput; warnings: string[]; unavailable: Record<string, string | null>; }
 export interface Functions {
   forwardAmplitude(x: number, m: ComplexInput): Complex;
   backAmplitude(x: number, m: ComplexInput): Complex;
@@ -26,16 +36,24 @@ export interface Functions {
   meanQSca(xs: number[], weights: number[], m: ComplexInput): number;
   meanQAbs(xs: number[], weights: number[], m: ComplexInput): number;
   anomalousDiffractionQExt(x: number, m: ComplexInput): number;
+  anomalousDiffractionQExt(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   anomalousDiffractionQAbs(x: number, m: ComplexInput): number;
+  anomalousDiffractionQAbs(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   call(name: string, args: number[]): Float64Array;
   terms(x: number): number;
   workLen(x: number): number;
   sizeParameter(radius: number, wavelength: number, nMedium: number): number;
+  sizeParameter(radius: number | MeasuredInput, wavelength: number | MeasuredInput, nMedium: number | MeasuredInput): UncertainResult;
   crossSection(q: number, radius: number): number;
+  crossSection(q: number | MeasuredInput, radius: number | MeasuredInput): UncertainResult;
   relativeIndex(m: ComplexInput, nMedium: number): Complex;
+  relativeIndex(m: ComplexInput | MeasuredComplex, nMedium: number | MeasuredInput): RelativeIndexUncertain;
   rayleighQSca(x: number, m: ComplexInput): number;
+  rayleighQSca(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   rayleighQAbs(x: number, m: ComplexInput): number;
+  rayleighQAbs(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   rayleighQExt(x: number, m: ComplexInput): number;
+  rayleighQExt(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   qExt(x: number, m: ComplexInput): number;
   qSca(x: number, m: ComplexInput): number;
   qAbs(x: number, m: ComplexInput): number;
@@ -51,15 +69,25 @@ export interface Functions {
   phaseFunction(x: number, m: ComplexInput, mu: number): number;
   linearPolarization(x: number, m: ComplexInput, mu: number): number;
   rayleighQBack(x: number, m: ComplexInput): number;
+  rayleighQBack(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   rayleighQExtSecondOrder(x: number, m: ComplexInput): number;
+  rayleighQExtSecondOrder(x: number | MeasuredInput, m: ComplexInput | MeasuredComplex): UncertainResult;
   henyeyGreensteinPhase(g: number, mu: number): number;
+  henyeyGreensteinPhase(g: number | MeasuredInput, mu: number | MeasuredInput): UncertainResult;
   henyeyGreensteinSample(g: number, u: number): number;
+  henyeyGreensteinSample(g: number | MeasuredInput, u: number | MeasuredInput): UncertainResult;
   rayleighPhase(mu: number): number;
+  rayleighPhase(mu: number | MeasuredInput): UncertainResult;
   rayleighPhaseSample(u: number): number;
+  rayleighPhaseSample(u: number | MeasuredInput): UncertainResult;
   radiusFromSizeParameter(x: number, wavelength: number, nMedium: number): number;
+  radiusFromSizeParameter(x: number | MeasuredInput, wavelength: number | MeasuredInput, nMedium: number | MeasuredInput): UncertainResult;
   wavelengthFromSizeParameter(x: number, radius: number, nMedium: number): number;
+  wavelengthFromSizeParameter(x: number | MeasuredInput, radius: number | MeasuredInput, nMedium: number | MeasuredInput): UncertainResult;
   efficiencyFromCrossSection(c: number, radius: number): number;
+  efficiencyFromCrossSection(c: number | MeasuredInput, radius: number | MeasuredInput): UncertainResult;
   massExtinctionCoefficient(qExt: number, radius: number, density: number): number;
+  massExtinctionCoefficient(qExt: number | MeasuredInput, radius: number | MeasuredInput, density: number | MeasuredInput): UncertainResult;
   internalCoefficients(x: number, m: ComplexInput): InternalCoefficients;
   coefficients(x: number, m: ComplexInput): Coefficients;
 }

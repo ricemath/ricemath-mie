@@ -90,7 +90,10 @@ export class MieError extends Error {
  * rm_mie_wasm_function_count: () => number,
  * rm_mie_wasm_function_name: (id: number) => number,
  * rm_mie_wasm_kind_name: (code: number) => number,
- * rm_mie_wasm_version: () => number
+ * rm_mie_wasm_version: () => number,
+ * rm_mie_wasm_propagate: (id: number) => number,
+ * rm_mie_wasm_propagate_count: () => number,
+ * rm_mie_wasm_propagate_name: (id: number) => number
  * }} ModuleExports */
 
 // Member, module name, argument kinds, result kind; no numeric function IDs.
@@ -138,6 +141,111 @@ const members = [
   ["coefficients", "coefficients", ["n", "c"], "coefficients"],
   ["internalCoefficients", "internal_coefficients", ["n", "c"], "internal"],
 ];
+
+/** @typedef {{readonly value: number, readonly stdDev: number}} MeasuredInput */
+/** @typedef {{value: number, stdDev: number, gradient: number[]}} UncertainOutput */
+
+/** Input names of the uncertain functions; complex inputs split into _re and _im. */
+const INPUT_NAMES = {
+  anomalous_diffraction_q_abs: ["x", "m_re", "m_im"],
+  anomalous_diffraction_q_ext: ["x", "m_re", "m_im"],
+  cross_section: ["q", "radius"],
+  efficiency_from_cross_section: ["c", "radius"],
+  henyey_greenstein_phase: ["g", "mu"],
+  henyey_greenstein_sample: ["g", "u"],
+  mass_extinction_coefficient: ["q_ext", "radius", "density"],
+  radius_from_size_parameter: ["x", "wavelength", "n_medium"],
+  rayleigh_phase: ["mu"],
+  rayleigh_phase_sample: ["u"],
+  rayleigh_q_abs: ["x", "m_re", "m_im"],
+  rayleigh_q_back: ["x", "m_re", "m_im"],
+  rayleigh_q_ext: ["x", "m_re", "m_im"],
+  rayleigh_q_ext_second_order: ["x", "m_re", "m_im"],
+  rayleigh_q_sca: ["x", "m_re", "m_im"],
+  relative_index: ["m_re", "m_im", "n_medium"],
+  size_parameter: ["radius", "wavelength", "n_medium"],
+  wavelength_from_size_parameter: ["x", "radius", "n_medium"],
+};
+
+/** @param {any} v */
+const isObject = (v) => typeof v === "object" && v !== null;
+/** @param {any} v */
+const isRecord = (v) => isObject(v) && "value" in v && "stdDev" in v;
+
+/** @param {string} reason */
+function refuse(reason) {
+  return new MieError(STATUS.BAD_CALL, "bad_call", "uncertain", reason);
+}
+
+/**
+ * Split one argument into [value, stdDev] pairs. `record` is true when a { value, stdDev } is inside.
+ * Returns null when the argument is neither a number nor a record (the plain path then decides).
+ * @param {any} v @param {string} kind
+ * @returns {{pairs: Array<[number, number]>, record: boolean} | null}
+ */
+function parts(v, kind) {
+  if (typeof v === "number") {
+    return { pairs: kind === "c" ? [[v, 0], [0, 0]] : [[v, 0]], record: false };
+  }
+  if (!isObject(v)) return null;
+  if (!isRecord(v) && !("re" in v) && (v.constructor?.name === "Uncertain" || "std_dev" in v || "warning" in v)) {
+    throw refuse("a RiceMath Uncertain object is not accepted because its correlation with other inputs would be lost; pass { value, stdDev } records and use the gradient for correlated inputs");
+  }
+  if (isRecord(v)) {
+    if (typeof v.value !== "number" || typeof v.stdDev !== "number") {
+      throw refuse("a record needs a numeric value and a numeric stdDev");
+    }
+    return { pairs: kind === "c" ? [[v.value, v.stdDev], [0, 0]] : [[v.value, v.stdDev]], record: true };
+  }
+  if (kind === "c") {
+    const re = parts(v.re, "n"), im = parts(v.im, "n");
+    if (re && im) return { pairs: [re.pairs[0], im.pairs[0]], record: re.record || im.record };
+  }
+  return null;
+}
+
+/**
+ * Evaluate an uncertain function when an argument holds a record; undefined when none does.
+ * @param {(name: string, args: number[]) => Float64Array} propagate
+ * @param {string} name @param {string[]} kinds @param {unknown[]} values @param {boolean} wide
+ */
+function measured(propagate, name, kinds, values, wide) {
+  /** @type {Array<[number, number]>} */
+  const pairs = [];
+  let found = false;
+  for (let i = 0; i < values.length; i++) {
+    const p = parts(values[i], kinds[i]);
+    if (p === null) return undefined;
+    found ||= p.record;
+    pairs.push(...p.pairs);
+  }
+  if (!found) return undefined;
+  if (!wide) throw refuse("measured inputs need the f64 functions");
+  const names = /** @type {Record<string, string[]>} */ (INPUT_NAMES)[name];
+  const n = names.length;
+  const raw = propagate(name, [...pairs.map((p) => p[0]), ...pairs.map((p) => p[1])]);
+  const rows = raw.length / (3 + n);
+  /** @type {string[]} */
+  const warnings = [];
+  for (let r = 0; r < rows; r++) {
+    const note = raw[2 * rows + r];
+    if ((note & 255) === 1) {
+      const at = Math.floor(note / 256);
+      warnings.push(at > 0 ? `near_limit: ${names[at - 1]}` : "near_limit");
+    }
+  }
+  for (const w of warnings) globalThis.console?.warn(w);
+  /** @param {number} r @returns {UncertainOutput} */
+  const out = (r) => ({
+    value: raw[r], stdDev: raw[rows + r],
+    gradient: Array.from(raw.subarray(3 * rows + r * n, 3 * rows + (r + 1) * n)),
+  });
+  /** @type {Record<string, string | null>} */
+  const unavailable = {};
+  return rows === 1
+    ? { ...out(0), warnings, unavailable }
+    : { re: out(0), im: out(1), warnings, unavailable };
+}
 
 /** File name of the module packaged next to this file. */
 const PACKAGED_MODULE = "mie.wasm";
@@ -192,8 +300,21 @@ export async function load(source) {
       readDetail ? textAt(address + 48, 32) : "",
       readDetail ? textAt(address + 80, 128) : "unknown function name");
   }
-  /** @param {(id: number) => number} invoke @returns {Functions} */
-  function precision(invoke) {
+  /** @param {string} name @param {number[]} args */
+  function propagate(name, args) {
+    let id = 0;
+    for (; id < exports.rm_mie_wasm_propagate_count(); id++) {
+      if (textAt(exports.rm_mie_wasm_propagate_name(id)) === name) break;
+    }
+    const address = exports.rm_mie_wasm_args(args.length);
+    new Float64Array(exports.memory.buffer, address, args.length).set(args);
+    const code = exports.rm_mie_wasm_propagate(id);
+    if (code !== STATUS.OK) throw error(code);
+    const length = exports.rm_mie_wasm_result_len();
+    return new Float64Array(new Float64Array(exports.memory.buffer, exports.rm_mie_wasm_result_ptr(), length));
+  }
+  /** @param {(id: number) => number} invoke @param {boolean} wide @returns {Functions} */
+  function precision(invoke, wide) {
     /** @param {string} name @param {number[]} args */
     function call(name, args) {
       const id = functionNames.indexOf(name);
@@ -211,6 +332,14 @@ export async function load(source) {
     for (const [member, name, kinds, resultKind] of members) {
       /** @param {...ComplexInput} values */
       functions[member] = (...values) => {
+        for (let i = 0; i < values.length; i++) {
+          // Records are looked for only after the numeric path meets a value that is not a number.
+          if (typeof values[i] !== "number" && name in INPUT_NAMES) {
+            const result = measured(propagate, name, kinds, values, wide);
+            if (result !== undefined) return result;
+            break;
+          }
+        }
         const args = values.flatMap((value, i) => {
           if (kinds[i] === "c") {
             return typeof value === "number" ? [value, 0] : [value.re, value.im];
@@ -258,5 +387,5 @@ export async function load(source) {
     return /** @type {Functions} */ (/** @type {unknown} */ (functions));
   }
   return { version, exports, functionNames,
-    f64: precision(exports.rm_mie_wasm_call), f32: precision(exports.rm_mie_wasm_call_f32) };
+    f64: precision(exports.rm_mie_wasm_call, true), f32: precision(exports.rm_mie_wasm_call_f32, false) };
 }
