@@ -740,6 +740,32 @@ albedo = 1.000000
 error = invalid input x: must be finite and between 2^-20 and 1e4
 ```
 
+## Uncertainty
+
+The five `Rayleigh` functions have same-name overloads for inputs with a standard deviation. The plain
+calls do not change: their signatures, results, errors and dependencies stay as they are. Both calls
+side by side (`U` is the `Uncertain` instance inside the `Rayleigh` instance):
+
+```ada
+--  plain call
+Q_Sca (0.1, (1.5, 0.01), Value, Fault);
+--  call with uncertainty: x, m_re and m_im each have a Value and a Std_Dev
+Q_Sca ((0.1, 0.001), ((1.5, 0.01), (0.01, 0.0)), Result, Fault);
+Ada.Text_IO.Put_Line (U.Image (Result));
+```
+
+`Result.Value` has the bits of the plain call. `Result.Grad` is the full gradient for x, m_re and m_im,
+also for exact inputs (`Std_Dev = 0.0`). The standard deviation uses the full covariance sum; the default
+is independent inputs, and a `U.Correlation` matrix can come before `Result`. `Fault` is the plain error.
+A `Std_Dev` that is negative, infinite or NaN raises `U.Std_Dev_Error`, and a matrix that is not valid
+raises `U.Correlation_Error`.
+
+`Result.Note` belongs to that output. When an input plus or minus 2 standard deviations leaves its range,
+or a seam is within reach, the call still succeeds and `Result.Note.Kind` is `Near_Limit`; `Note.Input`
+names the input. `U.Image (Result)` shows `value +/- std_dev (near_limit: x)`. An output that jumps at a
+seam has no value: `U.Nominal` raises `U.Unavailable_Error`, and a call with no available output raises it
+too. The plain calls do not change.
+
 ## Release notes
 
 - 0.1.1: the Ada port has the functions of this page. Results follow the Rust library.
