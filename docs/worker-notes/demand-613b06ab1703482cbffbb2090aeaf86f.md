@@ -21,3 +21,4 @@ gate: perltidy ok; failing: perl/MANIFEST ordering/missing files (00-dist.t), pe
 found: measured perl call segfaults (perl -Ilib); investigating FFI/uncertain; also docs/perl.md first examples lacked text blocks (fixed 1st), MANIFEST sorted
 fixed FFI.pm scalar_to_buffer pointer bug (segfault) + docs/perl.md examples; rerunning gate
 - 2026-12-24T21:46:10Z launcher: no commit for 60 s; 1331 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie/FFI.pm.
+- 2026-12-24T21:47:11Z launcher: no commit for 60 s; 1392 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie/FFI.pm.
