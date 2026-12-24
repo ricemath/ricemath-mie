@@ -77,7 +77,7 @@ package body Physical_Tests with SPARK_Mode => Off is
          Want  : constant Long_Float := Fixtures.Number (Row.Element (Oracle));
          Bound : constant Long_Float :=
            Fixtures.Number (Row.Element (K))
-           * Eps * Fixtures.Number (Row.Element (Scale));
+           * Eps * abs Fixtures.Number (Row.Element (Scale));
       begin
          return Boolean'Pos (not (abs (Long_Float (Got) - Want) <= Bound));
       end Differs;
@@ -124,7 +124,7 @@ package body Physical_Tests with SPARK_Mode => Off is
             else
                Failures := Failures + Differs (Got, Row, Oracle, Scale, K);
             end if;
-            if Failures /= F1 then Ada.Text_IO.Put_Line (Id'Image & Real'Image (Got) & Fault.Kind'Image & Row.Element (2) & " " & Row.Element (3)); end if;
+            if Failures /= F1 then Ada.Text_IO.Put_Line (Id'Image & Real'Image (Got) & Fault.Kind'Image & " " & Row.Element (1) & Row.Element (2) & " " & Row.Element (3)& " " & Row.Element (4)& " " & Row.Element (7)& " " & Row.Element (8)); end if;
          end Judge;
       begin
          --  Given the sampling rows, each function matches the oracle.
@@ -175,7 +175,6 @@ package body Physical_Tests with SPARK_Mode => Off is
             end;
          end loop;
          for I in Seen'Range loop
-            Ada.Text_IO.Put_Line (I'Image & Seen (I)'Image);
             Assert (Seen (I) > 0, "rows of function" & I'Image);
          end loop;
          Assert (Errors > 0, "error rows");
