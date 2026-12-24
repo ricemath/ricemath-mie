@@ -48,6 +48,35 @@ print(terms(x))
 [1] 23
 ```
 
+## Uncertainty
+
+Eighteen functions also accept uncertain numbers: `size_parameter`, `relative_index`, `cross_section`,
+`radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`,
+`mass_extinction_coefficient`, `rayleigh_phase`, `rayleigh_phase_sample`, `henyey_greenstein_phase`,
+`henyey_greenstein_sample`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`,
+`rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext` and `anomalous_diffraction_q_abs`.
+An uncertain number is an S3 object of class `uncertain`. Your class gives the methods `nominal(x)` and
+`std_dev(x)`, and optionally `covariance(a, b)`. It can stand at any scalar position and can be mixed with plain
+numbers. For `m`, the `std_dev` belongs to the real part and the imaginary part is exact.
+
+**The plain calls do not change.** A call with plain numbers has the same signature, the same errors, the same
+result bits and the same speed as before. The uncertain path starts only when an argument has a class.
+
+Side by side, with an uncertain radius `radius` (an object of class `uncertain`):
+
+| Call | Result |
+|---|---|
+| `size_parameter(0.5, 0.55, 1.0)` | a plain number |
+| `size_parameter(radius, 0.55, 1.0)` | your class: `nominal()` equals the plain result |
+
+- Each result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, built with your operators `+`, `-` and `*`.
+- If `covariance(a, b)` returns a number, the C call receives the correlations.
+- `relative_index` returns a list of class `ricemath_uncertain_complex` with `real`, `imag` and `unavailable`.
+- An input near a limit gives a warning of class `ricemath_near_limit`; the result keeps its value.
+- A field without a valid uncertainty is `NULL`, with its reason in `unavailable`. If no field is left, the call stops with an error.
+- A bad `std_dev` stops with a `ricemath_mie_error` of kind `bad_std_dev` that names `std_dev`.
+- An uncertain element in `mean_q_ext`, `mean_q_sca` or `mean_q_abs` stops with a `ricemath_type_error`.
+
 ## Errors
 
 A bad input stops the call with an R error. The session goes on, and you can catch the error with `tryCatch`.

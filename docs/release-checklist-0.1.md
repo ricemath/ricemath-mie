@@ -117,9 +117,9 @@ Owner steps for trusted publishing, after the first publish by hand:
 1. crates.io: crate `ricemath-mie`, Settings, Trusted Publishing: add repository
    `ricemath/ricemath-mie-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: repository settings, Environments: add the environment `crates-io` with required reviewers.
-3. A later version: set `version` in `Cargo.toml`, then push the tag `v<version>`. The job `check` runs
-   the gate and `cargo publish --dry-run --locked`; the job `publish-crate` publishes only when the version
-   is not on crates.io. `publish = false` stays in `Cargo.toml` until the owner removes it.
+3. A later version: set `version` in `Cargo.toml`, then push the tag `v<version>`. A tag `v*` starts a light
+   check (tests and `cargo package --locked`); trusted publishing sends the crate in the job `publish-crate`,
+   and only when the version is not on crates.io. `publish = false` stays in `Cargo.toml` until the owner removes it.
 
 Proof, run once (not a gate step):
 
