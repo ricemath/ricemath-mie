@@ -69,15 +69,15 @@ package body Physical_Tests with SPARK_Mode => Off is
       end Values_Replay;
 
       --  Compare one value with the oracle at k * eps * scale; return a
-      --  failure count (0 or 1).
-      function Differs (Got : Real; Row : Fixtures.Fields; Data : Fixtures.Table;
-                        Oracle, Scale : String) return Natural
+      --  failure count (0 or 1). Columns are given by position.
+      function Differs
+        (Got : Real; Row : Fixtures.Fields; Oracle, Scale, K : Positive)
+         return Natural
       is
-         Want  : constant Long_Float :=
-           Fixtures.Number (Row.Element (Fixtures.Column (Data, Oracle)));
+         Want  : constant Long_Float := Fixtures.Number (Row.Element (Oracle));
          Bound : constant Long_Float :=
-           Fixtures.Number (Row.Element (Fixtures.Column (Data, "k")))
-           * Eps * Fixtures.Number (Row.Element (Fixtures.Column (Data, Scale)));
+           Fixtures.Number (Row.Element (K))
+           * Eps * Fixtures.Number (Row.Element (Scale));
       begin
          return Boolean'Pos (not (abs (Long_Float (Got) - Want) <= Bound));
       end Differs;
@@ -96,15 +96,19 @@ package body Physical_Tests with SPARK_Mode => Off is
            Fixtures.Read_File ("tests/data/phase_sampling" & Suffix & ".tsv");
          Physical : constant Fixtures.Table :=
            Fixtures.Read_File ("tests/data/physical_more" & Suffix & ".tsv");
+         --  The header of both files is a comment, so the parser takes the
+         --  first data row as the column names; it is put back here.
+         Sampling_Rows : Fixtures.Row_Vectors.Vector := Sampling.Rows;
+         Physical_Rows : Fixtures.Row_Vectors.Vector := Physical.Rows;
          Seen     : array (1 .. 6) of Natural := [others => 0];
          Failures : Natural := 0;
          Errors   : Natural := 0;
 
          procedure Judge
            (Id : Positive; Got : Real; Fault : Error; Row : Fixtures.Fields;
-            Data : Fixtures.Table; Oracle, Scale : String; Err : String)
+            Oracle, Scale, K, Err : Positive)
          is
-            Want : constant String := Row.Element (Fixtures.Column (Data, Err));
+            Want : constant String := Row.Element (Err);
          begin
             Seen (Id) := Seen (Id) + 1;
             if Want /= "-" then
@@ -113,12 +117,13 @@ package body Physical_Tests with SPARK_Mode => Off is
             elsif Fault.Kind /= Ok then
                Failures := Failures + 1;
             else
-               Failures := Failures + Differs (Got, Row, Data, Oracle, Scale);
+               Failures := Failures + Differs (Got, Row, Oracle, Scale, K);
             end if;
          end Judge;
       begin
          --  Given the sampling rows, each function matches the oracle.
-         for Row of Sampling.Rows loop
+         Sampling_Rows.Prepend (Sampling.Columns);
+         for Row of Sampling_Rows loop
             declare
                Name : constant String := Row.Element (1);
                A    : constant Real :=
@@ -130,21 +135,22 @@ package body Physical_Tests with SPARK_Mode => Off is
             begin
                if Name = "henyey_greenstein_phase" then
                   S.Henyey_Greenstein_Phase (A, B, Y, F);
-                  Judge (1, Y, F, Row, Sampling, "o", "s", "error");
+                  Judge (1, Y, F, Row, 4, 5, 7, 8);
                elsif Name = "henyey_greenstein_sample" then
                   S.Henyey_Greenstein_Sample (A, B, Y, F);
-                  Judge (2, Y, F, Row, Sampling, "o", "s", "error");
+                  Judge (2, Y, F, Row, 4, 5, 7, 8);
                elsif Name = "rayleigh_phase" then
                   S.Rayleigh_Phase (B, Y, F);
-                  Judge (3, Y, F, Row, Sampling, "o", "s", "error");
+                  Judge (3, Y, F, Row, 4, 5, 7, 8);
                elsif Name = "rayleigh_phase_sample" then
                   S.Rayleigh_Phase_Sample (B, Y, F);
-                  Judge (4, Y, F, Row, Sampling, "o", "s", "error");
+                  Judge (4, Y, F, Row, 4, 5, 7, 8);
                end if;
             end;
          end loop;
          --  Given the physical rows, both inversions match the oracle.
-         for Row of Physical.Rows loop
+         Physical_Rows.Prepend (Physical.Columns);
+         for Row of Physical_Rows loop
             declare
                Name : constant String := Row.Element (1);
                A    : constant Real := Real (Fixtures.Number (Row.Element (2)));
@@ -155,10 +161,10 @@ package body Physical_Tests with SPARK_Mode => Off is
             begin
                if Name = "radius_from_size_parameter" then
                   P.Radius_From_Size_Parameter (A, B, C, Y, F);
-                  Judge (5, Y, F, Row, Physical, "oracle", "scale", "error");
+                  Judge (5, Y, F, Row, 6, 7, 8, 5);
                elsif Name = "wavelength_from_size_parameter" then
                   P.Wavelength_From_Size_Parameter (A, B, C, Y, F);
-                  Judge (6, Y, F, Row, Physical, "oracle", "scale", "error");
+                  Judge (6, Y, F, Row, 6, 7, 8, 5);
                end if;
             end;
          end loop;
