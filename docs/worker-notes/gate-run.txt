@@ -2521,3 +2521,44 @@ measured: ok
 == C library: example of docs/c-api.md, static and shared library, output as in the document
 
 == Java: Java 22 FFM binding, replay, coverage and javadoc
+coverage: 91 C functions have typed Java methods and documentation
+replay: 16075 rows, 23 functions, identical result bits and errors
+replay: 1332 rows, 21 functions, identical result bits and errors
+errors and memory: OK
+four threads: OK
+Java binding tests: OK (2.82 s)
+page examples: OK
+Dec 24, 2026 3:39:28 AM com.ricemath.mie.Uncertain convert
+WARNING: ricemath-mie: near_limit wavelength: near_limit: input 2
+uncertain: Measured records and propagation binding agree
+Dec 24, 2026 3:39:28 AM com.ricemath.mie.Uncertain convert
+WARNING: ricemath-mie: near_limit g: near_limit: input 1
+Dec 24, 2026 3:39:28 AM com.ricemath.mie.Uncertain convert
+WARNING: ricemath-mie: near_limit u: near_limit: input 2
+overloads: measured overloads and array propagation agree
+replay: 137 reference rows agree through overloads and Propagate
+Dec 24, 2026 3:39:29 AM com.ricemath.mie.Uncertain convert
+WARNING: ricemath-mie: near_limit g: near_limit: input 1
+Dec 24, 2026 3:39:29 AM com.ricemath.mie.Uncertain convert
+WARNING: ricemath-mie: near_limit u: near_limit: input 2
+compat: plain double and float calls unchanged
+loader success: OK
+loader success: OK
+loader failure: OK
+loader success: OK
+loader failure: OK
+loader success: OK
+packaged library: OK
+
+== Java: jar with the library for this platform, replay from the jar, pom.xml
+coverage: 91 C functions have typed Java methods and documentation
+replay: 16075 rows, 23 functions, identical result bits and errors
+replay: 1332 rows, 21 functions, identical result bits and errors
+errors and memory: OK
+four threads: OK
+Java binding tests: OK (3.06 s)
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+   Compiling ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
