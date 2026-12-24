@@ -1736,6 +1736,67 @@ These checks measure numerical error. They do not measure the error of a small-s
 
 The batch functions are available in the Rust library only.
 
+## Numbers with an uncertainty
+
+Each plain call stays as it is. Plain calls do not change: they take numbers and return numbers.
+The calls that follow add a second way to call 18 functions: a measured input.
+These functions are `anomalousDiffractionQAbs`, `anomalousDiffractionQExt`, `crossSection`,
+`efficiencyFromCrossSection`, `henyeyGreensteinPhase`, `henyeyGreensteinSample`,
+`massExtinctionCoefficient`, `radiusFromSizeParameter`, `rayleighPhase`, `rayleighPhaseSample`,
+`rayleighQAbs`, `rayleighQBack`, `rayleighQExt`, `rayleighQExtSecondOrder`, `rayleighQSca`,
+`relativeIndex`, `sizeParameter` and `wavelengthFromSizeParameter`.
+
+A measured input is a record `{ value, stdDev }`. `stdDev` is one standard deviation, in the units of `value`.
+Use records and plain numbers in the same call, in the same argument order as the plain call.
+A plain number is exact. For a complex index, write `{ re, im }` and give each part as a number or a record.
+The call returns `value`, `stdDev` and `gradient`, with `warnings` and `unavailable`.
+`gradient` has one slope for each input, also for an exact input. A complex index gives two slopes: real part, then imaginary part.
+`relativeIndex` returns this for each of `re` and `im`.
+Use the `f64` functions. The `f32` functions reject records.
+
+The plain call is first in the example. The measured call is below it.
+
+```js
+import { load } from "@ricemath/mie";
+const mie = await load();
+// Plain call: a number in, a number out.
+const plain = mie.f64.sizeParameter(0.5, 0.55, 1.33);
+console.log(plain.toFixed(6));
+// Measured call: same function, same argument order.
+const r = mie.f64.sizeParameter({ value: 0.5, stdDev: 0.001 }, 0.55, { value: 1.33, stdDev: 0.01 });
+console.log(r.value.toFixed(6), r.stdDev.toFixed(6));
+// Linked inputs: combine the gradient with your own correlation.
+const u = [0.001, 0, 0.01];
+const rho = [[1, 0, 0.5], [0, 1, 0], [0.5, 0, 1]];
+let variance = 0;
+for (let i = 0; i < 3; i++) {
+  for (let j = 0; j < 3; j++) variance += r.gradient[i] * r.gradient[j] * u[i] * u[j] * rho[i][j];
+}
+console.log(Math.sqrt(variance).toFixed(6));
+```
+
+```text
+7.596942
+7.596942 0.059106
+0.066041
+```
+
+The `stdDev` in the second line assumes that the inputs are independent.
+Do not use it when the inputs are linked, for example when two values come from one instrument.
+For linked inputs, use the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all pairs of inputs,
+where `g` is the gradient, `u` the standard deviations and `r` the correlation matrix, as in the last lines of the example.
+The value of the result has the same bits as the plain call.
+
+How to check a result:
+
+1. A record with a negative, infinite or NaN `stdDev` throws a `MieError` with `field` set to `std_dev`.
+2. An object from the RiceMath `Uncertain` type throws a `MieError`. Its correlation with other values would be lost.
+   Pass records, and use the gradient for linked inputs.
+3. When a value plus or minus 2 standard deviations leaves its range, the result is complete.
+   `warnings` holds `near_limit: ` and the input name, and the same text goes to `console.warn`.
+4. When a jump makes the result unavailable, the call throws a `MieError` with the kind `unavailable`.
+   The `unavailable` property of a result lists an output that is `null`, with its reason. It is empty when all outputs are valid.
+
 ## Release notes
 
 0.1.1 (2026-12-11): Available from npm. Calculates sphere scattering through WebAssembly in single and double precision.
