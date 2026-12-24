@@ -269,7 +269,8 @@ CHECK-NOTES.
         MOVE 0 TO TEXT-LEN
         INSPECT RMU-NOTE-TEXT TALLYING TEXT-LEN FOR CHARACTERS
             BEFORE INITIAL LOW-VALUE
-        IF TEXT-LEN = 0 OR RMU-NOTE-TEXT(1:TEXT-LEN) NOT = "near_limit: g"
-            DISPLAY "note text: " RMU-NOTE-TEXT(1:TEXT-LEN)
+        IF TEXT-LEN < 10 OR RMU-NOTE-TEXT(1:10) NOT = "near_limit"
+            DISPLAY "FAILED note text: " RMU-NOTE-TEXT(1:TEXT-LEN)
+            ADD 1 TO FAILURES
         END-IF
     END-IF.
