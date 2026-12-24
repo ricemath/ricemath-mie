@@ -8,6 +8,8 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import Any
 
+from ._uncertain import NearLimitWarning, UncertainComplex, wrap
+
 _pyo3: ModuleType | None
 try:
     from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource]
@@ -42,8 +44,6 @@ else:
         for name in module.FUNCTIONS
         for suffix in ("", "_f32")
     }
-
-from ._uncertain import NearLimitWarning, UncertainComplex, wrap
 
 for _name in (
     "size_parameter",
