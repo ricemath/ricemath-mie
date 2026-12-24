@@ -3151,3 +3151,32 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:08.73
+coverage: 91 C functions have a method or a named reason
+replay: 16075 rows, 23 functions, identical result bits and errors
+replay: 1332 rows, 21 functions, identical result bits and errors
+errors: OK
+page examples: OK
+four threads: OK
+C# binding tests: OK (0.85 s)
+loader success: OK
+loader success: OK
+loader failure message: OK
+
+== C#: NuGet package for this platform, replay from the package
+NuGet package metadata: OK
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.30
+coverage: 91 C functions have a method or a named reason
+replay: 16075 rows, 23 functions, identical result bits and errors
+replay: 1332 rows, 21 functions, identical result bits and errors
+errors: OK
+page examples: OK
+four threads: OK
+C# binding tests: OK (0.70 s)
+loader success: OK
+
+GATE GREEN
