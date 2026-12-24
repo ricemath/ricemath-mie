@@ -436,6 +436,8 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/
   target/java/fixture_results.tsv target/java/extended_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.PageTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.UncertainTest
 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" \
   java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
 RICEMATH_MIE_LIB=/nonexistent/ignored.so \
