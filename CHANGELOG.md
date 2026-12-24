@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Add Go replay tests of the uncertainty reference table and an Uncertainty section in docs/go.md. Plain Go calls are unchanged.
+
 Add C measured calls `rm_mie_<name>_u` and `rm_mie_<name>_f32_u` for every in-scope function of
 docs/uncertainty-scope.md, declared in the optional header `ricemath_mie_uncertain.h`. Real inputs
 become `rm_measured`, results `rm_measured_out` (value, std_dev, note); read the note also after
