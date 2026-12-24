@@ -111,10 +111,119 @@ CHECK-ROW.
     PERFORM VARYING I FROM 1 BY 1 UNTIL I > NPARTS
         COMPUTE RMU-V(I) = FUNCTION NUMVAL-F(F-PART(I))
     END-PERFORM
-    CALL PROC-NAME USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
-        BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
-        BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
-        RETURNING RC
+    *> libcob resolves a dynamic CALL name only up to 31 characters, so each long C name is a static literal.
+    EVALUATE PROC-NAME
+        WHEN "rm_mie_anomalous_diffraction_q_abs_propagate"
+            CALL STATIC "rm_mie_anomalous_diffraction_q_abs_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_anomalous_diffraction_q_ext_propagate"
+            CALL STATIC "rm_mie_anomalous_diffraction_q_ext_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_cross_section_propagate"
+            CALL STATIC "rm_mie_cross_section_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_efficiency_from_cross_section_propagate"
+            CALL STATIC "rm_mie_efficiency_from_cross_section_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_henyey_greenstein_phase_propagate"
+            CALL STATIC "rm_mie_henyey_greenstein_phase_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_henyey_greenstein_sample_propagate"
+            CALL STATIC "rm_mie_henyey_greenstein_sample_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_mass_extinction_coefficient_propagate"
+            CALL STATIC "rm_mie_mass_extinction_coefficient_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_radius_from_size_parameter_propagate"
+            CALL STATIC "rm_mie_radius_from_size_parameter_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_phase_propagate"
+            CALL STATIC "rm_mie_rayleigh_phase_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_phase_sample_propagate"
+            CALL STATIC "rm_mie_rayleigh_phase_sample_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_q_abs_propagate"
+            CALL STATIC "rm_mie_rayleigh_q_abs_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_q_back_propagate"
+            CALL STATIC "rm_mie_rayleigh_q_back_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_q_ext_propagate"
+            CALL STATIC "rm_mie_rayleigh_q_ext_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_q_ext_second_order_propagate"
+            CALL STATIC "rm_mie_rayleigh_q_ext_second_order_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_rayleigh_q_sca_propagate"
+            CALL STATIC "rm_mie_rayleigh_q_sca_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_relative_index_propagate"
+            CALL STATIC "rm_mie_relative_index_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_size_parameter_propagate"
+            CALL STATIC "rm_mie_size_parameter_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN "rm_mie_wavelength_from_size_parameter_propagate"
+            CALL STATIC "rm_mie_wavelength_from_size_parameter_propagate"
+            USING BY REFERENCE RMU-V(1) BY REFERENCE RMU-S(1)
+                BY VALUE NO-PTR BY REFERENCE RMU-OUT-V(1) BY REFERENCE RMU-OUT-S(1)
+                BY REFERENCE RMU-OUT-NOTE(1) BY REFERENCE RMU-GRAD(1) BY REFERENCE DET
+            RETURNING RC
+        WHEN OTHER
+            MOVE -1 TO RC
+    END-EVALUATE
     COMPUTE IDX = FUNCTION NUMVAL(F-IDX) + 1 + (OUT-K - 1) * NPARTS
     COMPUTE WANT = FUNCTION NUMVAL-F(F-WANT)
     IF RC NOT = 0
