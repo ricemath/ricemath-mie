@@ -177,7 +177,7 @@ def measured_table(bound: list[Function]) -> list[str]:
             continue
         names = slot_names(fn)
         if known[n][0] != len(names):
-            raise SystemExit(f"{n}: propagation slots differ from the plain arguments")
+            sys.exit(f"{n}: propagation slots differ from the plain arguments")
         quoted = ", ".join(f'"{x}"' for x in names)
         lines.append(f"static const char *const rmx_names_{n}[] = {{{quoted}}};")
         rows.append(f'    {{"{n}", {len(names)}, {known[n][1]}, rmx_names_{n}, '
