@@ -1,5 +1,0 @@
-Name the results of propagateOne (gocritic unnamedResult)
-
-go/uncertain.go:272 fixed; behaviour unchanged. No site left.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
