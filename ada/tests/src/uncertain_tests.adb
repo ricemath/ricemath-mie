@@ -29,6 +29,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is
    package body Checks is
       package R is new Ricemath_Mie.Rayleigh (Real);
       use type R.U.Note_Kind;
+      use type R.U.Input_Name;
       subtype Out_T is R.U.Output;
 
       function Tol return Long_Float
@@ -81,17 +82,19 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          Assert (F.Kind = Ok, "unqualified literals");
       end Plain_Compatible;
 
+      function Name_Of (Kind : Natural) return String
+      is (case Kind is
+            when 0      => "rayleigh_q_sca",
+            when 1      => "rayleigh_q_abs",
+            when 2      => "rayleigh_q_ext",
+            when 3      => "rayleigh_q_back",
+            when others => "rayleigh_q_ext_second_order");
+
       procedure Reference (T : in out Fixture) is
          pragma Unreferenced (T);
          File : Ada.Text_IO.File_Type;
          Rows : Natural := 0;
          Tab  : constant String := [ASCII.HT];
-         Names : constant array (0 .. 4) of access constant String :=
-           [new String'("rayleigh_q_sca"),
-            new String'("rayleigh_q_abs"),
-            new String'("rayleigh_q_ext"),
-            new String'("rayleigh_q_back"),
-            new String'("rayleigh_q_ext_second_order")];
       begin
          --  Given the rayleigh rows of the reference table, the gradients agree.
          Ada.Text_IO.Open
@@ -102,8 +105,8 @@ package body Uncertain_Tests with SPARK_Mode => Off is
                T1   : constant Natural := Ada.Strings.Fixed.Index (Line, Tab);
             begin
                if Line'Length > 0 and then Line (Line'First) /= '#' and then T1 > 0 then
-                  for Kind in Names'Range loop
-                     if Line (Line'First .. T1 - 1) = Names (Kind).all then
+                  for Kind in 0 .. 4 loop
+                     if Line (Line'First .. T1 - 1) = Name_Of (Kind) then
                         declare
                            T2   : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T1 + 1);
                            T3   : constant Natural := Ada.Strings.Fixed.Index (Line, Tab, T2 + 1);
@@ -122,7 +125,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is
                            Assert (F.Kind = Ok, "reference call");
                            Assert
                              (abs (Long_Float (O.Grad (Idx)) - Want) <= Tol * (abs Want + 1.0E-6),
-                              Names (Kind).all & " gradient" & Idx'Image);
+                              Name_Of (Kind) & " gradient" & Idx'Image);
                            Rows := Rows + 1;
                         end;
                      end if;
@@ -195,7 +198,6 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          Assert (F.Kind = Invalid_Input and then F.Name = M, "plain error m");
          --  Given a fault, the output has no value and access raises.
          Assert (not R.U.Is_Available (O), "no output on a fault");
-         Bad := False;
          begin
             Bad := R.U.Nominal (O) = 0.0;
          exception
@@ -262,7 +264,6 @@ package body Uncertain_Tests with SPARK_Mode => Off is
             Assert (Bad, "unavailable access raises");
          end;
          --  Given a jump with no other output, the call fails.
-         Bad := False;
          begin
             declare
                A : constant R.U.Output_Array := R.U.Propagate ([S], Sd);
