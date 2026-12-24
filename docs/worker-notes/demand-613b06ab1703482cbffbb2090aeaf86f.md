@@ -1,3 +1,4 @@
 Plan: fix perltidy diff in perl/lib/Math/RiceMath/Mie.pm (grep { ref } -> grep {ref}, alignment), rerun gate.
 - 2026-12-24T21:25:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md.
 perltidy clean on all perl files with PERL5LIB set; running gate
+- 2026-12-24T21:27:30Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md.
