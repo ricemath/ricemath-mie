@@ -11,7 +11,10 @@ public final class MieException extends RuntimeException {
         /** No finite result exists. */ NO_VALUE,
         /** A required C pointer was null. */ NULL_POINTER,
         /** The native calculation panicked. */ PANIC,
-        /** An error category unknown to this binding. */ UNKNOWN_ERROR
+        /** An error category unknown to this binding. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix is not valid. */ BAD_CORRELATION,
+        /** Every output is unavailable. */ UNAVAILABLE
     }
 
     /** Error category. */ public final Kind kind;
@@ -43,7 +46,16 @@ public final class MieException extends RuntimeException {
     }
 
     static Kind kindOf(int code) {
-        int kind = code & 255;
-        return kind < Kind.values().length ? Kind.values()[kind] : Kind.UNKNOWN_ERROR;
+        return switch (code & 255) {
+            case 0 -> Kind.OK;
+            case 1 -> Kind.INVALID_INPUT;
+            case 2 -> Kind.NO_VALUE;
+            case 3 -> Kind.NULL_POINTER;
+            case 4 -> Kind.PANIC;
+            case 6 -> Kind.BAD_STD_DEV;
+            case 7 -> Kind.BAD_CORRELATION;
+            case 8 -> Kind.UNAVAILABLE;
+            default -> Kind.UNKNOWN_ERROR;
+        };
     }
 }
