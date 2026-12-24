@@ -305,8 +305,7 @@ sub propagate {
     {
         my $b = $bytes . ( "\0" x 16 );
         push @buf, \$b;
-        my ($address) = FFI::Platypus::Buffer::scalar_to_buffer($b);
-        push @ptr, $address;
+        push @ptr, scalar FFI::Platypus::Buffer::scalar_to_buffer($b);
     }
     my $detail = "${PFX}Detail"->new;
     my $code   = _function( $cname, [ ('opaque') x 7, "record(${PFX}Detail)*" ] )
