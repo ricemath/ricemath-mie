@@ -2871,3 +2871,42 @@ Result: PASS
 
 == R: install the package from a copy and run its tests (r/)
     Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemath’ ...
+** this is package ‘ricemath’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+installing to /tmp/skybuild-worker-demand-15056f0cd14e4424a1c53761c1fec5ce/tmp.17URHT6rSO/lib/00LOCK-ricemath/00new/ricemath/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemath)
+
+Attaching package: ‘ricemath’
+
+The following objects are masked from ‘package:stats’:
+
+    coefficients, terms
+
+[ FAIL 0 | WARN 1 | SKIP 0 | PASS 44 ]
+
+[ FAIL 0 | WARN 1 | SKIP 0 | PASS 44 ]
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2097 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
