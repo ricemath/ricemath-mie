@@ -77,8 +77,8 @@ def _is_array(value: object) -> bool:
 
 def _correlation(measured: list, sds: list[float], slots: list[int]) -> ct.Array | None:
     """Build the C correlation matrix from the caller type's covariance function, if any."""
-    cov: Any = getattr(type(measured[0]), "covariance", None)
-    if not callable(cov):
+    cov: Callable[..., Any] | None = getattr(type(measured[0]), "covariance", None)
+    if cov is None or not callable(cov):
         return None
     n = len(sds)
     matrix = [0.0] * (n * n)

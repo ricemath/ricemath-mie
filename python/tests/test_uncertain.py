@@ -3,8 +3,12 @@
 import math
 import warnings
 
-import pyrmathmie as mie
+from typing import Any
+
+import pyrmathmie as _mie
 import pytest
+
+mie: Any = _mie  # the tests pass a duck-typed measured class, so the typed stubs are bypassed
 
 
 class M:
