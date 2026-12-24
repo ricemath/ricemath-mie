@@ -25,7 +25,9 @@ is
          when Wavelength => "wavelength",
          when N_Medium   => "n_medium",
          when Q          => "q",
-         when R          => "r");
+         when R          => "r",
+         when G          => "g",
+         when U          => "u");
 
    function Reason_Text (Reason : Reason_Kind) return String
    is (case Reason is
@@ -41,7 +43,11 @@ is
          when Not_Positive      => "must be finite and greater than 0",
          when Order_Overflow    => "series order exceeds u32",
          when Not_Finite_Result =>
-           "the result is not a finite value of the type");
+           "the result is not a finite value of the type",
+         when Not_Open_Unit_Range    =>
+           "must be finite and strictly between -1 and 1",
+         when Not_Closed_Unit_Interval =>
+           "must be finite and between 0 and 1");
 
    function Message (E : Error) return String
    is (case E.Kind is
