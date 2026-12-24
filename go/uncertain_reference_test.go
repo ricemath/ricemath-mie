@@ -84,8 +84,11 @@ func TestUncertainReferenceReplay(t *testing.T) {
 			}
 			v = append(v, x)
 		}
-		idx, _ := strconv.Atoi(f[2])
-		want, _ := strconv.ParseFloat(f[3], 64)
+		idx, idxErr := strconv.Atoi(f[2])
+		want, wantErr := strconv.ParseFloat(f[3], 64)
+		if idxErr != nil || wantErr != nil {
+			t.Fatalf("%s: bad index or value: %v %v", line, idxErr, wantErr)
+		}
 		zero := make([]float64, len(v))
 		g, err := fn(v, zero)
 		if err != nil || idx >= len(g) {
