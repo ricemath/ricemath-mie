@@ -202,6 +202,29 @@ The `@ricemath/mie` npm package (`wasm/js/`) is published by `.github/workflows/
 with npm trusted publishing.
 A browser example page is not made yet.
 
+## Numbers with an uncertainty
+
+The plain functions keep their signatures, errors and result bits. Plain calls do not change.
+The module adds `rm_mie_wasm_propagate(id)`, with `rm_mie_wasm_propagate_count()` and
+`rm_mie_wasm_propagate_name(id)`, for the 18 functions that have a measured form. It uses f64 arithmetic.
+The argument slots hold the input values, then the standard deviations, and optionally a row-major
+correlation matrix after them. The result slots hold the values, the standard deviations, the notes
+and the gradient rows, one row for each output. A status 6 is `bad_std_dev`, 7 is `bad_correlation` and 8 is `unavailable`.
+
+The JavaScript wrapper looks for `{ value, stdDev }` records only after a plain argument turns out
+not to be a number. A plain number is exact and a record is independent of the other inputs.
+The call keeps the argument order of the plain call:
+
+```js
+const plain = mie.f64.sizeParameter(0.5, 0.55, 1.33);
+const measured = mie.f64.sizeParameter({ value: 0.5, stdDev: 0.001 }, 0.55, { value: 1.33, stdDev: 0.01 });
+// measured.value, measured.stdDev, measured.gradient, measured.warnings
+```
+
+The result is independent of other values. For linked inputs, use `measured.gradient` and
+the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all pairs. See
+[the JavaScript page](../wasm/js/README.md) for the complete example.
+
 ## Tests and proof of equal bits
 
 After the C library checks, `tools/gate.sh` builds the release wasm module and runs

@@ -1810,4 +1810,379 @@ public final class Mie {
             return out.get(JAVA_FLOAT, 0);
         }
     }
+
+    private static final String[] X_M = {"x", "m_re", "m_im"};
+
+    private static MeasuredResult xm(String function, Measured x, MeasuredComplex m) {
+        return Uncertain.propagate(function, X_M, x, m.re(), m.im());
+    }
+
+    private static MeasuredResult one(String function, String[] names, double[] values, double[] stdDevs,
+                                      double[][] correlation) {
+        return Uncertain.propagateAll(function, names, 1, values, stdDevs, correlation)[0];
+    }
+
+    /** Size parameter with uncertainty.
+     * @param radius measured radius
+     * @param wavelength measured wavelength
+     * @param nMedium measured medium index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult sizeParameter(Measured radius, Measured wavelength, Measured nMedium) {
+        return Uncertain.propagate("size_parameter", SIZE_NAMES, radius, wavelength, nMedium);
+    }
+
+    private static final String[] SIZE_NAMES = {"radius", "wavelength", "n_medium"};
+
+    /** Size parameter from arrays: inputs radius, wavelength, n_medium.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult sizeParameterPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("size_parameter", SIZE_NAMES, values, stdDevs, correlation);
+    }
+
+    /** Relative index with uncertainty; the two results are the real and imaginary parts.
+     * @param m measured particle index
+     * @param nMedium measured medium index
+     * @return the real and the imaginary result
+     * @throws MieException if the native calculation rejects the inputs or every output is unavailable */
+    public static MeasuredResult[] relativeIndex(MeasuredComplex m, Measured nMedium) {
+        return relativeIndexPropagate(new double[] {m.re().value(), m.im().value(), nMedium.value()},
+            new double[] {m.re().stdDev(), m.im().stdDev(), nMedium.stdDev()}, null);
+    }
+
+    /** Relative index from arrays: inputs m_re, m_im, n_medium; two results (real, imaginary).
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the real and the imaginary result
+     * @throws MieException if the native calculation rejects the inputs or every output is unavailable */
+    public static MeasuredResult[] relativeIndexPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagateAll("relative_index", new String[] {"m_re", "m_im", "n_medium"}, 2,
+            values, stdDevs, correlation);
+    }
+
+    /** Cross section with uncertainty.
+     * @param q measured efficiency
+     * @param radius measured radius
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult crossSection(Measured q, Measured radius) {
+        return Uncertain.propagate("cross_section", Q_RADIUS, q, radius);
+    }
+
+    private static final String[] Q_RADIUS = {"q", "radius"};
+
+    /** Cross section from arrays: inputs q, radius.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult crossSectionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("cross_section", Q_RADIUS, values, stdDevs, correlation);
+    }
+
+    private static final String[] X_WAVELENGTH_N = {"x", "wavelength", "n_medium"};
+
+    /** Radius from size parameter with uncertainty.
+     * @param x measured size parameter
+     * @param wavelength measured wavelength
+     * @param nMedium measured medium index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult radiusFromSizeParameter(Measured x, Measured wavelength, Measured nMedium) {
+        return Uncertain.propagate("radius_from_size_parameter", X_WAVELENGTH_N, x, wavelength, nMedium);
+    }
+
+    /** Radius from size parameter, from arrays: inputs x, wavelength, n_medium.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult radiusFromSizeParameterPropagate(double[] values, double[] stdDevs,
+                                                                  double[][] correlation) {
+        return one("radius_from_size_parameter", X_WAVELENGTH_N, values, stdDevs, correlation);
+    }
+
+    private static final String[] X_RADIUS_N = {"x", "radius", "n_medium"};
+
+    /** Wavelength from size parameter with uncertainty.
+     * @param x measured size parameter
+     * @param radius measured radius
+     * @param nMedium measured medium index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult wavelengthFromSizeParameter(Measured x, Measured radius, Measured nMedium) {
+        return Uncertain.propagate("wavelength_from_size_parameter", X_RADIUS_N, x, radius, nMedium);
+    }
+
+    /** Wavelength from size parameter, from arrays: inputs x, radius, n_medium.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult wavelengthFromSizeParameterPropagate(double[] values, double[] stdDevs,
+                                                                      double[][] correlation) {
+        return one("wavelength_from_size_parameter", X_RADIUS_N, values, stdDevs, correlation);
+    }
+
+    private static final String[] C_RADIUS = {"c", "radius"};
+
+    /** Efficiency from cross section with uncertainty.
+     * @param c measured cross section
+     * @param radius measured radius
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult efficiencyFromCrossSection(Measured c, Measured radius) {
+        return Uncertain.propagate("efficiency_from_cross_section", C_RADIUS, c, radius);
+    }
+
+    /** Efficiency from cross section, from arrays: inputs c, radius.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult efficiencyFromCrossSectionPropagate(double[] values, double[] stdDevs,
+                                                                     double[][] correlation) {
+        return one("efficiency_from_cross_section", C_RADIUS, values, stdDevs, correlation);
+    }
+
+    private static final String[] MASS_NAMES = {"q_ext", "radius", "density"};
+
+    /** Mass extinction coefficient with uncertainty.
+     * @param qExt measured extinction efficiency
+     * @param radius measured radius
+     * @param density measured density
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult massExtinctionCoefficient(Measured qExt, Measured radius, Measured density) {
+        return Uncertain.propagate("mass_extinction_coefficient", MASS_NAMES, qExt, radius, density);
+    }
+
+    /** Mass extinction coefficient from arrays: inputs q_ext, radius, density.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult massExtinctionCoefficientPropagate(double[] values, double[] stdDevs,
+                                                                    double[][] correlation) {
+        return one("mass_extinction_coefficient", MASS_NAMES, values, stdDevs, correlation);
+    }
+
+    /** Rayleigh scattering efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQSca(Measured x, MeasuredComplex m) { return xm("rayleigh_q_sca", x, m); }
+
+    /** Rayleigh scattering efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQScaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("rayleigh_q_sca", X_M, values, stdDevs, correlation);
+    }
+
+    /** Rayleigh absorption efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQAbs(Measured x, MeasuredComplex m) { return xm("rayleigh_q_abs", x, m); }
+
+    /** Rayleigh absorption efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQAbsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("rayleigh_q_abs", X_M, values, stdDevs, correlation);
+    }
+
+    /** Rayleigh extinction efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQExt(Measured x, MeasuredComplex m) { return xm("rayleigh_q_ext", x, m); }
+
+    /** Rayleigh extinction efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQExtPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("rayleigh_q_ext", X_M, values, stdDevs, correlation);
+    }
+
+    /** Rayleigh backscattering efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQBack(Measured x, MeasuredComplex m) { return xm("rayleigh_q_back", x, m); }
+
+    /** Rayleigh backscattering efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQBackPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("rayleigh_q_back", X_M, values, stdDevs, correlation);
+    }
+
+    /** Second-order Rayleigh extinction efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQExtSecondOrder(Measured x, MeasuredComplex m) {
+        return xm("rayleigh_q_ext_second_order", x, m);
+    }
+
+    /** Second-order Rayleigh extinction efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighQExtSecondOrderPropagate(double[] values, double[] stdDevs,
+                                                                  double[][] correlation) {
+        return one("rayleigh_q_ext_second_order", X_M, values, stdDevs, correlation);
+    }
+
+    /** Anomalous diffraction extinction efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult anomalousDiffractionQExt(Measured x, MeasuredComplex m) {
+        return xm("anomalous_diffraction_q_ext", x, m);
+    }
+
+    /** Anomalous diffraction extinction efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult anomalousDiffractionQExtPropagate(double[] values, double[] stdDevs,
+                                                                   double[][] correlation) {
+        return one("anomalous_diffraction_q_ext", X_M, values, stdDevs, correlation);
+    }
+
+    /** Anomalous diffraction absorption efficiency with uncertainty.
+     * @param x measured size parameter
+     * @param m measured index
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult anomalousDiffractionQAbs(Measured x, MeasuredComplex m) {
+        return xm("anomalous_diffraction_q_abs", x, m);
+    }
+
+    /** Anomalous diffraction absorption efficiency from arrays: inputs x, m_re, m_im.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult anomalousDiffractionQAbsPropagate(double[] values, double[] stdDevs,
+                                                                   double[][] correlation) {
+        return one("anomalous_diffraction_q_abs", X_M, values, stdDevs, correlation);
+    }
+
+    private static final String[] G_MU = {"g", "mu"};
+
+    /** Henyey-Greenstein phase function with uncertainty.
+     * @param g measured asymmetry parameter
+     * @param mu measured cosine of the angle
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult henyeyGreensteinPhase(Measured g, Measured mu) {
+        return Uncertain.propagate("henyey_greenstein_phase", G_MU, g, mu);
+    }
+
+    /** Henyey-Greenstein phase function from arrays: inputs g, mu.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult henyeyGreensteinPhasePropagate(double[] values, double[] stdDevs,
+                                                                double[][] correlation) {
+        return one("henyey_greenstein_phase", G_MU, values, stdDevs, correlation);
+    }
+
+    private static final String[] G_U = {"g", "u"};
+
+    /** Henyey-Greenstein sampled cosine with uncertainty.
+     * @param g measured asymmetry parameter
+     * @param u measured uniform number
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult henyeyGreensteinSample(Measured g, Measured u) {
+        return Uncertain.propagate("henyey_greenstein_sample", G_U, g, u);
+    }
+
+    /** Henyey-Greenstein sampled cosine from arrays: inputs g, u.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult henyeyGreensteinSamplePropagate(double[] values, double[] stdDevs,
+                                                                 double[][] correlation) {
+        return one("henyey_greenstein_sample", G_U, values, stdDevs, correlation);
+    }
+
+    /** Rayleigh phase function with uncertainty.
+     * @param mu measured cosine of the angle
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighPhase(Measured mu) {
+        return Uncertain.propagate("rayleigh_phase", new String[] {"mu"}, mu);
+    }
+
+    /** Rayleigh phase function from arrays: input mu.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighPhasePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return one("rayleigh_phase", new String[] {"mu"}, values, stdDevs, correlation);
+    }
+
+    /** Rayleigh sampled cosine with uncertainty.
+     * @param u measured uniform number
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighPhaseSample(Measured u) {
+        return Uncertain.propagate("rayleigh_phase_sample", new String[] {"u"}, u);
+    }
+
+    /** Rayleigh sampled cosine from arrays: input u.
+     * @param values the input values
+     * @param stdDevs the input standard deviations
+     * @param correlation a square matrix, or null for independent inputs
+     * @return the result with its standard deviation and gradient
+     * @throws MieException if the native calculation rejects the inputs */
+    public static MeasuredResult rayleighPhaseSamplePropagate(double[] values, double[] stdDevs,
+                                                              double[][] correlation) {
+        return one("rayleigh_phase_sample", new String[] {"u"}, values, stdDevs, correlation);
+    }
 }
