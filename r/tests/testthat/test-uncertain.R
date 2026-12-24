@@ -70,7 +70,9 @@ test_that("correlated inputs reach C with a correlation matrix", {
   a <- src(0.01, 0.001, "s")
   b <- src(0.02, 0.002, "s")
   expect_equal(nominal(size_parameter(a, b, 1)), size_parameter(0.01, 0.02, 1))
-  expect_gt(std_dev(size_parameter(a, b, 1)), 0)
+  # both relative deviations are 10 percent and fully correlated, so the ratio is exact
+  expect_lt(std_dev(size_parameter(a, b, 1)), 1e-9)
+  expect_gt(std_dev(size_parameter(a, src(0.02, 0.002, "other"), 1)), 0.1)
 })
 
 test_that("bad deviations raise an error naming std_dev", {
