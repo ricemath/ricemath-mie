@@ -60,6 +60,7 @@ def test_document_sections_and_public_api() -> None:
         "Library search order",
         "Setup from a checkout",
         "API",
+        "Measured inputs",
         "Threads",
         "Equal bits",
         "Example",

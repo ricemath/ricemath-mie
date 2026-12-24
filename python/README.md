@@ -886,6 +886,42 @@ b_1 = 0.910390+0.285622j
 
 - **Method:** Uses downward and upward recurrences for the Mie coefficients.
 
+## Measured inputs
+
+Six functions also accept measured numbers: `size_parameter`, `relative_index`,
+`cross_section`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext` and their `_f32`
+twins. A measured number is any object with numeric `nominal` and `std_dev` attributes.
+It can stand at any scalar position and can be mixed with plain numbers. For `m`, the
+`std_dev` belongs to the real part and the imaginary part is exact. The measured path
+needs the C library (`RICEMATH_MIE_LIB`).
+
+**Plain calls do not change.** A call with plain numbers has the same signature, the same
+errors, the same result bits and the same speed as before. The measured path starts only
+after an argument that is not a plain number is found.
+
+Plain call:
+
+```python
+import pyrmathmie as mie
+
+print(mie.size_parameter(0.5, 0.55, 1.0))
+```
+
+Side by side, with a measured radius (`radius` is any object with `nominal` and `std_dev`):
+
+| Call | Result |
+|---|---|
+| `mie.size_parameter(0.5, 0.55, 1.0)` | a `float` |
+| `mie.size_parameter(radius, 0.55, 1.0)` | the caller's type: `nominal` equals the plain result |
+
+- Each result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with the caller's operators.
+- If the caller's type has a `covariance(a, b)` function, the C call receives the correlations.
+- `relative_index` returns an `UncertainComplex` with `real`, `imag` and `unavailable`.
+- An input within 2 standard deviations of a limit gives a `NearLimitWarning` (a `UserWarning`).
+- A field without a valid uncertainty is `None`, with its reason in `unavailable`. If no field is left, the call raises an error.
+- A bad `std_dev` raises an error that is a `MieError` and a `ValueError` and names `std_dev`.
+- A list or array of measured numbers raises `TypeError`.
+
 ## Errors
 
 The package has these exception classes:
