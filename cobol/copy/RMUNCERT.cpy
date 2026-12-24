@@ -2,9 +2,10 @@
 *> Plain usage does not need this copybook. To propagate: fill RMU-V (the measured inputs, in the
 *> plain argument order), RMU-S (their standard deviations) and optionally RMU-R (an n x n
 *> correlation, row-major; pass NO-PTR BY VALUE for identity), then
-*>   CALL STATIC "rm_mie_<name>_propagate" USING BY REFERENCE RMU-V RMU-S RMU-R
-*>        RMU-OUT-V RMU-OUT-S RMU-OUT-NOTE RMU-GRAD DET RETURNING RC
+*>   CALL STATIC "rm_mie_<name>_propagate" USING RMU-V(1) RMU-S(1) RMU-R(1)
+*>        RMU-OUT-V(1) RMU-OUT-S(1) RMU-OUT-NOTE(1) RMU-GRAD(1) DET RETURNING RC
 *> or CALL RM-<NAME>-U USING the same arguments (the -U entry holds the C name).
+*> Pass each array as its first element, by reference.
 *> Outputs are written only on status 0. ALWAYS read the note fields, even after status 0.
 78  RM-MIE-BAD-STD-DEV VALUE 6.
 78  RM-MIE-BAD-CORRELATION VALUE 7.
