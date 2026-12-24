@@ -2562,3 +2562,116 @@ Java binding tests: OK (3.06 s)
    Compiling libm v0.2.16
    Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
    Compiling ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
+   Compiling ricemath-mie-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/wasm)
+    Finished `release` profile [optimized] target(s) in 8.03s
+types check: 3 exports, 14 declarations, 95 members match
+TAP version 13
+# Subtest: plain calls and exact records give the same nominal bits
+ok 1 - plain calls and exact records give the same nominal bits
+  ---
+  duration_ms: 14.030623
+  type: 'test'
+  ...
+# near_limit: m_im
+# near_limit: m_im
+# near_limit: m_im
+# near_limit: m_im
+# near_limit: m_im
+# near_limit: m_im
+# Subtest: gradients match tests/data/uncertain_reference.tsv
+ok 2 - gradients match tests/data/uncertain_reference.tsv
+  ---
+  duration_ms: 20.061218
+  type: 'test'
+  ...
+# Subtest: independent result uses the identity matrix; correlated sum follows the gradient
+ok 3 - independent result uses the identity matrix; correlated sum follows the gradient
+  ---
+  duration_ms: 2.035172
+  type: 'test'
+  ...
+# Subtest: invalid inputs are reported with their reason
+ok 4 - invalid inputs are reported with their reason
+  ---
+  duration_ms: 1.028861
+  type: 'test'
+  ...
+# Subtest: near_limit is in warnings and in console.warn
+ok 5 - near_limit is in warnings and in console.warn
+  ---
+  duration_ms: 0.401949
+  type: 'test'
+  ...
+# Subtest: losing every output raises an error
+ok 6 - losing every output raises an error
+  ---
+  duration_ms: 0.490034
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.166702
+wasm replay: 16075 fixture rows with equal bits (f64 8230, f32 7845), 42 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+# Subtest: Given C examples, when compiled and run, then every following output block agrees
+ok 1 - Given C examples, when compiled and run, then every following output block agrees
+  ---
+  duration_ms: 395.598697
+  type: 'test'
+  ...
+# Subtest: Given the C header, when compared with the page, then every declaration is documented
+ok 2 - Given the C header, when compared with the page, then every declaration is documented
+  ---
+  duration_ms: 8.02482
+  type: 'test'
+  ...
+# Subtest: Given JavaScript examples, when run, then every following output block agrees
+ok 3 - Given JavaScript examples, when run, then every following output block agrees
+  ---
+  duration_ms: 3759.164145
+  type: 'test'
+  ...
+# Subtest: Given public declarations, when the page is checked, then every function has all fields
+ok 4 - Given public declarations, when the page is checked, then every function has all fields
+  ---
+  duration_ms: 9.134386
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4321.958171
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+23 files already formatted
+
+== Python: pyo3 module pyrmathmie._native_pyo3 builds; its error tests pass
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libm v0.2.16
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
