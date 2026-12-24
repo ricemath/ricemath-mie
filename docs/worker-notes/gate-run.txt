@@ -2834,3 +2834,40 @@ perl/t/22-pod.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pages.t ... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=813,  8 wallclock secs ( 0.12 usr  0.03 sys +  6.39 cusr  0.85 csys =  7.39 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+cp lib/Math/RiceMath/Mie.pm blib/lib/Math/RiceMath/Mie.pm
+cp lib/Math/RiceMath/Mie/Error.pm blib/lib/Math/RiceMath/Mie/Error.pm
+cp lib/Math/RiceMath/Mie/FFI.pm blib/lib/Math/RiceMath/Mie/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pages.t ... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=663,  2 wallclock secs ( 0.11 usr  0.02 sys +  1.46 cusr  0.22 csys =  1.81 CPU)
+Result: PASS
+
+== R: install the package from a copy and run its tests (r/)
+    Finished `release` profile [optimized] target(s) in 0.02s
