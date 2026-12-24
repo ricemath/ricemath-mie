@@ -158,5 +158,10 @@ fn unavailable_status_leaves_output_unchanged() {
     // SAFETY: `o` is a valid output slot and a null detail is allowed.
     let st = unsafe { rm_mie_relative_index_f32_u(m, n, &raw mut o, core::ptr::null_mut()) };
     assert_eq!(st & 255, 8);
-    assert!(o.re.value == 7.0 && o.re.note == 9 && o.im.value == 7.0 && o.im.note == 9);
+    assert!(
+        o.re.value.to_bits() == 7.0_f32.to_bits()
+            && o.re.note == 9
+            && o.im.value.to_bits() == 7.0_f32.to_bits()
+            && o.im.note == 9
+    );
 }
