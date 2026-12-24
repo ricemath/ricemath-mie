@@ -4,15 +4,15 @@ use std::fs;
 
 #[test]
 fn fortran_page_documents_both_call_forms() {
-    let page = fs::read_to_string("fortran/README.md").expect("fortran/README.md");
-    let section = page.find("## Uncertainty").expect("uncertainty section");
+    let page = fs::read_to_string("fortran/README.md").unwrap();
+    let section = page.find("## Uncertainty").unwrap();
     let first_word = page.to_lowercase().find("uncertain");
     assert_eq!(
         first_word,
         Some(section + 3),
         "uncertainty wording only in its own section"
     );
-    assert!(page.find("### size_parameter").expect("plain usage") < section);
+    assert!(page.find("### size_parameter").unwrap() < section);
     let body = &page[section..];
     assert!(body.contains("! plain call"));
     assert!(body.contains("! call with uncertainty"));
@@ -22,8 +22,8 @@ fn fortran_page_documents_both_call_forms() {
 
 #[test]
 fn fortran_module_binds_every_propagate_export() {
-    let module = fs::read_to_string("fortran/src/ricemath_mie_uncertain.f90").expect("module");
-    let header = fs::read_to_string("capi/include/ricemath_mie_uncertain.h").expect("header");
+    let module = fs::read_to_string("fortran/src/ricemath_mie_uncertain.f90").unwrap();
+    let header = fs::read_to_string("capi/include/ricemath_mie_uncertain.h").unwrap();
     for line in header.lines().filter(|l| l.contains("_propagate(")) {
         let name = line
             .split('(')
