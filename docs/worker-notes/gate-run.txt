@@ -3145,3 +3145,9 @@ XLL harness: 0 failures
 XLL steps: 66 s
 
 == C#: .NET binding, format, replay, loader and user page
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.73
