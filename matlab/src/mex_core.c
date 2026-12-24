@@ -342,7 +342,8 @@ static mxArray *output_row(const rmx_mentry *m, size_t k, double plain, double d
         const double nan = nan_value();
         double ng[RMX_MAX_IN] = {0.0};
         char text[160];
-        const char *label = m->outs == 2 ? (k == 0 ? "re" : "im") : "value";
+        const char *const labels[3] = {"value", "re", "im"};
+        const char *label = labels[m->outs == 2 ? 1U + k : 0U];
         for (size_t j = 0; j < m->slots; j++) { ng[j] = nan; }
         (void)snprintf(text, sizeof text, "unavailable: %s", slot_label(m, note));
         (void)mxAddField(lost, label);
