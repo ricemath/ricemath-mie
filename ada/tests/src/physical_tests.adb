@@ -1,7 +1,7 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
-with Fixtures; with Ada.Text_IO;
+with Fixtures;
 with Ricemath_Mie.Physical;
 with Ricemath_Mie.Sampling;
 with Ricemath_Mie; use Ricemath_Mie;
@@ -69,15 +69,19 @@ package body Physical_Tests with SPARK_Mode => Off is
       end Values_Replay;
 
       --  Compare one value with the oracle at k * eps * scale; return a
-      --  failure count (0 or 1). Columns are given by position.
+      --  failure count (0 or 1). Columns are given by position; Scale 0 means
+      --  max(|oracle|, 1), the rule of the Rust sampling test.
       function Differs
-        (Got : Real; Row : Fixtures.Fields; Oracle, Scale, K : Positive)
+        (Got : Real; Row : Fixtures.Fields; Oracle, K : Positive; Scale : Natural)
          return Natural
       is
          Want  : constant Long_Float := Fixtures.Number (Row.Element (Oracle));
          Bound : constant Long_Float :=
            Fixtures.Number (Row.Element (K))
-           * Eps * abs Fixtures.Number (Row.Element (Scale));
+           * Eps
+           * (if Scale = 0
+              then Long_Float'Max (abs Want, 1.0)
+              else abs Fixtures.Number (Row.Element (Scale)));
       begin
          return Boolean'Pos (not (abs (Long_Float (Got) - Want) <= Bound));
       end Differs;
@@ -89,7 +93,7 @@ package body Physical_Tests with SPARK_Mode => Off is
       function Error_Name (Fault : Error) return String
       is (if Fault.Kind = Invalid_Input
           then (case Fault.Name is
-                  when X => "x", when Wavelength => "wavelength",
+                  when X => "x", when Radius => "radius", when Q => "q", when Wavelength => "wavelength",
                   when N_Medium => "n_medium", when G => "g",
                   when U => "u", when Mu => "mu", when others => "?")
           elsif Fault.Kind = No_Value then "NoValue" else "-");
@@ -110,10 +114,9 @@ package body Physical_Tests with SPARK_Mode => Off is
 
          procedure Judge
            (Id : Positive; Got : Real; Fault : Error; Row : Fixtures.Fields;
-            Oracle, Scale, K, Err : Positive)
+            Oracle, K, Err : Positive; Scale : Natural)
          is
             Want : constant String := Row.Element (Err);
-            F1 : constant Natural := Failures;
          begin
             Seen (Id) := Seen (Id) + 1;
             if Want /= "-" then
@@ -122,9 +125,8 @@ package body Physical_Tests with SPARK_Mode => Off is
             elsif Fault.Kind /= Ok then
                Failures := Failures + 1;
             else
-               Failures := Failures + Differs (Got, Row, Oracle, Scale, K);
+               Failures := Failures + Differs (Got, Row, Oracle, K, Scale);
             end if;
-            if Failures /= F1 then Ada.Text_IO.Put_Line (Id'Image & Real'Image (Got) & Fault.Kind'Image & " " & Row.Element (1) & Row.Element (2) & " " & Row.Element (3)& " " & Row.Element (4)& " " & Row.Element (7)& " " & Row.Element (8)); end if;
          end Judge;
       begin
          --  Given the sampling rows, each function matches the oracle.
@@ -141,16 +143,16 @@ package body Physical_Tests with SPARK_Mode => Off is
             begin
                if Name = "henyey_greenstein_phase" then
                   S.Henyey_Greenstein_Phase (A, B, Y, F);
-                  Judge (1, Y, F, Row, 4, 5, 7, 8);
+                  Judge (1, Y, F, Row, 4, 7, 8, 0);
                elsif Name = "henyey_greenstein_sample" then
                   S.Henyey_Greenstein_Sample (A, B, Y, F);
-                  Judge (2, Y, F, Row, 4, 5, 7, 8);
+                  Judge (2, Y, F, Row, 4, 7, 8, 0);
                elsif Name = "rayleigh_phase" then
                   S.Rayleigh_Phase (B, Y, F);
-                  Judge (3, Y, F, Row, 4, 5, 7, 8);
+                  Judge (3, Y, F, Row, 4, 7, 8, 0);
                elsif Name = "rayleigh_phase_sample" then
                   S.Rayleigh_Phase_Sample (B, Y, F);
-                  Judge (4, Y, F, Row, 4, 5, 7, 8);
+                  Judge (4, Y, F, Row, 4, 7, 8, 0);
                end if;
             end;
          end loop;
@@ -167,10 +169,10 @@ package body Physical_Tests with SPARK_Mode => Off is
             begin
                if Name = "radius_from_size_parameter" then
                   P.Radius_From_Size_Parameter (A, B, C, Y, F);
-                  Judge (5, Y, F, Row, 6, 7, 8, 5);
+                  Judge (5, Y, F, Row, 6, 8, 5, 7);
                elsif Name = "wavelength_from_size_parameter" then
                   P.Wavelength_From_Size_Parameter (A, B, C, Y, F);
-                  Judge (6, Y, F, Row, 6, 7, 8, 5);
+                  Judge (6, Y, F, Row, 6, 8, 5, 7);
                end if;
             end;
          end loop;
