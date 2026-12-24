@@ -700,3 +700,19 @@ fpm: Leaving directory '/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee3
 
 == COBOL: GnuCOBOL 3 or later builds and runs the tests and the example (cobol/)
     Finished `release` profile [optimized] target(s) in 0.02s
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replay: 000017407 cases, 000000000 failed
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+errors: ok
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+size parameter   57.1198
+extinction efficiency    2.1532
+rejected: status  00257 input x
+
+== cargo test
+   Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+   Compiling ricemath-mie-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/capi)
+   Compiling ricemath-mie-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/wasm)
