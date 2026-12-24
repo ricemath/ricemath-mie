@@ -321,7 +321,7 @@ pub fn propagate(
     let corr = if args.len() == 2 * n {
         core::ptr::null()
     } else if args.len() == 2 * n + n * n {
-        args[2 * n..].as_ptr()
+        args.get(2 * n..).map_or(core::ptr::null(), <[f64]>::as_ptr)
     } else {
         return bad_call(detail, "wrong argument count");
     };
@@ -331,7 +331,7 @@ pub fn propagate(
     let code = unsafe {
         f(
             args.as_ptr(),
-            args[n..].as_ptr(),
+            args.get(n..).map_or(core::ptr::null(), <[f64]>::as_ptr),
             corr,
             v.as_mut_ptr(),
             s.as_mut_ptr(),
