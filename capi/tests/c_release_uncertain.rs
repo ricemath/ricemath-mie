@@ -86,10 +86,10 @@ fn binding_inventories_read_only_the_plain_header() {
 fn page_keeps_plain_part_first_and_new_section_last() {
     let page = read("docs/c-api.md");
     let at = page.find("\n## Numbers with an uncertainty\n").expect("section");
-    let foot = page.find("\n---\n**[justanyone.com]").expect("footer");
+    let foot = page.find("\n## Technical notes\n").expect("technical notes");
     assert!(at < foot);
     let plain_part = &page[..at];
-    assert!(plain_part.contains("## Technical notes"));
+    assert!(plain_part.contains("## Help") && !plain_part.contains("## Technical notes"));
     let section = &page[at..foot];
     for word in ["std_dev", "note", "near_limit", "unavailable", "_propagate", "rm_mie_note_text"] {
         assert!(section.contains(word), "{word}");
