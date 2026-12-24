@@ -201,6 +201,12 @@ fn address<T>(ptr: *const T) -> u32 {
 fn kind_name(code: i32) -> *const c_char {
     if code == RM_MIE_WASM_BAD_CALL {
         c"bad_call".as_ptr()
+    } else if code & 255 == 6 {
+        c"bad_std_dev".as_ptr()
+    } else if code & 255 == 7 {
+        c"bad_correlation".as_ptr()
+    } else if code & 255 == 8 {
+        c"unavailable".as_ptr()
     } else {
         ricemath_mie_capi::rm_mie_error_kind_name(code)
     }
@@ -251,6 +257,96 @@ pub extern "C" fn rm_mie_wasm_function_name(function: u32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_kind_name(code: i32) -> u32 {
     address(kind_name(code))
+}
+/// Signature shared by the `_propagate` exports of the C library.
+type PropagateFn = unsafe extern "C" fn(*const f64, *const f64, *const f64, *mut f64, *mut f64, *mut i32, *mut f64, *mut RmMieErrorDetail) -> i32;
+/// Uncertain calls: name, input count, output count, C export. Complex inputs are split into real and imaginary parts.
+#[rustfmt::skip]
+const PROPAGATE: [(&CStr, usize, usize, PropagateFn); 18] = {
+    use ricemath_mie_capi as c;
+    [
+        (c"anomalous_diffraction_q_abs", 3, 1, c::rm_mie_anomalous_diffraction_q_abs_propagate),
+        (c"anomalous_diffraction_q_ext", 3, 1, c::rm_mie_anomalous_diffraction_q_ext_propagate),
+        (c"cross_section", 2, 1, c::rm_mie_cross_section_propagate),
+        (c"efficiency_from_cross_section", 2, 1, c::rm_mie_efficiency_from_cross_section_propagate),
+        (c"henyey_greenstein_phase", 2, 1, c::rm_mie_henyey_greenstein_phase_propagate),
+        (c"henyey_greenstein_sample", 2, 1, c::rm_mie_henyey_greenstein_sample_propagate),
+        (c"mass_extinction_coefficient", 3, 1, c::rm_mie_mass_extinction_coefficient_propagate),
+        (c"radius_from_size_parameter", 3, 1, c::rm_mie_radius_from_size_parameter_propagate),
+        (c"rayleigh_phase", 1, 1, c::rm_mie_rayleigh_phase_propagate),
+        (c"rayleigh_phase_sample", 1, 1, c::rm_mie_rayleigh_phase_sample_propagate),
+        (c"rayleigh_q_abs", 3, 1, c::rm_mie_rayleigh_q_abs_propagate),
+        (c"rayleigh_q_back", 3, 1, c::rm_mie_rayleigh_q_back_propagate),
+        (c"rayleigh_q_ext", 3, 1, c::rm_mie_rayleigh_q_ext_propagate),
+        (c"rayleigh_q_ext_second_order", 3, 1, c::rm_mie_rayleigh_q_ext_second_order_propagate),
+        (c"rayleigh_q_sca", 3, 1, c::rm_mie_rayleigh_q_sca_propagate),
+        (c"relative_index", 3, 2, c::rm_mie_relative_index_propagate),
+        (c"size_parameter", 3, 1, c::rm_mie_size_parameter_propagate),
+        (c"wavelength_from_size_parameter", 3, 1, c::rm_mie_wavelength_from_size_parameter_propagate),
+    ]
+};
+fn bad_call(detail: &mut RmMieErrorDetail, text: &str) -> i32 {
+    *detail = EMPTY_DETAIL;
+    detail.code = RM_MIE_WASM_BAD_CALL;
+    for (slot, byte) in detail.reason.iter_mut().take(127).zip(text.bytes()) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    detail.code
+}
+/// Runs an uncertain call with f64 arithmetic.
+///
+/// `args` holds the values, the standard deviations and optionally the row-major correlation matrix.
+/// `out` is replaced by the values, standard deviations, notes and row-major gradients (one row per output).
+/// Returns the status code and fills `detail`.
+pub fn propagate(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmMieErrorDetail) -> i32 {
+    out.clear();
+    *detail = EMPTY_DETAIL;
+    let Some(&(_, n, rows, f)) = PROPAGATE.get(function as usize) else {
+        return bad_call(detail, "unknown function number");
+    };
+    let corr = if args.len() == 2 * n { core::ptr::null() } else if args.len() == 2 * n + n * n { args[2 * n..].as_ptr() } else {
+        return bad_call(detail, "wrong argument count");
+    };
+    let (mut v, mut s, mut g) = (vec![0.0; rows], vec![0.0; rows], vec![0.0; rows * n]);
+    let mut notes = vec![0_i32; rows];
+    // SAFETY: the input slices hold n values, n deviations and n*n correlations; the outputs hold one slot per output row and one row of n per output.
+    let code = unsafe { f(args.as_ptr(), args[n..].as_ptr(), corr, v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), g.as_mut_ptr(), detail) };
+    if code == 0 {
+        out.extend(v);
+        out.extend(s);
+        out.extend(notes.into_iter().map(f64::from));
+        out.extend(g);
+    }
+    code
+}
+/// Calls an uncertain function by number; results as in [`propagate`].
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_propagate(function: u32) -> i32 {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        let State { args, out, detail } = &mut *s;
+        propagate(function, args, out, detail)
+    })
+}
+/// Number of uncertain functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_propagate_count() -> u32 {
+    18
+}
+/// Address of a terminated uncertain function name, or zero.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_propagate_name(function: u32) -> u32 {
+    PROPAGATE.get(function as usize).map_or(0, |e| address(e.0.as_ptr()))
+}
+/// Input count of an uncertain function, or zero.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_propagate_inputs(function: u32) -> u32 {
+    PROPAGATE.get(function as usize).map_or(0, |e| u32::try_from(e.1).unwrap_or(0))
+}
+/// Output count of an uncertain function, or zero.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_mie_wasm_propagate_outputs(function: u32) -> u32 {
+    PROPAGATE.get(function as usize).map_or(0, |e| u32::try_from(e.2).unwrap_or(0))
 }
 /// Address of the terminated core version string.
 #[unsafe(no_mangle)]
@@ -314,6 +410,18 @@ mod tests {
     }
     #[test]
     fn all_functions_both_types() -> Result<(), Box<dyn core::error::Error>> { check::<f64>()?; check::<f32>() }
+    #[test]
+    fn propagate_matches_plain() {
+        let mut d = EMPTY_DETAIL;
+        let mut out = Vec::new();
+        assert_eq!(propagate(14, &[2.0, 1.5, 0.01, 0.0, 0.0, 0.0], &mut out, &mut d), 0);
+        let plain = mie::rayleigh::rayleigh_q_sca(2.0_f64, Complex::new(1.5, 0.01)).unwrap_or(f64::NAN);
+        assert_eq!(out[0].to_bits(), plain.to_bits());
+        assert_eq!(out[1], 0.0);
+        assert_eq!(propagate(14, &[2.0, 1.5, 0.01, 0.0, -1.0, 0.0], &mut out, &mut d) & 255, 6);
+        assert_eq!(propagate(99, &[], &mut out, &mut d), RM_MIE_WASM_BAD_CALL);
+        assert_eq!(propagate(14, &[1.0], &mut out, &mut d), RM_MIE_WASM_BAD_CALL);
+    }
     #[test]
     fn fault_stays_compact() {
         assert!(size_of::<Fault>() <= 32);
