@@ -269,7 +269,7 @@ func PropagateOutputs[T Float](stdDevs []T, names []string, correlation [][]T, o
 	return fields, grads, nil
 }
 
-func propagateOne[T Float](o Output[T], u []float64, r [][]float64, n int) (Field[T], []T) {
+func propagateOne[T Float](o Output[T], u []float64, r [][]float64, n int) (field Field[T], gradient []T) {
 	branches := o.Branches
 	if len(branches) == 0 {
 		branches = []Branch{{Value: float64(o.Value), Gradient: o.Gradient}}

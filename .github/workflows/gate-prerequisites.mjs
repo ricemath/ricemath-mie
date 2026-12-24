@@ -127,14 +127,17 @@ test('gate keeps only repository-presence skips', () => {
   }
 });
 
-test('release workflow pins actions and runs setup, tests, then gate', () => {
+test('release check job is a light check: pinned actions, tests and package, no full gate', () => {
   const workflow = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   const result = run({ workflow });
   assert.equal(result.status, 73, result.stdout + result.stderr);
-  const setup = workflow.indexOf('- run: bash .github/workflows/gate-setup.sh');
-  const tests = workflow.indexOf('- run: node --test .github/workflows/gate-prerequisites.mjs');
-  const gateRun = workflow.indexOf('- run: nice -n 10 tools/gate.sh');
-  assert.ok(setup >= 0 && setup < tests && tests < gateRun);
+  const check = workflow.indexOf('\n  check:\n');
+  const publish = workflow.indexOf('\n  publish-crate:\n');
+  assert.ok(check >= 0 && publish > check);
+  const checkJob = workflow.slice(check, publish);
+  assert.match(checkJob, /- run: cargo test --workspace --locked --release/);
+  assert.match(checkJob, /- run: cargo package --locked/);
+  assert.doesNotMatch(checkJob, /tools\/gate\.sh|gate-setup\.sh|gate-prerequisites/);
   assert.doesNotMatch(workflow, /gate_output=/);
 });
 
@@ -196,50 +199,54 @@ test('crates.io package fails when cargo package fails', () => failed(
 
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
-  assert.equal(workflow.match(/^\s*(pull_request|workflow_dispatch|schedule|release):/gm), null);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n\n/m);
   assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  assert.equal(workflow.match(/secrets\./g), null, 'no stored token: no secrets. reference');
   const publish = workflow.indexOf('\n  publish-crate:\n');
-  assert.ok(workflow.indexOf('\n  check:\n') >= 0 && publish >= 0);
-  const job = workflow.slice(publish + 1).split(/\n(?= {2}\S)/)[0];
+  const check = workflow.indexOf('\n  check:\n');
+  assert.ok(check >= 0 && publish > check);
+  const checkJob = workflow.slice(check, publish);
+  assert.doesNotMatch(checkJob, /id-token/);
+  assert.doesNotMatch(checkJob, /tools\/gate\.sh/);
+  const job = workflow.slice(publish + 1);
+  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
   assert.match(job, /^ {4}needs: check$/m);
+  assert.match(job, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(job, /^ {4}environment: crates-io$/m);
-  assert.match(job, /^ {6}- name: version is on crates.io\n {8}id: exists\n {8}run: \|$/m);
-  assert.match(job, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-mie/);
+  assert.match(job, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+  assert.match(job, /^ {6}- name: Is this version on crates\.io\n {8}id: exists\n/m);
+  assert.match(job, /https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   assert.match(job, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
   assert.match(job, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
   const steps = job.split(/^ {6}- /m).slice(1);
   const publishSteps = steps.filter((step) => step.startsWith('run: cargo publish --locked\n'));
   assert.equal(publishSteps.length, 1);
-  assert.match(publishSteps[0], /^run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
-  assert.match(workflow.slice(0, publish), /cargo publish --dry-run --locked/);
+  assert.match(publishSteps[0], /^run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   const uses = workflow.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line));
-  assert.equal(uses.length, 6);
+  assert.equal(uses.length, 5);
   for (const line of uses) {
     assert.match(line, /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
   }
 }
 
-test('release workflow publishes from a v tag with the organization token only', () => {
+test('release workflow publishes from a v tag with trusted publishing and no stored token', () => {
   const workflow = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   checkReleaseWorkflow(workflow);
   const result = run({ workflow });
   assert.equal(result.status, 73, result.stdout + result.stderr);
 });
 
-test('release workflow rejects the token at job level or in a second step', () => {
+test('release workflow check fails on a stored token, id-token in check, or no environment', () => {
   const workflow = readFileSync(resolve('.github/workflows/release.yml'), 'utf8');
   checkReleaseWorkflow(workflow);
-  const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
-  assert.ok(workflow.includes(tokenEnv));
-  const withoutToken = workflow.replace(tokenEnv, '');
-  const jobToken = withoutToken.replace('  publish-crate:\n',
-    '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
-  const secondStepToken = `${withoutToken}      - run: echo release\n${tokenEnv}`;
-  for (const misplaced of [jobToken, secondStepToken]) {
-    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+  const storedToken = workflow.replace('${{ steps.auth.outputs.token }}', '${{ secrets.CARGO_REGISTRY_TOKEN }}');
+  const idInCheck = workflow
+    .replace('      id-token: write\n', '')
+    .replace('  check:\n    runs-on: ubuntu-24.04\n', '  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n');
+  const noEnvironment = workflow.replace('    environment: crates-io\n', '');
+  for (const mutant of [storedToken, idInCheck, noEnvironment]) {
+    assert.notEqual(mutant, workflow);
+    assert.throws(() => checkReleaseWorkflow(mutant), assert.AssertionError);
   }
 });
 

@@ -324,8 +324,8 @@ cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/cobol
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/cobol/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/cobol/extended_results.tsv
-for program in test/replay test/errors example/fog; do
-  cobc -x -free -I cobol/copy -o "target/cobol/$(basename "$program")" "cobol/$program.cob" \
+for program in test/replay test/errors test/uncertainty example/fog example/uncertain; do
+  cobc -x -free -fstatic-call -I cobol/copy -o "target/cobol/$(basename "$program")" "cobol/$program.cob" \
     -L"$PWD/target/release" -lricemath_mie_capi
   LD_LIBRARY_PATH="$PWD/target/release" \
     RICEMATH_MIE_RESULTS="$PWD/target/cobol/fixture_results.tsv:$PWD/target/cobol/extended_results.tsv" \
@@ -440,6 +440,10 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.UncertainTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
   -cp target/java/classes:target/java/test-classes com.ricemath.mie.OverloadTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.ReplayTest tests/data/uncertain_reference.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
+  -cp target/java/classes:target/java/test-classes com.ricemath.mie.CompatTest
 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" \
   java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/test-classes com.ricemath.mie.LoaderTest success
 RICEMATH_MIE_LIB=/nonexistent/ignored.so \
