@@ -28,7 +28,7 @@ sub slurp {
 
 my $text    = slurp($doc);
 my $fence   = q{```};
-my $perl_rx = qr/${fence}perl\n(.*?)\n${fence}\n\n/xms;
+my $perl_rx = qr/${fence}perl\n((?:(?!${fence}).)*?)\n${fence}\n\n/xms;
 my $note_rx = qr/(?:<!--[^\n]*-->\n)?/xms;
 my $text_rx = qr/${fence}text\n(.*?)\n${fence}/xms;
 my @pairs   = $text =~ m/$perl_rx$note_rx$text_rx/gxms;

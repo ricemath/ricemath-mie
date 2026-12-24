@@ -288,6 +288,42 @@ sub invoke {
     return $result->();
 }
 
+# Call one C _propagate export for independent inputs: returns value, std_dev, note and grad arrays.
+sub propagate {
+    my ( $cname, $values, $sds, $outputs ) = @_;
+    _ffi();
+    my $n = @{$values};
+    my ( @buf, @ptr );
+    for my $bytes (
+        pack( 'd*', @{$values} ),
+        pack( 'd*', @{$sds} ),
+        "\0" x ( 8 * $outputs ),
+        "\0" x ( 8 * $outputs ),
+        "\0" x ( 4 * $outputs ),
+        "\0" x ( 8 * $outputs * $n )
+        )
+    {
+        my $b = $bytes . ( "\0" x 16 );
+        push @buf, \$b;
+        push @ptr, scalar FFI::Platypus::Buffer::scalar_to_buffer($b);
+    }
+    my $detail = "${PFX}Detail"->new;
+    my $code   = _function( $cname, [ ('opaque') x 7, "record(${PFX}Detail)*" ] )
+        ->( $ptr[0], $ptr[1], undef, $ptr[2], $ptr[3], $ptr[4], $ptr[5], $detail );
+    if ($code) {
+        my %d = map { $_ => $detail->$_ }
+            qw(set expected found index expected_value found_value field reason);
+        s/\0.*//sx for @d{qw(field reason)};
+        $ERROR->throw_status( $code, \%d );
+    }
+    return {
+        value   => [ unpack 'd*', substr ${ $buf[2] }, 0, 8 * $outputs ],
+        std_dev => [ unpack 'd*', substr ${ $buf[3] }, 0, 8 * $outputs ],
+        note    => [ unpack 'l*', substr ${ $buf[4] }, 0, 4 * $outputs ],
+        grad    => [ unpack 'd*', substr ${ $buf[5] }, 0, 8 * $outputs * $n ],
+    };
+}
+
 1;
 
 __END__
@@ -317,6 +353,10 @@ library is found.
 =item library_names
 
 The file names to try for an operating system name (default C<$^O>).
+
+=item propagate
+
+Calls one C C<_propagate> export for independent inputs and returns the output arrays.
 
 =item invoke
 

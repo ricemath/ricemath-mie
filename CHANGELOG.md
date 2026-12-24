@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Perl: the 18 uncertainty-scope functions accept `{ value => ..., std_dev => ... }` records and return `value`, `std_dev` and `gradient`; plain calls are unchanged.
+
 Add COBOL -U entries in `cobol/copy/RMUNCERT.cpy` for every in-scope function: measured inputs in plain order, arrays by reference to the C `_propagate` functions, gradients, per-output note fields and the note text call. Add `cobol/example/uncertain.cob`, `cobol/test/uncertainty.cob` (replays `tests/data/uncertain_reference.tsv`) and `cobol/README.md`. The plain calls do not change.
 
 Add Fortran measured generic interfaces in the module `ricemath_mie_uncertain`: same-name generics for the
