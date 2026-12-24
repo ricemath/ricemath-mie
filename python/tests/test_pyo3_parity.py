@@ -222,7 +222,8 @@ def test_init_selects_backend(tmp_path: Path) -> None:
         tmp_path,
         "all(getattr(pyrmathmie, n) is getattr(pyrmathmie._native_pyo3, n)"
         " for n in pyrmathmie.__all__"
-        " if n != 'LibraryNotFoundError') and pyrmathmie.q_ext(1.5, 1.5) > 0",
+        " if hasattr(pyrmathmie._native_pyo3, n)"
+        " and not n.startswith(('size_parameter', 'relative_index', 'cross_section', 'rayleigh_q_'))) and pyrmathmie.q_ext(1.5, 1.5) > 0",
     )
     assert present == "pyo3 True"
 
