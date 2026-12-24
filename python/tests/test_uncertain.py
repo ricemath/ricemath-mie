@@ -2,7 +2,6 @@
 
 import math
 import warnings
-from typing import Any
 
 import pyrmathmie as mie
 import pytest
@@ -19,10 +18,9 @@ class M:
         self.terms = terms if terms is not None else {id(self): std_dev}
 
     def _make(self, nominal: float, terms: dict[int, float]) -> "M":
-        out = M(nominal, math.sqrt(sum(v * v for v in terms.values())), terms)
-        return out
+        return M(nominal, math.sqrt(sum(v * v for v in terms.values())), terms)
 
-    def __add__(self, other: Any) -> "M":
+    def __add__(self, other: "M | float") -> "M":
         """Add a number or another measured value."""
         o_terms = other.terms if isinstance(other, M) else {}
         o_nom = other.nominal if isinstance(other, M) else other
@@ -33,7 +31,7 @@ class M:
 
     __radd__ = __add__
 
-    def __sub__(self, other: Any) -> "M":
+    def __sub__(self, other: "M | float") -> "M":
         """Subtract a number or another measured value."""
         o_terms = other.terms if isinstance(other, M) else {}
         o_nom = other.nominal if isinstance(other, M) else other

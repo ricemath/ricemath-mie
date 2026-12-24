@@ -10,8 +10,6 @@ from ._uncertain import UncertainComplex as UncertainComplex
 _Index: TypeAlias = complex | float
 
 class _Measured(Protocol):
-    """Any object with numeric nominal and std_dev attributes."""
-
     @property
     def nominal(self) -> float: ...
     @property
