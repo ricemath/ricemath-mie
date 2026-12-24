@@ -6,10 +6,15 @@ end
 
 %!function args = measured_args(name, v, sd, measured)
 %!  % Builds the call arguments; a complex index takes the last two slots.
-%!  cplx = numel(v) == 3 && (strncmp(name, 'rayleigh_q', 10) || strncmp(name, 'anomalous', 9));
+%!  cplx = numel(v) == 3 && (strncmp(name, 'rayleigh_q', 10) || strncmp(name, 'anomalous', 9) || strncmp(name, 'relative_index', 14));
 %!  if cplx
-%!    parts = {v(1), complex(v(2), v(3))};
-%!    devs = {sd(1), complex(sd(2), sd(3))};
+%!    if strncmp(name, 'relative_index', 14)
+%!      parts = {complex(v(1), v(2)), v(3)};
+%!      devs = {complex(sd(1), sd(2)), sd(3)};
+%!    else
+%!      parts = {v(1), complex(v(2), v(3))};
+%!      devs = {sd(1), complex(sd(2), sd(3))};
+%!    end
 %!  else
 %!    parts = num2cell(v);
 %!    devs = num2cell(sd);
@@ -20,11 +25,11 @@ end
 %!      args{k} = struct('value', parts{k}, 'std_dev', devs{k});
 %!    end
 %!  end
-%!end
+%!endfunction
 
 %!test
 %! % Given the reference table, measured structs give its gradient and the plain value bits.
-%! fid = fopen(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', ...
+%! fid = fopen(fullfile(fileparts(which('test_uncertain')), '..', '..', 'tests', 'data', ...
 %!                      'uncertain_reference.tsv'));
 %! rows = {};
 %! while true
@@ -43,11 +48,17 @@ end
 %!     v = cellfun(@str2double, strsplit(inputs{i}, ';'));
 %!     sd = 1e-3 * (1 + abs(v));
 %!     all = true(1, numel(v));
-%!     f = str2func(['ricemath.mie.', names{n}]);
-%!     args = measured_args(names{n}, v, sd, all);
+%!     base = regexprep(names{n}, '_(re|im)$', '');
+%!     part = regexp(names{n}, '_(re|im)$', 'tokens', 'once');
+%!     f = str2func(['ricemath.mie.', base]);
+%!     args = measured_args(base, v, sd, all);
 %!     r = f(args{:});
-%!     plain = measured_args(names{n}, v, sd, ~all);
+%!     plain = measured_args(base, v, sd, ~all);
 %!     p = f(plain{:});
+%!     if ~isempty(part)
+%!       r = r.(part{1});
+%!       p = real(p) * strcmp(part{1}, 're') + imag(p) * strcmp(part{1}, 'im');
+%!     end
 %!     assert(typecast(r.value, 'uint64') == typecast(p, 'uint64'));
 %!     sel = strcmp(mine(:, 2), inputs{i});
 %!     idx = cellfun(@str2double, mine(sel, 3)) + 1;
