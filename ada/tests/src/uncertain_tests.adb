@@ -32,6 +32,12 @@ package body Uncertain_Tests with SPARK_Mode => Off is
       use type R.U.Input_Name;
       subtype Out_T is R.U.Output;
 
+      function Me (V, S : Real) return R.U.Measured
+      is (Value => V, Std_Dev => S);
+
+      function Mc (Re, Im : R.U.Measured) return R.U.Measured_Complex
+      is (Re => Re, Im => Im);
+
       function Tol return Long_Float
       is (if Real'Machine_Mantissa = 24 then 2.0E-4 else 1.0E-11);
 
@@ -75,7 +81,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          for Kind in 0 .. 4 loop
             Plain (Kind, 0.1, 1.5, 0.01, V, F);
             Assert (F.Kind = Ok, "plain ok");
-            Call (Kind, (0.1, 0.001), ((1.5, 0.01), (0.01, 0.0)), O, G);
+            Call (Kind, Me (0.1, 0.001), Mc (Me (1.5, 0.01), Me (0.01, 0.0)), O, G);
             Assert (G.Kind = Ok and then R.U.Nominal (O) = V, "plain bits");
          end loop;
          R.Q_Sca (0.1, (1.5, 0.01), V, F);
@@ -121,7 +127,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is
                            O    : Out_T;
                            F    : Error;
                         begin
-                           Call (Kind, (X, 0.0), ((A, 0.0), (B, 0.0)), O, F);
+                           Call (Kind, Me (X, 0.0), Mc (Me (A, 0.0), Me (B, 0.0)), O, F);
                            Assert (F.Kind = Ok, "reference call");
                            Assert
                              (abs (Long_Float (O.Grad (Idx)) - Want) <= Tol * (abs Want + 1.0E-6),
@@ -146,7 +152,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          V : Long_Float;
       begin
          --  Given independent inputs, variance is the sum of g_i^2 u_i^2.
-         R.Q_Ext ((0.1, 0.001), ((1.5, 0.01), (0.01, 0.002)), O1, F);
+         R.Q_Ext (Me (0.1, 0.001), Mc (Me (1.5, 0.01), Me (0.01, 0.002)), O1, F);
          G := O1.Grad;
          V := (Long_Float (G (1)) * 0.001) ** 2
               + (Long_Float (G (2)) * 0.01) ** 2
@@ -155,14 +161,14 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          --  Given a correlation, the cross term is added.
          C (1, 2) := 0.5;
          C (2, 1) := 0.5;
-         R.Q_Ext ((0.1, 0.001), ((1.5, 0.01), (0.01, 0.002)), C, O2, F);
+         R.Q_Ext (Me (0.1, 0.001), Mc (Me (1.5, 0.01), Me (0.01, 0.002)), C, O2, F);
          V := V + 2.0 * 0.5 * Long_Float (G (1)) * Long_Float (G (2)) * 0.001 * 0.01;
          Assert (abs (Long_Float (R.U.Deviation (O2)) ** 2 - V) <= 1.0E-3 * abs V, "correlated");
          --  Given a partly exact input, its gradient is still complete.
-         R.Q_Ext ((0.1, 0.0), ((1.5, 0.01), (0.01, 0.002)), O3, F);
+         R.Q_Ext (Me (0.1, 0.0), Mc (Me (1.5, 0.01), Me (0.01, 0.002)), O3, F);
          Assert (O3.Grad (1) = G (1) and then O3.Grad (1) /= 0.0, "exact gradient");
          --  Given only exact inputs, the deviation is zero.
-         R.Q_Ext (R.U.Exact (0.1), (R.U.Exact (1.5), R.U.Exact (0.01)), O4, F);
+         R.Q_Ext (R.U.Exact (0.1), Mc (R.U.Exact (1.5), R.U.Exact (0.01)), O4, F);
          Assert (R.U.Deviation (O4) = 0.0, "all exact");
       end Covariance;
 
@@ -176,7 +182,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          --  Given a negative standard deviation, the exception names std_dev.
          Bad := False;
          begin
-            R.Q_Sca ((0.1, -1.0), (R.U.Exact (1.5), R.U.Exact (0.0)), O, F);
+            R.Q_Sca (Me (0.1, -1.0), Mc (R.U.Exact (1.5), R.U.Exact (0.0)), O, F);
          exception
             when E : R.U.Std_Dev_Error =>
                Bad := Has (Ada.Exceptions.Exception_Message (E), "std_dev of input x");
@@ -186,15 +192,15 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          C (1, 2) := 2.0;
          Bad := False;
          begin
-            R.Q_Sca (R.U.Exact (0.1), (R.U.Exact (1.5), R.U.Exact (0.0)), C, O, F);
+            R.Q_Sca (R.U.Exact (0.1), Mc (R.U.Exact (1.5), R.U.Exact (0.0)), C, O, F);
          exception
             when R.U.Correlation_Error => Bad := True;
          end;
          Assert (Bad, "bad correlation");
          --  Given an invalid nominal value, Fault is the plain error.
-         R.Q_Sca (R.U.Exact (-1.0), (R.U.Exact (1.5), R.U.Exact (0.0)), O, F);
+         R.Q_Sca (R.U.Exact (-1.0), Mc (R.U.Exact (1.5), R.U.Exact (0.0)), O, F);
          Assert (F.Kind = Invalid_Input and then F.Name = X, "plain error x");
-         R.Q_Sca (R.U.Exact (1.0), (R.U.Exact (-1.5), R.U.Exact (0.0)), O, F);
+         R.Q_Sca (R.U.Exact (1.0), Mc (R.U.Exact (-1.5), R.U.Exact (0.0)), O, F);
          Assert (F.Kind = Invalid_Input and then F.Name = M, "plain error m");
          --  Given a fault, the output has no value and access raises.
          Assert (not R.U.Is_Available (O), "no output on a fault");
@@ -212,14 +218,14 @@ package body Uncertain_Tests with SPARK_Mode => Off is
          F : Error;
       begin
          --  Given x within 2 sd of 0, the call succeeds with a near_limit note.
-         R.Q_Sca ((0.1, 0.06), (R.U.Exact (1.5), R.U.Exact (0.01)), O, F);
+         R.Q_Sca (Me (0.1, 0.06), Mc (R.U.Exact (1.5), R.U.Exact (0.01)), O, F);
          Assert (F.Kind = Ok and then O.Note.Kind = R.U.Near_Limit, "note kind");
          Assert (Has (R.U.Image (O), "(near_limit: x)"), "image x");
          --  Given m_im at its corner 0, the note names m_im.
-         R.Q_Sca (R.U.Exact (0.1), (R.U.Exact (1.5), (0.0, 0.01)), O, F);
+         R.Q_Sca (R.U.Exact (0.1), Mc (R.U.Exact (1.5), Me (0.0, 0.01)), O, F);
          Assert (Has (R.U.Image (O), "(near_limit: m_im)"), "image m_im");
          --  Given far-from-limit inputs, there is no note.
-         R.Q_Sca ((0.5, 0.001), ((1.5, 0.01), (0.1, 0.01)), O, F);
+         R.Q_Sca (Me (0.5, 0.001), Mc (Me (1.5, 0.01), Me (0.1, 0.01)), O, F);
          Assert (O.Note.Kind = R.U.No_Note and then not Has (R.U.Image (O), "near_limit"),
                  "no note");
       end Limits;
