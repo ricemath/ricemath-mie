@@ -19,3 +19,4 @@ perltidy clean on all perl files with PERL5LIB set; running gate
 - 2026-12-24T21:42:38Z launcher: no commit for 60 s; 1120 s elapsed. Files changed so far: docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md.
 gate: perltidy ok; failing: perl/MANIFEST ordering/missing files (00-dist.t), perl/t/22-pages.t example 2 syntax (docs/perl.md)
 found: measured perl call segfaults (perl -Ilib); investigating FFI/uncertain; also docs/perl.md first examples lacked text blocks (fixed 1st), MANIFEST sorted
+fixed FFI.pm scalar_to_buffer pointer bug (segfault) + docs/perl.md examples; rerunning gate
