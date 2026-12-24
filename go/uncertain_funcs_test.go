@@ -20,9 +20,12 @@ type uCase struct {
 func cx(v []float64) Complex[float64] { return NewComplex(v[1], v[2]) }
 
 func uCases() []uCase {
-	xm := []string{"x", "m_re", "m_im"}
-	xmv := []float64{0.3, 1.5, 0.2}
-	xmBad := []float64{-1, 1.5, 0.2}
+	out := uCasesScale()
+	out = append(out, uCasesPhase()...)
+	return append(out, uCasesQ()...)
+}
+
+func uCasesScale() []uCase {
 	return []uCase{
 		{
 			"SizeParameter",
@@ -92,6 +95,11 @@ func uCases() []uCase {
 			[]float64{2.1, 0.5, -1},
 			2,
 		},
+	}
+}
+
+func uCasesPhase() []uCase {
+	return []uCase{
 		{
 			"RayleighPhase",
 			[]string{"mu"},
@@ -142,6 +150,14 @@ func uCases() []uCase {
 			[]float64{2},
 			0,
 		},
+	}
+}
+
+func uCasesQ() []uCase {
+	xm := []string{"x", "m_re", "m_im"}
+	xmv := []float64{0.3, 1.5, 0.2}
+	xmBad := []float64{-1, 1.5, 0.2}
+	return []uCase{
 		{
 			"RayleighQSca", xm, xmv,
 			func(v []float64) (float64, error) { return RayleighQSca(v[0], cx(v)) },

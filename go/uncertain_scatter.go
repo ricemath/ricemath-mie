@@ -56,6 +56,13 @@ func rayleighGradient(kind int, x, a, b float64) []float64 {
 	case 3:
 		return []float64{float64(16*x3) * k2, float64(4*x4) * dk2(ka), float64(4*x4) * dk2(kb)}
 	}
+	return rayleighGradientSecondOrder(x, w, k, ka, kb, wa, wb)
+}
+
+func rayleighGradientSecondOrder(x float64, w, k, ka, kb, wa, wb c64) []float64 {
+	x2 := float64(x * x)
+	x3 := float64(x2 * x)
+	x4 := float64(x2 * x2)
 	w2 := w.Mul(w)
 	p := w2.Add(w.Scale(27)).Add(ComplexReal(38.0))
 	dp := func(dw c64) c64 { return w.Scale(2).Add(ComplexReal(27.0)).Mul(dw) }
