@@ -111,7 +111,7 @@ CHECK-ROW.
     PERFORM VARYING I FROM 1 BY 1 UNTIL I > NPARTS
         COMPUTE RMU-V(I) = FUNCTION NUMVAL-F(F-PART(I))
     END-PERFORM
-    *> libcob resolves a dynamic CALL name only up to 31 characters, so each long C name is a static literal.
+    *> libcob resolves a dynamic CALL name only up to 31 characters, so each long C name is a static literal (compile with -fstatic-call).
     EVALUATE PROC-NAME
         WHEN "rm_mie_anomalous_diffraction_q_abs_propagate"
             CALL STATIC "rm_mie_anomalous_diffraction_q_abs_propagate"

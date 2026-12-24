@@ -5,7 +5,7 @@ Call the C library of ricemath-mie from GnuCOBOL 3 or later with `CALL STATIC`. 
 ## Build
 
 ```
-cobc -x -free -I cobol/copy -o fog cobol/example/fog.cob -Ltarget/release -lricemath_mie_capi
+cobc -x -free -fstatic-call -I cobol/copy -o fog cobol/example/fog.cob -Ltarget/release -lricemath_mie_capi
 ```
 
 ## Plain usage
@@ -27,7 +27,7 @@ The full example is `cobol/example/fog.cob`.
 ## Uncertainty
 
 This section is optional. Copy `RMUNCERT.cpy` to get the -U entries, one for each function that has
-a measured form (for example `RM-SIZE-PARAMETER-U` for `rm_mie_size_parameter_propagate`). libcob limits a dynamic CALL name to 31 characters, so for a longer C name use `CALL STATIC` with the literal.
+a measured form (for example `RM-SIZE-PARAMETER-U` for `rm_mie_size_parameter_propagate`). libcob limits a dynamic CALL name to 31 characters, so for a longer C name use `CALL STATIC` with the literal and compile with `cobc -fstatic-call`.
 The plain calls do not change: same signatures, same status codes, same result bits.
 
 Plain call and call with uncertainty, side by side:

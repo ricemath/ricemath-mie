@@ -5,7 +5,7 @@
 *>   CALL STATIC "rm_mie_<name>_propagate" USING RMU-V(1) RMU-S(1) RMU-R(1)
 *>        RMU-OUT-V(1) RMU-OUT-S(1) RMU-OUT-NOTE(1) RMU-GRAD(1) DET RETURNING RC
 *> or CALL RM-<NAME>-U USING the same arguments (the -U entry holds the C name).
-*> libcob limits a dynamic CALL name to 31 characters: for a longer C name use CALL STATIC with the literal.
+*> libcob limits a dynamic CALL name to 31 characters: for a longer C name use CALL STATIC with the literal and compile with -fstatic-call.
 *> Pass each array as its first element, by reference.
 *> Outputs are written only on status 0. ALWAYS read the note fields, even after status 0.
 78  RM-MIE-BAD-STD-DEV VALUE 6.

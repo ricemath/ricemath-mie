@@ -47,7 +47,7 @@ MAIN.
     MOVE 0.25 TO RMU-V(2)
     MOVE 0.001 TO RMU-S(1)
     MOVE 0.001 TO RMU-S(2)
-    *> A dynamic CALL name is limited to 31 characters, so this long C name is a static literal.
+    *> A dynamic CALL name is limited to 31 characters, so this long C name is a static literal (compile with -fstatic-call).
     CALL STATIC "rm_mie_henyey_greenstein_sample_propagate" USING RMU-V(1) RMU-S(1) BY VALUE NO-PTR
         BY REFERENCE RMU-OUT-V(1) RMU-OUT-S(1) RMU-OUT-NOTE(1) RMU-GRAD(1) DET
         RETURNING RC
