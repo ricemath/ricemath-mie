@@ -71,7 +71,8 @@ for my $row (@TABLE) {
     for my $f32 ( 0, 1 ) {
         my $suffix = $f32 ? '_f32' : q{};
         my $spec   = { cname => $cname . $suffix, f32 => $f32, out => $out, names => \@names };
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven symbols.
+        no strict 'refs'
+            ;  ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven symbols.
         *{ $name . $suffix } = sub {
             if ( grep {ref} @_ ) {    # Records are inspected only after a nonnumber is found.
                 require Math::RiceMath::Mie::Uncertain;
