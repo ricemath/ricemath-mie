@@ -259,7 +259,16 @@ pub extern "C" fn rm_mie_wasm_kind_name(code: i32) -> u32 {
     address(kind_name(code))
 }
 /// Signature shared by the `_propagate` exports of the C library.
-type PropagateFn = unsafe extern "C" fn(*const f64, *const f64, *const f64, *mut f64, *mut f64, *mut i32, *mut f64, *mut RmMieErrorDetail) -> i32;
+type PropagateFn = unsafe extern "C" fn(
+    *const f64,
+    *const f64,
+    *const f64,
+    *mut f64,
+    *mut f64,
+    *mut i32,
+    *mut f64,
+    *mut RmMieErrorDetail,
+) -> i32;
 /// Uncertain calls: name, input count, output count, C export. Complex inputs are split into real and imaginary parts.
 #[rustfmt::skip]
 const PROPAGATE: [(&CStr, usize, usize, PropagateFn); 18] = {
@@ -298,19 +307,39 @@ fn bad_call(detail: &mut RmMieErrorDetail, text: &str) -> i32 {
 /// `args` holds the values, the standard deviations and optionally the row-major correlation matrix.
 /// `out` is replaced by the values, standard deviations, notes and row-major gradients (one row per output).
 /// Returns the status code and fills `detail`.
-pub fn propagate(function: u32, args: &[f64], out: &mut Vec<f64>, detail: &mut RmMieErrorDetail) -> i32 {
+pub fn propagate(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+    detail: &mut RmMieErrorDetail,
+) -> i32 {
     out.clear();
     *detail = EMPTY_DETAIL;
     let Some(&(_, n, rows, f)) = PROPAGATE.get(function as usize) else {
         return bad_call(detail, "unknown function number");
     };
-    let corr = if args.len() == 2 * n { core::ptr::null() } else if args.len() == 2 * n + n * n { args[2 * n..].as_ptr() } else {
+    let corr = if args.len() == 2 * n {
+        core::ptr::null()
+    } else if args.len() == 2 * n + n * n {
+        args[2 * n..].as_ptr()
+    } else {
         return bad_call(detail, "wrong argument count");
     };
     let (mut v, mut s, mut g) = (vec![0.0; rows], vec![0.0; rows], vec![0.0; rows * n]);
     let mut notes = vec![0_i32; rows];
     // SAFETY: the input slices hold n values, n deviations and n*n correlations; the outputs hold one slot per output row and one row of n per output.
-    let code = unsafe { f(args.as_ptr(), args[n..].as_ptr(), corr, v.as_mut_ptr(), s.as_mut_ptr(), notes.as_mut_ptr(), g.as_mut_ptr(), detail) };
+    let code = unsafe {
+        f(
+            args.as_ptr(),
+            args[n..].as_ptr(),
+            corr,
+            v.as_mut_ptr(),
+            s.as_mut_ptr(),
+            notes.as_mut_ptr(),
+            g.as_mut_ptr(),
+            detail,
+        )
+    };
     if code == 0 {
         out.extend(v);
         out.extend(s);
@@ -336,17 +365,23 @@ pub extern "C" fn rm_mie_wasm_propagate_count() -> u32 {
 /// Address of a terminated uncertain function name, or zero.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_propagate_name(function: u32) -> u32 {
-    PROPAGATE.get(function as usize).map_or(0, |e| address(e.0.as_ptr()))
+    PROPAGATE
+        .get(function as usize)
+        .map_or(0, |e| address(e.0.as_ptr()))
 }
 /// Input count of an uncertain function, or zero.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_propagate_inputs(function: u32) -> u32 {
-    PROPAGATE.get(function as usize).map_or(0, |e| u32::try_from(e.1).unwrap_or(0))
+    PROPAGATE
+        .get(function as usize)
+        .map_or(0, |e| u32::try_from(e.1).unwrap_or(0))
 }
 /// Output count of an uncertain function, or zero.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_mie_wasm_propagate_outputs(function: u32) -> u32 {
-    PROPAGATE.get(function as usize).map_or(0, |e| u32::try_from(e.2).unwrap_or(0))
+    PROPAGATE
+        .get(function as usize)
+        .map_or(0, |e| u32::try_from(e.2).unwrap_or(0))
 }
 /// Address of the terminated core version string.
 #[unsafe(no_mangle)]
