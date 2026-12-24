@@ -23,7 +23,7 @@ test('Given JavaScript examples, when run, then every following output block agr
   for (const file of ['mie.js', 'mie.d.ts', 'package.json']) copyFileSync(join(root, 'wasm/js', file), join(pkg, file));
   copyFileSync(wasm, join(pkg, 'mie.wasm'));
   const blocks = [...page.matchAll(/```js\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
-  assert.equal(blocks.length, 50);
+  assert.equal(blocks.length, 51);
   assert.equal(blocks.length, [...page.matchAll(/^```js$/gm)].length, 'every example needs an output block');
   const scripts = blocks.map(([, source], i) => {
     // Replay browser fetch with the packaged bytes; all binding and output code runs unchanged.
