@@ -1738,3 +1738,24 @@ test fixture_bits_f64 ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
 
     Checking ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.68s
+   Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.04s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-mie/179006e07bd01325/out/batch-179006e07bd01325)
+
+running 3 tests
+test kernels_equal_bits ... ok
+values_f32.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.20575985644513864 }
+values.tsv rayleigh_q_sca: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.2283299115342871 }
+values_f32.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.1361834582692177 }
+values.tsv rayleigh_q_abs: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.23798710861769481 }
+values_f32.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.17732794498991816 }
+test fixture_bits_f32 ... ok
+values.tsv rayleigh_q_ext: Report { rows: 80, error_rows: 10, x_rows: 70, worst: 0.28055996836857017 }
+test fixture_bits_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-mie v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work)
