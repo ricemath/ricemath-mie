@@ -27,7 +27,7 @@ The full example is `cobol/example/fog.cob`.
 ## Uncertainty
 
 This section is optional. Copy `RMUNCERT.cpy` to get the -U entries, one for each function that has
-a measured form (for example `RM-SIZE-PARAMETER-U` for `rm_mie_size_parameter_propagate`).
+a measured form (for example `RM-SIZE-PARAMETER-U` for `rm_mie_size_parameter_propagate`). libcob limits a dynamic CALL name to 31 characters, so for a longer C name use `CALL STATIC` with the literal.
 The plain calls do not change: same signatures, same status codes, same result bits.
 
 Plain call and call with uncertainty, side by side:
