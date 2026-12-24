@@ -1,0 +1,32 @@
+*> The optional uncertainty calls of capi/include/ricemath_mie_uncertain.h (the -U entries).
+*> Plain usage does not need this copybook. To propagate: fill RMU-V (the measured inputs, in the
+*> plain argument order), RMU-S (their standard deviations) and optionally RMU-R (an n x n
+*> correlation, row-major; pass NO-PTR BY VALUE for identity), then
+*>   CALL STATIC "rm_mie_<name>_propagate" USING BY REFERENCE RMU-V RMU-S RMU-R
+*>        RMU-OUT-V RMU-OUT-S RMU-OUT-NOTE RMU-GRAD DET RETURNING RC
+*> or CALL RM-<NAME>-U USING the same arguments (the -U entry holds the C name).
+*> Outputs are written only on status 0. ALWAYS read the note fields, even after status 0.
+78  RM-MIE-BAD-STD-DEV VALUE 6.
+78  RM-MIE-BAD-CORRELATION VALUE 7.
+78  RM-MIE-UNAVAILABLE VALUE 8.
+78  RM-MIE-NOTE-NEAR-LIMIT VALUE 1.
+78  RM-MIE-NOTE-UNAVAILABLE VALUE 2.
+*> Inputs, standard deviations, correlation: up to 3 inputs. Outputs: up to 2.
+01  RMU-V COMP-2 OCCURS 3.
+01  RMU-S COMP-2 OCCURS 3.
+01  RMU-R COMP-2 OCCURS 9.
+01  RMU-OUT-V COMP-2 OCCURS 2.
+01  RMU-OUT-S COMP-2 OCCURS 2.
+*> Per-output note fields. RMU-NOTE-KIND is 0, 1 (near limit) or 2 (unavailable);
+*> RMU-NOTE-INPUT is the one-based input that causes it (0 for none). Raw value: RMU-OUT-NOTE.
+01  RMU-OUT-NOTE PIC S9(9) COMP-5 OCCURS 2.
+01  RMU-GRAD COMP-2 OCCURS 6.
+01  RMU-NOTE-KIND PIC 9(9) COMP-5 OCCURS 2.
+01  RMU-NOTE-INPUT PIC 9(9) COMP-5 OCCURS 2.
+*> The note text call (rm_mie_note_text) gives a static C string: read it through a pointer.
+01  RMU-NOTE-PTR USAGE POINTER.
+01  RMU-NOTE-LEN PIC 9(3).
+LINKAGE SECTION.
+01  RMU-NOTE-TEXT PIC X(200).
+WORKING-STORAGE SECTION.
+*> The -U entries: the NUL-ended C name of each propagate function.
