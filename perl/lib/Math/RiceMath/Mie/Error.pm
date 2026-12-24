@@ -9,9 +9,9 @@ our $VERSION = 'v0.1.2';
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 my @KINDS = (
-    undef,                  [qw(InvalidInput invalid_input)],
-    [qw(NoValue no_value)], [qw(NullPointer null_pointer)],
-    [qw(Panic panic)],      [qw(UnknownError unknown_error)],
+    undef,                       [qw(InvalidInput invalid_input)],
+    [qw(NoValue no_value)],      [qw(NullPointer null_pointer)],
+    [qw(Panic panic)],           [qw(UnknownError unknown_error)],
     [qw(BadStdDev bad_std_dev)], [qw(BadCorrelation bad_correlation)],
     [qw(Unavailable unavailable)],
 );
