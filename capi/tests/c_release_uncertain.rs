@@ -101,12 +101,8 @@ fn binding_inventories_read_only_the_plain_header() {
 #[test]
 fn page_keeps_plain_part_first_and_new_section_last() {
     let page = read("docs/c-api.md");
-    let at = page
-        .find("\n## Numbers with an uncertainty\n")
-        .expect("section");
-    let foot = page
-        .find("\n## Technical notes\n")
-        .expect("technical notes");
+    let at = page.find("\n## Numbers with an uncertainty\n").unwrap();
+    let foot = page.find("\n## Technical notes\n").unwrap();
     assert!(at < foot);
     let plain_part = &page[..at];
     assert!(plain_part.contains("## Help") && !plain_part.contains("## Technical notes"));
@@ -121,12 +117,8 @@ fn page_keeps_plain_part_first_and_new_section_last() {
     ] {
         assert!(section.contains(word), "{word}");
     }
-    let side = section
-        .find("| Plain call | Measured call |")
-        .expect("table");
-    let low = section
-        .rfind("rm_mie_size_parameter_propagate")
-        .expect("lower level");
+    let side = section.find("| Plain call | Measured call |").unwrap();
+    let low = section.rfind("rm_mie_size_parameter_propagate").unwrap();
     assert!(side < low);
     assert!(section.contains("standard deviation"));
     assert!(section.contains("same units"));
