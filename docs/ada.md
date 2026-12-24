@@ -682,7 +682,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Relative_Index
 
-**In plain words:** Divides the index of the particle by the index of the medium. Use it to make the `M` input when the medium is not vacuum.
+**In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
 
 **Ada call:** `Phys.Relative_Index (M_Particle, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
@@ -703,7 +703,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Cross_Section
 
-**In plain words:** Turns an efficiency into an area. Use it when you need physical units.
+**In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
 
 **Ada call:** `Phys.Cross_Section (Q, Radius, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
@@ -724,7 +724,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Radius_From_Size_Parameter
 
-**In plain words:** Finds the sphere radius from the size parameter. Use it to invert the size parameter.
+**In plain words:** Tells you the particle radius for a chosen optical size. Use it when you know the wavelength and surrounding material.
 
 **Ada call:** `Phys.Radius_From_Size_Parameter (X, Wavelength, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
@@ -746,7 +746,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Wavelength_From_Size_Parameter
 
-**In plain words:** Finds the vacuum wavelength from the size parameter. Use it to invert the size parameter.
+**In plain words:** Tells you which vacuum wavelength gives a chosen optical size. Use it to choose light for a particle of known radius.
 
 **Ada call:** `Phys.Wavelength_From_Size_Parameter (X, Radius, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
@@ -768,7 +768,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Henyey_Greenstein_Phase
 
-**In plain words:** Gives the chance density of scattering at one angle for the Henyey-Greenstein model. Use it for scattering that favours forward or backward directions.
+**In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
 
 **Ada call:** `Samp.Henyey_Greenstein_Phase (G, Mu, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
 
@@ -789,7 +789,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Henyey_Greenstein_Sample
 
-**In plain words:** Turns a uniform random number into a scattering cosine for the Henyey-Greenstein model. Use it in Monte Carlo light transport. The procedure draws no random number; you give `U`.
+**In plain words:** Chooses a scattering direction from a random number and a forward bias. Use it to follow light through many scattering events.
 
 **Ada call:** `Samp.Henyey_Greenstein_Sample (G, U, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
 
@@ -810,7 +810,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Rayleigh_Phase
 
-**In plain words:** Gives the chance density of scattering at one angle for very small particles. Use it with the Rayleigh functions.
+**In plain words:** Gives the relative chance of each direction for scattering by a very small sphere. Use it for light that starts with no preferred polarization.
 
 **Ada call:** `Samp.Rayleigh_Phase (Mu, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
 
@@ -830,7 +830,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Rayleigh_Phase_Sample
 
-**In plain words:** Turns a uniform random number into a Rayleigh scattering cosine. Use it in Monte Carlo light transport. The procedure draws no random number; you give `U`.
+**In plain words:** Chooses a scattering direction for a very small sphere from a random number. Use it to follow light through many small-particle scattering events.
 
 **Ada call:** `Samp.Rayleigh_Phase_Sample (U, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
 
