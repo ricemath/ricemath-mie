@@ -61,7 +61,7 @@ package body Ricemath_Mie.Rayleigh is
             M4 := M2 * M2;
             Num := K * (M4 + Scale (M2, 27.0) + (38.0, 0.0));
             Den := (2.0 * M2.Re + 3.0, 2.0 * M2.Im);
-            Corr := (1.0, 0.0) + Scale (Num / Den, X2 / 15.0);
+            Corr := [1.0, 0.0] + Scale (Num / Den, X2 / 15.0);
             Lead := K * Corr;
             Sq := K * K;
             Finish
@@ -116,6 +116,9 @@ package body Ricemath_Mie.Rayleigh is
 
    --  d/d(x, m_re, m_im) of the output of the given kind, in Long_Float.
    function Wide_Gradient_Of
+     (Kind : Formula_Kind; X, A, B : Long_Float) return U.Wide_Gradient;
+
+   function Wide_Gradient_Of
      (Kind : Formula_Kind; X, A, B : Long_Float) return U.Wide_Gradient
    is
       use Wide;
@@ -138,11 +141,15 @@ package body Ricemath_Mie.Rayleigh is
       function Dk2 (D : WC) return Long_Float
       is (2.0 * (K.Re * D.Re + K.Im * D.Im));
 
+      function Second return U.Wide_Gradient;
+
       function Second return U.Wide_Gradient is
          P   : constant WC := Wv * Wv + Scale (Wv, 27.0) + (38.0, 0.0);
          D   : constant WC := (2.0 * Wv.Re + 3.0, 2.0 * Wv.Im);
          N   : constant WC := K * P;
          Q   : constant WC := N / D;
+
+         function Dq (Dkk, Dw : WC) return WC;
 
          function Dq (Dkk, Dw : WC) return WC is
             Dp : constant WC := (Scale (Wv, 2.0) + (27.0, 0.0)) * Dw;
@@ -151,7 +158,7 @@ package body Ricemath_Mie.Rayleigh is
             return (Dn * D - N * Scale (Dw, 2.0)) / (D * D);
          end Dq;
 
-         C   : constant WC := (1.0, 0.0) + Scale (Q, X2 / 15.0);
+         C   : constant WC := [1.0, 0.0] + Scale (Q, X2 / 15.0);
          Dcx : constant WC := Scale (Q, 2.0 * X / 15.0);
          Dca : constant WC := Scale (Dq (Ka, Wa), X2 / 15.0);
          Dcb : constant WC := Scale (Dq (Kb, Wb), X2 / 15.0);
@@ -190,9 +197,17 @@ package body Ricemath_Mie.Rayleigh is
       end case;
    end Wide_Gradient_Of;
 
+   generic
+      Kind : Formula_Kind;
    procedure Measured_Call
-     (Kind   : Formula_Kind;
-      X      : U.Measured;
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error);
+
+   procedure Measured_Call
+     (X      : U.Measured;
       M      : U.Measured_Complex;
       Corr   : U.Correlation;
       Result : out U.Output;
@@ -230,98 +245,113 @@ package body Ricemath_Mie.Rayleigh is
       end;
    end Measured_Call;
 
+
+   generic
+      Kind : Formula_Kind;
+   procedure Measured_Plain
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error);
+
+   procedure Measured_Plain
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Result : out U.Output;
+      Fault  : out Error)
+   is
+      procedure Call is new Measured_Call (Kind);
+   begin
+      Call (X, M, U.Identity, Result, Fault);
+   end Measured_Plain;
+
+   procedure Q_Sca_Indep is new Measured_Plain (Sca);
+   procedure Q_Sca_Corr is new Measured_Call (Sca);
+
    procedure Q_Sca
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Sca, X, M, U.Identity, Result, Fault);
-   end Q_Sca;
+      Fault  : out Error)
+   renames Q_Sca_Indep;
 
    procedure Q_Sca
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Corr   : U.Correlation;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Sca, X, M, Corr, Result, Fault);
-   end Q_Sca;
+      Fault  : out Error)
+   renames Q_Sca_Corr;
+
+   procedure Q_Abs_Indep is new Measured_Plain (Ab);
+   procedure Q_Abs_Corr is new Measured_Call (Ab);
 
    procedure Q_Abs
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Ab, X, M, U.Identity, Result, Fault);
-   end Q_Abs;
+      Fault  : out Error)
+   renames Q_Abs_Indep;
 
    procedure Q_Abs
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Corr   : U.Correlation;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Ab, X, M, Corr, Result, Fault);
-   end Q_Abs;
+      Fault  : out Error)
+   renames Q_Abs_Corr;
+
+   procedure Q_Ext_Indep is new Measured_Plain (Ext);
+   procedure Q_Ext_Corr is new Measured_Call (Ext);
 
    procedure Q_Ext
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Ext, X, M, U.Identity, Result, Fault);
-   end Q_Ext;
+      Fault  : out Error)
+   renames Q_Ext_Indep;
 
    procedure Q_Ext
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Corr   : U.Correlation;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Ext, X, M, Corr, Result, Fault);
-   end Q_Ext;
+      Fault  : out Error)
+   renames Q_Ext_Corr;
+
+   procedure Q_Back_Indep is new Measured_Plain (Back);
+   procedure Q_Back_Corr is new Measured_Call (Back);
 
    procedure Q_Back
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Back, X, M, U.Identity, Result, Fault);
-   end Q_Back;
+      Fault  : out Error)
+   renames Q_Back_Indep;
 
    procedure Q_Back
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Corr   : U.Correlation;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Back, X, M, Corr, Result, Fault);
-   end Q_Back;
+      Fault  : out Error)
+   renames Q_Back_Corr;
+
+   procedure Q_Ext_Second_Order_Indep is new Measured_Plain (Second);
+   procedure Q_Ext_Second_Order_Corr is new Measured_Call (Second);
 
    procedure Q_Ext_Second_Order
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Second, X, M, U.Identity, Result, Fault);
-   end Q_Ext_Second_Order;
+      Fault  : out Error)
+   renames Q_Ext_Second_Order_Indep;
 
    procedure Q_Ext_Second_Order
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Corr   : U.Correlation;
       Result : out U.Output;
-      Fault  : out Error) is
-   begin
-      Measured_Call (Second, X, M, Corr, Result, Fault);
-   end Q_Ext_Second_Order;
+      Fault  : out Error)
+   renames Q_Ext_Second_Order_Corr;
 end Ricemath_Mie.Rayleigh;
