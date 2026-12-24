@@ -33,13 +33,19 @@ fn cobol_copybook_has_a_u_entry_for_every_propagate_export() {
             .split_whitespace()
             .last()
             .unwrap();
-        assert!(copy.contains(&format!("\"{name}\"")), "{name} lacks a -U entry");
+        assert!(
+            copy.contains(&format!("\"{name}\"")),
+            "{name} lacks a -U entry"
+        );
         let item = name
             .trim_start_matches("rm_mie_")
             .trim_end_matches("_propagate")
             .replace('_', "-")
             .to_uppercase();
-        assert!(copy.contains(&format!("RM-{item}-U ")), "RM-{item}-U missing");
+        assert!(
+            copy.contains(&format!("RM-{item}-U ")),
+            "RM-{item}-U missing"
+        );
         n += 1;
     }
     assert_eq!(n, 18);
