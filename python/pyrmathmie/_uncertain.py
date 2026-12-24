@@ -196,5 +196,5 @@ def wrap(name: str, plain: Callable) -> Callable:
             return _propagate(name, plain, args, kwargs)
         return plain(*args, **kwargs)
 
-    function.__annotations__ = dict(plain.__annotations__)
+    function.__annotations__ = dict(getattr(plain, "__annotations__", {}))
     return function
