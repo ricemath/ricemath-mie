@@ -258,8 +258,11 @@ func TestGradientsMatchCentralDifference(t *testing.T) {
 			b := append([]float64(nil), c.vals...)
 			a[i] += h
 			b[i] -= h
-			fa, _ := c.plain(a)
-			fb, _ := c.plain(b)
+			fa, errA := c.plain(a)
+			fb, errB := c.plain(b)
+			if errA != nil || errB != nil {
+				t.Fatalf("%s: plain errors %v %v", c.name, errA, errB)
+			}
 			num := (fa - fb) / (2 * h)
 			if math.Abs(num-p.Gradient[i]) > 1e-5*math.Max(1, math.Abs(num)) {
 				t.Errorf("%s d/d%s: analytic %v numeric %v", c.name, c.names[i], p.Gradient[i], num)
@@ -275,7 +278,10 @@ func TestIndependentAndCorrelatedStdDev(t *testing.T) {
 		for i := range sd {
 			sd[i] = 1e-4 * (1 + float64(i))
 		}
-		g, _ := c.prop(c.vals, zeros(n), nil)
+		g, gErr := c.prop(c.vals, zeros(n), nil)
+		if gErr != nil {
+			t.Fatal(gErr)
+		}
 		ms := make([]Measured[float64], n)
 		for i := range ms {
 			ms[i] = Measured[float64]{Value: c.vals[i], StdDev: sd[i]}
@@ -409,17 +415,20 @@ func TestRelativeIndexU(t *testing.T) {
 	if err != nil || re.Gradient[0] != 1/1.33 || im.Gradient[0] != 0 || re.Output.StdDev != 0 {
 		t.Fatalf("%v %v %v", re, im, err)
 	}
-	if _, _, err := RelativeIndexPropagate([]float64{1.5, 0.1, 1.33}, []float64{-1, 0, 0}, nil); err == nil {
+	if _, _, negErr := RelativeIndexPropagate([]float64{1.5, 0.1, 1.33}, []float64{-1, 0, 0}, nil); negErr == nil {
 		t.Fatal("want std_dev error")
 	}
-	if _, _, err := RelativeIndexPropagate([]float64{-1, 0.1, 1.33}, zeros(3), nil); !errors.Is(err, ErrInvalidInput) {
-		t.Fatalf("plain error: %v", err)
+	if _, _, badErr := RelativeIndexPropagate([]float64{-1, 0.1, 1.33}, zeros(3), nil); !errors.Is(badErr, ErrInvalidInput) {
+		t.Fatalf("plain error: %v", badErr)
 	}
 	_, _, err = RelativeIndexPropagate([]float64{1.5, 0.1, 1.33}, []float64{0.5, 0, 0}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, _, _ := RelativeIndexPropagate([]float64{1.5, 0.1, 1.33}, []float64{0, 0, 1}, nil)
+	p, _, err := RelativeIndexPropagate([]float64{1.5, 0.1, 1.33}, []float64{0, 0, 1}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if p.Output.Warning == nil || p.Output.Warning.Input != "n_medium" {
 		t.Fatalf("n_medium warning: %v", p.Output)
 	}
