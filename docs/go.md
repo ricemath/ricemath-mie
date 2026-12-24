@@ -210,7 +210,7 @@ std_dev = 0.077215
 
 The `Propagate` forms (for example `SizeParameterPropagate`) take slices of values and standard deviations, an
 optional correlation matrix, and also return the gradient. They are checked against a reference table in
-`go/uncertain_reference_test.go`.
+`go/uncertain_reference_test.go`, which reads the identical copy `go/testdata/uncertain_reference.tsv`.
 
 ## cgo package
 
