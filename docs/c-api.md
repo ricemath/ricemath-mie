@@ -2627,8 +2627,9 @@ int main(void) {
     rm_measured_out o = {0.0, 0.0, 0};
     double plain = 0.0;
     int32_t status;
-    rm_measured_complex m = {{1.5, 1e307}, {0.1, 0.0}};
-    rm_measured_complex_out c;
+    rm_measured_complex_f32 m = {{1.5f, 3e37f}, {0.1f, 0.0f}};
+    rm_measured_complex_out_f32 c;
+    rm_measured_f32 n32 = {0.01f, 0.0f};
     rm_mie_size_parameter(r.value, w.value, n.value, &plain, NULL);
     status = rm_mie_size_parameter_u(r, w, n, &o, NULL);
     show("ordinary", status, plain, o);
@@ -2638,20 +2639,18 @@ int main(void) {
     r.std_dev = -1.0;
     status = rm_mie_size_parameter_u(r, w, n, &o, NULL);
     show("error", status, plain, o);
-    n.value = 0.01;
-    n.std_dev = 0.0;
-    status = rm_mie_relative_index_u(m, n, &c, NULL);
-    printf("unavailable: status %d re %s im %d\n", (int)status,
-           rm_mie_note_text(c.re.note), (int)c.im.note);
+    c.re.note = 9;
+    status = rm_mie_relative_index_f32_u(m, n32, &c, NULL);
+    printf("unavailable: kind %d note %d\n", (int)rm_mie_error_kind(status), (int)c.re.note);
     return 0;
 }
 ```
 
 ```text
-ordinary: 5.711987 5.711987 0.019000
+ordinary: 7.596942 7.596942 0.021314
 warning: note near_limit: input 1
 error: error kind 6
-unavailable: status 0 re unavailable: input 1 im 0
+unavailable: kind 8 note 9
 ```
 
 The lower-level form works on arrays and returns the result, the `std_dev` and the gradient

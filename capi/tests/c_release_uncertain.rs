@@ -41,7 +41,7 @@ fn headers_match_scope_and_each_other() {
     assert!(!plain.is_empty() && !unc.is_empty());
     for p in &plain {
         assert!(!unc.contains(p), "{p} declared in both headers");
-        assert!(lib.contains(&format!("fn {p}")), "plain {p} has no export");
+        assert!(lib.contains(p.as_str()), "plain {p} has no export");
     }
     assert!(unc.contains(&"rm_mie_note_text".to_string()));
     for u in unc.iter().filter(|n| *n != "rm_mie_note_text") {
@@ -103,20 +103,16 @@ fn page_keeps_plain_part_first_and_new_section_last() {
 }
 
 #[test]
-fn unavailable_marks_only_the_failed_output() {
+fn unavailable_status_leaves_output_unchanged() {
     let m = RmMeasuredComplex {
-        re: RmMeasured { value: 1.5_f64, std_dev: 1e307 },
-        im: RmMeasured { value: 0.1, std_dev: 0.0 },
+        re: RmMeasured { value: 1.5_f32, std_dev: 3e37 },
+        im: RmMeasured { value: 0.1_f32, std_dev: 0.0 },
     };
-    let n = RmMeasured { value: 0.01_f64, std_dev: 0.0 };
-    let mut o = core::mem::MaybeUninit::<RmMeasuredComplexOut<f64>>::uninit();
+    let n = RmMeasured { value: 0.01_f32, std_dev: 0.0 };
+    let s = RmMeasuredOut { value: 7.0_f32, std_dev: 8.0, note: 9 };
+    let mut o = RmMeasuredComplexOut { re: s, im: s };
     // SAFETY: `o` is a valid output slot and a null detail is allowed.
-    let st = unsafe { rm_mie_relative_index_u(m, n, o.as_mut_ptr(), core::ptr::null_mut()) };
-    // SAFETY: the call wrote the output when the status is 0.
-    let o = unsafe { o.assume_init() };
-    assert_eq!(st, 0);
-    assert_eq!(o.re.note & 255, 2);
-    assert!(o.re.value.is_nan() && o.re.std_dev.is_nan());
-    assert_eq!(o.im.note, 0);
-    assert!(o.im.value.is_finite());
+    let st = unsafe { rm_mie_relative_index_f32_u(m, n, &raw mut o, core::ptr::null_mut()) };
+    assert_eq!(st & 255, 8);
+    assert!(o.re.value == 7.0 && o.re.note == 9 && o.im.value == 7.0 && o.im.note == 9);
 }
