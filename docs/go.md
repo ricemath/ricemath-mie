@@ -187,6 +187,31 @@ reason = must be finite and between 2^-20 and 1e4
 error = invalid input x: must be finite and between 2^-20 and 1e4
 ```
 
+## Uncertainty
+
+Each function that returns one number also has a form that takes measured inputs. `NewMeasured(value, stdDev)`
+makes a measured input, and `Exact(value)` makes one with no uncertainty. The plain call and the uncertain call
+(the name with `U` added) sit side by side below. Plain calls do not change: their signatures, errors, return
+types and results are the same as before.
+
+```go
+plain, _ := mie.SizeParameter(0.5, 0.55, 1.33)
+radius, _ := mie.NewMeasured(0.5, 0.005)
+wavelength, _ := mie.NewMeasured(0.55, 0.001)
+u, _ := mie.SizeParameterU(radius, wavelength, mie.Exact(1.33))
+fmt.Printf("plain = %.6f\nvalue = %.6f\nstd_dev = %.6f\n", plain, u.Value, u.StdDev)
+```
+
+```text
+plain = 7.596942
+value = 7.596942
+std_dev = 0.077215
+```
+
+The `Propagate` forms (for example `SizeParameterPropagate`) take slices of values and standard deviations, an
+optional correlation matrix, and also return the gradient. They are checked against a reference table in
+`go/uncertain_reference_test.go`.
+
 ## cgo package
 
 Import `ricemath.com/mie/cgo` as `miecgo`; first run `cargo build --release -p ricemath-mie-capi`. It gives Rust results through the C library for 23 numerical functions in float64 and float32 (`F32`), with `mie.Complex` and `mie` errors.
