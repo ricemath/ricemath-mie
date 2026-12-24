@@ -28,3 +28,4 @@ fixed FFI.pm scalar_to_buffer pointer bug (segfault) + docs/perl.md examples; re
 - 2026-12-24T21:51:13Z launcher: no commit for 60 s; 1635 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie/FFI.pm.
 - 2026-12-24T21:52:14Z launcher: no commit for 60 s; 1695 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie/FFI.pm.
 - 2026-12-24T21:53:14Z launcher: no commit for 60 s; 1756 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie/FFI.pm.
+- 2026-12-24T21:54:15Z launcher: no commit for 60 s; 1816 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-613b06ab1703482cbffbb2090aeaf86f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Mie/FFI.pm.
