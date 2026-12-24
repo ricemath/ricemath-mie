@@ -61,7 +61,7 @@ package body Ricemath_Mie.Rayleigh is
             M4 := M2 * M2;
             Num := K * (M4 + Scale (M2, 27.0) + (38.0, 0.0));
             Den := (2.0 * M2.Re + 3.0, 2.0 * M2.Im);
-            Corr := [1.0, 0.0] + Scale (Num / Den, X2 / 15.0);
+            Corr := (1.0, 0.0) + Scale (Num / Den, X2 / 15.0);
             Lead := K * Corr;
             Sq := K * K;
             Finish
@@ -118,6 +118,54 @@ package body Ricemath_Mie.Rayleigh is
    function Wide_Gradient_Of
      (Kind : Formula_Kind; X, A, B : Long_Float) return U.Wide_Gradient;
 
+   generic
+      Kind : Formula_Kind;
+   procedure Wide_Call
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error);
+
+   procedure Wide_Call
+     (X      : U.Measured;
+      M      : U.Measured_Complex;
+      Corr   : U.Correlation;
+      Result : out U.Output;
+      Fault  : out Error)
+   is
+      Sd     : constant U.Std_Devs := [X.Std_Dev, M.Re.Std_Dev, M.Im.Std_Dev];
+      Wsd    : U.Wide_Gradient;
+      Wval   : U.Wide_Gradient;
+      Spec   : U.Spec;
+      Value  : Real;
+   begin
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      U.Check_Std_Devs (Sd);
+      U.Check_Correlation (Corr);
+      case Kind is
+         when Sca    => Q_Sca_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Ab     => Q_Abs_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Ext    => Q_Ext_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Back   => Q_Back_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Second => Q_Second_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+      end case;
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      Wval := [Long_Float (X.Value), Long_Float (M.Re.Value), Long_Float (M.Im.Value)];
+      Wsd := [Long_Float (Sd (1)), Long_Float (Sd (2)), Long_Float (Sd (3))];
+      Spec.Value := Value;
+      Spec.Grad := Wide_Gradient_Of (Kind, Wval (1), Wval (2), Wval (3));
+      Spec.Warning := U.Near_Limit_Note (Wval, Wsd, With_Modulus => True);
+      declare
+         Out_List : constant U.Output_Array := U.Propagate ([Spec], Sd, Corr);
+      begin
+         Result := Out_List (Out_List'First);
+      end;
+   end Wide_Call;
+
    function Wide_Gradient_Of
      (Kind : Formula_Kind; X, A, B : Long_Float) return U.Wide_Gradient
    is
@@ -158,7 +206,7 @@ package body Ricemath_Mie.Rayleigh is
             return (Dn * D - N * Scale (Dw, 2.0)) / (D * D);
          end Dq;
 
-         C   : constant WC := [1.0, 0.0] + Scale (Q, X2 / 15.0);
+         C   : constant WC := (1.0, 0.0) + Scale (Q, X2 / 15.0);
          Dcx : constant WC := Scale (Q, 2.0 * X / 15.0);
          Dca : constant WC := Scale (Dq (Ka, Wa), X2 / 15.0);
          Dcb : constant WC := Scale (Dq (Kb, Wb), X2 / 15.0);
@@ -171,26 +219,26 @@ package body Ricemath_Mie.Rayleigh is
          Gb  : constant WC := Kb * C + K * Dcb;
       begin
          return
-           (4.0 * Kc.Im + 4.0 * X * Kcx.Im + 4.0 * C83 * X3 * Kk.Re,
+           [4.0 * Kc.Im + 4.0 * X * Kcx.Im + 4.0 * C83 * X3 * Kk.Re,
             4.0 * X * Ga.Im + C83 * X4 * (2.0 * Kka.Re),
-            4.0 * X * Gb.Im + C83 * X4 * (2.0 * Kkb.Re));
+            4.0 * X * Gb.Im + C83 * X4 * (2.0 * Kkb.Re)];
       end Second;
    begin
       case Kind is
          when Sca    =>
-            return (4.0 * C83 * X3 * K2, C83 * X4 * Dk2 (Ka), C83 * X4 * Dk2 (Kb));
+            return [4.0 * C83 * X3 * K2, C83 * X4 * Dk2 (Ka), C83 * X4 * Dk2 (Kb)];
 
          when Ab     =>
-            return (4.0 * K.Im, 4.0 * X * Ka.Im, 4.0 * X * Kb.Im);
+            return [4.0 * K.Im, 4.0 * X * Ka.Im, 4.0 * X * Kb.Im];
 
          when Ext    =>
             return
-              (4.0 * C83 * X3 * K2 + 4.0 * K.Im,
+              [4.0 * C83 * X3 * K2 + 4.0 * K.Im,
                C83 * X4 * Dk2 (Ka) + 4.0 * X * Ka.Im,
-               C83 * X4 * Dk2 (Kb) + 4.0 * X * Kb.Im);
+               C83 * X4 * Dk2 (Kb) + 4.0 * X * Kb.Im];
 
          when Back   =>
-            return (16.0 * X3 * K2, 4.0 * X4 * Dk2 (Ka), 4.0 * X4 * Dk2 (Kb));
+            return [16.0 * X3 * K2, 4.0 * X4 * Dk2 (Ka), 4.0 * X4 * Dk2 (Kb)];
 
          when Second =>
             return Second;
@@ -199,74 +247,25 @@ package body Ricemath_Mie.Rayleigh is
 
    generic
       Kind : Formula_Kind;
-   procedure Measured_Call
-     (X      : U.Measured;
-      M      : U.Measured_Complex;
-      Corr   : U.Correlation;
-      Result : out U.Output;
-      Fault  : out Error);
-
-   procedure Measured_Call
-     (X      : U.Measured;
-      M      : U.Measured_Complex;
-      Corr   : U.Correlation;
-      Result : out U.Output;
-      Fault  : out Error)
-   is
-      Sd     : constant U.Std_Devs := (X.Std_Dev, M.Re.Std_Dev, M.Im.Std_Dev);
-      Wsd    : U.Wide_Gradient;
-      Wval   : U.Wide_Gradient;
-      Spec   : U.Spec;
-      Value  : Real;
-   begin
-      Result := (others => <>);
-      Fault := (Kind => Ok);
-      U.Check_Std_Devs (Sd);
-      U.Check_Correlation (Corr);
-      case Kind is
-         when Sca    => Q_Sca_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Ab     => Q_Abs_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Ext    => Q_Ext_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Back   => Q_Back_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Second => Q_Second_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-      end case;
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      Wval := (Long_Float (X.Value), Long_Float (M.Re.Value), Long_Float (M.Im.Value));
-      Wsd := (Long_Float (Sd (1)), Long_Float (Sd (2)), Long_Float (Sd (3)));
-      Spec.Value := Value;
-      Spec.Grad := Wide_Gradient_Of (Kind, Wval (1), Wval (2), Wval (3));
-      Spec.Warning := U.Near_Limit_Note (Wval, Wsd, With_Modulus => True);
-      declare
-         Out_List : constant U.Output_Array := U.Propagate ((1 => Spec), Sd, Corr);
-      begin
-         Result := Out_List (Out_List'First);
-      end;
-   end Measured_Call;
-
-
-   generic
-      Kind : Formula_Kind;
-   procedure Measured_Plain
+   procedure Wide_Plain
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
       Fault  : out Error);
 
-   procedure Measured_Plain
+   procedure Wide_Plain
      (X      : U.Measured;
       M      : U.Measured_Complex;
       Result : out U.Output;
       Fault  : out Error)
    is
-      procedure Call is new Measured_Call (Kind);
+      procedure Call is new Wide_Call (Kind);
    begin
       Call (X, M, U.Identity, Result, Fault);
-   end Measured_Plain;
+   end Wide_Plain;
 
-   procedure Q_Sca_Indep is new Measured_Plain (Sca);
-   procedure Q_Sca_Corr is new Measured_Call (Sca);
+   procedure Q_Sca_Indep is new Wide_Plain (Sca);
+   procedure Q_Sca_Corr is new Wide_Call (Sca);
 
    procedure Q_Sca
      (X      : U.Measured;
@@ -283,8 +282,8 @@ package body Ricemath_Mie.Rayleigh is
       Fault  : out Error)
    renames Q_Sca_Corr;
 
-   procedure Q_Abs_Indep is new Measured_Plain (Ab);
-   procedure Q_Abs_Corr is new Measured_Call (Ab);
+   procedure Q_Abs_Indep is new Wide_Plain (Ab);
+   procedure Q_Abs_Corr is new Wide_Call (Ab);
 
    procedure Q_Abs
      (X      : U.Measured;
@@ -301,8 +300,8 @@ package body Ricemath_Mie.Rayleigh is
       Fault  : out Error)
    renames Q_Abs_Corr;
 
-   procedure Q_Ext_Indep is new Measured_Plain (Ext);
-   procedure Q_Ext_Corr is new Measured_Call (Ext);
+   procedure Q_Ext_Indep is new Wide_Plain (Ext);
+   procedure Q_Ext_Corr is new Wide_Call (Ext);
 
    procedure Q_Ext
      (X      : U.Measured;
@@ -319,8 +318,8 @@ package body Ricemath_Mie.Rayleigh is
       Fault  : out Error)
    renames Q_Ext_Corr;
 
-   procedure Q_Back_Indep is new Measured_Plain (Back);
-   procedure Q_Back_Corr is new Measured_Call (Back);
+   procedure Q_Back_Indep is new Wide_Plain (Back);
+   procedure Q_Back_Corr is new Wide_Call (Back);
 
    procedure Q_Back
      (X      : U.Measured;
@@ -337,8 +336,8 @@ package body Ricemath_Mie.Rayleigh is
       Fault  : out Error)
    renames Q_Back_Corr;
 
-   procedure Q_Ext_Second_Order_Indep is new Measured_Plain (Second);
-   procedure Q_Ext_Second_Order_Corr is new Measured_Call (Second);
+   procedure Q_Ext_Second_Order_Indep is new Wide_Plain (Second);
+   procedure Q_Ext_Second_Order_Corr is new Wide_Call (Second);
 
    procedure Q_Ext_Second_Order
      (X      : U.Measured;
