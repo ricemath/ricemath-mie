@@ -75,9 +75,10 @@ package body Ricemath_Mie.Uncertain is
       for I in Sd'Range loop
          if not R_Float.Is_Finite (Sd (I)) or else Sd (I) < 0.0 then
             raise Std_Dev_Error
-              with "std_dev of input "
-                   & Image (Input_Name'Val (I - 1))
-                   & " is negative, infinite or NaN";
+              with
+                "std_dev of input "
+                & Image (Input_Name'Val (I - 1))
+                & " is negative, infinite or NaN";
          end if;
       end loop;
    end Check_Std_Devs;
@@ -178,9 +179,10 @@ package body Ricemath_Mie.Uncertain is
    function Number (Value : Real) return String is
       Text : constant String := Long_Float'Image (Long_Float (Value));
    begin
-      return (if Text (Text'First) = ' '
-              then Text (Text'First + 1 .. Text'Last)
-              else Text);
+      return
+        (if Text (Text'First) = ' '
+         then Text (Text'First + 1 .. Text'Last)
+         else Text);
    end Number;
 
    function Propagate
@@ -212,14 +214,14 @@ package body Ricemath_Mie.Uncertain is
    function Propagate_One
      (S : Spec; U : Wide_Gradient; R : Correlation) return Output
    is
-      Result  : Output;
-      Count   : constant Natural := S.Side_Count;
-      Sel     : constant Wide_Gradient :=
+      Result : Output;
+      Count  : constant Natural := S.Side_Count;
+      Sel    : constant Wide_Gradient :=
         (if Count > 0 then S.Sides (1).Grad else S.Grad);
-      Max_U   : Long_Float := Combine (Sel, U, R);
-      Step    : Long_Float := 0.0;
-      Std     : Long_Float;
-      Scale   : Long_Float := 1.0;
+      Max_U  : Long_Float := Combine (Sel, U, R);
+      Step   : Long_Float := 0.0;
+      Std    : Long_Float;
+      Scale  : Long_Float := 1.0;
    begin
       Result.Seam := S.Seam;
       Result.Note := S.Warning;
@@ -264,8 +266,9 @@ package body Ricemath_Mie.Uncertain is
 
    function Reason_Text (Item : Output) return String
    is (case Item.Reason is
-         when Is_Available         => "",
-         when Jump                 => "the output jumps at " & Image (Item.Seam),
-         when Gradient_Not_Finite  => "the derivative is not finite",
-         when Std_Dev_Not_Finite   => "the std_dev is not finite");
+         when Is_Available        => "",
+         when Jump                =>
+           "the output jumps at " & Image (Item.Seam),
+         when Gradient_Not_Finite => "the derivative is not finite",
+         when Std_Dev_Not_Finite  => "the std_dev is not finite");
 end Ricemath_Mie.Uncertain;

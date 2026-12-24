@@ -134,27 +134,39 @@ package body Ricemath_Mie.Rayleigh is
       Result : out U.Output;
       Fault  : out Error)
    is
-      Sd     : constant U.Std_Devs := [X.Std_Dev, M.Re.Std_Dev, M.Im.Std_Dev];
-      Wsd    : U.Wide_Gradient;
-      Wval   : U.Wide_Gradient;
-      Spec   : U.Spec;
-      Value  : Real;
+      Sd    : constant U.Std_Devs := [X.Std_Dev, M.Re.Std_Dev, M.Im.Std_Dev];
+      Wsd   : U.Wide_Gradient;
+      Wval  : U.Wide_Gradient;
+      Spec  : U.Spec;
+      Value : Real;
    begin
       Result := (others => <>);
       Fault := (Kind => Ok);
       U.Check_Std_Devs (Sd);
       U.Check_Correlation (Corr);
       case Kind is
-         when Sca    => Q_Sca_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Ab     => Q_Abs_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Ext    => Q_Ext_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Back   => Q_Back_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
-         when Second => Q_Second_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+         when Sca    =>
+            Q_Sca_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+
+         when Ab     =>
+            Q_Abs_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+
+         when Ext    =>
+            Q_Ext_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+
+         when Back   =>
+            Q_Back_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
+
+         when Second =>
+            Q_Second_Impl (X.Value, (M.Re.Value, M.Im.Value), Value, Fault);
       end case;
       if Fault.Kind /= Ok then
          return;
       end if;
-      Wval := [Long_Float (X.Value), Long_Float (M.Re.Value), Long_Float (M.Im.Value)];
+      Wval :=
+        [Long_Float (X.Value),
+         Long_Float (M.Re.Value),
+         Long_Float (M.Im.Value)];
       Wsd := [Long_Float (Sd (1)), Long_Float (Sd (2)), Long_Float (Sd (3))];
       Spec.Value := Value;
       Spec.Grad := Wide_Gradient_Of (Kind, Wval (1), Wval (2), Wval (3));
@@ -171,20 +183,20 @@ package body Ricemath_Mie.Rayleigh is
    is
       use Wide;
       subtype WC is Wide.Complex;
-      M    : constant WC := (A, B);
-      Wv   : constant WC := M * M;
-      Den  : constant WC := (Wv.Re + 2.0, Wv.Im);
-      K    : constant WC := (Wv.Re - 1.0, Wv.Im) / Den;
-      Dk   : constant WC := (3.0, 0.0) / (Den * Den);
-      Wa   : constant WC := Scale (M, 2.0);
-      Wb   : constant WC := (-Wa.Im, Wa.Re);
-      Ka   : constant WC := Dk * Wa;
-      Kb   : constant WC := Dk * Wb;
-      K2   : constant Long_Float := Norm_Sqr (K);
-      X2   : constant Long_Float := X * X;
-      X3   : constant Long_Float := X2 * X;
-      X4   : constant Long_Float := X2 * X2;
-      C83  : constant Long_Float := 8.0 / 3.0;
+      M   : constant WC := (A, B);
+      Wv  : constant WC := M * M;
+      Den : constant WC := (Wv.Re + 2.0, Wv.Im);
+      K   : constant WC := (Wv.Re - 1.0, Wv.Im) / Den;
+      Dk  : constant WC := (3.0, 0.0) / (Den * Den);
+      Wa  : constant WC := Scale (M, 2.0);
+      Wb  : constant WC := (-Wa.Im, Wa.Re);
+      Ka  : constant WC := Dk * Wa;
+      Kb  : constant WC := Dk * Wb;
+      K2  : constant Long_Float := Norm_Sqr (K);
+      X2  : constant Long_Float := X * X;
+      X3  : constant Long_Float := X2 * X;
+      X4  : constant Long_Float := X2 * X2;
+      C83 : constant Long_Float := 8.0 / 3.0;
 
       function Dk2 (D : WC) return Long_Float
       is (2.0 * (K.Re * D.Re + K.Im * D.Im));
@@ -192,10 +204,10 @@ package body Ricemath_Mie.Rayleigh is
       function Second return U.Wide_Gradient;
 
       function Second return U.Wide_Gradient is
-         P   : constant WC := Wv * Wv + Scale (Wv, 27.0) + (38.0, 0.0);
-         D   : constant WC := (2.0 * Wv.Re + 3.0, 2.0 * Wv.Im);
-         N   : constant WC := K * P;
-         Q   : constant WC := N / D;
+         P : constant WC := Wv * Wv + Scale (Wv, 27.0) + (38.0, 0.0);
+         D : constant WC := (2.0 * Wv.Re + 3.0, 2.0 * Wv.Im);
+         N : constant WC := K * P;
+         Q : constant WC := N / D;
 
          function Dq (Dkk, Dw : WC) return WC;
 
@@ -226,7 +238,8 @@ package body Ricemath_Mie.Rayleigh is
    begin
       case Kind is
          when Sca    =>
-            return [4.0 * C83 * X3 * K2, C83 * X4 * Dk2 (Ka), C83 * X4 * Dk2 (Kb)];
+            return
+              [4.0 * C83 * X3 * K2, C83 * X4 * Dk2 (Ka), C83 * X4 * Dk2 (Kb)];
 
          when Ab     =>
             return [4.0 * K.Im, 4.0 * X * Ka.Im, 4.0 * X * Kb.Im];
