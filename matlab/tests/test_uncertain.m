@@ -6,7 +6,8 @@ end
 
 %!function args = measured_args(name, v, sd, measured)
 %!  % Builds the call arguments; a complex index takes the last two slots.
-%!  cplx = numel(v) == 3 && (strncmp(name, 'rayleigh_q', 10) || strncmp(name, 'anomalous', 9) || strncmp(name, 'relative_index', 14));
+%!  heads = {'rayleigh_q', 'anomalous', 'relative_index'};
+%!  cplx = numel(v) == 3 && any(cellfun(@(h) strncmp(name, h, numel(h)), heads));
 %!  if cplx
 %!    if strncmp(name, 'relative_index', 14)
 %!      parts = {complex(v(1), v(2)), v(3)};

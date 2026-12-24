@@ -1,5 +1,7 @@
 /* MEX gateway of the ricemath.mie functions: one translation unit over the C library.
  * Commands: 'version', 'functions', 'call' <name> <args...>. */
+#include <float.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -254,11 +256,25 @@ static const mxArray *measured_number(const mxArray *a, char kind, const char *w
 
 static void check_std(double sd, const char *slot)
 {
-    if (!(sd >= 0.0) || sd > 1.7976931348623157e308) {
+    if (!(sd >= 0.0 && sd <= DBL_MAX)) {
         char text[160];
         (void)snprintf(text, sizeof text, "std_dev of %s is negative, infinite or NaN", slot);
         fail_text("bad_std_dev", text);
     }
+}
+
+static void record_fields(const mxArray *a, char kind, const mxArray **value, const mxArray **dev,
+                          int *single)
+{
+    if (mxGetNumberOfElements(a) != 1) {
+        fail_text("invalid_input", "a measured input must be a scalar struct, not a struct array");
+    }
+    *value = mxGetField(a, 0, "value");
+    *dev = mxGetField(a, 0, "std_dev");
+    if (*value == NULL || *dev == NULL) {
+        fail_text("invalid_input", "a measured input needs the fields value and std_dev");
+    }
+    (void)measured_number(*dev, kind, "std_dev", single);
 }
 
 /* Splits the arguments into nominal values and standard deviations, one slot per real part. */
@@ -272,16 +288,7 @@ static void split_measured(const rmx_entry *e, const rmx_mentry *m, const mxArra
         const mxArray *value = a;
         const mxArray *dev = NULL;
         if (mxIsStruct(a)) {
-            if (mxGetNumberOfElements(a) != 1) {
-                fail_text("invalid_input",
-                          "a measured input must be a scalar struct, not a struct array");
-            }
-            value = mxGetField(a, 0, "value");
-            dev = mxGetField(a, 0, "std_dev");
-            if (value == NULL || dev == NULL) {
-                fail_text("invalid_input", "a measured input needs the fields value and std_dev");
-            }
-            (void)measured_number(dev, kind, "std_dev", single);
+            record_fields(a, kind, &value, &dev, single);
         }
         (void)measured_number(value, kind, "argument", single);
         const size_t parts = kind == 'c' ? 2U : 1U;
@@ -295,6 +302,11 @@ static void split_measured(const rmx_entry *e, const rmx_mentry *m, const mxArra
             }
         }
     }
+}
+
+static double nan_value(void)
+{
+    return nan("");
 }
 
 static const char *slot_label(const rmx_mentry *m, int32_t note)
@@ -360,15 +372,16 @@ static void run_measured(const rmx_entry *e, const mxArray *const *args, mxArray
     mxArray *rows[2] = {NULL, NULL};
     mxArray *lost = mxCreateStructMatrix(1, 1, 0, NULL);
     const char *labels[2] = {m->outs == 2 ? "re" : "value", "im"};
-    for (size_t k = 0; k < m->outs; k++) {
+    const size_t outs = m->outs < 2U ? m->outs : 2U;
+    for (size_t k = 0; k < outs; k++) {
         const double *g = &grad[k * m->slots];
         int bad = (note[k] & 255) == RM_MIE_NOTE_UNAVAILABLE || !(dev[k] - dev[k] == 0.0);
         for (size_t j = 0; j < m->slots; j++) {
             bad = bad || !(g[j] - g[j] == 0.0);
         }
         if (bad) {
-            const double nan = 0.0 / 0.0;
-            double ng[RMX_MAX_IN];
+            const double nan = nan_value();
+            double ng[RMX_MAX_IN] = {0.0};
             char text[160];
             for (size_t j = 0; j < m->slots; j++) { ng[j] = nan; }
             rows[k] = measured_row(nan, nan, ng, m->slots, single);
