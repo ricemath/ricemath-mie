@@ -3132,3 +3132,16 @@ Excel steps: 21 s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/excel-xll/src/xll.c.
 77887 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/excel-xll/tests/harness.c.
+158772 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/target/xll/windows-gnu/wine'
+XLL replay: 8230 replayed, 7845 skipped, 0 differences (16075 R lines)
+MIE.Q_EXT(2,{1.5,0.1}) = 1.94147843371
+MIE.ASYMMETRY(2,{1.5,0.1}) = 0.657083024707
+MIE.SIZE_PARAMETER(0.5,0.55,1) = 5.71198664289
+MIE.Q_EXT(-1,{1.5,0.1}) = #NUM!
+XLL harness: 0 failures
+XLL steps: 66 s
+
+== C#: .NET binding, format, replay, loader and user page
