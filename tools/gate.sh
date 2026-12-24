@@ -487,6 +487,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_mie_wasm.wasm target/wasm/ricemath_mie_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_mie_wasm.wasm
+RICEMATH_MIE_WASM="$PWD/target/wasm/ricemath_mie_wasm.wasm" node --test wasm/tests/uncertain.mjs
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_mie_wasm.wasm < target/wasm/fixture_results.tsv
 step "WebAssembly: example of docs/wasm.md, output as in the document"

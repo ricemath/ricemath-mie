@@ -54,7 +54,7 @@ test('Given public declarations, when the page is checked, then every function h
   }
   const headings = [...page.matchAll(/^## .+$/gm)].map((m) => m[0]);
   assert.deepEqual(headings, ['## Install', '## Quick start', '## Functions', '## Errors',
-    '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
+    '## Number types', '## Accuracy', '## Numbers with an uncertainty', '## Release notes', '## Help', '## Technical notes']);
   for (const [, target] of page.matchAll(/\]\(([^)]*)\)/g)) {
     assert.ok(target.startsWith('https://') || target.startsWith('#'), target);
   }

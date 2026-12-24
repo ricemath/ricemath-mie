@@ -1794,8 +1794,8 @@ How to check a result:
    Pass records, and use the gradient for linked inputs.
 3. When a value plus or minus 2 standard deviations leaves its range, the result is complete.
    `warnings` holds `near_limit: ` and the input name, and the same text goes to `console.warn`.
-4. When a jump makes an output unavailable, the output is `null` and `unavailable` gives the reason.
-   When every output is unavailable, the call throws a `MieError` with the kind `unavailable`.
+4. When a jump makes the result unavailable, the call throws a `MieError` with the kind `unavailable`.
+   The `unavailable` property of a result lists an output that is `null`, with its reason. It is empty when all outputs are valid.
 
 ## Release notes
 
