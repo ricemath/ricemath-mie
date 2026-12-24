@@ -43,7 +43,7 @@ else:
         for suffix in ("", "_f32")
     }
 
-from ._uncertain import NearLimitWarning, UncertainComplex, wrap  # noqa: E402
+from ._uncertain import NearLimitWarning, UncertainComplex, wrap
 
 for _name in (
     "size_parameter",

@@ -12,6 +12,7 @@ import math
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 _PLAIN = frozenset({int, float, complex, bool})
 
@@ -76,7 +77,7 @@ def _is_array(value: object) -> bool:
 
 def _correlation(measured: list, sds: list[float], slots: list[int]) -> ct.Array | None:
     """Build the C correlation matrix from the caller type's covariance function, if any."""
-    cov = getattr(type(measured[0]), "covariance", None)
+    cov: Any = getattr(type(measured[0]), "covariance", None)
     if not callable(cov):
         return None
     n = len(sds)
@@ -128,8 +129,9 @@ def _call_c(name: str, flat: list[float], sds: list[float], extra: tuple) -> tup
     detail = native_module.ERROR_DETAIL()
     native = getattr(lib, f"rm_mie_{name}_propagate")
     dp = ct.POINTER(ct.c_double)
-    native.argtypes = [dp, dp, dp, dp, dp, ct.POINTER(ct.c_int32), dp, ct.POINTER(type(detail))]
-    native.restype = ct.c_int32
+    sig = [dp, dp, dp, dp, dp, ct.POINTER(ct.c_int32), dp, ct.POINTER(type(detail))]
+    for attr, val in ("argtypes", sig), ("restype", ct.c_int32):
+        setattr(native, attr, val)
     code = native(
         (ct.c_double * n_in)(*flat),
         (ct.c_double * n_in)(*sds),
@@ -140,7 +142,7 @@ def _call_c(name: str, flat: list[float], sds: list[float], extra: tuple) -> tup
     )
     if code:
         kind = lib.rm_mie_error_kind(code)
-        errors = make_errors(importlib.import_module(__package__).MieError)
+        errors = make_errors(importlib.import_module(__package__ or "pyrmathmie").MieError)
         raise errors.get(kind, errors[8])(kind, detail.field.decode(), detail.reason.decode())
     return out[2], out_grad, lib
 
@@ -189,7 +191,7 @@ def wrap(name: str, plain: Callable) -> Callable:
                     break
             else:
                 return plain(*args, **kwargs)
-        every = (*args, *kwargs.values())
+        every: list[Any] = [*args, *kwargs.values()]
         if any(_is_measured(v) or (_is_array(v) and any(map(_is_measured, v))) for v in every):
             return _propagate(name, plain, args, kwargs)
         return plain(*args, **kwargs)
