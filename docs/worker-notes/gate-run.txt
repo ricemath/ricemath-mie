@@ -2756,3 +2756,81 @@ possible fix: enable analysis of a non-generic body using SPARK_Mode
 Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156522-61ee36f5ee4c41428e7826dd7b51bf3a/demand-15056f0cd14e4424a1c53761c1fec5ce-20261224-033305/work/target/ada/lib/gnatprove/gnatprove.out
 
 == Ada: AUnit tests for Float and Long_Float
+
+OK Version equals Cargo.toml
+OK Error texts equal the Rust text
+OK Batch error text
+OK Constants for Float
+OK Constants for Long_Float
+OK Replay and helpers Float
+OK Replay and helpers Long_Float
+OK Series Float
+OK Series Long_Float
+OK Coefficients Float
+OK Coefficients Long_Float
+OK Coefficient cross precision
+OK Efficiency replay Float
+OK Efficiency replay Long_Float
+OK Efficiency Rust tests Float
+OK Efficiency Rust tests Long_Float
+OK Angular replay Float
+OK Angular replay Long_Float
+OK Angular properties Float
+OK Angular properties Long_Float
+OK Page example output
+OK Page example code
+OK Page names every function
+OK Uncertainty plain Float
+OK Uncertainty plain Long_Float
+OK Uncertainty reference Float
+OK Uncertainty reference Long_Float
+OK Uncertainty covariance Float
+OK Uncertainty covariance Long_Float
+OK Uncertainty invalid Float
+OK Uncertainty invalid Long_Float
+OK Uncertainty limits Float
+OK Uncertainty limits Long_Float
+OK Uncertainty seams Float
+OK Uncertainty seams Long_Float
+OK Uncertainty page
+
+Total Tests Run:   36
+Successful Tests:  36
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Mie/Error.pm syntax OK
+perl/lib/Math/RiceMath/Mie/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Mie.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pages.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Mie/Error.pm source OK
+perl/lib/Math/RiceMath/Mie/FFI.pm source OK
+perl/lib/Math/RiceMath/Mie.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pages.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
