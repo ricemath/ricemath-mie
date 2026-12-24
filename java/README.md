@@ -102,6 +102,33 @@ INVALID_INPUT x
 must be finite and between 2^-20 and 1e4
 ```
 
+## Measured inputs
+
+Each in-scope method also takes measured numbers. A `Measured` holds a value and a standard
+deviation. The result is a `MeasuredResult` with the value, the standard deviation, the gradient
+and any warnings. Each method also has a `...Propagate` form that takes arrays of values and
+standard deviations and an optional correlation matrix.
+
+**Plain calls do not change.** A call with plain numbers has the same signature, the same errors
+and the same result bits as before. The measured path starts only when you pass `Measured`.
+
+The two calls side by side:
+
+| Call | Result |
+|---|---|
+| `Mie.sizeParameter(0.5, 0.55, 1.0)` | a `double` |
+| `Mie.sizeParameter(new Measured(0.5, 0.01), Measured.exact(0.55), Measured.exact(1.0))` | a `MeasuredResult` |
+
+```java
+double x = Mie.sizeParameter(0.5, 0.55, 1.0);
+MeasuredResult r = Mie.sizeParameter(new Measured(0.5, 0.01), Measured.exact(0.55), Measured.exact(1.0));
+System.out.println(x == r.value());
+System.out.println(r.stdDev());
+```
+
+A result close to the edge of the valid range carries a `near_limit` warning in `warnings()`.
+Reading an output that is not available throws `MieException` with kind `UNAVAILABLE`.
+
 ## Functions
 
 Call static methods on `Mie`. Each calculation has a `double` overload and a `float`
