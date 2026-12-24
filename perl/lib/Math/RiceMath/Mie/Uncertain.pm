@@ -13,13 +13,15 @@ my $INF   = 9**9**9;
 
 # Functions with a C propagation export: the number of outputs.
 my %OUTPUTS = (
-    ( map { $_ => 1 } qw(
+    (   map { $_ => 1 }
+            qw(
             anomalous_diffraction_q_ext anomalous_diffraction_q_abs rayleigh_phase
             henyey_greenstein_phase henyey_greenstein_sample rayleigh_phase_sample
             size_parameter cross_section radius_from_size_parameter
             wavelength_from_size_parameter efficiency_from_cross_section
             mass_extinction_coefficient rayleigh_q_sca rayleigh_q_abs rayleigh_q_ext
-            rayleigh_q_back rayleigh_q_ext_second_order ) ),
+            rayleigh_q_back rayleigh_q_ext_second_order )
+    ),
     relative_index => 2,
 );
 
@@ -55,7 +57,7 @@ sub _holds_record {
 sub _scalar {
     my ( $v, $name ) = @_;
     _fail( 'InvalidInput', $name,
-        'a RiceMath Uncertain object is not accepted because its correlations would be lost; '
+              'a RiceMath Uncertain object is not accepted because its correlations would be lost; '
             . 'pass { value => ..., std_dev => ... } records and apply your correlation matrix to the gradient'
     ) if _is_uncertain($v);
     return ( $v, 0 ) if !ref $v;
@@ -65,7 +67,12 @@ sub _scalar {
         if !defined $v->{value} || ref $v->{value} || !looks_like_number( $v->{value} );
     my $sd = $v->{std_dev};
     _fail( 'BadStdDev', 'std_dev', "std_dev of $name is missing, negative, infinite or NaN" )
-        if !defined $sd || ref $sd || !looks_like_number($sd) || $sd != $sd || $sd < 0 || $sd == $INF;
+        if !defined $sd
+        || ref $sd
+        || !looks_like_number($sd)
+        || $sd != $sd
+        || $sd < 0
+        || $sd == $INF;
     return ( $v->{value} + 0, $sd + 0 );
 }
 
@@ -119,7 +126,8 @@ sub run {
     # The plain call on the nominal values: its errors name the invalid nominal input.
     my $plain = Math::RiceMath::Mie->can($fname)->(@nominal);
     my $outs  = $OUTPUTS{$base};
-    my $r = Math::RiceMath::Mie::FFI::propagate( "rm_mie_${base}_propagate", \@values, \@sds, $outs );
+    my $r
+        = Math::RiceMath::Mie::FFI::propagate( "rm_mie_${base}_propagate", \@values, \@sds, $outs );
     my $n_in   = @values;
     my @labels = $outs == 2 ? qw(re im) : ('value');
     my ( @rows, %unavailable );
@@ -137,7 +145,7 @@ sub run {
         push @rows, { value => $nominal, std_dev => $r->{std_dev}[$k], gradient => \@grad };
     }
     my $out
-        = $outs == 2 ? { re => $rows[0], im => $rows[1] }
+        = $outs == 2       ? { re => $rows[0], im => $rows[1] }
         : defined $rows[0] ? { %{ $rows[0] } }
         :                    { value => undef, std_dev => undef, gradient => undef };
     $out->{unavailable} = \%unavailable;
