@@ -9,70 +9,19 @@ package body Ricemath_Mie.Uncertain is
    Max_Modulus     : constant Long_Float := 1_000.0;
    Infinity        : constant Long_Float := Long_Float'Last;
 
-   function Image (Name : Input_Name) return String
-   is (case Name is
-         when Input_X    => "x",
-         when Input_M_Re => "m_re",
-         when Input_M_Im => "m_im",
-         when Input_M    => "m");
-
-   function Number (Value : Real) return String is
-      Text : constant String := Long_Float'Image (Long_Float (Value));
-   begin
-      return (if Text (Text'First) = ' '
-              then Text (Text'First + 1 .. Text'Last)
-              else Text);
-   end Number;
-
-   function Reason_Text (Item : Output) return String
-   is (case Item.Reason is
-         when Is_Available         => "",
-         when Jump                 => "the output jumps at " & Image (Item.Seam),
-         when Gradient_Not_Finite  => "the derivative is not finite",
-         when Std_Dev_Not_Finite   => "the std_dev is not finite");
-
-   function Nominal (Item : Output) return Real is
-   begin
-      if Item.Reason /= Is_Available then
-         raise Unavailable_Error with "unavailable: " & Reason_Text (Item);
-      end if;
-      return Item.Value;
-   end Nominal;
-
-   function Deviation (Item : Output) return Real is
-   begin
-      if Item.Reason /= Is_Available then
-         raise Unavailable_Error with "unavailable: " & Reason_Text (Item);
-      end if;
-      return Item.Std_Dev;
-   end Deviation;
-
-   function Image (Item : Output) return String is
-      Base : constant String :=
-        Number (Nominal (Item)) & " +/- " & Number (Deviation (Item));
-   begin
-      if Item.Note.Kind = Near_Limit then
-         return Base & " (near_limit: " & Image (Item.Note.Input) & ")";
-      end if;
-      return Base;
-   end Image;
-
-   procedure Check_Std_Devs (Sd : Std_Devs) is
-   begin
-      for I in Sd'Range loop
-         if not R_Float.Is_Finite (Sd (I)) or else Sd (I) < 0.0 then
-            raise Std_Dev_Error
-              with "std_dev of input "
-                   & Image (Input_Name'Val (I - 1))
-                   & " is negative, infinite or NaN";
-         end if;
-      end loop;
-   end Check_Std_Devs;
+   function Number (Value : Real) return String;
+   function Combine
+     (G : Wide_Gradient; U : Wide_Gradient; R : Correlation) return Long_Float;
+   function Finite (Item : Wide_Gradient) return Boolean;
+   function Propagate_One
+     (S : Spec; U : Wide_Gradient; R : Correlation) return Output;
 
    procedure Check_Correlation (R : Correlation) is
       L : array (1 .. Input_Count, 1 .. Input_Count) of Long_Float :=
-        (others => (others => 0.0));
+        [others => [others => 0.0]];
       S : Long_Float;
+
+      procedure Bad (Reason : String);
 
       procedure Bad (Reason : String) is
       begin
@@ -121,6 +70,67 @@ package body Ricemath_Mie.Uncertain is
       end loop;
    end Check_Correlation;
 
+   procedure Check_Std_Devs (Sd : Std_Devs) is
+   begin
+      for I in Sd'Range loop
+         if not R_Float.Is_Finite (Sd (I)) or else Sd (I) < 0.0 then
+            raise Std_Dev_Error
+              with "std_dev of input "
+                   & Image (Input_Name'Val (I - 1))
+                   & " is negative, infinite or NaN";
+         end if;
+      end loop;
+   end Check_Std_Devs;
+
+   --  sqrt (sum g_i g_j u_i u_j r_ij), all in Long_Float.
+   function Combine
+     (G : Wide_Gradient; U : Wide_Gradient; R : Correlation) return Long_Float
+   is
+      V : Long_Float := 0.0;
+   begin
+      for I in G'Range loop
+         for J in G'Range loop
+            V := V + (G (I) * G (J)) * (U (I) * U (J)) * Long_Float (R (I, J));
+         end loop;
+      end loop;
+      return (if V > 0.0 then W.Sqrt (V) else 0.0);
+   end Combine;
+
+   function Deviation (Item : Output) return Real is
+   begin
+      if Item.Reason /= Is_Available then
+         raise Unavailable_Error with "unavailable: " & Reason_Text (Item);
+      end if;
+      return Item.Std_Dev;
+   end Deviation;
+
+   function Finite (Item : Wide_Gradient) return Boolean is
+   begin
+      for V of Item loop
+         if not W.Is_Finite (V) then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Finite;
+
+   function Image (Name : Input_Name) return String
+   is (case Name is
+         when Input_X    => "x",
+         when Input_M_Re => "m_re",
+         when Input_M_Im => "m_im",
+         when Input_M    => "m");
+
+   function Image (Item : Output) return String is
+      Base : constant String :=
+        Number (Nominal (Item)) & " +/- " & Number (Deviation (Item));
+   begin
+      if Item.Note.Kind = Near_Limit then
+         return Base & " (near_limit: " & Image (Item.Note.Input) & ")";
+      end if;
+      return Base;
+   end Image;
+
    function Near
      (Value, Sd, Lo, Hi : Long_Float; Open : Boolean) return Boolean
    is
@@ -157,29 +167,47 @@ package body Ricemath_Mie.Uncertain is
       return (others => <>);
    end Near_Limit_Note;
 
-   --  sqrt (sum g_i g_j u_i u_j r_ij), all in Long_Float.
-   function Combine
-     (G : Wide_Gradient; U : Wide_Gradient; R : Correlation) return Long_Float
-   is
-      V : Long_Float := 0.0;
+   function Nominal (Item : Output) return Real is
    begin
-      for I in G'Range loop
-         for J in G'Range loop
-            V := V + (G (I) * G (J)) * (U (I) * U (J)) * Long_Float (R (I, J));
-         end loop;
-      end loop;
-      return (if V > 0.0 then W.Sqrt (V) else 0.0);
-   end Combine;
+      if Item.Reason /= Is_Available then
+         raise Unavailable_Error with "unavailable: " & Reason_Text (Item);
+      end if;
+      return Item.Value;
+   end Nominal;
 
-   function Finite (Item : Wide_Gradient) return Boolean is
+   function Number (Value : Real) return String is
+      Text : constant String := Long_Float'Image (Long_Float (Value));
    begin
-      for V of Item loop
-         if not W.Is_Finite (V) then
-            return False;
+      return (if Text (Text'First) = ' '
+              then Text (Text'First + 1 .. Text'Last)
+              else Text);
+   end Number;
+
+   function Propagate
+     (Specs : Spec_Array; Sd : Std_Devs; R : Correlation := Identity)
+      return Output_Array
+   is
+      U      : Wide_Gradient;
+      Result : Output_Array (Specs'Range);
+      Left   : Natural := 0;
+   begin
+      Check_Std_Devs (Sd);
+      Check_Correlation (R);
+      for I in U'Range loop
+         U (I) := Long_Float (Sd (I));
+      end loop;
+      for K in Specs'Range loop
+         Result (K) := Propagate_One (Specs (K), U, R);
+         if Result (K).Reason = Is_Available then
+            Left := Left + 1;
          end if;
       end loop;
-      return True;
-   end Finite;
+      if Left = 0 and then Specs'Length > 0 then
+         raise Unavailable_Error
+           with "unavailable: " & Reason_Text (Result (Result'First));
+      end if;
+      return Result;
+   end Propagate;
 
    function Propagate_One
      (S : Spec; U : Wide_Gradient; R : Correlation) return Output
@@ -234,29 +262,10 @@ package body Ricemath_Mie.Uncertain is
       return Result;
    end Propagate_One;
 
-   function Propagate
-     (Specs : Spec_Array; Sd : Std_Devs; R : Correlation := Identity)
-      return Output_Array
-   is
-      U      : Wide_Gradient;
-      Result : Output_Array (Specs'Range);
-      Left   : Natural := 0;
-   begin
-      Check_Std_Devs (Sd);
-      Check_Correlation (R);
-      for I in U'Range loop
-         U (I) := Long_Float (Sd (I));
-      end loop;
-      for K in Specs'Range loop
-         Result (K) := Propagate_One (Specs (K), U, R);
-         if Result (K).Reason = Is_Available then
-            Left := Left + 1;
-         end if;
-      end loop;
-      if Left = 0 and then Specs'Length > 0 then
-         raise Unavailable_Error
-           with "unavailable: " & Reason_Text (Result (Result'First));
-      end if;
-      return Result;
-   end Propagate;
+   function Reason_Text (Item : Output) return String
+   is (case Item.Reason is
+         when Is_Available         => "",
+         when Jump                 => "the output jumps at " & Image (Item.Seam),
+         when Gradient_Not_Finite  => "the derivative is not finite",
+         when Std_Dev_Not_Finite   => "the std_dev is not finite");
 end Ricemath_Mie.Uncertain;

@@ -42,7 +42,7 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
 
    --  The default: independent inputs.
    Identity : constant Correlation :=
-     (1 => (1.0, 0.0, 0.0), 2 => (0.0, 1.0, 0.0), 3 => (0.0, 0.0, 1.0));
+     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
 
    type Unavailable_Reason is
      (Is_Available, Jump, Gradient_Not_Finite, Std_Dev_Not_Finite);
@@ -53,7 +53,7 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
    type Output is record
       Value   : Real := 0.0;
       Std_Dev : Real := 0.0;
-      Grad    : Gradient := (others => 0.0);
+      Grad    : Gradient := [others => 0.0];
       Note    : Uncertain.Note;
       Reason  : Unavailable_Reason := Gradient_Not_Finite;
       Seam    : Input_Name := Input_X;
@@ -81,7 +81,7 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
    --  One side of a seam: the output value and the complete gradient there.
    type Branch is record
       Value : Long_Float := 0.0;
-      Grad  : Wide_Gradient := (others => 0.0);
+      Grad  : Wide_Gradient := [others => 0.0];
    end record;
    type Branch_Array is array (Positive range <>) of Branch;
    Max_Branches : constant := 4;
@@ -90,7 +90,7 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
    --  Side_Count is 0 when there is no seam.
    type Spec is record
       Value      : Real := 0.0;
-      Grad       : Wide_Gradient := (others => 0.0);
+      Grad       : Wide_Gradient := [others => 0.0];
       Side_Count : Natural range 0 .. Max_Branches := 0;
       Sides      : Branch_Array (1 .. Max_Branches);
       Seam       : Input_Name := Input_X;
