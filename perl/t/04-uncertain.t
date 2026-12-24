@@ -104,3 +104,5 @@ SKIP: {
 }
 
 done_testing;
+
+1;

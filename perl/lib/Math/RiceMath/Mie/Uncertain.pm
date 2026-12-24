@@ -32,9 +32,15 @@ sub _fail {
     );
 }
 
-sub _is_uncertain { return blessed( $_[0] ) && ref( $_[0] ) =~ /Uncertain/xms }
+sub _is_uncertain {
+    my ($v) = @_;
+    return blessed($v) && ref($v) =~ /Uncertain/xms;
+}
 
-sub _is_record { return ref $_[0] eq 'HASH' && ( exists $_[0]{value} || exists $_[0]{std_dev} ) }
+sub _is_record {
+    my ($v) = @_;
+    return ref $v eq 'HASH' && ( exists $v->{value} || exists $v->{std_dev} );
+}
 
 # True when a value is a record, or a complex container that holds one.
 sub _holds_record {
