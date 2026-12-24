@@ -8,6 +8,8 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import Any
 
+from ._uncertain import NearLimitWarning, UncertainComplex, wrap
+
 _pyo3: ModuleType | None
 try:
     from . import _native_pyo3 as _pyo3  # pyright: ignore[reportMissingModuleSource]
@@ -42,6 +44,17 @@ else:
         for name in module.FUNCTIONS
         for suffix in ("", "_f32")
     }
+
+for _name in (
+    "size_parameter",
+    "relative_index",
+    "cross_section",
+    "rayleigh_q_sca",
+    "rayleigh_q_abs",
+    "rayleigh_q_ext",
+):
+    for _suffix in ("", "_f32"):
+        _BINDINGS[_name + _suffix] = wrap(_name, _BINDINGS[_name + _suffix])
 
 amplitude_s1 = _BINDINGS["amplitude_s1"]
 amplitude_s1_f32 = _BINDINGS["amplitude_s1_f32"]
@@ -94,7 +107,9 @@ __all__ = [
     "InvalidInputError",
     "LibraryNotFoundError",
     "MieError",
+    "NearLimitWarning",
     "NoValueError",
+    "UncertainComplex",
     "__version__",
     "amplitude_s1",
     "amplitude_s1_f32",

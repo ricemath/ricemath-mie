@@ -7,6 +7,8 @@ in-scope functions that take `mie_measured` inputs in plain order and an optiona
 C `_propagate` functions, and return value, standard deviation, full gradient and a per-output note, with
 `mie_note_text`. The plain calls do not change.
 
+Add Go replay tests of the uncertainty reference table and an Uncertainty section in docs/go.md. Plain Go calls are unchanged.
+
 Add Ada uncertainty overloads of the five `Rayleigh` functions: `Measured` inputs (`Value`, `Std_Dev`),
 results with the full gradient and a per-output `Note`, an optional correlation matrix, and `Image`
 (package `Ricemath_Mie.Uncertain`). The plain Ada calls are unchanged.
