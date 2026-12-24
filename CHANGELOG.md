@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MATLAB: the 18 uncertainty-scope functions accept scalar `struct('value', ..., 'std_dev', ...)` inputs and return `value`, `std_dev`, `gradient` and `unavailable`; the warning id is `ricemath:mie:near_limit`; plain calls are unchanged.
 - Perl: the 18 uncertainty-scope functions accept `{ value => ..., std_dev => ... }` records and return `value`, `std_dev` and `gradient`; plain calls are unchanged.
 
 Add Fortran measured generic interfaces in the module `ricemath_mie_uncertain`: same-name generics for the
