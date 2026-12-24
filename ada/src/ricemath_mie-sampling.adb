@@ -108,7 +108,7 @@ package body Ricemath_Mie.Sampling is
                     F.Cbrt (F.Sqrt (Aq * Aq * 0.25 + 1.0) + Aq * 0.5);
                   Mu : constant Real := Aq / (W * W + 1.0 + 1.0 / (W * W));
                begin
-                  Finish (if Q < 0.0 then -Mu else Mu, Value, Fault);
+                  Finish ((if Q < 0.0 then -Mu else Mu), Value, Fault);
                end;
             end if;
          end;
