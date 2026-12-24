@@ -3,17 +3,10 @@ import * as w from '../js/mie.js';
 const m = await w.load(await readFile(process.argv[2]));
 const f = m.f64;
 const t = (l, fn) => { try { console.log(l, JSON.stringify(fn())); } catch (e) { console.log(l, 'ERR', e.message); } };
-t('rq', () => f.rayleighQSca({value:0.1,stdDev:0.001}, {re:1.5, im:{value:0.01,stdDev:0.001}}));
-t('hgs seam', () => f.henyeyGreensteinSample({value:0.0005,stdDev:0.001}, 0.5));
-t('hgs seam2', () => f.henyeyGreensteinSample({value:0.0005,stdDev:0.0001}, 0.5));
-t('hgp near', () => f.henyeyGreensteinPhase({value:0.95,stdDev:0.05}, 0.3));
-t('neg', () => f.rayleighPhase({value:0.3,stdDev:-1}));
-t('nan', () => f.rayleighPhase({value:0.3,stdDev:NaN}));
-t('badnom', () => f.rayleighPhase({value:5,stdDev:0.1}));
-t('unc', () => f.rayleighPhase({value:0.3,std_dev:0.1}));
-t('rel', () => f.relativeIndex({re:{value:1.5,stdDev:0.01},im:0.1}, 1.33));
-t('f32', () => m.f32.rayleighPhase({value:0.3,stdDev:0.1}));
-t('plain', () => f.rayleighPhase(0.3));
-t('exact', () => f.rayleighPhase({value:0.3,stdDev:0}));
-t('rps', () => f.rayleighPhaseSample({value:0.5,stdDev:0.01}));
-t('rps big', () => f.rayleighPhaseSample({value:0.5,stdDev:0.2}));
+for (const [g, s] of [[0.001, 0.0001], [0.0009, 0.0005], [0.0, 0.002], [0.001, 0.0]]) {
+  for (const [u, su] of [[0.25, 0], [0.25, 0.05], [0.25, 1e-9]]) {
+    t(`hgs g=${g}+-${s} u=${u}+-${su}`, () => f.henyeyGreensteinSample({ value: g, stdDev: s }, { value: u, stdDev: su }));
+  }
+}
+t('huge', () => f.relativeIndex({ re: { value: 1.5, stdDev: 1e300 }, im: 0.1 }, 1.33));
+t('huge2', () => f.crossSection({ value: 1, stdDev: 1e300 }, { value: 1, stdDev: 1e300 }));
