@@ -1,0 +1,7 @@
+MIE-UNCERTAIN-09-JAVA-2: Java measured overloads and Propagate methods for the 18 scoped functions
+
+Add Measured overloads and xxxPropagate array methods (with correlation matrix) in Mie.java,
+Uncertain.propagateAll for n outputs, MeasuredComplex, OverloadTest and its gate step.
+Plain signatures are unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

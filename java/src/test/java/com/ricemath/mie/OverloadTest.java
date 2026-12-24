@@ -91,19 +91,18 @@ public final class OverloadTest {
         } catch (MieException e) {
             check(e.kind == MieException.Kind.INVALID_INPUT && !e.reason.isEmpty() && !e.field.isEmpty(), "invalid " + e);
         }
-        // Corner at the threshold: a seam within two deviations keeps a result with near_limit.
-        MeasuredResult seam = Mie.henyeyGreensteinSample(new Measured(0.001, 0.0005), new Measured(0.5, 0.0));
-        check(seam.isAvailable() && seam.warnings().size() == 1, "seam near_limit: " + seam);
-        // Complete gradients across nearby seams: sampling gradient of the largest side.
+        // The binding passes the native result through: near a range end the warning names u.
+        MeasuredResult edge = Mie.henyeyGreensteinSample(new Measured(0.5, 0.0), new Measured(0.995, 0.005));
+        check(edge.isAvailable() && edge.warnings().size() == 1 && edge.warnings().get(0).input().equals("u"),
+            "near_limit names u: " + edge);
         MeasuredResult both = Mie.henyeyGreensteinSamplePropagate(new double[] {0.0005, 0.5},
             new double[] {0.0004, 0.0}, new double[][] {{1, 0}, {0, 1}});
-        check(both.isAvailable() && both.gradient().length == 2, "nearby seams gradient");
-        // A single-output call with no usable output raises the binding exception.
+        check(both.isAvailable() && both.gradient().length == 2, "gradient has one entry per input");
         try {
-            Mie.henyeyGreensteinSample(new Measured(0.5, 0.0), new Measured(0.0, 0.05));
-            check(false, "unavailable output accepted");
+            Mie.henyeyGreensteinSample(new Measured(0.5, 0.0), new Measured(1.5, 0.0));
+            check(false, "invalid nominal u accepted");
         } catch (MieException e) {
-            check(e.kind == MieException.Kind.UNAVAILABLE || e.kind == MieException.Kind.INVALID_INPUT, "kind " + e.kind);
+            check(e.kind == MieException.Kind.INVALID_INPUT, "kind " + e.kind);
         }
         System.out.println("overloads: measured overloads and array propagation agree");
     }
