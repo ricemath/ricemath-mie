@@ -73,6 +73,11 @@ for my $row (@TABLE) {
         my $spec   = { cname => $cname . $suffix, f32 => $f32, out => $out, names => \@names };
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven symbols.
         *{ $name . $suffix } = sub {
+            if ( grep {ref} @_ ) {    # Records are inspected only after a nonnumber is found.
+                require Math::RiceMath::Mie::Uncertain;
+                my @measured = Math::RiceMath::Mie::Uncertain::run( $spec, $name . $suffix, \@_ );
+                return $measured[0] if @measured;
+            }
             my %args;
             @args{@names} = @_;
             return Math::RiceMath::Mie::FFI::invoke( $spec, \%args );

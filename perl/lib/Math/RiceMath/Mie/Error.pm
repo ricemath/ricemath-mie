@@ -9,9 +9,11 @@ our $VERSION = 'v0.1.2';
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value);
 my @KINDS = (
-    undef,                  [qw(InvalidInput invalid_input)],
-    [qw(NoValue no_value)], [qw(NullPointer null_pointer)],
-    [qw(Panic panic)],      [qw(UnknownError unknown_error)],
+    undef,                       [qw(InvalidInput invalid_input)],
+    [qw(NoValue no_value)],      [qw(NullPointer null_pointer)],
+    [qw(Panic panic)],           [qw(UnknownError unknown_error)],
+    [qw(BadStdDev bad_std_dev)], [qw(BadCorrelation bad_correlation)],
+    [qw(Unavailable unavailable)],
 );
 my @MARKS = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
@@ -38,7 +40,7 @@ sub throw {
 sub throw_status {
     my ( $class, $status, $detail ) = @_;
     my $kind = $status & 255;
-    $kind = 5 if $kind < 1 || $kind > 5;
+    $kind = 5 if $kind < 1 || $kind > 8;
     my %args = (
         status    => $status,
         kind      => $kind,
