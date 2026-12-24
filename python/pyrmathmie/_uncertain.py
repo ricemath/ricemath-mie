@@ -12,7 +12,6 @@ import warnings
 from collections.abc import Callable
 from typing import Any
 
-from ._native_types import ERROR_DETAIL
 
 _PLAIN = frozenset({int, float, complex, bool})
 
@@ -92,7 +91,7 @@ def _correlation(measured: list[Any], sds: list[float], n_in: int, slots: list[i
 
 
 def _propagate(name: str, plain: Callable, args: tuple, kwargs: dict, errors: dict) -> Any:
-    from ._native import LIB  # the C library is needed only for measured inputs
+    from ._native import ERROR_DETAIL, LIB  # the C library is needed only for measured inputs
 
     arg_names = _ARGS[name]
     values = dict(zip(arg_names, args, strict=False))
@@ -166,8 +165,8 @@ def _propagate(name: str, plain: Callable, args: tuple, kwargs: dict, errors: di
             unavailable[labels[k]] = bytes(LIB.rm_mie_note_text(note) or b"unavailable").decode()
             continue
         if kind == _NOTE_NEAR_LIMIT:
-            who = names[position - 1].split("_")[0] if 0 < position <= len(names) else "an input"
-            who = "m" if names[position - 1].startswith("m_") else names[position - 1]
+            who = names[position - 1] if 0 < position <= len(names) else "an input"
+            who = "m" if who.startswith("m_") else who
             warnings.warn(NearLimitWarning(f"near_limit: {who}"), stacklevel=4)
         grads = [out_grad[k * n_in + s] for s in slots]
         if not all(math.isfinite(g) for g in grads):
@@ -185,7 +184,7 @@ def _propagate(name: str, plain: Callable, args: tuple, kwargs: dict, errors: di
 
 def wrap(name: str, plain: Callable) -> Callable:
     """Return `plain` with a measured-input path behind an unchanged plain fast path."""
-    holder: dict[int, type] = {}
+    holder: dict[int, dict] = {}
 
     @functools.wraps(plain)
     def function(*args: Any, **kwargs: Any) -> Any:
