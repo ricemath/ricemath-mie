@@ -96,7 +96,7 @@ package body Physical_Tests with SPARK_Mode => Off is
            Fixtures.Read_File ("tests/data/phase_sampling" & Suffix & ".tsv");
          Physical : constant Fixtures.Table :=
            Fixtures.Read_File ("tests/data/physical_more" & Suffix & ".tsv");
-         Seen     : array (1 .. 6) of Natural := (others => 0);
+         Seen     : array (1 .. 6) of Natural := [others => 0];
          Failures : Natural := 0;
          Errors   : Natural := 0;
 
