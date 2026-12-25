@@ -1,5 +1,7 @@
 //! Executable README and guide examples, with documentation consistency checks.
 
+mod tool_present;
+
 #[test]
 fn readme_sections_and_complete_root_function_index() {
     // Given the root exports, when reading the README, then every function has one index row
@@ -117,6 +119,9 @@ fn readme_examples_print_the_shown_result() {
     std::fs::create_dir_all(&work).unwrap();
     let (file, program) = (work.join("all.rs"), work.join("all_examples"));
     std::fs::write(&file, source).unwrap();
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
     let mut command = std::process::Command::new(rustc);
     command

@@ -1,6 +1,7 @@
 //! Tests of `tools/lint/check_fn_docs.py`. Unix only: they need `python3`, as the gate does.
 #![cfg(unix)]
 
+mod tool_present;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -93,9 +94,5 @@ fn ignores_a_heading_inside_a_code_block() {
 
 /// True when `python3` can start. Otherwise print a SKIP reason.
 fn python_available() -> bool {
-    let ok = Command::new("python3").arg("-V").output().is_ok();
-    if !ok {
-        eprintln!("SKIP: python3 cannot start");
-    }
-    ok
+    tool_present::tool_present("python3", "--version")
 }
