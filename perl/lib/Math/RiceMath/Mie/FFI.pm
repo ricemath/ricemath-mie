@@ -17,8 +17,9 @@ my ( $FFI, %FUNCTION );
 sub library_names {
     my ($os) = @_;
     $os //= $^O;
-    return ( 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' ) if $os eq 'MSWin32';
-    return ('libricemath_mie_capi.dylib')                          if $os eq 'darwin';
+    return ( 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' )
+      if $os eq 'MSWin32';
+    return ('libricemath_mie_capi.dylib') if $os eq 'darwin';
     return ('libricemath_mie_capi.so');
 }
 
@@ -43,7 +44,9 @@ sub _optional {
 sub _search_dirs {
     my $sep = $^O eq 'MSWin32' ? ';' : ':';
     my @dirs;
-    for my $var ( 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH', ( $^O eq 'MSWin32' ? 'PATH' : () ) ) {
+    for my $var ( 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH',
+        ( $^O eq 'MSWin32' ? 'PATH' : () ) )
+    {
         push @dirs, split /\Q$sep\E/xms, $ENV{$var} // q{};
     }
     return ( @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
@@ -58,27 +61,34 @@ sub library_path {
         return "${ERROR}::LibraryNotFound"->throw(
             kind_name => 'library_not_found',
             reason    =>
-                "library not found: RICEMATH_MIE_LIB is set to a missing file ($env); get a prebuilt archive from $url",
+"library not found: RICEMATH_MIE_LIB is set to a missing file ($env); get a prebuilt archive from $url",
         );
     }
-    my $here  = dirname( File::Spec->rel2abs(__FILE__) );
-    my $root  = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
-    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) } @INC;
-    my $found = _optional( sub { require Alien::RiceMath; ( Alien::RiceMath->dynamic_libs )[0] } )
-        // _first_in( \@share, \@names )
-        // _optional(
-        sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' ) } )
-        // _first_in( [ _search_dirs() ], \@names ) // (
+    my $here = dirname( File::Spec->rel2abs(__FILE__) );
+    my $root =
+      Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
+    my @share =
+      map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) }
+      @INC;
+    my $found = _optional(
+        sub { require Alien::RiceMath; ( Alien::RiceMath->dynamic_libs )[0] } )
+      // _first_in( \@share, \@names ) // _optional(
+        sub {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' );
+        }
+      ) // _first_in( [ _search_dirs() ], \@names ) // (
         defined $root
-        ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names )
+        ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ],
+            \@names )
         : undef
-        );
+      );
     return $found if defined $found;
     return "${ERROR}::LibraryNotFound"->throw(
         kind_name => 'library_not_found',
         reason    => 'library not found: set RICEMATH_MIE_LIB to the path of '
-            . $names[0]
-            . " or get a prebuilt archive from $url",
+          . $names[0]
+          . " or get a prebuilt archive from $url",
     );
 }
 
@@ -88,7 +98,10 @@ sub _records {
     {
 
         package Math::RiceMath::Mie::FFI::Complex;
-        FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
+        FFI::Platypus::Record::record_layout_1(
+            double => 're',
+            double => 'im'
+        );
     }
     {
 
@@ -125,7 +138,8 @@ sub _ffi {
 
 sub _function {
     my ( $cname, $types ) = @_;
-    return $FUNCTION{$cname} //= _ffi()->function( $cname => [ @{$types} ] => 'sint32' );
+    return $FUNCTION{$cname} //=
+      _ffi()->function( $cname => [ @{$types} ] => 'sint32' );
 }
 
 sub _scalar_arg {
@@ -138,10 +152,10 @@ sub _scalar_arg {
 sub _complex_arg {
     my ( $ctx, $name ) = @_;
     my $m = $ctx->{args}{$name};
-    my ( $re, $im )
-        = ref $m eq 'ARRAY' ? @{$m}
-        : ref $m eq 'HASH'  ? @{$m}{qw(re im)}
-        :                     ( $m, 0 );
+    my ( $re, $im ) =
+        ref $m eq 'ARRAY' ? @{$m}
+      : ref $m eq 'HASH'  ? @{$m}{qw(re im)}
+      :                     ( $m, 0 );
     push @{ $ctx->{types} }, 'record(' . $ctx->{cx} . ')';
     push @{ $ctx->{vals} },  $ctx->{cx}->new( re => $re, im => $im );
     return;
@@ -160,7 +174,8 @@ sub _buffer_arg {
 sub _list_arg {
     my ( $ctx, $name ) = @_;
     my @list = @{ $ctx->{args}{$name} };
-    return _buffer_arg( $ctx, $name, scalar @list, pack( $ctx->{pk} . '*', @list ) );
+    return _buffer_arg( $ctx, $name, scalar @list,
+        pack( $ctx->{pk} . '*', @list ) );
 }
 
 sub _work_arg {
@@ -183,7 +198,10 @@ sub _out_arg {
 }
 
 my %ARG = (
-    ( map { $_ => \&_scalar_arg } qw(x mu g u radius wavelength n_medium q c q_ext density) ),
+    (
+        map { $_ => \&_scalar_arg }
+          qw(x mu g u radius wavelength n_medium q c q_ext density)
+    ),
     m          => \&_complex_arg,
     m_particle => \&_complex_arg,
     xs         => \&_list_arg,
@@ -225,7 +243,7 @@ sub _count {
 sub _pairs {
     my ( $ctx, $name, $count ) = @_;
     my @flat = unpack $ctx->{pk} . '*', substr ${ $ctx->{buf}{$name} }, 0,
-        $count * 2 * $ctx->{size};
+      $count * 2 * $ctx->{size};
     my @pairs;
     push @pairs, { re => shift @flat, im => shift @flat } while @flat;
     return \@pairs;
@@ -244,7 +262,8 @@ my %OUT = (
     complex => sub {
         my ($ctx) = @_;
         my $r = $ctx->{cx}->new;
-        return ( 'record(' . $ctx->{cx} . ')*', $r, sub { return { re => $r->re, im => $r->im } } );
+        return ( 'record(' . $ctx->{cx} . ')*',
+            $r, sub { return { re => $r->re, im => $r->im } } );
     },
     coef => sub {
         my ($ctx) = @_;
@@ -255,8 +274,8 @@ my %OUT = (
             sub {
                 return {
                     count => $o,
-                    map      { $_ => _pairs( $ctx, $_, $o ) }
-                        grep { exists $ctx->{buf}{$_} } qw(a b c d),
+                    map    { $_ => _pairs( $ctx, $_, $o ) }
+                      grep { exists $ctx->{buf}{$_} } qw(a b c d),
                 };
             }
         );
@@ -270,18 +289,20 @@ sub invoke {
     for my $name ( @{ $spec->{names} } ) {
 
         # c is a coefficient buffer only for coefficient results.
-        my $arg = $name eq 'c' && $spec->{out} ne 'coef' ? \&_scalar_arg : $ARG{$name};
+        my $arg =
+          $name eq 'c' && $spec->{out} ne 'coef' ? \&_scalar_arg : $ARG{$name};
         $arg->( $ctx, $name );
     }
     my ( $type, $out, $result ) = $OUT{ $spec->{out} }->($ctx);
     my $detail = "${PFX}Detail"->new;
     push @{ $ctx->{types} }, $type, "record(${PFX}Detail)*";
     push @{ $ctx->{vals} },  $out,  $detail;
-    my $code = _function( $spec->{cname}, $ctx->{types} )->( @{ $ctx->{vals} } );
+    my $code =
+      _function( $spec->{cname}, $ctx->{types} )->( @{ $ctx->{vals} } );
 
     if ($code) {
         my %d = map { $_ => $detail->$_ }
-            qw(set expected found index expected_value found_value field reason);
+          qw(set expected found index expected_value found_value field reason);
         s/\0.*//sx for @d{qw(field reason)};
         $ERROR->throw_status( $code, \%d );
     }
@@ -301,18 +322,20 @@ sub propagate {
         "\0" x ( 8 * $outputs ),
         "\0" x ( 4 * $outputs ),
         "\0" x ( 8 * $outputs * $n )
-        )
+      )
     {
         my $b = $bytes . ( "\0" x 16 );
         push @buf, \$b;
         push @ptr, ( FFI::Platypus::Buffer::scalar_to_buffer($b) )[0];
     }
     my $detail = "${PFX}Detail"->new;
-    my $code   = _function( $cname, [ ('opaque') x 7, "record(${PFX}Detail)*" ] )
-        ->( $ptr[0], $ptr[1], undef, $ptr[2], $ptr[3], $ptr[4], $ptr[5], $detail );
+    my $code =
+      _function( $cname, [ ('opaque') x 7, "record(${PFX}Detail)*" ] )
+      ->( $ptr[0], $ptr[1], undef, $ptr[2], $ptr[3], $ptr[4], $ptr[5],
+        $detail );
     if ($code) {
         my %d = map { $_ => $detail->$_ }
-            qw(set expected found index expected_value found_value field reason);
+          qw(set expected found index expected_value found_value field reason);
         s/\0.*//sx for @d{qw(field reason)};
         $ERROR->throw_status( $code, \%d );
     }
