@@ -1,0 +1,3 @@
+- Plan: add tests/tool_present/mod.rs helper; gate each test that starts python3/cc/etc with tool_present; cfg(unix) for shell/C tests.
+- Verify with PATH-restricted cargo test per packet step 5.
+- 11:11 helper + gates already in ada_uncertainty_coverage/docs_functions; running restricted-PATH test on listed files
