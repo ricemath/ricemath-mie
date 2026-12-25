@@ -44,5 +44,8 @@ fn a_list_without_one_function_fails_and_names_it() {
         .filter(|l| !l.starts_with("UDF(rayleigh_q_back_u,"))
         .collect::<Vec<_>>()
         .join("\n");
-    assert_eq!(missing(&header, &list), vec!["rayleigh_q_back_u".to_string()]);
+    assert_eq!(
+        missing(&header, &list),
+        vec!["rayleigh_q_back_u".to_string()]
+    );
 }
