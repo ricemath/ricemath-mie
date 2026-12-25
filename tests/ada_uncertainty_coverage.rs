@@ -35,7 +35,7 @@ fn run(inc: &PathBuf, ada: &PathBuf, check: bool) -> (i32, String) {
         cmd.arg("--check");
     }
     cmd.arg("--include-dir").arg(inc).arg("--ada-dir").arg(ada);
-    let out = cmd.output().expect("python3 runs");
+    let out = cmd.output().unwrap();
     (
         out.status.code().unwrap(),
         String::from_utf8(out.stdout).unwrap(),
