@@ -49,5 +49,5 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathmie"]
 # pyo3 is built with abi3-py311: one wheel per platform serves CPython 3.11 and later.
-features = ["pyo3/abi3-py311"]
+features = ["abi3"]
 include = [{ path = "pyrmathmie/py.typed", format = "wheel" }]
