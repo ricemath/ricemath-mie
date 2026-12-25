@@ -96,7 +96,7 @@ fn each_exception_has_a_real_reason() {
     // Given the reasoned list, Then each reason is not empty and is not "not written yet".
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let text = fs::read_to_string(root.join("tools/ada_uncertainty_coverage.py")).unwrap();
-    let start = text.find("REASONED = {").expect("REASONED") + "REASONED = ".len();
+    let start = text.find("REASONED = {").unwrap() + "REASONED = ".len();
     let end = start
         + text[start..]
             .find("\n}")
@@ -108,7 +108,7 @@ fn each_exception_has_a_real_reason() {
         if t.is_empty() || t == "}" || t.starts_with('#') {
             continue;
         }
-        let name = t.split('"').nth(1).expect("name");
+        let name = t.split('"').nth(1).unwrap();
         let reason = t.split('"').nth(3).unwrap_or("");
         assert!(
             header.contains(&format!("rm_mie_{name}")),
