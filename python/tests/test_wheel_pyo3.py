@@ -25,7 +25,7 @@ def test_pyproject_uses_maturin() -> None:
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathmie._native_pyo3"
-    assert any(feature.startswith("pyo3/abi3") for feature in maturin["features"])
+    assert maturin["features"] == ["abi3"]
     assert (PYPROJECT.parent / maturin["manifest-path"]).is_file()
     assert "setuptools" not in data.get("tool", {})
     assert not (PYPROJECT.parent / "setup.py").exists()

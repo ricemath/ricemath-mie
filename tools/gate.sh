@@ -384,6 +384,8 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+step "pyo3 module: keep.rs lists every exported C function"
+python3 -I tools/gen_keep.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/capi
@@ -547,6 +549,32 @@ mkdir -p target/wheel-run
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider -k 'not ctypes' "$OLDPWD/python/tests/test_replay.py"
 )
+step "Python: source package holds the Rust sources and no built library; installs without _lib/ and replays"
+rm -rf target/sdist-gate
+(cd python && maturin sdist --out ../target/sdist-gate)
+python3 -I - target/sdist-gate <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+assert len(archives) == 1, archives
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
+needed = ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+          "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "Cargo.toml", "Cargo.lock",
+          "LICENSE-MIT", "LICENSE-APACHE")
+missing = [n for n in needed if n not in names]
+assert not missing, f"source package lacks {missing}"
+built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not built, f"source package holds built files: {built}"
+PY
+SDIST_START=$SECONDS
+bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
+test $((SECONDS - SDIST_START)) -lt 120 || fail "the source package check took 2 minutes or more"
+step "Python: free-threaded feature of python/pyo3 type-checks with the normal Python"
+PYO3_PYTHON=python3 cargo check --offline --no-default-features --features free-threaded \
+  --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-ft
 step "Python: package tests under pytest (pyo3 module and ctypes layer over the C library)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
@@ -586,6 +614,9 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   test "$(go list -m)" = ricemath.com/mie &&
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "Ada: each uncertainty form of the C header has an Ada form"
+bash tools/ada_coverage_step.sh
 
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"

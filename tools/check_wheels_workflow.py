@@ -50,6 +50,13 @@ def trigger_faults(lines: list[str]) -> list[str]:
     return faults
 
 
+def is_extra(body: str) -> bool:
+    """Return True when every artifact of a job is named extra- (the job publish skips it)."""
+    names = re.findall(r"^\s+name: (.+?)\s*$", body, re.MULTILINE)
+    artifacts = [n for n in names if n.startswith(("wheels-", "extra-"))]
+    return bool(artifacts) and all(n.startswith("extra-") for n in artifacts)
+
+
 def publish_faults(publish: str) -> list[str]:
     """Return the faults of the publish job text."""
     faults = []
@@ -79,7 +86,16 @@ def check(text: str) -> list[str]:
     faults = trigger_faults(lines)
     jobs_at = lines.index("jobs:")
     jobs = split_jobs(lines, jobs_at)
-    build = [name for name in jobs if name != "publish"]
+    extra = [name for name, body in jobs.items() if is_extra(body)]
+    build = [name for name in jobs if name != "publish" and name not in extra]
+    faults.extend(
+        f"job {name} is missing" for name in ("sdist", "freethreaded") if name not in jobs
+    )
+    faults.extend(
+        f"job {name} must upload artifacts named extra-"
+        for name in ("sdist", "freethreaded")
+        if name in jobs and name not in extra
+    )
     if "publish" not in jobs:
         return [*faults, "job publish is missing"]
     if not build:
@@ -129,6 +145,8 @@ def self_test(text: str) -> list[str]:
             "jobs:\n  wheels:", "jobs:\n  wheels:\n    permissions:\n      id-token: write", 1
         ),
         "no version check": text.replace("python/pyproject.toml", "x.toml"),
+        "sdist artifact named wheels-": text.replace("name: extra-sdist", "name: wheels-sdist", 1),
+        "freethreaded job missing": text.replace("\n  freethreaded:", "\n  freethreadedx:", 1),
         "publish without needs": text.replace("needs: [wheels]", "needs: []", 1),
     }
     errors.extend(

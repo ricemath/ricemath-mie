@@ -9,7 +9,23 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
 
    --  The inputs of the Rayleigh functions, in plain argument order. Input_M
    --  is the modulus of the index, used only in notes.
-   type Input_Name is (Input_X, Input_M_Re, Input_M_Im, Input_M);
+   --  The names after Input_M name the inputs of the other functions; a note
+   --  names the input by its own name, and Check_Std_Devs by its position.
+   type Input_Name is
+     (Input_X,
+      Input_M_Re,
+      Input_M_Im,
+      Input_M,
+      Input_G,
+      Input_Mu,
+      Input_U,
+      Input_Q,
+      Input_Radius,
+      Input_C,
+      Input_Wavelength,
+      Input_N_Medium,
+      Input_Q_Ext,
+      Input_Density);
 
    function Image (Name : Input_Name) return String;
 
@@ -109,6 +125,18 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
    function Propagate
      (Specs : Spec_Array; Sd : Std_Devs; R : Correlation := Identity)
       return Output_Array;
+
+   --  One output from a value, its full gradient and a warning (no seam).
+   --  Functions with fewer than 3 inputs pass 0 for the missing standard
+   --  deviations and gradient entries. Raises Unavailable_Error like
+   --  Propagate.
+   procedure Evaluate
+     (Value   : Real;
+      Grad    : Wide_Gradient;
+      Warning : Note;
+      Sd      : Std_Devs;
+      R       : Correlation;
+      Result  : out Output);
 
    --  The note rule for x, m_re, m_im and (with With_Modulus) the modulus.
    function Near_Limit_Note

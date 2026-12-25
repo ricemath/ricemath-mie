@@ -766,6 +766,71 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 **Example:** `Phys.Wavelength_From_Size_Parameter (1.0, 0.5, 1.0, Value, Fault);` gives `3.14159265358979E+00` and `Fault.Kind = Ok`.
 
+### Size_Parameter
+
+**In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
+
+**Ada call:** `Phys.Size_Parameter (Radius, Wavelength, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `Radius`, `Wavelength`, `N_Medium : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `radius`: sphere radius; finite and greater than 0.
+- `wavelength`: vacuum wavelength, same unit as `radius`; finite and greater than 0.
+- `n_medium`: refractive index of the medium; finite and greater than 0.
+
+**Result:** The dimensionless size parameter `x`.
+
+**It fails when:** An input breaks a limit above (checked in the order radius, wavelength, n_medium), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `2 * pi * radius * n_medium / wavelength`.
+
+**Example:** `Phys.Size_Parameter (0.5, 0.5, 1.33, Value, Fault);` gives `8.35663645854885E+00` and `Fault.Kind = Ok`.
+
+### Efficiency_From_Cross_Section
+
+**In plain words:** Turns an effective area into an efficiency. Use it to compare results for particles with different radii.
+
+**Ada call:** `Phys.Efficiency_From_Cross_Section (C, Radius, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `C`, `Radius : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `c`: cross-section area; finite and at least 0.
+- `radius`: sphere radius; finite and greater than 0.
+
+**Result:** The dimensionless efficiency.
+
+**It fails when:** An input breaks a limit above (checked in the order c, radius), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `c / (pi * radius**2)`.
+
+**Example:** `Phys.Efficiency_From_Cross_Section (1.5707963267949, 0.5, Value, Fault);` gives `2.0` (to rounding) and `Fault.Kind = Ok`.
+
+### Mass_Extinction_Coefficient
+
+**In plain words:** Tells you the beam loss per unit mass of particles. Use it when your particle amount is given as a mass.
+
+**Ada call:** `Phys.Mass_Extinction_Coefficient (Q_Ext, Radius, Density, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `Q_Ext`, `Radius`, `Density : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `q_ext`: extinction efficiency; finite and at least 0.
+- `radius`: sphere radius; finite and greater than 0.
+- `density`: particle mass density; finite and greater than 0.
+
+**Result:** Area per mass, in the units of `radius` and `density`.
+
+**It fails when:** An input breaks a limit above (checked in the order q_ext, radius, density), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `3 * q_ext / (4 * density * radius)`.
+
+**Example:** `Phys.Mass_Extinction_Coefficient (2.0, 1.0E-6, 1500.0, Value, Fault);` gives `1.0E+03` and `Fault.Kind = Ok`.
+
 ### Henyey_Greenstein_Phase
 
 **In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
@@ -935,6 +1000,39 @@ or a seam is within reach, the call still succeeds and `Result.Note.Kind` is `Ne
 names the input. `U.Image (Result)` shows `value +/- std_dev (near_limit: x)`. An output that jumps at a
 seam has no value: `U.Nominal` raises `U.Unavailable_Error`, and a call with no available output raises it
 too. The plain calls do not change.
+
+### Functions with an uncertainty form
+
+Each function that has an uncertainty form in the C header (`_u` or `_propagate`) has a `Measured`
+overload in Ada. `tools/ada_uncertainty_coverage.py --check` runs in `tools/gate.sh` and fails when one is missing.
+
+- `Ricemath_Mie.Rayleigh`: `Q_Ext`, `Q_Sca`, `Q_Abs`, `Q_Back`, `Q_Ext_Second_Order`.
+- `Ricemath_Mie.Anomalous_Diffraction`: `Q_Ext`, `Q_Abs`.
+- `Ricemath_Mie.Physical`: `Relative_Index`, `Size_Parameter`, `Radius_From_Size_Parameter`,
+  `Wavelength_From_Size_Parameter`, `Cross_Section`, `Efficiency_From_Cross_Section`,
+  `Mass_Extinction_Coefficient`.
+- `Ricemath_Mie.Sampling`: `Henyey_Greenstein_Phase`, `Henyey_Greenstein_Sample`, `Rayleigh_Phase`,
+  `Rayleigh_Phase_Sample`.
+
+Example: `Henyey_Greenstein_Phase` with g = 0.5 and mu = 0.25, as a plain call and with a standard
+deviation on each input (source: `ada/examples/uncertain_example.adb`).
+
+```ada
+package Sampling is new Ricemath_Mie.Sampling (Long_Float);
+package U renames Sampling.Unc;
+--  plain call
+Sampling.Henyey_Greenstein_Phase (0.5, 0.25, Value, Fault);
+--  call with uncertainty
+Sampling.Henyey_Greenstein_Phase ((0.5, 0.01), (0.25, 0.02), Result, Fault);
+Ada.Text_IO.Put_Line ("with uncertainty = " & U.Image (Result));
+```
+
+The program prints:
+
+```text
+plain value =  5.96831036594608E-02
+with uncertainty = 5.96831036594608E-02 +/- 2.17988626880959E-03
+```
 
 ## Release notes
 
