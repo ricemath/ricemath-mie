@@ -118,6 +118,12 @@ If the module is absent, the package uses the ctypes layer and a C library.
 `pyrmathmie.BACKEND` shows the choice: `"pyo3"` or `"ctypes"`.
 Both give the same names, signatures, exception classes and result bits.
 
+## Source package and free-threaded Python
+
+The source package is made by `maturin sdist`. It holds the Rust sources and no built C library. The pyo3 module keeps every exported C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer can load the C functions from the module file as its last step.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`. It is not abi3 and the module declares that it does not need the GIL.
+The workflow `wheels.yml` uploads both as artifacts named `extra-...`, and the job `publish` does not take them.
+
 ## Differences from the Rust API
 
 - You give no work slice. The package makes the buffers for each call.
