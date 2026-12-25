@@ -24,6 +24,15 @@ package body Ricemath_Mie.Physical is
       Result    : out U.Output;
       Fault     : out Error);
 
+   type Three_Kind is (Size, Radius_From, Wavelength_From, Mass_Extinction);
+
+   procedure Three_Input
+     (Kind    : Three_Kind;
+      A, B, C : U.Measured;
+      Corr    : U.Correlation;
+      Result  : out U.Output;
+      Fault   : out Error);
+
    procedure Cross_Section
      (Q : Real; Radius : Real; Value : out Real; Fault : out Error) is
    begin
@@ -100,6 +109,44 @@ package body Ricemath_Mie.Physical is
          Fault := (No_Value, Not_Finite_Result);
    end Finish;
 
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : Real; Value : out Real; Fault : out Error) is
+   begin
+      Value := 0.0;
+      if not (F.Is_Finite (Q_Ext) and then Q_Ext >= 0.0) then
+         Fault := Bad (Ricemath_Mie.Q_Ext, Not_Nonnegative);
+      elsif not Positive_Input (Radius) then
+         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
+      elsif not Positive_Input (Density) then
+         Fault := Bad (Ricemath_Mie.Density, Not_Positive);
+      else
+         Finish (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius), Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Value := 0.0;
+         Fault := (No_Value, Not_Finite_Result);
+   end Mass_Extinction_Coefficient;
+
+   --  Shared body of the four 3-input forms. Names: the inputs in plain order.
+
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : U.Measured;
+      Result                 : out U.Output;
+      Fault                  : out Error) is
+   begin
+      Three_Input (Mass_Extinction, Q_Ext, Radius, Density, U.Identity, Result, Fault);
+   end Mass_Extinction_Coefficient;
+
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : U.Measured;
+      Corr                   : U.Correlation;
+      Result                 : out U.Output;
+      Fault                  : out Error) is
+   begin
+      Three_Input (Mass_Extinction, Q_Ext, Radius, Density, Corr, Result, Fault);
+   end Mass_Extinction_Coefficient;
+
    procedure Radius_From_Size_Parameter
      (X, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error) is
    begin
@@ -116,6 +163,23 @@ package body Ricemath_Mie.Physical is
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
+   end Radius_From_Size_Parameter;
+
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : U.Measured;
+      Result                  : out U.Output;
+      Fault                   : out Error) is
+   begin
+      Three_Input (Radius_From, X, Wavelength, N_Medium, U.Identity, Result, Fault);
+   end Radius_From_Size_Parameter;
+
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : U.Measured;
+      Corr                    : U.Correlation;
+      Result                  : out U.Output;
+      Fault                   : out Error) is
+   begin
+      Three_Input (Radius_From, X, Wavelength, N_Medium, Corr, Result, Fault);
    end Radius_From_Size_Parameter;
 
    procedure Relative_Index
@@ -153,69 +217,70 @@ package body Ricemath_Mie.Physical is
          Fault := (No_Value, Not_Finite_Result);
    end Relative_Index;
 
-   procedure Two_Input
-     (Is_Cross  : Boolean;
-      A, Radius : U.Measured;
-      Corr      : U.Correlation;
-      Result    : out U.Output;
-      Fault     : out Error)
-   is
-      Sd    : constant U.Std_Devs := [A.Std_Dev, Radius.Std_Dev, 0.0];
-      Value : Real;
+   procedure Relative_Index
+     (M_Particle : U.Measured_Complex;
+      N_Medium   : U.Measured;
+      Re, Im     : out U.Output;
+      Fault      : out Error) is
    begin
-      Result := (others => <>);
+      Relative_Index (M_Particle, N_Medium, U.Identity, Re, Im, Fault);
+   end Relative_Index;
+
+   procedure Relative_Index
+     (M_Particle : U.Measured_Complex;
+      N_Medium   : U.Measured;
+      Corr       : U.Correlation;
+      Re, Im     : out U.Output;
+      Fault      : out Error)
+   is
+      Sd    : constant U.Std_Devs :=
+        [M_Particle.Re.Std_Dev, M_Particle.Im.Std_Dev, N_Medium.Std_Dev];
+      Value : Complex;
+   begin
+      Re := (others => <>);
+      Im := (others => <>);
       Fault := (Kind => Ok);
       U.Check_Std_Devs (Sd);
       U.Check_Correlation (Corr);
-      if Is_Cross then
-         Cross_Section (A.Value, Radius.Value, Value, Fault);
-      else
-         Efficiency_From_Cross_Section (A.Value, Radius.Value, Value, Fault);
-      end if;
+      Relative_Index
+        ((M_Particle.Re.Value, M_Particle.Im.Value),
+         N_Medium.Value,
+         Value,
+         Fault);
       if Fault.Kind /= Ok then
          return;
       end if;
       declare
-         Wa   : constant Long_Float := Long_Float (A.Value);
-         Wr   : constant Long_Float := Long_Float (Radius.Value);
-         Pi   : constant Long_Float := Wide.Pi;
-         Grad : constant U.Wide_Gradient :=
-           (if Is_Cross
-            then [Pi * Wr * Wr, 2.0 * Wa * Pi * Wr, 0.0]
-            else [1.0 / (Pi * Wr * Wr), -2.0 * Wa / (Pi * Wr * Wr * Wr), 0.0]);
+         Wr   : constant Long_Float := Long_Float (M_Particle.Re.Value);
+         Wi   : constant Long_Float := Long_Float (M_Particle.Im.Value);
+         Wn   : constant Long_Float := Long_Float (N_Medium.Value);
+         Ur   : constant Long_Float := Long_Float (Sd (1));
+         Ui   : constant Long_Float := Long_Float (Sd (2));
+         Un   : constant Long_Float := Long_Float (Sd (3));
          Note : U.Note;
       begin
-         --  Rust: Cross_Section and Efficiency_From_Cross_Section use the
-         --  closed lower limit 0 for the first input and the open one for
-         --  the radius.
-         if U.Near (Wa, Long_Float (Sd (1)), 0.0, Long_Float'Last, False) then
-            Note :=
-              (U.Near_Limit, (if Is_Cross then U.Input_Q else U.Input_C));
-         elsif U.Near (Wr, Long_Float (Sd (2)), 0.0, Long_Float'Last, True)
+         --  Rust order: m_re, m_im, modulus (<= 1000), n_medium.
+         if U.Near (Wr, Ur, 0.0, Long_Float'Last, False) then
+            Note := (U.Near_Limit, U.Input_M_Re);
+         elsif U.Near (Wi, Ui, 0.0, Long_Float'Last, False) then
+            Note := (U.Near_Limit, U.Input_M_Im);
+         elsif U.Near
+                 (Wide.Hypot (Wr, Wi),
+                  Wide.Hypot (Ur, Ui),
+                  -Long_Float'Last,
+                  1_000.0,
+                  False)
          then
-            Note := (U.Near_Limit, U.Input_Radius);
+            Note := (U.Near_Limit, U.Input_M);
+         elsif U.Near (Wn, Un, 0.0, Long_Float'Last, True) then
+            Note := (U.Near_Limit, U.Input_N_Medium);
          end if;
-         U.Evaluate (Value, Grad, Note, Sd, Corr, Result);
+         U.Evaluate
+           (Value.Re, [1.0 / Wn, 0.0, -Wr / (Wn * Wn)], Note, Sd, Corr, Re);
+         U.Evaluate
+           (Value.Im, [0.0, 1.0 / Wn, -Wi / (Wn * Wn)], Note, Sd, Corr, Im);
       end;
-   end Two_Input;
-
-   procedure Wavelength_From_Size_Parameter
-     (X, Radius, N_Medium : Real; Value : out Real; Fault : out Error) is
-   begin
-      Value := 0.0;
-      if not Positive_Input (X) then
-         Fault := Bad (Ricemath_Mie.X, Not_Positive);
-      elsif not Positive_Input (Radius) then
-         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
-      elsif not Positive_Input (N_Medium) then
-         Fault := Bad (Ricemath_Mie.N_Medium, Not_Positive);
-      else
-         Finish (F.Two * F.Pi * Radius * N_Medium / X, Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Fault := (No_Value, Not_Finite_Result);
-   end Wavelength_From_Size_Parameter;
+   end Relative_Index;
 
    procedure Size_Parameter
      (Radius, Wavelength, N_Medium : Real;
@@ -238,28 +303,23 @@ package body Ricemath_Mie.Physical is
          Fault := (No_Value, Not_Finite_Result);
    end Size_Parameter;
 
-   procedure Mass_Extinction_Coefficient
-     (Q_Ext, Radius, Density : Real; Value : out Real; Fault : out Error) is
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : U.Measured;
+      Result                       : out U.Output;
+      Fault                        : out Error) is
    begin
-      Value := 0.0;
-      if not (F.Is_Finite (Q_Ext) and then Q_Ext >= 0.0) then
-         Fault := Bad (Ricemath_Mie.Q_Ext, Not_Nonnegative);
-      elsif not Positive_Input (Radius) then
-         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
-      elsif not Positive_Input (Density) then
-         Fault := Bad (Ricemath_Mie.Density, Not_Positive);
-      else
-         Finish (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius), Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Value := 0.0;
-         Fault := (No_Value, Not_Finite_Result);
-   end Mass_Extinction_Coefficient;
+      Three_Input (Size, Radius, Wavelength, N_Medium, U.Identity, Result, Fault);
+   end Size_Parameter;
 
-   type Three_Kind is (Size, Radius_From, Wavelength_From, Mass_Extinction);
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : U.Measured;
+      Corr                         : U.Correlation;
+      Result                       : out U.Output;
+      Fault                        : out Error) is
+   begin
+      Three_Input (Size, Radius, Wavelength, N_Medium, Corr, Result, Fault);
+   end Size_Parameter;
 
-   --  Shared body of the four 3-input forms. Names: the inputs in plain order.
    procedure Three_Input
      (Kind    : Three_Kind;
       A, B, C : U.Measured;
@@ -340,39 +400,69 @@ package body Ricemath_Mie.Physical is
       end;
    end Three_Input;
 
-   procedure Size_Parameter
-     (Radius, Wavelength, N_Medium : U.Measured;
-      Result                       : out U.Output;
-      Fault                        : out Error) is
+   procedure Two_Input
+     (Is_Cross  : Boolean;
+      A, Radius : U.Measured;
+      Corr      : U.Correlation;
+      Result    : out U.Output;
+      Fault     : out Error)
+   is
+      Sd    : constant U.Std_Devs := [A.Std_Dev, Radius.Std_Dev, 0.0];
+      Value : Real;
    begin
-      Three_Input (Size, Radius, Wavelength, N_Medium, U.Identity, Result, Fault);
-   end Size_Parameter;
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      U.Check_Std_Devs (Sd);
+      U.Check_Correlation (Corr);
+      if Is_Cross then
+         Cross_Section (A.Value, Radius.Value, Value, Fault);
+      else
+         Efficiency_From_Cross_Section (A.Value, Radius.Value, Value, Fault);
+      end if;
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      declare
+         Wa   : constant Long_Float := Long_Float (A.Value);
+         Wr   : constant Long_Float := Long_Float (Radius.Value);
+         Pi   : constant Long_Float := Wide.Pi;
+         Grad : constant U.Wide_Gradient :=
+           (if Is_Cross
+            then [Pi * Wr * Wr, 2.0 * Wa * Pi * Wr, 0.0]
+            else [1.0 / (Pi * Wr * Wr), -2.0 * Wa / (Pi * Wr * Wr * Wr), 0.0]);
+         Note : U.Note;
+      begin
+         --  Rust: Cross_Section and Efficiency_From_Cross_Section use the
+         --  closed lower limit 0 for the first input and the open one for
+         --  the radius.
+         if U.Near (Wa, Long_Float (Sd (1)), 0.0, Long_Float'Last, False) then
+            Note :=
+              (U.Near_Limit, (if Is_Cross then U.Input_Q else U.Input_C));
+         elsif U.Near (Wr, Long_Float (Sd (2)), 0.0, Long_Float'Last, True)
+         then
+            Note := (U.Near_Limit, U.Input_Radius);
+         end if;
+         U.Evaluate (Value, Grad, Note, Sd, Corr, Result);
+      end;
+   end Two_Input;
 
-   procedure Size_Parameter
-     (Radius, Wavelength, N_Medium : U.Measured;
-      Corr                         : U.Correlation;
-      Result                       : out U.Output;
-      Fault                        : out Error) is
+   procedure Wavelength_From_Size_Parameter
+     (X, Radius, N_Medium : Real; Value : out Real; Fault : out Error) is
    begin
-      Three_Input (Size, Radius, Wavelength, N_Medium, Corr, Result, Fault);
-   end Size_Parameter;
-
-   procedure Radius_From_Size_Parameter
-     (X, Wavelength, N_Medium : U.Measured;
-      Result                  : out U.Output;
-      Fault                   : out Error) is
-   begin
-      Three_Input (Radius_From, X, Wavelength, N_Medium, U.Identity, Result, Fault);
-   end Radius_From_Size_Parameter;
-
-   procedure Radius_From_Size_Parameter
-     (X, Wavelength, N_Medium : U.Measured;
-      Corr                    : U.Correlation;
-      Result                  : out U.Output;
-      Fault                   : out Error) is
-   begin
-      Three_Input (Radius_From, X, Wavelength, N_Medium, Corr, Result, Fault);
-   end Radius_From_Size_Parameter;
+      Value := 0.0;
+      if not Positive_Input (X) then
+         Fault := Bad (Ricemath_Mie.X, Not_Positive);
+      elsif not Positive_Input (Radius) then
+         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
+      elsif not Positive_Input (N_Medium) then
+         Fault := Bad (Ricemath_Mie.N_Medium, Not_Positive);
+      else
+         Finish (F.Two * F.Pi * Radius * N_Medium / X, Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Fault := (No_Value, Not_Finite_Result);
+   end Wavelength_From_Size_Parameter;
 
    procedure Wavelength_From_Size_Parameter
      (X, Radius, N_Medium : U.Measured;
@@ -390,86 +480,4 @@ package body Ricemath_Mie.Physical is
    begin
       Three_Input (Wavelength_From, X, Radius, N_Medium, Corr, Result, Fault);
    end Wavelength_From_Size_Parameter;
-
-   procedure Mass_Extinction_Coefficient
-     (Q_Ext, Radius, Density : U.Measured;
-      Result                 : out U.Output;
-      Fault                  : out Error) is
-   begin
-      Three_Input (Mass_Extinction, Q_Ext, Radius, Density, U.Identity, Result, Fault);
-   end Mass_Extinction_Coefficient;
-
-   procedure Mass_Extinction_Coefficient
-     (Q_Ext, Radius, Density : U.Measured;
-      Corr                   : U.Correlation;
-      Result                 : out U.Output;
-      Fault                  : out Error) is
-   begin
-      Three_Input (Mass_Extinction, Q_Ext, Radius, Density, Corr, Result, Fault);
-   end Mass_Extinction_Coefficient;
-
-   procedure Relative_Index
-     (M_Particle : U.Measured_Complex;
-      N_Medium   : U.Measured;
-      Re, Im     : out U.Output;
-      Fault      : out Error) is
-   begin
-      Relative_Index (M_Particle, N_Medium, U.Identity, Re, Im, Fault);
-   end Relative_Index;
-
-   procedure Relative_Index
-     (M_Particle : U.Measured_Complex;
-      N_Medium   : U.Measured;
-      Corr       : U.Correlation;
-      Re, Im     : out U.Output;
-      Fault      : out Error)
-   is
-      Sd    : constant U.Std_Devs :=
-        [M_Particle.Re.Std_Dev, M_Particle.Im.Std_Dev, N_Medium.Std_Dev];
-      Value : Complex;
-   begin
-      Re := (others => <>);
-      Im := (others => <>);
-      Fault := (Kind => Ok);
-      U.Check_Std_Devs (Sd);
-      U.Check_Correlation (Corr);
-      Relative_Index
-        ((M_Particle.Re.Value, M_Particle.Im.Value),
-         N_Medium.Value,
-         Value,
-         Fault);
-      if Fault.Kind /= Ok then
-         return;
-      end if;
-      declare
-         Wr   : constant Long_Float := Long_Float (M_Particle.Re.Value);
-         Wi   : constant Long_Float := Long_Float (M_Particle.Im.Value);
-         Wn   : constant Long_Float := Long_Float (N_Medium.Value);
-         Ur   : constant Long_Float := Long_Float (Sd (1));
-         Ui   : constant Long_Float := Long_Float (Sd (2));
-         Un   : constant Long_Float := Long_Float (Sd (3));
-         Note : U.Note;
-      begin
-         --  Rust order: m_re, m_im, modulus (<= 1000), n_medium.
-         if U.Near (Wr, Ur, 0.0, Long_Float'Last, False) then
-            Note := (U.Near_Limit, U.Input_M_Re);
-         elsif U.Near (Wi, Ui, 0.0, Long_Float'Last, False) then
-            Note := (U.Near_Limit, U.Input_M_Im);
-         elsif U.Near
-                 (Wide.Hypot (Wr, Wi),
-                  Wide.Hypot (Ur, Ui),
-                  -Long_Float'Last,
-                  1_000.0,
-                  False)
-         then
-            Note := (U.Near_Limit, U.Input_M);
-         elsif U.Near (Wn, Un, 0.0, Long_Float'Last, True) then
-            Note := (U.Near_Limit, U.Input_N_Medium);
-         end if;
-         U.Evaluate
-           (Value.Re, [1.0 / Wn, 0.0, -Wr / (Wn * Wn)], Note, Sd, Corr, Re);
-         U.Evaluate
-           (Value.Im, [0.0, 1.0 / Wn, -Wi / (Wn * Wn)], Note, Sd, Corr, Im);
-      end;
-   end Relative_Index;
 end Ricemath_Mie.Physical;
