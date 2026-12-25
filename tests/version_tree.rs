@@ -1,9 +1,11 @@
+ok tests/version_tree.rs
 //! Every package of the repository states the version of the crate, and the gate check
 //! `tools/check_versions.py` rejects a Python package with another version. Unix only: the
 //! check needs `python3`, as the gate does. The packaged crate does not hold the other
 //! packages, so each test returns early there.
 #![cfg(unix)]
 
+mod tool_present;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -104,9 +106,5 @@ fn the_gate_check_rejects_another_python_version() {
 
 /// True when `python3` can start. Otherwise print a SKIP reason.
 fn python_available() -> bool {
-    let ok = Command::new("python3").arg("-V").output().is_ok();
-    if !ok {
-        eprintln!("SKIP: python3 cannot start");
-    }
-    ok
+    crate::tool_present::tool_present("python3", "--version")
 }
