@@ -120,7 +120,13 @@ package body Ricemath_Mie.Uncertain is
          when Input_X    => "x",
          when Input_M_Re => "m_re",
          when Input_M_Im => "m_im",
-         when Input_M    => "m");
+         when Input_M      => "m",
+         when Input_G      => "g",
+         when Input_Mu     => "mu",
+         when Input_U      => "u",
+         when Input_Q      => "q",
+         when Input_Radius => "radius",
+         when Input_C      => "c");
 
    function Image (Item : Output) return String is
       Base : constant String :=
@@ -131,6 +137,26 @@ package body Ricemath_Mie.Uncertain is
       end if;
       return Base;
    end Image;
+
+   procedure Evaluate
+     (Value   : Real;
+      Grad    : Wide_Gradient;
+      Warning : Note;
+      Sd      : Std_Devs;
+      R       : Correlation;
+      Result  : out Output)
+   is
+      Spec : Uncertain.Spec;
+   begin
+      Spec.Value := Value;
+      Spec.Grad := Grad;
+      Spec.Warning := Warning;
+      declare
+         Out_List : constant Output_Array := Propagate ([Spec], Sd, R);
+      begin
+         Result := Out_List (Out_List'First);
+      end;
+   end Evaluate;
 
    function Near
      (Value, Sd, Lo, Hi : Long_Float; Open : Boolean) return Boolean
