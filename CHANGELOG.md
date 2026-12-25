@@ -38,6 +38,24 @@ Add Rust `_u` and `_propagate` forms for the helpers of `physical` (cross sectio
 wavelength from the size parameter, efficiency from a cross section, mass extinction coefficient)
 and for the five Rayleigh efficiencies. The value keeps the bits of the plain result.
 
+These interfaces are available in this repository for builds from a checkout:
+
+- The C interface provides static and shared libraries, a generated header, and single and double precision functions. Each call can fill a caller-owned error detail structure.
+- `Complex<T>` has a C-compatible layout with the real part first.
+- The Go port uses the Go standard library. Build it from a checkout as described in [the Go guide](docs/go.md); `go get` is not available yet.
+- Perl, MATLAB and Octave, and both Excel interfaces can be built from a checkout. See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md), [Excel Office add-in](docs/excel.md), and [Excel XLL add-in](docs/excel-xll.md) guides.
+
+## Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch` and `rayleigh_q_ext_batch` for Rayleigh scattering, absorption and extinction. `batch_kernel` gives the name of the kernel.
+  Each lane keeps the scalar result bits and errors. Wrong lengths give the error `BatchError` and leave all outputs unchanged.
+- No change to the other functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-24
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
+
 ## Python 0.1.2 (2026-12-14)
 
 Add Rust batch functions for Rayleigh scattering, absorption, and extinction.
@@ -84,12 +102,3 @@ The Python interface calls the C library and returns the same result bits as the
 Install `@ricemath/mie` from npm to use the calculations from JavaScript or TypeScript.
 The JavaScript wrapper calls the WebAssembly module.
 It supports single and double precision.
-
-## Unreleased
-
-These interfaces are available in this repository for builds from a checkout:
-
-- The C interface provides static and shared libraries, a generated header, and single and double precision functions. Each call can fill a caller-owned error detail structure.
-- `Complex<T>` has a C-compatible layout with the real part first.
-- The Go port uses the Go standard library. Build it from a checkout as described in [the Go guide](docs/go.md); `go get` is not available yet.
-- Perl, MATLAB and Octave, and both Excel interfaces can be built from a checkout. See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md), [Excel Office add-in](docs/excel.md), and [Excel XLL add-in](docs/excel-xll.md) guides.
