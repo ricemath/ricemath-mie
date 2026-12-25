@@ -45,4 +45,24 @@ package Ricemath_Mie.Sampling with SPARK_Mode => Off is
       Corr   : Unc.Correlation;
       Result : out Unc.Output;
       Fault  : out Error);
+
+   --  Uncertainty overloads of Rayleigh_Phase (input mu) and
+   --  Rayleigh_Phase_Sample (input u): one input; the correlation matrix is
+   --  3 x 3 and the other rows and columns must be the identity. The note
+   --  names mu (or u) when it plus or minus 2 std_dev leaves [-1, 1] (or
+   --  [0, 1]). Fault is the plain error.
+   procedure Rayleigh_Phase
+     (Mu : Unc.Measured; Result : out Unc.Output; Fault : out Error);
+   procedure Rayleigh_Phase
+     (Mu     : Unc.Measured;
+      Corr   : Unc.Correlation;
+      Result : out Unc.Output;
+      Fault  : out Error);
+   procedure Rayleigh_Phase_Sample
+     (U : Unc.Measured; Result : out Unc.Output; Fault : out Error);
+   procedure Rayleigh_Phase_Sample
+     (U      : Unc.Measured;
+      Corr   : Unc.Correlation;
+      Result : out Unc.Output;
+      Fault  : out Error);
 end Ricemath_Mie.Sampling;

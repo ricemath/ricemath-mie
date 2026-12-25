@@ -137,16 +137,20 @@ package body Ricemath_Mie.Uncertain is
 
    function Image (Name : Input_Name) return String
    is (case Name is
-         when Input_X      => "x",
-         when Input_M_Re   => "m_re",
-         when Input_M_Im   => "m_im",
-         when Input_M      => "m",
-         when Input_G      => "g",
-         when Input_Mu     => "mu",
-         when Input_U      => "u",
-         when Input_Q      => "q",
-         when Input_Radius => "radius",
-         when Input_C      => "c");
+         when Input_X          => "x",
+         when Input_M_Re       => "m_re",
+         when Input_M_Im       => "m_im",
+         when Input_M          => "m",
+         when Input_G          => "g",
+         when Input_Mu         => "mu",
+         when Input_U          => "u",
+         when Input_Q          => "q",
+         when Input_Radius     => "radius",
+         when Input_C          => "c",
+         when Input_Wavelength => "wavelength",
+         when Input_N_Medium   => "n_medium",
+         when Input_Q_Ext      => "q_ext",
+         when Input_Density    => "density");
 
    function Image (Item : Output) return String is
       Base : constant String :=
