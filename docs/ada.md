@@ -677,6 +677,45 @@ no value: {reason}
 
 Not in this language: mean_q_sca, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample, size_parameter, relative_index, cross_section, radius_from_size_parameter, wavelength_from_size_parameter, efficiency_from_cross_section, mass_extinction_coefficient, Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel, size_parameter_u, size_parameter_propagate, relative_index_u, relative_index_propagate, rayleigh_phase_u, rayleigh_phase_propagate, henyey_greenstein_phase_u, henyey_greenstein_phase_propagate, henyey_greenstein_sample_u, henyey_greenstein_sample_propagate, rayleigh_phase_sample_u, rayleigh_phase_sample_propagate, cross_section_u, cross_section_propagate, radius_from_size_parameter_u, radius_from_size_parameter_propagate, wavelength_from_size_parameter_u, wavelength_from_size_parameter_propagate, efficiency_from_cross_section_u, efficiency_from_cross_section_propagate, mass_extinction_coefficient_u, mass_extinction_coefficient_propagate, rayleigh_q_sca_u, rayleigh_q_sca_propagate, rayleigh_q_abs_u, rayleigh_q_abs_propagate, rayleigh_q_ext_u, rayleigh_q_ext_propagate, rayleigh_q_back_u, rayleigh_q_back_propagate, rayleigh_q_ext_second_order_u, rayleigh_q_ext_second_order_propagate
 
+### anomalous_diffraction_q_ext
+
+**In plain words:** Estimates how much light a large sphere removes from the beam. Use it when the particle index is close to the medium index.
+
+**Ada call:** `Anom.Q_Ext (X, M, Value, Fault);` with `package Anom is new Ricemath_Mie.Anomalous_Diffraction (Long_Float);`. The package also has `Measured` overloads for inputs with an uncertainty (see the uncertainty section).
+
+**Parameter types:** `X : Long_Float`, `M : Complex`; `Value : out Long_Float`; `Fault : out Error`. No work array is needed.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0; no upper input limit.
+- `m`: dimensionless relative complex index; finite nonnegative parts, with modulus greater than 0 and at most 1000.
+
+**Result:** Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Evaluates the anomalous diffraction expression with a series near zero.
+
+**Example:** `Anom.Q_Ext (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
+### anomalous_diffraction_q_abs
+
+**In plain words:** Estimates how much light a large sphere takes in. Use it when the particle index is close to the medium index.
+
+**Ada call:** `Anom.Q_Abs (X, M, Value, Fault);` with the same package as `anomalous_diffraction_q_ext`.
+
+**Parameter types:** `X : Long_Float`, `M : Complex`; `Value : out Long_Float`; `Fault : out Error`. No work array is needed.
+
+**Inputs:** as for `anomalous_diffraction_q_ext`.
+
+**Result:** Dimensionless absorption efficiency. It is 0 for a real index.
+
+**It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. The function sets `Fault` and the result is not valid.
+
+**Method:** Evaluates the absorbed part of the anomalous diffraction expression.
+
+**Example:** `Anom.Q_Abs (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
+
 ### Relative_Index
 
 **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
