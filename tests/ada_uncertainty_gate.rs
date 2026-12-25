@@ -53,6 +53,9 @@ fn broken_copy(tag: &str) -> PathBuf {
 #[test]
 #[cfg(unix)]
 fn gate_runs_the_coverage_step_and_it_passes() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
     assert!(gate.contains("bash tools/ada_coverage_step.sh"));
     let script = fs::read_to_string(root().join("tools/ada_coverage_step.sh")).unwrap();
@@ -87,6 +90,9 @@ fn removal_of_one_form_fails_the_check() {
 #[test]
 #[cfg(unix)]
 fn a_failed_check_stops_the_gate_step() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     let dir = broken_copy("step");
     let inc = root().join("capi/include");
     let out = step(&[inc.as_path(), dir.as_path()]);
