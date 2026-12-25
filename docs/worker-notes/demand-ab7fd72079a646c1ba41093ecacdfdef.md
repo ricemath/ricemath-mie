@@ -1,4 +1,0 @@
-- Plan: restore 0.1.2 section in CHANGELOG.md from task text, add package dates, dedupe Unreleased per task steps 3-4, check tests/tools comparing CHANGELOG.
-- Will run only focused checks (no full gate).
-- Edited CHANGELOG.md: merged Unreleased, added Rust 0.1.2 section. Running tests/readme_for_users.rs.
-- Tests pass (7/7). Committing.
