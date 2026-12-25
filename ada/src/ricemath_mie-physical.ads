@@ -55,4 +55,13 @@ package Ricemath_Mie.Physical with SPARK_Mode => Off is
       Corr      : U.Correlation;
       Result    : out U.Output;
       Fault     : out Error);
+
+   --  size_parameter: 2 * Pi * radius * n_medium / wavelength.
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : Real;
+      Value                        : out Real;
+      Fault                        : out Error);
+   --  mass_extinction_coefficient: 3 * q_ext / (4 * density * radius).
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : Real; Value : out Real; Fault : out Error);
 end Ricemath_Mie.Physical;

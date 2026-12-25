@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
@@ -219,6 +220,34 @@ package body Physical_Tests with SPARK_Mode => Off is
          --  Given an overflow, the result is No_Value and no exception crosses.
          P.Cross_Section (Real'Last, Real'Last, Y, F);
          Assert (F.Kind = No_Value, "overflow");
+         --  Given the Rust doc examples, the three added functions agree.
+         P.Size_Parameter (0.5, 0.5, 1.33, Y, F);
+         Assert
+           (F.Kind = Ok
+            and then abs (Long_Float (Y) - 2.0 * Ada.Numerics.Pi * 1.33)
+                     <= 8.0 * Eps * 2.0 * Ada.Numerics.Pi * 1.33,
+            "size_parameter");
+         P.Size_Parameter (0.5, 0.0, 1.33, Y, F);
+         Assert
+           (F.Kind = Invalid_Input and then F.Name = Wavelength,
+            "size_parameter wavelength");
+         P.Cross_Section (2.0, 0.5, Y, F);
+         P.Efficiency_From_Cross_Section (Y, 0.5, Y, F);
+         Assert
+           (F.Kind = Ok and then abs (Long_Float (Y) - 2.0) <= 8.0 * Eps,
+            "efficiency_from_cross_section");
+         P.Efficiency_From_Cross_Section (-1.0, 0.5, Y, F);
+         Assert
+           (F.Kind = Invalid_Input and then F.Name = C, "efficiency c");
+         P.Mass_Extinction_Coefficient (2.0, 1.0E-6, 1500.0, Y, F);
+         Assert
+           (F.Kind = Ok and then abs (Long_Float (Y) - 1000.0) <= 8.0 * Eps * 1000.0,
+            "mass_extinction_coefficient");
+         P.Mass_Extinction_Coefficient (0.0, 1.0E-6, 1500.0, Y, F);
+         Assert (F.Kind = Ok and then Y = 0.0, "mass extinction zero");
+         P.Mass_Extinction_Coefficient (2.0, 1.0E-6, 0.0, Y, F);
+         Assert
+           (F.Kind = Invalid_Input and then F.Name = Density, "density");
       end Invalid_Input;
    end Checks;
 
