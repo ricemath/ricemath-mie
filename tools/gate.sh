@@ -324,7 +324,7 @@ cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/cobol
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/cobol/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/cobol/extended_results.tsv
-for program in test/replay test/errors test/uncertainty example/fog example/uncertain; do
+for program in test/replay test/errors test/uncertainty example/fog example/uncertain example/functions; do
   cobc -x -free -fstatic-call -I cobol/copy -o "target/cobol/$(basename "$program")" "cobol/$program.cob" \
     -L"$PWD/target/release" -lricemath_mie_capi
   LD_LIBRARY_PATH="$PWD/target/release" \
