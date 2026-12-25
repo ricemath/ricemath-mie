@@ -231,4 +231,85 @@ package body Ricemath_Mie.Sampling is
          Value := 0.0;
          Fault := (No_Value, Not_Finite_Result);
    end Rayleigh_Phase_Sample;
+
+   procedure Rayleigh_Phase
+     (Mu : Unc.Measured; Result : out Unc.Output; Fault : out Error) is
+   begin
+      Rayleigh_Phase (Mu, Unc.Identity, Result, Fault);
+   end Rayleigh_Phase;
+
+   procedure Rayleigh_Phase
+     (Mu     : Unc.Measured;
+      Corr   : Unc.Correlation;
+      Result : out Unc.Output;
+      Fault  : out Error)
+   is
+      Sd    : constant Unc.Std_Devs := [Mu.Std_Dev, 0.0, 0.0];
+      Value : Real;
+   begin
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      Unc.Check_Std_Devs (Sd);
+      Unc.Check_Correlation (Corr);
+      Rayleigh_Phase (Mu.Value, Value, Fault);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      declare
+         Wm   : constant Long_Float := Long_Float (Mu.Value);
+         Note : Unc.Note;
+      begin
+         if Unc.Near (Wm, Long_Float (Sd (1)), -1.0, 1.0, False) then
+            Note := (Unc.Near_Limit, Unc.Input_Mu);
+         end if;
+         Unc.Evaluate
+           (Value,
+            [3.0 * Wm / (8.0 * Long_Float (F.C_Pi)), 0.0, 0.0],
+            Note,
+            Sd,
+            Corr,
+            Result);
+      end;
+   end Rayleigh_Phase;
+
+   procedure Rayleigh_Phase_Sample
+     (U : Unc.Measured; Result : out Unc.Output; Fault : out Error) is
+   begin
+      Rayleigh_Phase_Sample (U, Unc.Identity, Result, Fault);
+   end Rayleigh_Phase_Sample;
+
+   procedure Rayleigh_Phase_Sample
+     (U      : Unc.Measured;
+      Corr   : Unc.Correlation;
+      Result : out Unc.Output;
+      Fault  : out Error)
+   is
+      Sd    : constant Unc.Std_Devs := [U.Std_Dev, 0.0, 0.0];
+      Value : Real;
+   begin
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      Unc.Check_Std_Devs (Sd);
+      Unc.Check_Correlation (Corr);
+      Rayleigh_Phase_Sample (U.Value, Value, Fault);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      declare
+         Wu   : constant Long_Float := Long_Float (U.Value);
+         Wm   : constant Long_Float := Long_Float (Value);
+         Note : Unc.Note;
+      begin
+         if Unc.Near (Wu, Long_Float (Sd (1)), 0.0, 1.0, False) then
+            Note := (Unc.Near_Limit, Unc.Input_U);
+         end if;
+         Unc.Evaluate
+           (Value,
+            [8.0 / (3.0 * (1.0 + Wm * Wm)), 0.0, 0.0],
+            Note,
+            Sd,
+            Corr,
+            Result);
+      end;
+   end Rayleigh_Phase_Sample;
 end Ricemath_Mie.Sampling;
