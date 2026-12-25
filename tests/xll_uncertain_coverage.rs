@@ -25,7 +25,8 @@ fn missing(header: &str, list: &str) -> Vec<String> {
 }
 
 fn read(path: &str) -> String {
-    fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("read file")
+    fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
+        .unwrap_or_else(|error| panic!("read {path}: {error}"))
 }
 
 #[test]
