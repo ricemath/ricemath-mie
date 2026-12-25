@@ -124,12 +124,14 @@ mod tests {
             "work_len",
             "coefficients",
         ];
-        assert_eq!(
+        // The report holds more functions than these 26; the full list is
+        // checked by tests/validation_report_coverage.rs.
+        assert!(
             report
                 .lines()
                 .filter(|line| line.starts_with("  {"))
-                .count(),
-            52
+                .count()
+                >= 52
         );
         for name in names {
             for kind in ["\"type\":\"f64\"", "\"type\":\"f32\""] {
