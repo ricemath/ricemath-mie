@@ -1,3 +1,0 @@
-- Failing test: cobol_page_documents_both_call_forms needs `### size_parameter` before `## Uncertainty` and no "uncertain" word earlier.
-- Fix: moved the Uncertainty section in cobol/README.md to just before `### size_parameter_u`; reworded the Functions intro to drop "uncertainty".
-- Ran: cargo test --test cobol_uncertainty_docs (3 pass), tools/check_pages.py (OK), tools/lint/check_lints.py (ok). Whole gate not run (time).
