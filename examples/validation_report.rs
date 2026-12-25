@@ -157,6 +157,15 @@ fn reports<T: Float>() -> Vec<(&'static str, common::Report)> {
     all
 }
 
+/// The tab-separated columns of a fixture row (a missing column reads as empty text).
+struct Cols<'a>(Vec<&'a str>);
+
+impl<'a> Cols<'a> {
+    fn at(&self, i: usize) -> &'a str {
+        self.0.get(i).copied().unwrap_or("")
+    }
+}
+
 /// The result of one fixture row of the later functions.
 struct Row {
     error_row: bool,
@@ -213,7 +222,7 @@ fn tally<T: Float>(
     f64_data: &str,
     f32_data: &str,
     name: &str,
-    f: impl Fn(&str, &[&str]) -> Row,
+    f: impl Fn(&str, &Cols) -> Row,
 ) -> common::Report {
     let data = if T::MANTISSA_DIGITS == 53 {
         f64_data
@@ -225,8 +234,8 @@ fn tally<T: Float>(
         .lines()
         .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
     {
-        let c: Vec<&str> = line.split('\t').collect();
-        if c.first() != Some(&name) || c.len() < 5 {
+        let c = Cols(line.split('\t').collect());
+        if c.at(0) != name || c.0.len() < 5 {
             continue;
         }
         let row = f(line, &c);
@@ -250,11 +259,11 @@ fn edge<T: Float>(name: &str) -> common::Report {
         include_str!("../tests/data/edge_amplitudes_f32.tsv"),
         name,
         |line, r| {
-            let x = num::<T>(r[1]);
-            let m = Complex::new(num::<T>(r[2]), num::<T>(r[3]));
+            let x = num::<T>(r.at(1));
+            let m = Complex::new(num::<T>(r.at(2)), num::<T>(r.at(3)));
             let mut work = vec![
                 Complex::default();
-                if r[4] == "work" {
+                if r.at(4) == "work" {
                     0
                 } else {
                     work_len(x).unwrap_or(0)
@@ -265,13 +274,13 @@ fn edge<T: Float>(name: &str) -> common::Report {
                 "back_amplitude" => back_amplitude(x, m, &mut work),
                 _ => q_ext_optical_theorem(x, m, &mut work).map(common::re),
             };
-            if r[4] != "-" {
-                return error_row(line, &got, r[4]);
+            if r.at(4) != "-" {
+                return error_row(line, &got, r.at(4));
             }
             let g = got.unwrap_or_default();
-            let o = (common::num(r[5]), common::opt(r[6]).unwrap_or(0.0));
+            let o = (common::num(r.at(5)), common::opt(r.at(6)).unwrap_or(0.0));
             let err = (g.re.to_f64() - o.0).hypot(g.im.to_f64() - o.1);
-            value_row::<T>(line, err, common::num(r[7]), common::num(r[8]), false)
+            value_row::<T>(line, err, common::num(r.at(7)), common::num(r.at(8)), false)
         },
     )
 }
@@ -282,20 +291,29 @@ fn lidar<T: Float>() -> common::Report {
         include_str!("../tests/data/lidar_ratio_f32.tsv"),
         "lidar_ratio",
         |line, c| {
-            let (x, m) = (num::<T>(c[1]), Complex::new(num::<T>(c[2]), num::<T>(c[3])));
-            let got = if c[4] == "InvalidInput:work" {
+            let (x, m) = (
+                num::<T>(c.at(1)),
+                Complex::new(num::<T>(c.at(2)), num::<T>(c.at(3))),
+            );
+            let got = if c.at(4) == "InvalidInput:work" {
                 let mut short = vec![Complex::default(); work_len(x).unwrap_or(1) - 1];
                 lidar_ratio(x, m, &mut short)
-            } else if c[4] == "InvalidInput:x" {
+            } else if c.at(4) == "InvalidInput:x" {
                 lidar_ratio(x, m, &mut [])
             } else {
                 lidar_ratio(x, m, &mut common::work(x))
             };
-            if c[4] != "-" {
+            if c.at(4) != "-" {
                 return any_error_row(line, &got);
             }
-            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c[5])).abs();
-            value_row::<T>(line, err, common::num(c[6]), common::num(c[7]), c[8] != "-")
+            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c.at(5))).abs();
+            value_row::<T>(
+                line,
+                err,
+                common::num(c.at(6)),
+                common::num(c.at(7)),
+                c.at(8) != "-",
+            )
         },
     )
 }
@@ -307,24 +325,28 @@ fn internal<T: Float>() -> common::Report {
         "internal_coefficients",
         |line, r| {
             let zero = Complex::real(T::ZERO);
-            let (x, m) = (num::<T>(r[1]), Complex::new(num::<T>(r[2]), num::<T>(r[3])));
+            let (x, m) = (
+                num::<T>(r.at(1)),
+                Complex::new(num::<T>(r.at(2)), num::<T>(r.at(3))),
+            );
             let (mut c, mut d) = (vec![zero; 150], vec![zero; 150]);
-            if r[5] == "c" {
+            if r.at(5) == "c" {
                 c.clear();
             }
-            if r[5] == "d" {
+            if r.at(5) == "d" {
                 d.clear();
             }
             let got = internal_coefficients(x, m, &mut c, &mut d);
-            if r[5] != "-" {
-                return error_row(line, &got, r[5]);
+            if r.at(5) != "-" {
+                return error_row(line, &got, r.at(5));
             }
             assert_eq!(got, terms(x), "{line}");
-            let n = r[4].parse::<usize>().unwrap_or(1) - 1;
-            let k: f64 = common::num(r[14]);
-            let scale: f64 = common::num(r[15]);
+            let n = r.at(4).parse::<usize>().unwrap_or(1) - 1;
+            let k: f64 = common::num(r.at(14));
+            let scale: f64 = common::num(r.at(15));
             let mut units = 0.0_f64;
-            for (y, i) in [(c[n], 6), (d[n], 8)] {
+            for (y, i) in [(c.get(n), 6), (d.get(n), 8)] {
+                let y = y.copied().unwrap_or(zero);
                 let o = (common::num(r[i]), common::num(r[i + 1]));
                 let err = (y.re.to_f64() - o.0).hypot(y.im.to_f64() - o.1);
                 units = units.max(value_row::<T>(line, err, scale, k, true).units);
@@ -344,17 +366,26 @@ fn anomalous<T: Float>(name: &str) -> common::Report {
         include_str!("../tests/data/anomalous_diffraction_f32.tsv"),
         name,
         |line, c| {
-            let (x, m) = (num::<T>(c[1]), Complex::new(num::<T>(c[2]), num::<T>(c[3])));
+            let (x, m) = (
+                num::<T>(c.at(1)),
+                Complex::new(num::<T>(c.at(2)), num::<T>(c.at(3))),
+            );
             let got = if name.ends_with("q_ext") {
                 anomalous_diffraction_q_ext(x, m)
             } else {
                 anomalous_diffraction_q_abs(x, m)
             };
-            if c[8] != "-" {
-                return error_row(line, &got, c[8]);
+            if c.at(8) != "-" {
+                return error_row(line, &got, c.at(8));
             }
-            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c[4])).abs();
-            value_row::<T>(line, err, common::num(c[6]), common::num(c[7]), c[5] != "-")
+            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c.at(4))).abs();
+            value_row::<T>(
+                line,
+                err,
+                common::num(c.at(6)),
+                common::num(c.at(7)),
+                c.at(5) != "-",
+            )
         },
     )
 }
@@ -366,9 +397,9 @@ fn distribution<T: Float>(name: &str) -> common::Report {
         name,
         |line, c| {
             let list = |s: &str| s.split_terminator(',').map(num::<T>).collect::<Vec<T>>();
-            let (xs, ws) = (list(c[1]), list(c[2]));
-            let m = Complex::new(num::<T>(c[3]), num::<T>(c[4]));
-            let mut work = vec![Complex::default(); c[5].parse().unwrap_or(0)];
+            let (xs, ws) = (list(c.at(1)), list(c.at(2)));
+            let m = Complex::new(num::<T>(c.at(3)), num::<T>(c.at(4)));
+            let mut work = vec![Complex::default(); c.at(5).parse().unwrap_or(0)];
             let got = match name {
                 "single_scattering_albedo" => {
                     single_scattering_albedo(xs.first().copied().unwrap_or(T::NAN), m, &mut work)
@@ -377,11 +408,11 @@ fn distribution<T: Float>(name: &str) -> common::Report {
                 "mean_q_sca" => mean_q_sca(&xs, &ws, m, &mut work),
                 _ => mean_q_abs(&xs, &ws, m, &mut work),
             };
-            if c[10] != "-" {
-                return error_row(line, &got, c[10]);
+            if c.at(10) != "-" {
+                return error_row(line, &got, c.at(10));
             }
-            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c[6])).abs();
-            value_row::<T>(line, err, common::num(c[8]), common::num(c[9]), true)
+            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c.at(6))).abs();
+            value_row::<T>(line, err, common::num(c.at(8)), common::num(c.at(9)), true)
         },
     )
 }
@@ -392,19 +423,19 @@ fn phase<T: Float>(name: &str) -> common::Report {
         include_str!("../tests/data/phase_sampling_f32.tsv"),
         name,
         |line, c| {
-            let (a, b) = (num::<T>(c[1]), num::<T>(c[2]));
+            let (a, b) = (num::<T>(c.at(1)), num::<T>(c.at(2)));
             let got = match name {
                 "henyey_greenstein_phase" => henyey_greenstein_phase(a, b),
                 "henyey_greenstein_sample" => henyey_greenstein_sample(a, b),
                 "rayleigh_phase" => rayleigh_phase(b),
                 _ => rayleigh_phase_sample(b),
             };
-            if c[7] != "-" {
-                return error_row(line, &got, c[7]);
+            if c.at(7) != "-" {
+                return error_row(line, &got, c.at(7));
             }
-            let o: f64 = common::num(c[3]);
+            let o: f64 = common::num(c.at(3));
             let err = (got.unwrap_or(T::NAN).to_f64() - o).abs();
-            value_row::<T>(line, err, o.abs().max(1.0), common::num(c[6]), true)
+            value_row::<T>(line, err, o.abs().max(1.0), common::num(c.at(6)), true)
         },
     )
 }
@@ -424,11 +455,11 @@ fn physical<T: Float>(name: &str) -> common::Report {
                 "efficiency_from_cross_section" => efficiency_from_cross_section(val(1), val(2)),
                 _ => mass_extinction_coefficient(val(1), val(2), val(3)),
             };
-            if r[4] != "-" {
-                return error_row(line, &got, r[4]);
+            if r.at(4) != "-" {
+                return error_row(line, &got, r.at(4));
             }
-            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(r[5])).abs();
-            value_row::<T>(line, err, common::num(r[6]), common::num(r[7]), false)
+            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(r.at(5))).abs();
+            value_row::<T>(line, err, common::num(r.at(6)), common::num(r.at(7)), false)
         },
     )
 }
@@ -439,17 +470,20 @@ fn rayleigh_more<T: Float>(name: &str) -> common::Report {
         include_str!("../tests/data/rayleigh_more_f32.tsv"),
         name,
         |line, c| {
-            let (x, m) = (num::<T>(c[1]), Complex::new(num::<T>(c[2]), num::<T>(c[3])));
+            let (x, m) = (
+                num::<T>(c.at(1)),
+                Complex::new(num::<T>(c.at(2)), num::<T>(c.at(3))),
+            );
             let got = if name == "rayleigh_q_back" {
                 rayleigh_q_back(x, m)
             } else {
                 rayleigh_q_ext_second_order(x, m)
             };
-            if c[4] != "-" {
-                return error_row(line, &got, c[4].trim_start_matches("InvalidInput:"));
+            if c.at(4) != "-" {
+                return error_row(line, &got, c.at(4).trim_start_matches("InvalidInput:"));
             }
-            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c[5])).abs();
-            value_row::<T>(line, err, common::num(c[6]), common::num(c[7]), false)
+            let err = (got.unwrap_or(T::NAN).to_f64() - common::num(c.at(5))).abs();
+            value_row::<T>(line, err, common::num(c.at(6)), common::num(c.at(7)), false)
         },
     )
 }
