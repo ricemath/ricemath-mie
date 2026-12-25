@@ -16,7 +16,7 @@
 #include "xll_abi.h"
 #include "ricemath_mie.h"
 static int failures;
-static unsigned registered[44];
+static unsigned registered[62];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal_text(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -29,6 +29,9 @@ static void registration(XLOPER12 **args) {
 #define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(func, id, shape, help) {"xll_" #func "_u", TYPE_##shape, "MIE." #id "_U", ARGS_##shape, help},
+#include "udf_list_u.h"
+#undef UDFU
     };
     unsigned matches = 0;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
@@ -111,7 +114,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_xll)(void) = NULL; FARPROC proc = symbol(module, "xlAutoOpen");
     memcpy((void *)&open_xll, (const void *)&proc, sizeof(open_xll)); if (open_xll == NULL) { return 1; }
     check(open_xll() == 1);
-    for (size_t i = 0; i < 44; ++i) { check(registered[i] == 1); }
+    for (size_t i = 0; i < 62; ++i) { check(registered[i] == 1); }
     test_count(module, "xll_terms", rm_mie_terms); test_count(module, "xll_work_len", rm_mie_work_len);
     test_coeff(module, "xll_coefficients", rm_mie_coefficients);
     test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
