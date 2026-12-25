@@ -67,6 +67,15 @@ fn in_ada(name: &str, ada: &BTreeSet<String>, rayleigh: &BTreeSet<String>, measu
     }
     // `rayleigh_q_x`, `rayleigh_q_x_u` and `rayleigh_q_x_propagate` are `Q_X` of `Ricemath_Mie.Rayleigh`;
     // the measured overloads (`U.Measured`) cover the `_u` form and the correlated `_propagate` form.
+    // `anomalous_diffraction_q_ext` and `anomalous_diffraction_q_abs` are `Q_Ext` and `Q_Abs`
+    // of `Ricemath_Mie.Anomalous_Diffraction` (plain calls and `Measured` overloads).
+    if let Some(rest) = name.strip_prefix("anomalous_diffraction_q_") {
+        if rest == "ext" || rest == "abs" {
+            let anomalous = ada_names("ricemath_mie-anomalous_diffraction.ads");
+            return anomalous.contains(&format!("q_{rest}"));
+        }
+        return false;
+    }
     if let Some(rest) = name.strip_prefix("rayleigh_q_") {
         let (base, uncertain) = match rest
             .strip_suffix("_u")
@@ -90,24 +99,8 @@ const REASONS: &[(&str, &str)] = &[
         "internal hook of the batch module for tests; not an API of a language port",
     ),
     (
-        "mean_q_ext",
-        "size-distribution means need a caller-supplied callback; not yet in Ada (open row)",
-    ),
-    (
         "mean_q_sca",
         "size-distribution means need a caller-supplied callback; not yet in Ada (open row)",
-    ),
-    (
-        "mean_q_abs",
-        "size-distribution means need a caller-supplied callback; not yet in Ada (open row)",
-    ),
-    (
-        "anomalous_diffraction_q_ext",
-        "anomalous-diffraction approximation not yet in Ada (open row)",
-    ),
-    (
-        "anomalous_diffraction_q_abs",
-        "anomalous-diffraction approximation not yet in Ada (open row)",
     ),
     (
         "anomalous_diffraction_q_ext_u",

@@ -1,6 +1,6 @@
 with Ada.Text_IO;
 with Coefficient_Tests, Efficiency_Tests, Physical_Tests, Angular_Tests, Doc_Tests, Uncertain_Tests,
-     Uncertain_Forms_Tests, Anomalous_Forms_Tests;
+     Uncertain_Forms_Tests, Anomalous_Forms_Tests, Mean_Tests;
 with Ada.Numerics;
 with Ricemath_Mie.Amplitude, Ricemath_Mie.Asymmetry, Ricemath_Mie.Backscatter;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -333,6 +333,7 @@ procedure Run_Tests with SPARK_Mode => Off is
       Uncertain_Tests.Add_To (S);
       Uncertain_Forms_Tests.Add_To (S);
       Anomalous_Forms_Tests.Add_To (S);
+      Mean_Tests.Add_To (S);
       return S;
    end Suite;
 
