@@ -13,9 +13,11 @@ formula: "S1 = sum (2n+1)/(n(n+1)) (a_n pi_n + b_n tau_n), S2 = sum (2n+1)/(n(n+
 range_note: "x, m, mu and the work slice in this order: x finite in [2^-20, 1e4]; m with both parts finite and at least 0 and 0 < |m| <= 1000; mu finite in [-1, 1]; work at least work_len(x) elements (InvalidInput with the name of the argument); fixtures: 6 angles (mu = 1, cos 1 degree, 0.5, 0, -0.5, -1) per case"
 citations:
   - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
+    work: bohren1998
     locator: "missing"
     read: none
   - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+    work: wiscombe1980
     locator: "missing"
     read: none
   - source: "miepython (MIT); not installed, no code read or copied"

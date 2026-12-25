@@ -12,6 +12,7 @@ formula: "K(w) = 1/2 + e^-w/w + (e^-w - 1)/w^2; q_ext = 4 Re K(2x(m_im - i(m_re 
 range_note: "x finite and greater than 0 (else InvalidInput x); m parts finite and at least 0, 0 < |m| <= 1000 (else InvalidInput m); NoValue when the result is not finite. Valid for x >> 1 and |m - 1| << 1; not checked."
 citations:
   - source: "van de Hulst, H. C. (1957), Light Scattering by Small Particles"
+    work: vandehulst1957
     locator: missing
     read: none
 validation:

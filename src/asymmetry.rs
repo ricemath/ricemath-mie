@@ -87,6 +87,13 @@ use crate::float::Float;
 /// - [`q_pr`]: the radiation pressure efficiency, which uses `g`.
 /// - [`q_sca`](crate::efficiency::q_sca): the scattering efficiency that `g` weights.
 /// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/asymmetry.md, section asymmetry (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let (_, s_sca, g) = sums(x, m, work)?;
     value(T::TWO * g / s_sca)
@@ -137,6 +144,13 @@ pub fn asymmetry<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Resu
 /// - [`q_ext`](crate::efficiency::q_ext): the extinction efficiency.
 /// - [`q_sca`](crate::efficiency::q_sca): the scattering efficiency.
 /// - Reading: [Radiation pressure](https://en.wikipedia.org/wiki/Radiation_pressure) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/asymmetry.md, section `q_pr` (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn q_pr<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let (s_ext, _, g) = sums(x, m, work)?;
     value(T::TWO * (s_ext - T::TWO * g) / (x * x))
