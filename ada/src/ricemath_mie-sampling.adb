@@ -202,36 +202,6 @@ package body Ricemath_Mie.Sampling is
          Fault := (No_Value, Not_Finite_Result);
    end Rayleigh_Phase;
 
-   procedure Rayleigh_Phase_Sample
-     (U : Real; Value : out Real; Fault : out Error) is
-   begin
-      Value := 0.0;
-      if not Unit_U (U) then
-         Fault := (Invalid_Input, Ricemath_Mie.U, Not_Closed_Unit_Interval);
-      else
-         declare
-            Q : constant Real := 4.0 * (2.0 * U - 1.0);
-         begin
-            if Q = 0.0 then
-               Fault := (Kind => Ok);
-            else
-               declare
-                  Aq : constant Real := abs Q;
-                  W  : constant Real :=
-                    F.Cbrt (F.Sqrt (Aq * Aq * 0.25 + 1.0) + Aq * 0.5);
-                  Mu : constant Real := Aq / (W * W + 1.0 + 1.0 / (W * W));
-               begin
-                  Finish ((if Q < 0.0 then -Mu else Mu), Value, Fault);
-               end;
-            end if;
-         end;
-      end if;
-   exception
-      when Constraint_Error =>
-         Value := 0.0;
-         Fault := (No_Value, Not_Finite_Result);
-   end Rayleigh_Phase_Sample;
-
    procedure Rayleigh_Phase
      (Mu : Unc.Measured; Result : out Unc.Output; Fault : out Error) is
    begin
@@ -264,13 +234,43 @@ package body Ricemath_Mie.Sampling is
          end if;
          Unc.Evaluate
            (Value,
-            [3.0 * Wm / (8.0 * Long_Float (F.C_Pi)), 0.0, 0.0],
+            [3.0 * Wm / (8.0 * F.C_Pi), 0.0, 0.0],
             Note,
             Sd,
             Corr,
             Result);
       end;
    end Rayleigh_Phase;
+
+   procedure Rayleigh_Phase_Sample
+     (U : Real; Value : out Real; Fault : out Error) is
+   begin
+      Value := 0.0;
+      if not Unit_U (U) then
+         Fault := (Invalid_Input, Ricemath_Mie.U, Not_Closed_Unit_Interval);
+      else
+         declare
+            Q : constant Real := 4.0 * (2.0 * U - 1.0);
+         begin
+            if Q = 0.0 then
+               Fault := (Kind => Ok);
+            else
+               declare
+                  Aq : constant Real := abs Q;
+                  W  : constant Real :=
+                    F.Cbrt (F.Sqrt (Aq * Aq * 0.25 + 1.0) + Aq * 0.5);
+                  Mu : constant Real := Aq / (W * W + 1.0 + 1.0 / (W * W));
+               begin
+                  Finish ((if Q < 0.0 then -Mu else Mu), Value, Fault);
+               end;
+            end if;
+         end;
+      end if;
+   exception
+      when Constraint_Error =>
+         Value := 0.0;
+         Fault := (No_Value, Not_Finite_Result);
+   end Rayleigh_Phase_Sample;
 
    procedure Rayleigh_Phase_Sample
      (U : Unc.Measured; Result : out Unc.Output; Fault : out Error) is
