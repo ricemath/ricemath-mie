@@ -32,18 +32,14 @@ package Ricemath_Mie.Sampling with SPARK_Mode => Off is
    --  when g plus or minus 2 std_dev reaches -1 or 1, and mu (or u) when it
    --  leaves its closed range.
    procedure Henyey_Greenstein_Phase
-     (G, Mu  : Unc.Measured;
-      Result : out Unc.Output;
-      Fault  : out Error);
+     (G, Mu : Unc.Measured; Result : out Unc.Output; Fault : out Error);
    procedure Henyey_Greenstein_Phase
      (G, Mu  : Unc.Measured;
       Corr   : Unc.Correlation;
       Result : out Unc.Output;
       Fault  : out Error);
    procedure Henyey_Greenstein_Sample
-     (G, U   : Unc.Measured;
-      Result : out Unc.Output;
-      Fault  : out Error);
+     (G, U : Unc.Measured; Result : out Unc.Output; Fault : out Error);
    procedure Henyey_Greenstein_Sample
      (G, U   : Unc.Measured;
       Corr   : Unc.Correlation;

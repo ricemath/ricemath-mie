@@ -105,39 +105,6 @@ package body Ricemath_Mie.Uncertain is
       return Item.Std_Dev;
    end Deviation;
 
-   function Finite (Item : Wide_Gradient) return Boolean is
-   begin
-      for V of Item loop
-         if not W.Is_Finite (V) then
-            return False;
-         end if;
-      end loop;
-      return True;
-   end Finite;
-
-   function Image (Name : Input_Name) return String
-   is (case Name is
-         when Input_X    => "x",
-         when Input_M_Re => "m_re",
-         when Input_M_Im => "m_im",
-         when Input_M      => "m",
-         when Input_G      => "g",
-         when Input_Mu     => "mu",
-         when Input_U      => "u",
-         when Input_Q      => "q",
-         when Input_Radius => "radius",
-         when Input_C      => "c");
-
-   function Image (Item : Output) return String is
-      Base : constant String :=
-        Number (Nominal (Item)) & " +/- " & Number (Deviation (Item));
-   begin
-      if Item.Note.Kind = Near_Limit then
-         return Base & " (near_limit: " & Image (Item.Note.Input) & ")";
-      end if;
-      return Base;
-   end Image;
-
    procedure Evaluate
      (Value   : Real;
       Grad    : Wide_Gradient;
@@ -157,6 +124,39 @@ package body Ricemath_Mie.Uncertain is
          Result := Out_List (Out_List'First);
       end;
    end Evaluate;
+
+   function Finite (Item : Wide_Gradient) return Boolean is
+   begin
+      for V of Item loop
+         if not W.Is_Finite (V) then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Finite;
+
+   function Image (Name : Input_Name) return String
+   is (case Name is
+         when Input_X      => "x",
+         when Input_M_Re   => "m_re",
+         when Input_M_Im   => "m_im",
+         when Input_M      => "m",
+         when Input_G      => "g",
+         when Input_Mu     => "mu",
+         when Input_U      => "u",
+         when Input_Q      => "q",
+         when Input_Radius => "radius",
+         when Input_C      => "c");
+
+   function Image (Item : Output) return String is
+      Base : constant String :=
+        Number (Nominal (Item)) & " +/- " & Number (Deviation (Item));
+   begin
+      if Item.Note.Kind = Near_Limit then
+         return Base & " (near_limit: " & Image (Item.Note.Input) & ")";
+      end if;
+      return Base;
+   end Image;
 
    function Near
      (Value, Sd, Lo, Hi : Long_Float; Open : Boolean) return Boolean
