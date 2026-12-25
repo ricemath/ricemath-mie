@@ -16,7 +16,12 @@
 #include "xll_abi.h"
 #include "ricemath_mie.h"
 static int failures;
-static unsigned registered[44];
+enum { UDF_COUNT = 0
+#define UDF(func, id, shape, help) +1
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned registered[UDF_COUNT];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal_text(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -111,7 +116,7 @@ int main(int argc, char **argv) {
     int (WINAPI *open_xll)(void) = NULL; FARPROC proc = symbol(module, "xlAutoOpen");
     memcpy((void *)&open_xll, (const void *)&proc, sizeof(open_xll)); if (open_xll == NULL) { return 1; }
     check(open_xll() == 1);
-    for (size_t i = 0; i < 44; ++i) { check(registered[i] == 1); }
+    for (size_t i = 0; i < UDF_COUNT; ++i) { check(registered[i] == 1); }
     test_count(module, "xll_terms", rm_mie_terms); test_count(module, "xll_work_len", rm_mie_work_len);
     test_coeff(module, "xll_coefficients", rm_mie_coefficients);
     test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
