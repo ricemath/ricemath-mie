@@ -124,5 +124,5 @@ fn density_grids_and_output_safeguards() {
 
 /// True when `python3` can start. Otherwise print a SKIP reason.
 fn python_available() -> bool {
-    crate::tool_present::tool_present("python3", "--version")
+    tool_present::tool_present("python3", "--version")
 }

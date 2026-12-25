@@ -105,5 +105,5 @@ fn the_gate_check_rejects_another_python_version() {
 
 /// True when `python3` can start. Otherwise print a SKIP reason.
 fn python_available() -> bool {
-    crate::tool_present::tool_present("python3", "--version")
+    tool_present::tool_present("python3", "--version")
 }

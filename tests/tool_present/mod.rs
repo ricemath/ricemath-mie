@@ -1,7 +1,7 @@
 //! Shared helper: a test that needs another program asks here first.
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
-pub fn tool_present(program: &str, version_argument: &str) -> bool {
+pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
         .output()

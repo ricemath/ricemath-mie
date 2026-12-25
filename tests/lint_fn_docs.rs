@@ -94,5 +94,5 @@ fn ignores_a_heading_inside_a_code_block() {
 
 /// True when `python3` can start. Otherwise print a SKIP reason.
 fn python_available() -> bool {
-    crate::tool_present::tool_present("python3", "--version")
+    tool_present::tool_present("python3", "--version")
 }
