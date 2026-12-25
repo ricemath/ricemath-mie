@@ -1,4 +1,3 @@
-ok tests/ada_uncertainty_coverage.rs
 //! Tests of `tools/ada_uncertainty_coverage.py` on small copies of the header and the Ada spec.
 //!
 //! Given a header with the three forms of one function and an Ada spec with none, the program lists

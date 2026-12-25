@@ -1,4 +1,3 @@
-ok tests/ada_uncertainty_gate.rs
 //! Gate step, removal check and user page of the Ada uncertainty forms.
 //!
 //! Given the repository, the coverage step of `tools/gate.sh` exits 0. Given a copy of the Ada

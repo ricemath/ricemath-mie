@@ -1,4 +1,3 @@
-ok tests/docs_functions.rs
 //! Given/When/Then checks for the function guide; no network or new dependencies.
 mod tool_present;
 use std::{path::Path, process::Command};

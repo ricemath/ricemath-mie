@@ -1,4 +1,3 @@
-ok tests/version_tree.rs
 //! Every package of the repository states the version of the crate, and the gate check
 //! `tools/check_versions.py` rejects a Python package with another version. Unix only: the
 //! check needs `python3`, as the gate does. The packaged crate does not hold the other

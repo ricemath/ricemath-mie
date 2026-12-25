@@ -1,4 +1,3 @@
-ok tests/oracle_density.rs
 //! Standard-library checks of the oracle's density grids and output safeguards.
 
 mod tool_present;

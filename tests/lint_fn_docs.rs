@@ -1,4 +1,3 @@
-ok tests/lint_fn_docs.rs
 //! Tests of `tools/lint/check_fn_docs.py`. Unix only: they need `python3`, as the gate does.
 #![cfg(unix)]
 
