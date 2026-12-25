@@ -31,10 +31,13 @@ Source: not traced to a source that was read; the sign convention is the code's.
 
 What: the model phase function with mean cosine `g`.
 
-Definition: `p(mu) = (1 - g^2) / (4 pi (1 + g^2 - 2 g mu)^(3/2))`. Normalization: integrating over `phi`
-gives `2 pi`; `int_(-1)^(1) (1 - g^2) / (2 (1 + g^2 - 2 g mu)^(3/2)) dmu
-= (1 - g^2) / (2 g) [ (1 + g^2 - 2 g mu)^(-1/2) ]_(-1)^(1)` with the sign fixed by `d/dmu (1 + g^2 - 2 g mu)^(-1/2) = g (...)^(-3/2)`;
-the bracket is `1/|1-g| - 1/(1+g)`, which times `(1 - g^2)/(2g)` gives 1.
+Definition: `p(mu) = (1 - g^2) / (4 pi (1 + g^2 - 2 g mu)^(3/2))`.
+
+Normalization: the integral over `phi` gives a factor `2 pi`, so the integral over the sphere is
+`int_(-1)^(1) (1 - g^2) / (2 (1 + g^2 - 2 g mu)^(3/2)) dmu`. Because `d/dmu (1 + g^2 - 2 g mu)^(-1/2) = g (1 + g^2 - 2 g mu)^(-3/2)`,
+the integral is `(1 - g^2)/(2 g) [ (1 + g^2 - 2 g mu)^(-1/2) ]` from -1 to 1, that is
+`(1 - g^2)/(2 g) (1/(1 - g) - 1/(1 + g)) = (1 - g^2)/(2 g) * 2 g / (1 - g^2) = 1` for `-1 < g < 1`, `g != 0`; for `g = 0`
+`p = 1/(4 pi)` and the integral is 1.
 
 Steps: check `g` finite and strictly between -1 and 1 (`InvalidInput` with name `g`) and `mu` in `[-1, 1]`;
 `d = (1 - g)^2 + 2 g (1 - mu)` (equal to `1 + g^2 - 2 g mu`); return `(1 - g^2) / (4 pi d sqrt(d))`.
@@ -78,7 +81,7 @@ Derivation: the density of `mu` is `3 (1 + mu^2) / 8` on `[-1, 1]`. Its cumulati
 `w^3 - w^(-3) = (w - 1/w)(w^2 + 1 + w^(-2))`, also `t = q / (w^2 + 1 + w^(-2))`, which has no cancellation. The
 code uses `|q|` for `w` and gives the sign of `q` to the result.
 
-Steps: check `u` in `[0, 1]` (`InvalidInput` with name `u`); `q = 4 (2u - 1)`... as coded, `q = 4 (2 u - 1) = 8u - 4`;
+Steps: check `u` in `[0, 1]` (`InvalidInput` with name `u`); `q = 4 (2 u - 1) = 8 u - 4`;
 `q = 0` gives 0; else `w = cbrt(sqrt(q^2/4 + 1) + |q|/2)`, `mu = |q| / (w^2 + 1 + 1/w^2)` with the sign of `q`.
 
 Source: derived here from the stated density.

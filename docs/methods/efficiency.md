@@ -52,10 +52,6 @@ Range and errors: as the series functions.
 
 Source: definition.
 
-## `mean_q_ext`, `mean_q_sca`, `mean_q_abs`
-
-The three share one routine; the section below is their method (the three headings follow).
-
 ## `mean_q_ext`
 
 What: the area-weighted mean extinction efficiency of a list of sizes.
@@ -88,10 +84,10 @@ What: the extinction efficiency in the anomalous diffraction limit.
 Equation: `Q_ext = 4 Re K(w)` with `w = 2x (m_im - i (m_re - 1))` and
 `K(w) = 1/2 + e^(-w)/w + (e^(-w) - 1)/w^2`.
 
-Steps: check `x > 0` and `m`; form `w`; evaluate `K` with the private routine: for `|w|^2 < 0.25` the series
-`K(w) = w/3 - w^2 (3/(2*4)) ...` built by the term ratio `-(j+2)/((j+1)(j+3)) w` from the first term `w/3`, at
-most 59 more terms, stop when the term is below `epsilon * |sum|`; else the closed form with
-`e^(-w) = e^(-Re w) (cos Im w - i sin Im w)`.
+Steps: check `x > 0` and `m`; form `w`; evaluate `K` with the private routine. For `|w|^2 < 0.25` it sums the series
+`K(w) = w/3 - w^2/8 + ...`: the first term is `w/3`, each next term is the last one times `-(j+2) w / ((j+1)(j+3))`
+for `j = 1, 2, ...`, at most 59 more terms, and the sum stops when `|term|^2 <= eps^2 |sum|^2` (`eps` the machine
+epsilon of the type). Otherwise it uses the closed form with `e^(-w) = e^(-Re w) (cos Im w - i sin Im w)`.
 
 Range and errors: `x` finite and greater than 0; `m` limits as in `coefficients.md`.
 
