@@ -137,7 +137,7 @@ package body Mean_Tests with SPARK_Mode => Off is
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Rows = 2, "mean rows were used");
+         Assert (Rows = 78, "mean rows were used");
       end Reference;
 
       procedure Invalid (T : in out Fixture) is
