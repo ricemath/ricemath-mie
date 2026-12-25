@@ -120,7 +120,10 @@ package body Ricemath_Mie.Physical is
       elsif not Positive_Input (Density) then
          Fault := Bad (Ricemath_Mie.Density, Not_Positive);
       else
-         Finish (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius), Value, Fault);
+         Finish
+           (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius),
+            Value,
+            Fault);
       end if;
    exception
       when Constraint_Error =>
@@ -135,7 +138,8 @@ package body Ricemath_Mie.Physical is
       Result                 : out U.Output;
       Fault                  : out Error) is
    begin
-      Three_Input (Mass_Extinction, Q_Ext, Radius, Density, U.Identity, Result, Fault);
+      Three_Input
+        (Mass_Extinction, Q_Ext, Radius, Density, U.Identity, Result, Fault);
    end Mass_Extinction_Coefficient;
 
    procedure Mass_Extinction_Coefficient
@@ -144,7 +148,8 @@ package body Ricemath_Mie.Physical is
       Result                 : out U.Output;
       Fault                  : out Error) is
    begin
-      Three_Input (Mass_Extinction, Q_Ext, Radius, Density, Corr, Result, Fault);
+      Three_Input
+        (Mass_Extinction, Q_Ext, Radius, Density, Corr, Result, Fault);
    end Mass_Extinction_Coefficient;
 
    procedure Radius_From_Size_Parameter
@@ -170,7 +175,8 @@ package body Ricemath_Mie.Physical is
       Result                  : out U.Output;
       Fault                   : out Error) is
    begin
-      Three_Input (Radius_From, X, Wavelength, N_Medium, U.Identity, Result, Fault);
+      Three_Input
+        (Radius_From, X, Wavelength, N_Medium, U.Identity, Result, Fault);
    end Radius_From_Size_Parameter;
 
    procedure Radius_From_Size_Parameter
@@ -283,9 +289,8 @@ package body Ricemath_Mie.Physical is
    end Relative_Index;
 
    procedure Size_Parameter
-     (Radius, Wavelength, N_Medium : Real;
-      Value                        : out Real;
-      Fault                        : out Error) is
+     (Radius, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error)
+   is
    begin
       Value := 0.0;
       if not Positive_Input (Radius) then
@@ -308,7 +313,8 @@ package body Ricemath_Mie.Physical is
       Result                       : out U.Output;
       Fault                        : out Error) is
    begin
-      Three_Input (Size, Radius, Wavelength, N_Medium, U.Identity, Result, Fault);
+      Three_Input
+        (Size, Radius, Wavelength, N_Medium, U.Identity, Result, Fault);
    end Size_Parameter;
 
    procedure Size_Parameter
@@ -337,12 +343,15 @@ package body Ricemath_Mie.Physical is
       case Kind is
          when Size            =>
             Size_Parameter (A.Value, B.Value, C.Value, Value, Fault);
+
          when Radius_From     =>
             Radius_From_Size_Parameter
               (A.Value, B.Value, C.Value, Value, Fault);
+
          when Wavelength_From =>
             Wavelength_From_Size_Parameter
               (A.Value, B.Value, C.Value, Value, Fault);
+
          when Mass_Extinction =>
             Mass_Extinction_Coefficient
               (A.Value, B.Value, C.Value, Value, Fault);
@@ -351,12 +360,12 @@ package body Ricemath_Mie.Physical is
          return;
       end if;
       declare
-         Wa   : constant Long_Float := Long_Float (A.Value);
-         Wb   : constant Long_Float := Long_Float (B.Value);
-         Wc   : constant Long_Float := Long_Float (C.Value);
-         Pi   : constant Long_Float := Wide.Pi;
-         Xf   : constant Long_Float := 2.0 * Pi * Wa * Wc / Wb;
-         Grad : constant U.Wide_Gradient :=
+         Wa    : constant Long_Float := Long_Float (A.Value);
+         Wb    : constant Long_Float := Long_Float (B.Value);
+         Wc    : constant Long_Float := Long_Float (C.Value);
+         Pi    : constant Long_Float := Wide.Pi;
+         Xf    : constant Long_Float := 2.0 * Pi * Wa * Wc / Wb;
+         Grad  : constant U.Wide_Gradient :=
            (case Kind is
               when Size            => [Xf / Wa, -Xf / Wb, Xf / Wc],
               when Radius_From     =>
@@ -469,7 +478,8 @@ package body Ricemath_Mie.Physical is
       Result              : out U.Output;
       Fault               : out Error) is
    begin
-      Three_Input (Wavelength_From, X, Radius, N_Medium, U.Identity, Result, Fault);
+      Three_Input
+        (Wavelength_From, X, Radius, N_Medium, U.Identity, Result, Fault);
    end Wavelength_From_Size_Parameter;
 
    procedure Wavelength_From_Size_Parameter
