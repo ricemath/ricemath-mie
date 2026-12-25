@@ -28,6 +28,8 @@ is
          when R          => "r",
          when G          => "g",
          when U          => "u",
+         when Xs         => "xs",
+         when Weights    => "weights",
          when Q_Ext      => "q_ext",
          when Density    => "density");
 
