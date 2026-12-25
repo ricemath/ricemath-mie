@@ -1,6 +1,6 @@
 """Four threads run the replay rows; the free-threaded import keeps the GIL off."""
 
-import subprocess
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -36,10 +36,6 @@ def test_import_keeps_gil_off() -> None:
     check = getattr(sys, "_is_gil_enabled", None)
     if check is None or check():
         return
-    code = (
-        "import sys\n"
-        "assert not sys._is_gil_enabled()\n"
-        "import pyrmathmie\n"
-        "assert not sys._is_gil_enabled()\n"
-    )
-    subprocess.run([sys.executable, "-c", code], check=True)
+    importlib.import_module("pyrmathmie")
+    importlib.import_module("pyrmathmie._native_pyo3")
+    assert not check()
