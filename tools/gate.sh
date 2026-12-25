@@ -615,6 +615,9 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "Ada: each uncertainty form of the C header has an Ada form"
+bash tools/ada_coverage_step.sh
+
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
 step "Ada: build with warnings as errors (ada/)"
