@@ -766,6 +766,71 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 **Example:** `Phys.Wavelength_From_Size_Parameter (1.0, 0.5, 1.0, Value, Fault);` gives `3.14159265358979E+00` and `Fault.Kind = Ok`.
 
+### Size_Parameter
+
+**In plain words:** Gives the optical size of a sphere from its radius and the vacuum wavelength. Use it to make the x input of the Mie functions.
+
+**Ada call:** `Phys.Size_Parameter (Radius, Wavelength, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `Radius`, `Wavelength`, `N_Medium : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `radius`: sphere radius; finite and greater than 0.
+- `wavelength`: vacuum wavelength, same unit as `radius`; finite and greater than 0.
+- `n_medium`: refractive index of the medium; finite and greater than 0.
+
+**Result:** The dimensionless size parameter `x`.
+
+**It fails when:** An input breaks a limit above (checked in the order radius, wavelength, n_medium), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `2 * pi * radius * n_medium / wavelength`.
+
+**Example:** `Phys.Size_Parameter (0.5, 0.5, 1.33, Value, Fault);` gives `8.35663645854885E+00` and `Fault.Kind = Ok`.
+
+### Efficiency_From_Cross_Section
+
+**In plain words:** Turns a cross-section area back into an efficiency. It is the inverse of Cross_Section.
+
+**Ada call:** `Phys.Efficiency_From_Cross_Section (C, Radius, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `C`, `Radius : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `c`: cross-section area; finite and at least 0.
+- `radius`: sphere radius; finite and greater than 0.
+
+**Result:** The dimensionless efficiency.
+
+**It fails when:** An input breaks a limit above (checked in the order c, radius), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `c / (pi * radius**2)`.
+
+**Example:** `Phys.Efficiency_From_Cross_Section (1.5707963267949, 0.5, Value, Fault);` gives `2.0` (to rounding) and `Fault.Kind = Ok`.
+
+### Mass_Extinction_Coefficient
+
+**In plain words:** Gives the extinction per unit mass of a sphere. Use it for dust and aerosol mass budgets.
+
+**Ada call:** `Phys.Mass_Extinction_Coefficient (Q_Ext, Radius, Density, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `Q_Ext`, `Radius`, `Density : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `q_ext`: extinction efficiency; finite and at least 0.
+- `radius`: sphere radius; finite and greater than 0.
+- `density`: particle mass density; finite and greater than 0.
+
+**Result:** Area per mass, in the units of `radius` and `density`.
+
+**It fails when:** An input breaks a limit above (checked in the order q_ext, radius, density), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `3 * q_ext / (4 * density * radius)`.
+
+**Example:** `Phys.Mass_Extinction_Coefficient (2.0, 1.0E-6, 1500.0, Value, Fault);` gives `1.0E+03` and `Fault.Kind = Ok`.
+
 ### Henyey_Greenstein_Phase
 
 **In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
