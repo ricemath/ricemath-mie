@@ -50,7 +50,10 @@ fn all_ada_names() -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for entry in fs::read_dir("ada/src").unwrap() {
         let name = entry.unwrap().file_name().into_string().unwrap();
-        if name.ends_with(".ads") {
+        if std::path::Path::new(&name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("ads"))
+        {
             out.extend(ada_names(&name));
         }
     }
