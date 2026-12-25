@@ -716,6 +716,46 @@ Not in this language: mean_q_sca, henyey_greenstein_phase, henyey_greenstein_sam
 
 **Example:** `Anom.Q_Abs (X, M, Value, Fault); if Fault.Kind /= Ok then ... end if;`
 
+### mean_q_ext
+
+**In plain words:** Tells you the mean efficiency for light removed from the beam by particles of different sizes. Use it when you have chosen sizes and their weights.
+
+**Ada call:** `Eff.Mean_Q_Ext (Xs, Ws, M, Work, Y, F);` with `package Eff is new Ricemath_Mie.Efficiency (Long_Float);`.
+
+**Result:** Area-weighted mean of the extinction efficiency over the sizes. Errors are as for `Q_Ext`. The mean is not valid when the result is not finite.
+
+### mean_q_abs
+
+**In plain words:** Tells you the mean efficiency for light taken in by particles of different sizes. Use it when you have chosen sizes and their weights.
+
+**Ada call:** `Eff.Mean_Q_Abs (Xs, Ws, M, Work, Y, F);` with the same package as `mean_q_ext`.
+
+**Result:** Area-weighted mean of the absorption efficiency over the sizes. Errors are as for `Q_Abs`. The mean is not valid when the result is not finite.
+
+### anomalous_diffraction_q_ext_u
+
+**In plain words:** Gives the result of `anomalous_diffraction_q_ext` with its standard deviation from measured `x`, `m.re` and `m.im`.
+
+Ada call: the `Measured` overload of `Anomalous_Diffraction.Q_Ext` with `Result : out U.Output` (see the uncertainty section).
+
+### anomalous_diffraction_q_ext_propagate
+
+**In plain words:** Gives the same result as `anomalous_diffraction_q_ext_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+Ada call: the `Measured` overload of `Anomalous_Diffraction.Q_Ext` with a `U.Correlation` argument (see the uncertainty section).
+
+### anomalous_diffraction_q_abs_u
+
+**In plain words:** Gives the result of `anomalous_diffraction_q_abs` with its standard deviation from measured `x`, `m.re` and `m.im`.
+
+Ada call: the `Measured` overload of `Anomalous_Diffraction.Q_Abs` with `Result : out U.Output` (see the uncertainty section).
+
+### anomalous_diffraction_q_abs_propagate
+
+**In plain words:** Gives the same result as `anomalous_diffraction_q_abs_u` from arrays, with an optional correlation matrix, and also the gradient.
+
+Ada call: the `Measured` overload of `Anomalous_Diffraction.Q_Abs` with a `U.Correlation` argument (see the uncertainty section).
+
 ### Relative_Index
 
 **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
