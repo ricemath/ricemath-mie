@@ -1,0 +1,2 @@
+- Plan: restore 0.1.2 section in CHANGELOG.md from task text, add package dates, dedupe Unreleased per task steps 3-4, check tests/tools comparing CHANGELOG.
+- Will run only focused checks (no full gate).
