@@ -201,7 +201,7 @@ typedef int32_t (*Check_UREL)(rm_measured_complex, rm_measured, rm_measured_comp
 static XLOPER12 *invoke_UREL(FARPROC proc, const double *a, size_t n, Check_UREL core, int baseline) {
     if (proc == NULL || n < 6) { return NULL; }
     XLOPER12 *(*udf)(double, double, double, double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
-    if (baseline) { rm_measured_complex_out out = {{0}}; int32_t code = core((rm_measured_complex){{a[0], a[1]}, {a[2], a[3]}}, (rm_measured){a[4], a[5]}, &out, NULL); const rm_measured_out rows[2] = {out.re, out.im}; check(measured_matches(udf(a[0], a[1], a[2], a[3], a[4], a[5]), rows, 2, code)); }
+    if (baseline) { rm_measured_complex_out out = {{0, 0, 0}, {0, 0, 0}}; int32_t code = core((rm_measured_complex){{a[0], a[1]}, {a[2], a[3]}}, (rm_measured){a[4], a[5]}, &out, NULL); const rm_measured_out rows[2] = {out.re, out.im}; check(measured_matches(udf(a[0], a[1], a[2], a[3], a[4], a[5]), rows, 2, code)); }
     return udf(a[0], a[1], a[2], a[3], a[4], a[5]);
 }
 static XLOPER12 *invoke_COUNT(FARPROC proc, const double *a, size_t n) {
