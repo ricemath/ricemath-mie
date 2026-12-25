@@ -21,7 +21,8 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb")))
+        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("COBOL", "cobol/README.md")))
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "

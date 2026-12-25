@@ -1,6 +1,6 @@
 # ricemath-mie for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-mie/blob/main/cobol/README.md)
 
 This library calculates what happens when light meets a round particle.
 It tells you how much light changes direction and how much the particle takes in.
@@ -8,8 +8,23 @@ The particle is a sphere of one material in a medium that does not absorb light.
 
 ## Install
 
-You need Java 22 or later. The jar from Maven Central holds the C library for each platform.
-There is no C library to install and no third-party Java package.
+You need Java 22 or later. The package is not on Maven Central yet.
+
+Until then, build it from the source. Run these steps from a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-mie-capi
+mkdir classes
+javac --release 22 -d classes java/src/main/java/com/ricemath/mie/*.java
+jar --create --file ricemath-mie.jar -C classes .
+```
+
+Put `ricemath-mie.jar` on your class path. Name the C library with the system property
+`-Dricemath.mie.lib=<full path of the file in target/release/>`. You can use the environment variable
+`RICEMATH_MIE_LIB` instead.
+
+When the package is on Maven Central, this command installs it. The jar from Maven Central holds the C library
+for each platform, so there is no C library to install and no third-party Java package.
 
 Maven:
 
@@ -38,10 +53,6 @@ The loader uses `-Dricemath.mie.lib`, then `RICEMATH_MIE_LIB`, then the jar file
 then the system library path (`java.library.path`).
 It writes the jar file to a private temporary folder and removes it when the process ends.
 On a platform that the jar does not hold, the error names the platform and the property `ricemath.mie.lib`.
-
-To build the Java classes from the source instead, use
-`javac --release 22 -d classes java/src/main/java/com/ricemath/mie/*.java` and supply the C library
-with `-Dricemath.mie.lib` (build it with `cargo build --offline --locked --release -p ricemath-mie-capi`).
 
 ## Quick start
 
