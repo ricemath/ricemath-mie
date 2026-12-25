@@ -27,7 +27,9 @@ is
          when Q          => "q",
          when R          => "r",
          when G          => "g",
-         when U          => "u");
+         when U          => "u",
+         when Q_Ext      => "q_ext",
+         when Density    => "density");
 
    function Reason_Text (Reason : Reason_Kind) return String
    is (case Reason is

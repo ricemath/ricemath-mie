@@ -243,11 +243,11 @@ package body Ricemath_Mie.Physical is
    begin
       Value := 0.0;
       if not (F.Is_Finite (Q_Ext) and then Q_Ext >= 0.0) then
-         Fault := Bad (Ricemath_Mie.Q, Not_Nonnegative);
+         Fault := Bad (Ricemath_Mie.Q_Ext, Not_Nonnegative);
       elsif not Positive_Input (Radius) then
          Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
       elsif not Positive_Input (Density) then
-         Fault := Bad (Ricemath_Mie.D, Not_Positive);
+         Fault := Bad (Ricemath_Mie.Density, Not_Positive);
       else
          Finish (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius), Value, Fault);
       end if;
