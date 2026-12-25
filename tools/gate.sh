@@ -908,4 +908,8 @@ CS_PKG_TEST=target/csharp/bin/RiceMath.Mie.PackageTests/Debug/net10.0/RiceMath.M
 env -u RICEMATH_MIE_LIB dotnet "$CS_PKG_TEST" target/csharp/fixture_results.tsv target/csharp/extended_results.tsv
 env -u RICEMATH_MIE_LIB dotnet "$CS_PKG_TEST" loader success
 
+step "user text: no plan row, no task name, no task word before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 printf '\nGATE GREEN\n'
