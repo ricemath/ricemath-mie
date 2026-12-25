@@ -127,7 +127,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/complex.md, section complexnorm_sqr (kind: definition).
+    /// - Method: docs/methods/complex.md, section `complexnorm_sqr` (kind: definition).
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
@@ -211,7 +211,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/complex.md, section complexis_finite (kind: definition).
+    /// - Method: docs/methods/complex.md, section `complexis_finite` (kind: definition).
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

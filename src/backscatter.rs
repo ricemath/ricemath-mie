@@ -84,7 +84,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Method: docs/methods/backscatter.md, section q_back (kind: textbook).
+/// - Method: docs/methods/backscatter.md, section `q_back` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -148,7 +148,7 @@ pub fn q_back<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<
 ///
 /// # References
 ///
-/// - Method: docs/methods/backscatter.md, section lidar_ratio (kind: derived).
+/// - Method: docs/methods/backscatter.md, section `lidar_ratio` (kind: derived).
 pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n_max = crate::coefficients::fill_work(x, m, work)?;
     let (mut s_ext, mut back) = (T::ZERO, Complex::real(T::ZERO));

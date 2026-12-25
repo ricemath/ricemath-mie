@@ -82,7 +82,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section size_parameter (kind: definition).
+/// - Method: docs/methods/physical.md, section `size_parameter` (kind: definition).
 pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
     check_positive("wavelength", wavelength)?;
@@ -139,7 +139,7 @@ pub fn size_parameter<T: Float>(radius: T, wavelength: T, n_medium: T) -> Result
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section relative_index (kind: definition).
+/// - Method: docs/methods/physical.md, section `relative_index` (kind: definition).
 pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<Complex<T>, Error> {
     check_m(m_particle)?;
     check_positive("n_medium", n_medium)?;
@@ -197,7 +197,7 @@ pub fn relative_index<T: Float>(m_particle: Complex<T>, n_medium: T) -> Result<C
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section cross_section (kind: definition).
+/// - Method: docs/methods/physical.md, section `cross_section` (kind: definition).
 pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
     check_non_negative("q", q)?;
     check_positive("radius", radius)?;
@@ -243,7 +243,7 @@ pub fn cross_section<T: Float>(q: T, radius: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section radius_from_size_parameter (kind: definition).
+/// - Method: docs/methods/physical.md, section `radius_from_size_parameter` (kind: definition).
 pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_positive("wavelength", wavelength)?;
@@ -290,7 +290,7 @@ pub fn radius_from_size_parameter<T: Float>(x: T, wavelength: T, n_medium: T) ->
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section wavelength_from_size_parameter (kind: definition).
+/// - Method: docs/methods/physical.md, section `wavelength_from_size_parameter` (kind: definition).
 pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) -> Result<T, Error> {
     check_positive("x", x)?;
     check_positive("radius", radius)?;
@@ -337,7 +337,7 @@ pub fn wavelength_from_size_parameter<T: Float>(x: T, radius: T, n_medium: T) ->
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section efficiency_from_cross_section (kind: definition).
+/// - Method: docs/methods/physical.md, section `efficiency_from_cross_section` (kind: definition).
 pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Error> {
     check_non_negative("c", c)?;
     check_positive("radius", radius)?;
@@ -386,7 +386,7 @@ pub fn efficiency_from_cross_section<T: Float>(c: T, radius: T) -> Result<T, Err
 ///
 /// # References
 ///
-/// - Method: docs/methods/physical.md, section mass_extinction_coefficient (kind: derived).
+/// - Method: docs/methods/physical.md, section `mass_extinction_coefficient` (kind: derived).
 pub fn mass_extinction_coefficient<T: Float>(q_ext: T, radius: T, density: T) -> Result<T, Error> {
     check_non_negative("q_ext", q_ext)?;
     check_positive("radius", radius)?;
@@ -440,7 +440,7 @@ use crate::uncertain::{
 ///
 /// # References
 ///
-/// - Same method as size_parameter; see its sources.
+/// - Same method as `size_parameter`; see its sources.
 pub fn size_parameter_u<T: Float>(
     radius: Measured<T>,
     wavelength: Measured<T>,
@@ -498,7 +498,7 @@ fn values_near(
 ///
 /// # References
 ///
-/// - Same method as size_parameter; see its sources.
+/// - Same method as `size_parameter`; see its sources.
 pub fn size_parameter_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -554,7 +554,7 @@ pub fn size_parameter_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as relative_index; see its sources.
+/// - Same method as `relative_index`; see its sources.
 pub fn relative_index_u<T: Float>(
     m_re: Measured<T>,
     m_im: Measured<T>,
@@ -606,7 +606,7 @@ pub type RelativeIndexGradients<T> = (Propagated<T, 3>, Propagated<T, 3>);
 ///
 /// # References
 ///
-/// - Same method as relative_index; see its sources.
+/// - Same method as `relative_index`; see its sources.
 pub fn relative_index_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -705,7 +705,7 @@ fn near_lower<const N: usize>(
 ///
 /// # References
 ///
-/// - Same method as cross_section; see its sources.
+/// - Same method as `cross_section`; see its sources.
 pub fn cross_section_u<T: Float>(
     q: Measured<T>,
     radius: Measured<T>,
@@ -750,7 +750,7 @@ pub fn cross_section_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as cross_section; see its sources.
+/// - Same method as `cross_section`; see its sources.
 pub fn cross_section_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -807,7 +807,7 @@ pub fn cross_section_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as radius_from_size_parameter; see its sources.
+/// - Same method as `radius_from_size_parameter`; see its sources.
 pub fn radius_from_size_parameter_u<T: Float>(
     x: Measured<T>,
     wavelength: Measured<T>,
@@ -853,7 +853,7 @@ pub fn radius_from_size_parameter_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as radius_from_size_parameter; see its sources.
+/// - Same method as `radius_from_size_parameter`; see its sources.
 pub fn radius_from_size_parameter_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -919,7 +919,7 @@ pub fn radius_from_size_parameter_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as wavelength_from_size_parameter; see its sources.
+/// - Same method as `wavelength_from_size_parameter`; see its sources.
 pub fn wavelength_from_size_parameter_u<T: Float>(
     x: Measured<T>,
     radius: Measured<T>,
@@ -965,7 +965,7 @@ pub fn wavelength_from_size_parameter_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as wavelength_from_size_parameter; see its sources.
+/// - Same method as `wavelength_from_size_parameter`; see its sources.
 pub fn wavelength_from_size_parameter_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -1030,7 +1030,7 @@ pub fn wavelength_from_size_parameter_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as efficiency_from_cross_section; see its sources.
+/// - Same method as `efficiency_from_cross_section`; see its sources.
 pub fn efficiency_from_cross_section_u<T: Float>(
     c: Measured<T>,
     radius: Measured<T>,
@@ -1075,7 +1075,7 @@ pub fn efficiency_from_cross_section_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as efficiency_from_cross_section; see its sources.
+/// - Same method as `efficiency_from_cross_section`; see its sources.
 pub fn efficiency_from_cross_section_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -1135,7 +1135,7 @@ pub fn efficiency_from_cross_section_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as mass_extinction_coefficient; see its sources.
+/// - Same method as `mass_extinction_coefficient`; see its sources.
 pub fn mass_extinction_coefficient_u<T: Float>(
     q_ext: Measured<T>,
     radius: Measured<T>,
@@ -1181,7 +1181,7 @@ pub fn mass_extinction_coefficient_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as mass_extinction_coefficient; see its sources.
+/// - Same method as `mass_extinction_coefficient`; see its sources.
 pub fn mass_extinction_coefficient_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

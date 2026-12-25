@@ -57,7 +57,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # References
 ///
-/// - Method: docs/methods/batch.md, section batch_kernel (kind: definition).
+/// - Method: docs/methods/batch.md, section `batch_kernel` (kind: definition).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -88,7 +88,7 @@ pub mod test_hook {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/batch.md, section force_scalar_kernel (kind: definition).
+    /// - Method: docs/methods/batch.md, section `force_scalar_kernel` (kind: definition).
     pub fn force_scalar_kernel(on: bool) {
         crate::simd::force_scalar(on);
     }
@@ -114,8 +114,8 @@ pub mod test_hook {
 ///
 /// # References
 ///
-/// - Same method as rayleigh_q_sca; see its sources.
-/// - Gap: same as rayleigh_q_sca, which is in the gap list.
+/// - Same method as `rayleigh_q_sca`; see its sources.
+/// - Gap: same as `rayleigh_q_sca`, which is in the gap list.
 pub fn rayleigh_q_sca_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
@@ -151,8 +151,8 @@ pub fn rayleigh_q_sca_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as rayleigh_q_abs; see its sources.
-/// - Gap: same as rayleigh_q_abs, which is in the gap list.
+/// - Same method as `rayleigh_q_abs`; see its sources.
+/// - Gap: same as `rayleigh_q_abs`, which is in the gap list.
 pub fn rayleigh_q_abs_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],
@@ -188,8 +188,8 @@ pub fn rayleigh_q_abs_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as rayleigh_q_ext; see its sources.
-/// - Gap: same as rayleigh_q_ext, which is in the gap list.
+/// - Same method as `rayleigh_q_ext`; see its sources.
+/// - Gap: same as `rayleigh_q_ext`, which is in the gap list.
 pub fn rayleigh_q_ext_batch<T: Float>(
     xs: &[T],
     m: &[Complex<T>],

@@ -89,7 +89,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Method: docs/methods/phase.md, section phase_function (kind: textbook).
+/// - Method: docs/methods/phase.md, section `phase_function` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -167,7 +167,7 @@ pub fn phase_function<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/phase.md, section linear_polarization (kind: textbook).
+/// - Method: docs/methods/phase.md, section `linear_polarization` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -228,7 +228,7 @@ pub fn linear_polarization<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/phase.md, section henyey_greenstein_phase (kind: definition).
+/// - Method: docs/methods/phase.md, section `henyey_greenstein_phase` (kind: definition).
 pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -282,7 +282,7 @@ pub fn henyey_greenstein_phase<T: Float>(g: T, mu: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/phase.md, section henyey_greenstein_sample (kind: derived).
+/// - Method: docs/methods/phase.md, section `henyey_greenstein_sample` (kind: derived).
 pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
     if !g.is_finite() || g <= -T::ONE || g >= T::ONE {
         return Err(Error::InvalidInput {
@@ -354,7 +354,7 @@ pub fn henyey_greenstein_sample<T: Float>(g: T, u: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/phase.md, section rayleigh_phase (kind: definition).
+/// - Method: docs/methods/phase.md, section `rayleigh_phase` (kind: definition).
 pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
     crate::error::check_mu(mu)?;
     let result = T::from_f64(3.0) * (T::ONE + mu * mu) / (T::from_f64(16.0) * T::PI);
@@ -402,7 +402,7 @@ pub fn rayleigh_phase<T: Float>(mu: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/phase.md, section rayleigh_phase_sample (kind: derived).
+/// - Method: docs/methods/phase.md, section `rayleigh_phase_sample` (kind: derived).
 pub fn rayleigh_phase_sample<T: Float>(u: T) -> Result<T, Error> {
     if !u.is_finite() || u < T::ZERO || u > T::ONE {
         return Err(Error::InvalidInput {
@@ -460,7 +460,7 @@ use crate::uncertain::{
 ///
 /// # References
 ///
-/// - Same method as rayleigh_phase; see its sources.
+/// - Same method as `rayleigh_phase`; see its sources.
 pub fn rayleigh_phase_u<T: Float>(mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(rayleigh_phase_propagate([mu.value()], [mu.std_dev()], None)?.output)
 }
@@ -495,7 +495,7 @@ pub fn rayleigh_phase_u<T: Float>(mu: Measured<T>) -> Result<Uncertain<T>, Uncer
 ///
 /// # References
 ///
-/// - Same method as rayleigh_phase; see its sources.
+/// - Same method as `rayleigh_phase`; see its sources.
 pub fn rayleigh_phase_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -551,7 +551,7 @@ pub fn rayleigh_phase_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as henyey_greenstein_phase; see its sources.
+/// - Same method as `henyey_greenstein_phase`; see its sources.
 pub fn henyey_greenstein_phase_u<T: Float>(
     g: Measured<T>,
     mu: Measured<T>,
@@ -594,7 +594,7 @@ pub fn henyey_greenstein_phase_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as henyey_greenstein_phase; see its sources.
+/// - Same method as `henyey_greenstein_phase`; see its sources.
 pub fn henyey_greenstein_phase_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -656,7 +656,7 @@ pub fn henyey_greenstein_phase_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as henyey_greenstein_sample; see its sources.
+/// - Same method as `henyey_greenstein_sample`; see its sources.
 pub fn henyey_greenstein_sample_u<T: Float>(
     g: Measured<T>,
     u: Measured<T>,
@@ -701,7 +701,7 @@ pub fn henyey_greenstein_sample_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as henyey_greenstein_sample; see its sources.
+/// - Same method as `henyey_greenstein_sample`; see its sources.
 pub fn henyey_greenstein_sample_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -767,7 +767,7 @@ pub fn henyey_greenstein_sample_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as rayleigh_phase_sample; see its sources.
+/// - Same method as `rayleigh_phase_sample`; see its sources.
 pub fn rayleigh_phase_sample_u<T: Float>(u: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(rayleigh_phase_sample_propagate([u.value()], [u.std_dev()], None)?.output)
 }
@@ -804,7 +804,7 @@ pub fn rayleigh_phase_sample_u<T: Float>(u: Measured<T>) -> Result<Uncertain<T>,
 ///
 /// # References
 ///
-/// - Same method as rayleigh_phase_sample; see its sources.
+/// - Same method as `rayleigh_phase_sample`; see its sources.
 pub fn rayleigh_phase_sample_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],

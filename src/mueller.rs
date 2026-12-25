@@ -86,7 +86,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Method: docs/methods/mueller.md, section mueller_s11 (kind: textbook).
+/// - Method: docs/methods/mueller.md, section `mueller_s11` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -152,7 +152,7 @@ pub fn mueller_s11<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/mueller.md, section mueller_s12 (kind: textbook).
+/// - Method: docs/methods/mueller.md, section `mueller_s12` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -218,7 +218,7 @@ pub fn mueller_s12<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/mueller.md, section mueller_s33 (kind: textbook).
+/// - Method: docs/methods/mueller.md, section `mueller_s33` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -284,7 +284,7 @@ pub fn mueller_s33<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/mueller.md, section mueller_s34 (kind: textbook).
+/// - Method: docs/methods/mueller.md, section `mueller_s34` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.

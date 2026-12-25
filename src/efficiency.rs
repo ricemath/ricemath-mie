@@ -99,7 +99,7 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section q_ext (kind: textbook).
+/// - Method: docs/methods/efficiency.md, section `q_ext` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -165,7 +165,7 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section q_sca (kind: textbook).
+/// - Method: docs/methods/efficiency.md, section `q_sca` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
@@ -229,7 +229,7 @@ pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section q_abs (kind: definition).
+/// - Method: docs/methods/efficiency.md, section `q_abs` (kind: definition).
 pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (s_ext, s_sca) = sums(
@@ -273,7 +273,7 @@ pub fn q_abs<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section single_scattering_albedo (kind: definition).
+/// - Method: docs/methods/efficiency.md, section `single_scattering_albedo` (kind: definition).
 pub fn single_scattering_albedo<T: Float>(
     x: T,
     m: Complex<T>,
@@ -374,7 +374,7 @@ fn mean<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section mean_q_ext (kind: definition).
+/// - Method: docs/methods/efficiency.md, section `mean_q_ext` (kind: definition).
 pub fn mean_q_ext<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -412,7 +412,7 @@ pub fn mean_q_ext<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section mean_q_sca (kind: definition).
+/// - Method: docs/methods/efficiency.md, section `mean_q_sca` (kind: definition).
 pub fn mean_q_sca<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -450,7 +450,7 @@ pub fn mean_q_sca<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section mean_q_abs (kind: definition).
+/// - Method: docs/methods/efficiency.md, section `mean_q_abs` (kind: definition).
 pub fn mean_q_abs<T: Float>(
     xs: &[T],
     weights: &[T],
@@ -521,7 +521,7 @@ fn ada_k<T: Float>(w: Complex<T>) -> Complex<T> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section anomalous_diffraction_q_ext (kind: textbook).
+/// - Method: docs/methods/efficiency.md, section `anomalous_diffraction_q_ext` (kind: textbook).
 /// - van de Hulst, H. C. (1957), formula; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
@@ -569,7 +569,7 @@ pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, E
 ///
 /// # References
 ///
-/// - Method: docs/methods/efficiency.md, section anomalous_diffraction_q_abs (kind: textbook).
+/// - Method: docs/methods/efficiency.md, section `anomalous_diffraction_q_abs` (kind: textbook).
 /// - van de Hulst, H. C. (1957), formula; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
@@ -658,8 +658,8 @@ fn ada_near(x: f64, m_re: f64, m_im: f64, u: &[f64; 3]) -> Option<crate::uncerta
 ///
 /// # References
 ///
-/// - Same method as anomalous_diffraction_q_ext; see its sources.
-/// - Gap: same as anomalous_diffraction_q_ext, which is in the gap list.
+/// - Same method as `anomalous_diffraction_q_ext`; see its sources.
+/// - Gap: same as `anomalous_diffraction_q_ext`, which is in the gap list.
 pub fn anomalous_diffraction_q_ext_u<T: Float>(
     x: crate::uncertain::Measured<T>,
     m_re: crate::uncertain::Measured<T>,
@@ -704,8 +704,8 @@ pub fn anomalous_diffraction_q_ext_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as anomalous_diffraction_q_ext; see its sources.
-/// - Gap: same as anomalous_diffraction_q_ext, which is in the gap list.
+/// - Same method as `anomalous_diffraction_q_ext`; see its sources.
+/// - Gap: same as `anomalous_diffraction_q_ext`, which is in the gap list.
 pub fn anomalous_diffraction_q_ext_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -764,8 +764,8 @@ pub fn anomalous_diffraction_q_ext_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as anomalous_diffraction_q_abs; see its sources.
-/// - Gap: same as anomalous_diffraction_q_abs, which is in the gap list.
+/// - Same method as `anomalous_diffraction_q_abs`; see its sources.
+/// - Gap: same as `anomalous_diffraction_q_abs`, which is in the gap list.
 pub fn anomalous_diffraction_q_abs_u<T: Float>(
     x: crate::uncertain::Measured<T>,
     m_re: crate::uncertain::Measured<T>,
@@ -810,8 +810,8 @@ pub fn anomalous_diffraction_q_abs_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as anomalous_diffraction_q_abs; see its sources.
-/// - Gap: same as anomalous_diffraction_q_abs, which is in the gap list.
+/// - Same method as `anomalous_diffraction_q_abs`; see its sources.
+/// - Gap: same as `anomalous_diffraction_q_abs`, which is in the gap list.
 pub fn anomalous_diffraction_q_abs_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

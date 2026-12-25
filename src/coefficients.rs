@@ -118,7 +118,7 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/coefficients.md, section work_len (kind: definition).
+/// - Method: docs/methods/coefficients.md, section `work_len` (kind: definition).
 pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
     Ok(2 * terms(x)?)
 }
@@ -252,7 +252,7 @@ pub fn coefficients<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/coefficients.md, section internal_coefficients (kind: textbook).
+/// - Method: docs/methods/coefficients.md, section `internal_coefficients` (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
 /// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.

@@ -26,13 +26,11 @@ PAGE_URL = "https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/biblio
 README_START, README_END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:(?:const|async|unsafe)\s+)*fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*(?:where\b.*)?\{?\s*$")
-SAME_AS_SUFFIX = ("_u", "_propagate", "_batch", "_into")
 
 
 def slug(heading: str) -> str:
     """GitHub-style anchor of a heading text."""
-    text = re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def public_functions(root: pathlib.Path, modules: list[str]) -> dict[str, tuple[str, str]]:
@@ -83,7 +81,7 @@ def headings(root: pathlib.Path, module: str) -> set[str]:
     path = root / "docs" / "methods" / f"{module}.md"
     if not path.exists():
         return set()
-    return {slug(m[1]) for m in re.finditer(r"^#{1,4} (.+)$", path.read_text(encoding="utf-8"), re.M)}
+    return {slug(m[1]) for m in re.finditer(r"^#{1,4} (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)}
 
 
 def entry_for(name: str, functions: dict) -> tuple[str, dict] | None:
@@ -111,68 +109,106 @@ def complete(name: str, data: dict, seen: frozenset = frozenset()) -> bool:
                for r in entry.get("refs", []))
 
 
-def check(root: pathlib.Path, modules: list[str]) -> list[str]:
-    """Return one message for each fault."""
-    data = load(root)
-    public = public_functions(root, modules)
+def entry_errors(name: str, data: dict, public: dict, root: pathlib.Path) -> list[str]:
+    """Faults of one public function."""
+    found = entry_for(name, data["functions"])
+    listed = name in data["gaps"]
+    if not found:
+        if listed:
+            return []
+        msg = (f"{name}: no entry in docs/bibliography/functions.toml and not in "
+               f"docs/missing-citations.txt; write [\"{name}\"] with its method section")
+        return [msg]
+    entry = found[1]
+    if entry.get("kind") not in KINDS:
+        return [f"{name}: kind must be one of {sorted(KINDS)}"]
     errors = []
-    for name, (module, _) in sorted(public.items()):
-        found = entry_for(name, data["functions"])
-        listed = name in data["gaps"]
-        if not found and not listed:
-            errors.append(f"{name}: no entry in docs/bibliography/functions.toml and not in "
-                          f"docs/missing-citations.txt; write [\"{name}\"] with its method section")
-            continue
-        if not found:
-            continue
-        key, entry = found
-        if entry.get("kind") not in KINDS:
-            errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
-            continue
-        if complete(name, data) and listed:
-            errors.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
-        if not complete(name, data) and not listed:
-            errors.append(f"{name}: incomplete; add `{name}<TAB>reason` to docs/missing-citations.txt "
-                          "or give a ref with a locator and read direct or via")
-        if entry["kind"] == "same-as":
-            if entry_for(entry.get("of", ""), data["functions"]) is None and entry.get("of") not in public:
-                errors.append(f"{name}: same-as needs `of` = a function with an entry")
-            if entry.get("refs"):
-                errors.append(f"{name}: a same-as entry has no refs")
-        else:
-            method = entry.get("method", "")
-            path, _, anchor = method.partition("#")
-            if not path.startswith("docs/methods/") or not anchor:
-                errors.append(f"{name}: method must be docs/methods/<module>.md#<heading>")
-            elif anchor not in headings(root, pathlib.PurePosixPath(path).stem):
-                errors.append(f"{name}: heading #{anchor} is missing in {path}; write the section")
-        for ref in entry.get("refs", []):
-            work = ref.get("work")
-            if work not in data["works"]:
-                errors.append(f"{name}: ref names no work in works.toml: {work!r}")
-            if ref.get("read") not in READS:
-                errors.append(f"{name}: ref read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                errors.append(f"{name}: ref role must be one of {sorted(ROLES)}")
-            if ref.get("read") == "via" and ref.get("via") not in data["works"]:
-                errors.append(f"{name}: a via ref needs `via` = the key of the work that was read")
-            if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                errors.append(f"{name}: a direct or via ref needs a locator")
+    done = complete(name, data)
+    if done and listed:
+        errors.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
+    if not done and not listed:
+        errors.append(f"{name}: incomplete; add `{name}<TAB>reason` to docs/missing-citations.txt "
+                      "or give a ref with a locator and read direct or via")
+    if entry["kind"] == "same-as":
+        errors += same_as_errors(name, entry, data, public)
+    else:
+        errors += method_errors(name, entry, root)
+    for ref in entry.get("refs", []):
+        errors += ref_errors(name, ref, data["works"])
+    return errors
+
+
+def same_as_errors(name: str, entry: dict, data: dict, public: dict) -> list[str]:
+    """Faults of a same-as entry."""
+    errors = []
+    if entry_for(entry.get("of", ""), data["functions"]) is None and entry.get("of") not in public:
+        errors.append(f"{name}: same-as needs `of` = a function with an entry")
+    if entry.get("refs"):
+        errors.append(f"{name}: a same-as entry has no refs")
+    return errors
+
+
+def method_errors(name: str, entry: dict, root: pathlib.Path) -> list[str]:
+    """Faults of the method link of an entry."""
+    path, _, anchor = entry.get("method", "").partition("#")
+    if not path.startswith("docs/methods/") or not anchor:
+        return [f"{name}: method must be docs/methods/<module>.md#<heading>"]
+    if anchor not in headings(root, pathlib.PurePosixPath(path).stem):
+        return [f"{name}: heading #{anchor} is missing in {path}; write the section"]
+    return []
+
+
+def ref_errors(name: str, ref: dict, works: dict) -> list[str]:
+    """Faults of one ref."""
+    errors = []
+    read = ref.get("read")
+    if ref.get("work") not in works:
+        errors.append(f"{name}: ref names no work in works.toml: {ref.get('work')!r}")
+    if read not in READS:
+        errors.append(f"{name}: ref read must be direct, via or none")
+    if ref.get("role") not in ROLES:
+        errors.append(f"{name}: ref role must be one of {sorted(ROLES)}")
+    if read == "via" and ref.get("via") not in works:
+        errors.append(f"{name}: a via ref needs `via` = the key of the work that was read")
+    if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+        errors.append(f"{name}: a direct or via ref needs a locator")
+    return errors
+
+
+def list_errors(data: dict, public: dict) -> list[str]:
+    """Faults of the gap list, the first-gaps list and the entry names."""
+    errors = []
     for name in sorted(data["gaps"]):
         if name not in public:
             errors.append(f"{name}: in docs/missing-citations.txt but not a public function of the modules")
         if name not in data["first"]:
             errors.append(f"{name}: not in docs/bibliography/first-gaps.txt; the gap list may only shrink")
-    for name in sorted(data["functions"]):
-        if name not in public and not name.endswith("::*"):
-            errors.append(f"{name}: entry for a function that does not exist in src/")
-    for key, work in sorted(data["works"].items()):
+    errors += [f"{name}: entry for a function that does not exist in src/"
+               for name in sorted(data["functions"]) if name not in public and not name.endswith("::*")]
+    return errors
+
+
+def work_errors(works: dict) -> list[str]:
+    """Faults of the works register."""
+    errors = []
+    for key, work in sorted(works.items()):
         if work.get("kind") not in WORK_KINDS:
             errors.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
-        for need in ("authors", "title", "year", "checked"):
-            if need not in work:
-                errors.append(f"work {key}: missing {need}")
-    errors.extend(spec_errors(root, data))
+        errors += [f"work {key}: missing {need}" for need in ("authors", "title", "year", "checked")
+                   if need not in work]
+    return errors
+
+
+def check(root: pathlib.Path, modules: list[str]) -> list[str]:
+    """Return one message for each fault."""
+    data = load(root)
+    public = public_functions(root, modules)
+    errors = []
+    for name in sorted(public):
+        errors += entry_errors(name, data, public, root)
+    errors += list_errors(data, public)
+    errors += work_errors(data["works"])
+    errors += spec_errors(root, data)
     for rel, text in sorted(render(root, data, modules, public).items()):
         path = root / rel
         if not path.exists() or path.read_text(encoding="utf-8") != text:
@@ -197,14 +233,19 @@ def spec_errors(root: pathlib.Path, data: dict) -> list[str]:
             if match and block is not None:
                 block[match[1]] = match[2]
                 if "work" in block and "read" in block:
-                    work = block["work"]
-                    if work not in data["works"]:
-                        errors.append(f"spec/{path.name}: citation names no work: {work}")
-                    elif rank.get(block["read"], 0) > best.get(work, 0):
-                        errors.append(f"spec/{path.name}: read {block['read']} of {work} says more than "
-                                      "the register")
+                    errors += one_citation(path.name, block, best, data["works"], rank)
                     block = None
     return errors
+
+
+def one_citation(fname: str, block: dict, best: dict, works: dict, rank: dict) -> list[str]:
+    """Faults of one spec citation."""
+    work = block["work"]
+    if work not in works:
+        return [f"spec/{fname}: citation names no work: {work}"]
+    if rank.get(block["read"], 0) > best.get(work, 0):
+        return [f"spec/{fname}: read {block['read']} of {work} says more than the register"]
+    return []
 
 
 def cite(work: dict) -> str:
@@ -248,78 +289,98 @@ def sources_text(name: str, data: dict) -> list[str]:
     return out
 
 
+TICK = re.compile(r"(?<![\w/`.])\w+(?:_\w+|::\w+)+(?![\w/`])")
+
+
+def code_ticks(text: str) -> str:
+    """Put backticks round code-like names (clippy doc_markdown)."""
+    return TICK.sub(lambda m: f"`{m[0]}`", text)
+
+
+def doc_end(lines: list[str], i: int) -> int | None:
+    """Index of the last doc line above the function at line i, or None."""
+    j = i - 1
+    while j >= 0 and not lines[j].strip().startswith("///"):
+        stripped = lines[j].strip()
+        if not (stripped.startswith(("//", "#[")) or stripped.endswith(("]", ")]", "),"))):
+            return None
+        j -= 1
+    return j if j >= 0 else None
+
+
+def patch_doc(lines: list[str], i: int, indent: str, name: str, data: dict) -> None:
+    """Replace the `# References` block above line i (in place)."""
+    end = doc_end(lines, i)
+    if end is None:
+        return
+    start = end
+    while start > 0 and lines[start - 1].strip().startswith("///"):
+        start -= 1
+    ref_at = next((k for k in range(start, end + 1) if lines[k].strip() == "/// # References"), None)
+    cut = end + 1 if ref_at is None else ref_at
+    if ref_at is not None and cut > start and lines[cut - 1].strip() == "///":
+        cut -= 1
+    block = [f"{indent}///", f"{indent}/// # References", f"{indent}///"]
+    block += [f"{indent}/// - {code_ticks(t)}" for t in sources_text(name, data)]
+    lines[cut:end + 1] = block
+
+
+def fn_targets(lines: list[str]) -> list[tuple[int, str, str]]:
+    """Line, indent and name of each public function of a source."""
+    owner = None
+    targets = []
+    for i, line in enumerate(lines):
+        impl = IMPL.match(line)
+        if impl and " for " not in line:
+            owner = impl[1]
+        elif line.startswith("}"):
+            owner = None
+        match = PUB_FN.match(line)
+        if match:
+            targets.append((i, match[1], f"{owner}::{match[2]}" if (owner and match[1]) else match[2]))
+    return targets
+
+
 def rustdoc_texts(root: pathlib.Path, data: dict, public: dict) -> dict[str, str]:
     """New text of each src file with its `# References` blocks."""
     new = {}
     for module in sorted({m for m, _ in public.values()}):
         rel = f"src/{module}.rs"
         lines = (root / rel).read_text(encoding="utf-8").splitlines()
-        owner = None
-        targets = []
-        for i, line in enumerate(lines):
-            impl = IMPL.match(line)
-            if impl and " for " not in line:
-                owner = impl[1]
-            elif line.startswith("}"):
-                owner = None
-            match = PUB_FN.match(line)
-            if match:
-                name = f"{owner}::{match[2]}" if (owner and match[1]) else match[2]
-                targets.append((i, match[1], name))
-        for i, indent, name in reversed(targets):
-            j = i - 1
-            while j >= 0 and not lines[j].strip().startswith("///"):
-                if lines[j].strip().startswith("//") and not lines[j].strip().startswith("///"):
-                    j -= 1
-                elif lines[j].strip().startswith("#[") or lines[j].strip().endswith(("]", ")]", "),")):
-                    j -= 1
-                else:
-                    break
-            if j < 0 or not lines[j].strip().startswith("///"):
-                continue
-            end = j
-            start = j
-            while start > 0 and lines[start - 1].strip().startswith("///"):
-                start -= 1
-            ref_at = next((k for k in range(start, end + 1) if lines[k].strip() == "/// # References"), None)
-            cut = ref_at if ref_at is not None else end + 1
-            if ref_at is not None and cut > start and lines[cut - 1].strip() == "///":
-                cut -= 1
-            block = [f"{indent}///", f"{indent}/// # References", f"{indent}///"]
-            block += [f"{indent}/// - {t}" for t in sources_text(name, data)]
-            lines[cut:end + 1] = block
+        for i, indent, name in reversed(fn_targets(lines)):
+            patch_doc(lines, i, indent, name, data)
         new[rel] = "\n".join(lines) + "\n"
     return new
 
 
-def bib_key(work: dict) -> str:
-    return work["title"]
+def bib_text(works: dict) -> str:
+    """Text of works.bib."""
+    bib = []
+    for key, w in sorted(works.items()):
+        doi = f"  doi = {{{w['doi']}}},\n" if w.get("doi") else ""
+        bib.append(f"@misc{{{key},\n  author = {{{' and '.join(w['authors'])}}},\n"
+                   f"  title = {{{w['title']}}},\n  year = {{{w['year']}}},\n{doi}}}\n")
+    return "\n".join(bib)
 
 
-def render(root: pathlib.Path, data: dict, modules: list[str], public: dict) -> dict[str, str]:
-    """Return rel path -> full text of each written file that applies."""
-    out = {}
+def page_text(data: dict, public: dict) -> str:
+    """Text of docs/pages/bibliography.md."""
     works = data["works"]
     uses = {k: [] for k in works}
     for name in sorted(public):
         found = entry_for(name, data["functions"])
-        for ref in (found[1].get("refs", []) if found else []):
+        refs = found[1].get("refs", []) if found else []
+        for ref in refs:
             if ref.get("work") in uses:
                 uses[ref["work"]].append((name, ref))
-    bib = []
-    for key, w in sorted(works.items()):
-        bib.append(f"@misc{{{key},\n  author = {{{' and '.join(w['authors'])}}},\n  title = {{{w['title']}}},\n"
-                   f"  year = {{{w['year']}}},\n" + (f"  doi = {{{w['doi']}}},\n" if w.get("doi") else "")
-                   + "}\n")
-    out["docs/bibliography/works.bib"] = "\n".join(bib)
     total = len(public)
     done = sum(1 for n in public if complete(n, data))
     page = ["# Sources of the public functions", "",
-            f"{done} of {total} public functions of the checked modules show a complete source or "
-            f"derivation. {total - done} are in the gap list (docs/missing-citations.txt); a gap stays "
-            "visible until it is closed.", "", "Each work below has its publication data and the way it was "
-            "checked. A check of the publication data proves that the work exists; it does not prove that "
-            "the work was read.", ""]
+            (f"{done} of {total} public functions of the checked modules show a complete source or "
+             f"derivation. {total - done} are in the gap list (docs/missing-citations.txt); a gap stays "
+             "visible until it is closed."), "",
+            ("Each work below has its publication data and the way it was checked. A check of the "
+             "publication data proves that the work exists; it does not prove that the work was read."), ""]
     for key, w in sorted(works.items()):
         reads = {r.get("read") for _, r in uses[key]}
         state = ("read directly" if "direct" in reads else "read through another work" if "via" in reads
@@ -328,28 +389,42 @@ def render(root: pathlib.Path, data: dict, modules: list[str], public: dict) -> 
                  f"Read state: {state}.", "", "Functions that use it:", ""]
         page += [f"- {n} ({r.get('role')}, locator: {r.get('locator', 'missing')})" for n, r in uses[key]] or ["- none"]
         page.append("")
-    out["docs/pages/bibliography.md"] = "\n".join(page)
+    return "\n".join(page)
+
+
+def readme_text(text: str, data: dict, public: dict) -> str:
+    """README text with the one Sources line."""
+    total = len(public)
+    done = sum(1 for n in public if complete(n, data))
+    line = (f"Sources: {done} of {total} public functions of the checked modules show a complete source "
+            f"or derivation; {total - done} are in the gap list. See [the bibliography page]({PAGE_URL}).")
+    block = f"{README_START}\n{line}\n{README_END}"
+    if README_START in text and README_END in text:
+        return re.sub(re.escape(README_START) + ".*?" + re.escape(README_END), lambda _: block, text,
+                      flags=re.DOTALL)
+    rule = text.find("\n---\n**[")
+    if rule < 0:
+        return text.rstrip("\n") + "\n\n" + block + "\n"
+    return text[:rule].rstrip("\n") + "\n\n" + block + "\n" + text[rule:]
+
+
+def render(root: pathlib.Path, data: dict, modules: list[str], public: dict) -> dict[str, str]:
+    """Return rel path -> full text of each written file that applies."""
+    out = {"docs/bibliography/works.bib": bib_text(data["works"]),
+           "docs/pages/bibliography.md": page_text(data, public)}
     if (root / "README.md").exists():
-        text = (root / "README.md").read_text(encoding="utf-8")
-        line = (f"Sources: {done} of {total} public functions of the checked modules show a complete source "
-                f"or derivation; {total - done} are in the gap list. See "
-                f"[the bibliography page]({PAGE_URL}).")
-        block = f"{README_START}\n{line}\n{README_END}"
-        if README_START in text and README_END in text:
-            text = re.sub(re.escape(README_START) + ".*?" + re.escape(README_END), lambda _: block, text, flags=re.S)
-        else:
-            rule = text.find("\n---\n**[")
-            if rule < 0:
-                text = text.rstrip("\n") + "\n\n" + block + "\n"
-            else:
-                text = text[:rule].rstrip("\n") + "\n\n" + block + "\n" + text[rule:]
-        out["README.md"] = text
+        out["README.md"] = readme_text((root / "README.md").read_text(encoding="utf-8"), data, public)
     pages = root / "docs/pages/functions.md"
     if pages.exists():
         out["docs/pages/functions.md"] = functions_page(pages.read_text(encoding="utf-8"), data, public)
-    for rel, text in rustdoc_texts(root, data, public).items():
-        out[rel] = text
+    out.update(rustdoc_texts(root, data, public))
     return out
+
+
+def add_sources(body: str, sources: str) -> str:
+    """Put the Sources line after the first Method line of a section body."""
+    return re.sub(r"(?m)^(\*\*Method:\*\*[^\n]*)$", lambda m: f"{m[1]}\n\n**Sources:** {sources}",
+                  body, count=1)
 
 
 def functions_page(text: str, data: dict, public: dict) -> str:
@@ -362,7 +437,7 @@ def functions_page(text: str, data: dict, public: dict) -> str:
         name = head[4:].strip("` ")
         if name in public:
             sources = " ".join(sources_text(name, data))
-            body = re.sub(r"(?m)^(\*\*Method:\*\*[^\n]*)$", lambda m: f"{m[1]}\n\n**Sources:** {sources}", body, count=1)
+            body = add_sources(body, sources)
         result += [head, body]
     return "".join(result)
 
