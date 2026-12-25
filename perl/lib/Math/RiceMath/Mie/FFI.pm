@@ -255,7 +255,7 @@ my %OUT = (
             sub {
                 return {
                     count => $o,
-                    map { $_ => _pairs( $ctx, $_, $o ) }
+                    map      { $_ => _pairs( $ctx, $_, $o ) }
                         grep { exists $ctx->{buf}{$_} } qw(a b c d),
                 };
             }
