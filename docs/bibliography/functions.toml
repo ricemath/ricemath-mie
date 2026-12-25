@@ -1,0 +1,436 @@
+["Complex::abs"]
+kind = "definition"
+method = "docs/methods/complex.md#complexabs"
+refs = []
+
+["Complex::conj"]
+kind = "definition"
+method = "docs/methods/complex.md#complexconj"
+refs = []
+
+["Complex::is_finite"]
+kind = "definition"
+method = "docs/methods/complex.md#complexis_finite"
+refs = []
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+refs = []
+
+["Complex::norm_sqr"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnorm_sqr"
+refs = []
+
+["Complex::real"]
+kind = "definition"
+method = "docs/methods/complex.md#complexreal"
+refs = []
+
+["Complex::scale"]
+kind = "definition"
+method = "docs/methods/complex.md#complexscale"
+refs = []
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["amplitude_s1"]
+kind = "textbook"
+method = "docs/methods/amplitude.md#amplitude_s1"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["amplitude_s2"]
+kind = "textbook"
+method = "docs/methods/amplitude.md#amplitude_s2"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["anomalous_diffraction_q_abs"]
+kind = "textbook"
+method = "docs/methods/efficiency.md#anomalous_diffraction_q_abs"
+refs = [{ work = "vandehulst1957", locator = "missing", read = "none", role = "formula" }]
+
+["anomalous_diffraction_q_abs_propagate"]
+kind = "same-as"
+of = "anomalous_diffraction_q_abs"
+
+["anomalous_diffraction_q_abs_u"]
+kind = "same-as"
+of = "anomalous_diffraction_q_abs"
+
+["anomalous_diffraction_q_ext"]
+kind = "textbook"
+method = "docs/methods/efficiency.md#anomalous_diffraction_q_ext"
+refs = [{ work = "vandehulst1957", locator = "missing", read = "none", role = "formula" }]
+
+["anomalous_diffraction_q_ext_propagate"]
+kind = "same-as"
+of = "anomalous_diffraction_q_ext"
+
+["anomalous_diffraction_q_ext_u"]
+kind = "same-as"
+of = "anomalous_diffraction_q_ext"
+
+["asymmetry"]
+kind = "textbook"
+method = "docs/methods/asymmetry.md#asymmetry"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["back_amplitude"]
+kind = "textbook"
+method = "docs/methods/amplitude.md#back_amplitude"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["coefficients"]
+kind = "textbook"
+method = "docs/methods/coefficients.md#coefficients"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["cross_section"]
+kind = "definition"
+method = "docs/methods/physical.md#cross_section"
+refs = []
+
+["cross_section_propagate"]
+kind = "same-as"
+of = "cross_section"
+
+["cross_section_u"]
+kind = "same-as"
+of = "cross_section"
+
+["efficiency_from_cross_section"]
+kind = "definition"
+method = "docs/methods/physical.md#efficiency_from_cross_section"
+refs = []
+
+["efficiency_from_cross_section_propagate"]
+kind = "same-as"
+of = "efficiency_from_cross_section"
+
+["efficiency_from_cross_section_u"]
+kind = "same-as"
+of = "efficiency_from_cross_section"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#force_scalar_kernel"
+refs = []
+
+["forward_amplitude"]
+kind = "textbook"
+method = "docs/methods/amplitude.md#forward_amplitude"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["henyey_greenstein_phase"]
+kind = "definition"
+method = "docs/methods/phase.md#henyey_greenstein_phase"
+refs = []
+
+["henyey_greenstein_phase_propagate"]
+kind = "same-as"
+of = "henyey_greenstein_phase"
+
+["henyey_greenstein_phase_u"]
+kind = "same-as"
+of = "henyey_greenstein_phase"
+
+["henyey_greenstein_sample"]
+kind = "derived"
+method = "docs/methods/phase.md#henyey_greenstein_sample"
+refs = []
+
+["henyey_greenstein_sample_propagate"]
+kind = "same-as"
+of = "henyey_greenstein_sample"
+
+["henyey_greenstein_sample_u"]
+kind = "same-as"
+of = "henyey_greenstein_sample"
+
+["internal_coefficients"]
+kind = "textbook"
+method = "docs/methods/coefficients.md#internal_coefficients"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["lidar_ratio"]
+kind = "derived"
+method = "docs/methods/backscatter.md#lidar_ratio"
+refs = []
+
+["linear_polarization"]
+kind = "textbook"
+method = "docs/methods/phase.md#linear_polarization"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["mass_extinction_coefficient"]
+kind = "derived"
+method = "docs/methods/physical.md#mass_extinction_coefficient"
+refs = []
+
+["mass_extinction_coefficient_propagate"]
+kind = "same-as"
+of = "mass_extinction_coefficient"
+
+["mass_extinction_coefficient_u"]
+kind = "same-as"
+of = "mass_extinction_coefficient"
+
+["mean_q_abs"]
+kind = "definition"
+method = "docs/methods/efficiency.md#mean_q_abs"
+refs = []
+
+["mean_q_ext"]
+kind = "definition"
+method = "docs/methods/efficiency.md#mean_q_ext"
+refs = []
+
+["mean_q_sca"]
+kind = "definition"
+method = "docs/methods/efficiency.md#mean_q_sca"
+refs = []
+
+["mueller_s11"]
+kind = "textbook"
+method = "docs/methods/mueller.md#mueller_s11"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["mueller_s12"]
+kind = "textbook"
+method = "docs/methods/mueller.md#mueller_s12"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["mueller_s33"]
+kind = "textbook"
+method = "docs/methods/mueller.md#mueller_s33"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["mueller_s34"]
+kind = "textbook"
+method = "docs/methods/mueller.md#mueller_s34"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["phase_function"]
+kind = "textbook"
+method = "docs/methods/phase.md#phase_function"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["q_abs"]
+kind = "definition"
+method = "docs/methods/efficiency.md#q_abs"
+refs = []
+
+["q_back"]
+kind = "textbook"
+method = "docs/methods/backscatter.md#q_back"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["q_ext"]
+kind = "textbook"
+method = "docs/methods/efficiency.md#q_ext"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["q_ext_optical_theorem"]
+kind = "textbook"
+method = "docs/methods/amplitude.md#q_ext_optical_theorem"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["q_pr"]
+kind = "textbook"
+method = "docs/methods/asymmetry.md#q_pr"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["q_sca"]
+kind = "textbook"
+method = "docs/methods/efficiency.md#q_sca"
+refs = [{ work = "bohren1998", locator = "missing", read = "none", role = "formula" }, { work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["radius_from_size_parameter"]
+kind = "definition"
+method = "docs/methods/physical.md#radius_from_size_parameter"
+refs = []
+
+["radius_from_size_parameter_propagate"]
+kind = "same-as"
+of = "radius_from_size_parameter"
+
+["radius_from_size_parameter_u"]
+kind = "same-as"
+of = "radius_from_size_parameter"
+
+["rayleigh_phase"]
+kind = "definition"
+method = "docs/methods/phase.md#rayleigh_phase"
+refs = []
+
+["rayleigh_phase_propagate"]
+kind = "same-as"
+of = "rayleigh_phase"
+
+["rayleigh_phase_sample"]
+kind = "derived"
+method = "docs/methods/phase.md#rayleigh_phase_sample"
+refs = []
+
+["rayleigh_phase_sample_propagate"]
+kind = "same-as"
+of = "rayleigh_phase_sample"
+
+["rayleigh_phase_sample_u"]
+kind = "same-as"
+of = "rayleigh_phase_sample"
+
+["rayleigh_phase_u"]
+kind = "same-as"
+of = "rayleigh_phase"
+
+["rayleigh_q_abs"]
+kind = "textbook"
+method = "docs/methods/rayleigh.md#rayleigh_q_abs"
+refs = []
+
+["rayleigh_q_abs_batch"]
+kind = "same-as"
+of = "rayleigh_q_abs"
+
+["rayleigh_q_abs_propagate"]
+kind = "same-as"
+of = "rayleigh_q_abs"
+
+["rayleigh_q_abs_u"]
+kind = "same-as"
+of = "rayleigh_q_abs"
+
+["rayleigh_q_back"]
+kind = "textbook"
+method = "docs/methods/rayleigh.md#rayleigh_q_back"
+refs = []
+
+["rayleigh_q_back_propagate"]
+kind = "same-as"
+of = "rayleigh_q_back"
+
+["rayleigh_q_back_u"]
+kind = "same-as"
+of = "rayleigh_q_back"
+
+["rayleigh_q_ext"]
+kind = "textbook"
+method = "docs/methods/rayleigh.md#rayleigh_q_ext"
+refs = []
+
+["rayleigh_q_ext_batch"]
+kind = "same-as"
+of = "rayleigh_q_ext"
+
+["rayleigh_q_ext_propagate"]
+kind = "same-as"
+of = "rayleigh_q_ext"
+
+["rayleigh_q_ext_second_order"]
+kind = "textbook"
+method = "docs/methods/rayleigh.md#rayleigh_q_ext_second_order"
+refs = []
+
+["rayleigh_q_ext_second_order_propagate"]
+kind = "same-as"
+of = "rayleigh_q_ext_second_order"
+
+["rayleigh_q_ext_second_order_u"]
+kind = "same-as"
+of = "rayleigh_q_ext_second_order"
+
+["rayleigh_q_ext_u"]
+kind = "same-as"
+of = "rayleigh_q_ext"
+
+["rayleigh_q_sca"]
+kind = "textbook"
+method = "docs/methods/rayleigh.md#rayleigh_q_sca"
+refs = []
+
+["rayleigh_q_sca_batch"]
+kind = "same-as"
+of = "rayleigh_q_sca"
+
+["rayleigh_q_sca_propagate"]
+kind = "same-as"
+of = "rayleigh_q_sca"
+
+["rayleigh_q_sca_u"]
+kind = "same-as"
+of = "rayleigh_q_sca"
+
+["relative_index"]
+kind = "definition"
+method = "docs/methods/physical.md#relative_index"
+refs = []
+
+["relative_index_propagate"]
+kind = "same-as"
+of = "relative_index"
+
+["relative_index_u"]
+kind = "same-as"
+of = "relative_index"
+
+["single_scattering_albedo"]
+kind = "definition"
+method = "docs/methods/efficiency.md#single_scattering_albedo"
+refs = []
+
+["size_parameter"]
+kind = "definition"
+method = "docs/methods/physical.md#size_parameter"
+refs = []
+
+["size_parameter_propagate"]
+kind = "same-as"
+of = "size_parameter"
+
+["size_parameter_u"]
+kind = "same-as"
+of = "size_parameter"
+
+["terms"]
+kind = "algorithm"
+method = "docs/methods/coefficients.md#terms"
+refs = [{ work = "wiscombe1980", locator = "missing", read = "none", role = "algorithm" }]
+
+["wavelength_from_size_parameter"]
+kind = "definition"
+method = "docs/methods/physical.md#wavelength_from_size_parameter"
+refs = []
+
+["wavelength_from_size_parameter_propagate"]
+kind = "same-as"
+of = "wavelength_from_size_parameter"
+
+["wavelength_from_size_parameter_u"]
+kind = "same-as"
+of = "wavelength_from_size_parameter"
+
+["work_len"]
+kind = "definition"
+method = "docs/methods/coefficients.md#work_len"
+refs = []
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
+note = "the plain accessors value and std_dev"

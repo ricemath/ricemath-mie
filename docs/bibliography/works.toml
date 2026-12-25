@@ -1,0 +1,31 @@
+# One table for each work. `checked` says where the publication data were checked and the date.
+# A check of the data proves the publication exists; it does not prove that a reader read the work.
+
+[bohren1998]
+kind = "book"
+authors = ["Bohren, C. F.", "Huffman, D. R."]
+title = "Absorption and Scattering of Light by Small Particles"
+year = 1998
+publisher = "Wiley"
+edition = "Wiley-VCH 1998 printing; the specs name the 1983 edition of the same book"
+doi = "10.1002/9783527618156"
+checked = "Crossref register, 2026-12-25"
+
+[wiscombe1980]
+kind = "paper"
+authors = ["Wiscombe, W. J."]
+title = "Improved Mie scattering algorithms"
+year = 1980
+container = "Applied Optics"
+volume = "19"
+issue = "9"
+pages = "1505"
+doi = "10.1364/ao.19.001505"
+checked = "Crossref register, 2026-12-25"
+
+[vandehulst1957]
+kind = "book"
+authors = ["van de Hulst, H. C."]
+title = "Light Scattering by Small Particles"
+year = 1957
+checked = "no"
