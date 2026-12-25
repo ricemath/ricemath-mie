@@ -38,6 +38,105 @@ is
          Fault := (No_Value, Not_Finite_Result);
    end Efficiency;
 
+   procedure Mean_Efficiency
+     (Kind    : Part;
+      Xs      : Real_Vector;
+      Weights : Real_Vector;
+      M       : Complex;
+      Work    : in out Complex_Array;
+      Value   : out Real;
+      Fault   : out Error)
+   is
+      Max_X, Max_W : Real := 0.0;
+      Q, Area      : Real;
+      Num, Den     : Real := 0.0;
+      Count        : Natural;
+      Dummy        : Real;
+   begin
+      Value := 0.0;
+      if Xs'Length = 0 then
+         Fault := (Invalid_Input, Xs, Bad_Size);
+         return;
+      elsif Weights'Length /= Xs'Length then
+         Fault := (Invalid_Input, Weights, Bad_Size);
+         return;
+      end if;
+      for I in Xs'Range loop
+         if not (F.Is_Finite (Xs (I)) and then Xs (I) > 0.0) then
+            Fault := (Invalid_Input, Ricemath_Mie.X, Not_Positive);
+            return;
+         end if;
+         Max_X := F.Max (Max_X, Xs (I));
+      end loop;
+      for I in Weights'Range loop
+         if not (F.Is_Finite (Weights (I)) and then Weights (I) >= 0.0) then
+            Fault := (Invalid_Input, Weights, Not_Nonnegative);
+            return;
+         end if;
+         Max_W := F.Max (Max_W, Weights (I));
+      end loop;
+      --  Work length and M are checked by the first node of the largest x.
+      Shared.Fill_Work (Max_X, M, Work, Count, Fault);
+      if Fault.Kind /= Ok then
+         Value := 0.0;
+         return;
+      end if;
+      if Max_W = 0.0 then
+         Fault := (No_Value, All_Weights_Zero);
+         return;
+      end if;
+      for I in Xs'Range loop
+         if Weights (I) > 0.0 then
+            Efficiency (Kind, Xs (I), M, Work, Q, Fault);
+            if Fault.Kind /= Ok then
+               Value := 0.0;
+               return;
+            end if;
+            if Xs'Length = 1 then
+               Value := Q;
+               return;
+            end if;
+            Area := (Weights (I) / Max_W) * Xs (I) * Xs (I);
+            Num := Num + Area * Q;
+            Den := Den + Area;
+         end if;
+      end loop;
+      Dummy := Num / Den;
+      if F.Is_Finite (Dummy) then
+         Value := Dummy;
+         Fault := (Kind => Ok);
+      else
+         Value := 0.0;
+         Fault := (No_Value, Not_Finite_Result);
+      end if;
+   exception
+      when Constraint_Error =>
+         Value := 0.0;
+         Fault := (No_Value, Not_Finite_Result);
+   end Mean_Efficiency;
+
+   procedure Mean_Q_Ext
+     (Xs      : Real_Vector;
+      Weights : Real_Vector;
+      M       : Complex;
+      Work    : in out Complex_Array;
+      Value   : out Real;
+      Fault   : out Error) is
+   begin
+      Mean_Efficiency (Extinction, Xs, Weights, M, Work, Value, Fault);
+   end Mean_Q_Ext;
+
+   procedure Mean_Q_Abs
+     (Xs      : Real_Vector;
+      Weights : Real_Vector;
+      M       : Complex;
+      Work    : in out Complex_Array;
+      Value   : out Real;
+      Fault   : out Error) is
+   begin
+      Mean_Efficiency (Absorption, Xs, Weights, M, Work, Value, Fault);
+   end Mean_Q_Abs;
+
    procedure Q_Abs
      (X     : Real;
       M     : Complex;
