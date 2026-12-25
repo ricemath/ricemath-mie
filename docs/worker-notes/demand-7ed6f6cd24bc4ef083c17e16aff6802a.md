@@ -1,5 +1,0 @@
-- Plan: add tests/tool_present/mod.rs helper; gate each test that starts python3/cc/etc with tool_present; cfg(unix) for shell/C tests.
-- Verify with PATH-restricted cargo test per packet step 5.
-- 11:11 helper + gates already in ada_uncertainty_coverage/docs_functions; running restricted-PATH test on listed files
-- 11:12 added mod tool_present to doc_examples.rs (was compile error); rerun restricted
-- 11:13 full workspace restricted: exit 0, 440 passed, 0 failed; SKIP lines captured (not shown without --nocapture). Final: amend msg, stop.
