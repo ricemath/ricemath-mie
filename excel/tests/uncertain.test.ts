@@ -76,9 +76,9 @@ await test("Given the reference table, when the _U functions run, then value and
 await test("Given empty or zero deviations, when run, then std_dev is 0 and the note is empty", (): void => {
   const rows = uncertain.size_parameter_u(0.5, 0.55, 1.33, 0, 0, 0);
   assert.equal(rows.length, 1);
-  assert.equal(rows[0]?.[1], 0);
-  assert.equal(rows[0]?.[2], "");
-  assert.equal(rows[0]?.[0], functions.size_parameter(0.5, 0.55, 1.33));
+  assert.equal(rows[0][1], 0);
+  assert.equal(rows[0][2], "");
+  assert.equal(rows[0][0], functions.size_parameter(0.5, 0.55, 1.33));
 });
 await test("Given a negative deviation or a range edge, when run, then an error or a near_limit note appears", (): void => {
   assert.throws((): number[][] => uncertain.rayleigh_phase_u(0.3, -1), /std_dev/);
