@@ -311,7 +311,7 @@ static void uncertain_coverage(HMODULE module) {
         if (strncmp(names[i], "rayleigh_phase", 14) == 0) { a[0] = 0.4; n = 2; }
         if (strcmp(names[i], "relative_index_u") == 0) { a[0] = 1.5; a[2] = 0.1; a[4] = 1; }
         if (strstr(names[i], "size_parameter") != NULL || strcmp(names[i], "mass_extinction_coefficient_u") == 0) { a[2] = 0.55; a[4] = 1; }
-        int before = failures; XLOPER12 *out = invoke(module, names[i], a, n, 1);
+        int before = failures; const XLOPER12 *out = invoke(module, names[i], a, n, 1);
         if (failures != before) { fprintf(stderr, "C bits differ: rm_mie_%s\n", names[i]); }
         if (out == NULL) { fprintf(stderr, "Missing C export UDF: rm_mie_%s\n", names[i]); ++failures; continue; }
         a[1] = -1; /* A negative standard deviation is invalid for every form. */
