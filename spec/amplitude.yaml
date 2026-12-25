@@ -15,10 +15,10 @@ citations:
   - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the source that the plan row WAVE-4 names; the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
     locator: "missing"
     read: none
-  - source: "miepython (MIT), named by the plan row WAVE-4; not installed, no code read or copied"
+  - source: "miepython (MIT); not installed, no code read or copied"
     locator: "missing"
     read: none
   - source: "scipy.special.spherical_jn and spherical_yn (BSD-3-Clause), scipy 1.16.3"
