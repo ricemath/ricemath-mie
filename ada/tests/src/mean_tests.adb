@@ -24,6 +24,8 @@ package body Mean_Tests with SPARK_Mode => Off is
       Tab    : constant String := [ASCII.HT];
       Suffix : constant String :=
         (if Real'Machine_Mantissa = 24 then "_f32" else "");
+      --  Absolute tolerance: the efficiencies are of order 1, and the
+      --  absorption of a real index is a rounding residue near 0.
       Tol    : constant Long_Float :=
         (if Real'Machine_Mantissa = 24 then 2.0E-4 else 1.0E-11);
 
@@ -106,7 +108,7 @@ package body Mean_Tests with SPARK_Mode => Off is
                      Assert (F.Kind = Ok, "mean call " & Name);
                      Assert
                        (abs (Long_Float (Y) - Want)
-                        <= Tol * (abs Want + 1.0E-30),
+                        <= Tol,
                         "mean value " & Name);
                      Rows := Rows + 1;
                   end;
