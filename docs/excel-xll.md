@@ -94,6 +94,38 @@ The XLL supplies work buffers and output pointers; these are not Excel arguments
 | `MIE.RAYLEIGH_Q_BACK` | `x > 0, m` | Backscattering efficiency | `rm_mie_rayleigh_q_back` |
 | `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER` | `x > 0, m` | Second order extinction efficiency | `rm_mie_rayleigh_q_ext_second_order` |
 
+### Forms with an uncertainty
+
+The functions that end in `_U` give a value with its uncertainty. Each real input is
+followed by its standard deviation (a number, 0 or more). The result is a row of three
+cells: value, std_dev and note. `MIE.RELATIVE_INDEX_U` gives two rows, one for the real
+part and one for the imaginary part. The note is 0 when there is nothing to report;
+otherwise it is the C note number (1 near a limit, 2 unavailable, plus 256 times the
+input position). The inputs are independent. A bad standard deviation (negative,
+infinite or NaN) returns `#VALUE!`; the other errors are the same as for the plain
+functions. No function of the C header with an uncertainty is left out of this list.
+
+| Function | Arguments | Result | C function |
+|---|---|---|---|
+| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Efficiency with uncertainty | `rm_mie_anomalous_diffraction_q_ext_u` |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Efficiency with uncertainty | `rm_mie_anomalous_diffraction_q_abs_u` |
+| `MIE.HENYEY_GREENSTEIN_PHASE_U` | `g, g_sd, mu, mu_sd` | Density per steradian with uncertainty | `rm_mie_henyey_greenstein_phase_u` |
+| `MIE.HENYEY_GREENSTEIN_SAMPLE_U` | `g, g_sd, u, u_sd` | Cosine with uncertainty | `rm_mie_henyey_greenstein_sample_u` |
+| `MIE.RAYLEIGH_PHASE_U` | `mu, mu_sd` | Density per steradian with uncertainty | `rm_mie_rayleigh_phase_u` |
+| `MIE.RAYLEIGH_PHASE_SAMPLE_U` | `u, u_sd` | Cosine with uncertainty | `rm_mie_rayleigh_phase_sample_u` |
+| `MIE.SIZE_PARAMETER_U` | `radius, radius_sd, wavelength, wavelength_sd, n_medium, n_medium_sd` | Size parameter with uncertainty | `rm_mie_size_parameter_u` |
+| `MIE.RELATIVE_INDEX_U` | `m_re, m_re_sd, m_im, m_im_sd, n_medium, n_medium_sd` | Two rows (real, imaginary) with uncertainty | `rm_mie_relative_index_u` |
+| `MIE.CROSS_SECTION_U` | `q, q_sd, radius, radius_sd` | Squared length with uncertainty | `rm_mie_cross_section_u` |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER_U` | `x, x_sd, wavelength, wavelength_sd, n_medium, n_medium_sd` | Length with uncertainty | `rm_mie_radius_from_size_parameter_u` |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER_U` | `x, x_sd, radius, radius_sd, n_medium, n_medium_sd` | Length with uncertainty | `rm_mie_wavelength_from_size_parameter_u` |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION_U` | `c, c_sd, radius, radius_sd` | Efficiency with uncertainty | `rm_mie_efficiency_from_cross_section_u` |
+| `MIE.MASS_EXTINCTION_COEFFICIENT_U` | `q_ext, q_ext_sd, radius, radius_sd, density, density_sd` | Squared length per mass with uncertainty | `rm_mie_mass_extinction_coefficient_u` |
+| `MIE.RAYLEIGH_Q_SCA_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Scattering efficiency with uncertainty | `rm_mie_rayleigh_q_sca_u` |
+| `MIE.RAYLEIGH_Q_ABS_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Absorption efficiency with uncertainty | `rm_mie_rayleigh_q_abs_u` |
+| `MIE.RAYLEIGH_Q_EXT_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Extinction efficiency with uncertainty | `rm_mie_rayleigh_q_ext_u` |
+| `MIE.RAYLEIGH_Q_BACK_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Backscattering efficiency with uncertainty | `rm_mie_rayleigh_q_back_u` |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Second order extinction efficiency with uncertainty | `rm_mie_rayleigh_q_ext_second_order_u` |
+
 Rayleigh approximations require both `x` and `|m| x` much smaller than 1 for
 physical use, even though larger positive inputs are accepted. The anomalous
 diffraction adapters describe the large soft sphere approximation.

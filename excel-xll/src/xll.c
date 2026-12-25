@@ -9,6 +9,7 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_mie.h"
+#include "ricemath_mie_uncertain.h"
 /* excel-xll/tests/replay.c is a test-harness change only. A host compile of that
  * file has no Windows headers, so the test defines its own XLOPER12 stubs.
  * This translation unit keeps the same signatures and the same results. */
@@ -165,6 +166,57 @@ static XLOPER12 *result_MEAN(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input, C
     XLOPER12 *xll_##func(double x) { return count_result(x, rm_mie_##func); }
 #define COEFF(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *m); \
     XLOPER12 *xll_##func(double x, XLOPER12 *m) { return coefficient_result(x, m, rm_mie_##func); }
+/* Uncertain forms: every real input is a value and a standard deviation (two doubles); a complex
+ * input is re, re_sd, im, im_sd. The result is one row {value, std_dev, note}; a complex result is
+ * two rows (re, im). The note is the C note number; 0 means nothing to report. */
+static void measured_row(size_t row, rm_measured_out v) {
+    cells[3 * row].xltype = xltypeNum; cells[3 * row].val.num = v.value;
+    cells[3 * row + 1].xltype = xltypeNum; cells[3 * row + 1].val.num = v.std_dev;
+    cells[3 * row + 2].xltype = xltypeNum; cells[3 * row + 2].val.num = (double)v.note;
+}
+static XLOPER12 *measured_result(int32_t code, size_t rows) {
+    if (code != 0) { return failure(code); }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)rows; result.val.array.columns = 3; return &result;
+}
+static rm_measured_complex measured_complex(double re, double re_sd, double im, double im_sd) {
+    return (rm_measured_complex){{re, re_sd}, {im, im_sd}};
+}
+typedef int32_t (*Core_UONE)(rm_measured, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *result_UONE(double a, double sa, Core_UONE core) {
+    rm_measured_out out = {0}; int32_t code = core((rm_measured){a, sa}, &out, NULL);
+    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
+}
+#define UONE(func) __declspec(dllexport) XLOPER12 *xll_##func(double a, double sa); \
+    XLOPER12 *xll_##func(double a, double sa) { return result_UONE(a, sa, rm_mie_##func); }
+typedef int32_t (*Core_UTWO)(rm_measured, rm_measured, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *result_UTWO(double a, double sa, double b, double sb, Core_UTWO core) {
+    rm_measured_out out = {0}; int32_t code = core((rm_measured){a, sa}, (rm_measured){b, sb}, &out, NULL);
+    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
+}
+#define UTWO(func) __declspec(dllexport) XLOPER12 *xll_##func(double a, double sa, double b, double sb); \
+    XLOPER12 *xll_##func(double a, double sa, double b, double sb) { return result_UTWO(a, sa, b, sb, rm_mie_##func); }
+typedef int32_t (*Core_UTHREE)(rm_measured, rm_measured, rm_measured, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *result_UTHREE(double a, double sa, double b, double sb, double c, double sc, Core_UTHREE core) {
+    rm_measured_out out = {0}; int32_t code = core((rm_measured){a, sa}, (rm_measured){b, sb}, (rm_measured){c, sc}, &out, NULL);
+    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
+}
+#define UTHREE(func) __declspec(dllexport) XLOPER12 *xll_##func(double a, double sa, double b, double sb, double c, double sc); \
+    XLOPER12 *xll_##func(double a, double sa, double b, double sb, double c, double sc) { return result_UTHREE(a, sa, b, sb, c, sc, rm_mie_##func); }
+typedef int32_t (*Core_UXM)(rm_measured, rm_measured_complex, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *result_UXM(double x, double sx, rm_measured_complex m, Core_UXM core) {
+    rm_measured_out out = {0}; int32_t code = core((rm_measured){x, sx}, m, &out, NULL);
+    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
+}
+#define UXM(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, double sx, double re, double sre, double im, double sim); \
+    XLOPER12 *xll_##func(double x, double sx, double re, double sre, double im, double sim) { return result_UXM(x, sx, measured_complex(re, sre, im, sim), rm_mie_##func); }
+typedef int32_t (*Core_UREL)(rm_measured_complex, rm_measured, rm_measured_complex_out *, rm_mie_error_detail *);
+static XLOPER12 *result_UREL(rm_measured_complex m, double n, double sn, Core_UREL core) {
+    rm_measured_complex_out out = {0}; int32_t code = core(m, (rm_measured){n, sn}, &out, NULL);
+    if (code == 0) { measured_row(0, out.re); measured_row(1, out.im); } return measured_result(code, 2);
+}
+#define UREL(func) __declspec(dllexport) XLOPER12 *xll_##func(double re, double sre, double im, double sim, double n, double sn); \
+    XLOPER12 *xll_##func(double re, double sre, double im, double sim, double n, double sn) { return result_UREL(measured_complex(re, sre, im, sim), n, sn, rm_mie_##func); }
 #define UDF(func, id, shape, help) shape(func)
 #include "udf_list.h"
 #undef UDF
