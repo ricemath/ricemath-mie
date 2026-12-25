@@ -115,17 +115,6 @@ is
          Fault := (No_Value, Not_Finite_Result);
    end Mean_Efficiency;
 
-   procedure Mean_Q_Ext
-     (Xs      : Real_Vector;
-      Weights : Real_Vector;
-      M       : Complex;
-      Work    : in out Complex_Array;
-      Value   : out Real;
-      Fault   : out Error) is
-   begin
-      Mean_Efficiency (Extinction, Xs, Weights, M, Work, Value, Fault);
-   end Mean_Q_Ext;
-
    procedure Mean_Q_Abs
      (Xs      : Real_Vector;
       Weights : Real_Vector;
@@ -136,6 +125,17 @@ is
    begin
       Mean_Efficiency (Absorption, Xs, Weights, M, Work, Value, Fault);
    end Mean_Q_Abs;
+
+   procedure Mean_Q_Ext
+     (Xs      : Real_Vector;
+      Weights : Real_Vector;
+      M       : Complex;
+      Work    : in out Complex_Array;
+      Value   : out Real;
+      Fault   : out Error) is
+   begin
+      Mean_Efficiency (Extinction, Xs, Weights, M, Work, Value, Fault);
+   end Mean_Q_Ext;
 
    procedure Q_Abs
      (X     : Real;

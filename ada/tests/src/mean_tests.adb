@@ -20,7 +20,6 @@ package body Mean_Tests with SPARK_Mode => Off is
 
    package body Checks is
       package E is new Ricemath_Mie.Efficiency (Real);
-      use type E.Part;
 
       Tab    : constant String := [ASCII.HT];
       Suffix : constant String :=
@@ -125,8 +124,8 @@ package body Mean_Tests with SPARK_Mode => Off is
          Y : Real := 0.0;
          F : Error;
          M : constant E.Complex := (1.5, 0.1);
-         Xs : constant E.Real_Vector := (1 => 1.0, 2 => 0.0);
-         Ws : constant E.Real_Vector := (1.0, 1.0);
+         Xs : constant E.Real_Vector := [1 => 1.0, 2 => 0.0];
+         Ws : constant E.Real_Vector := [1.0, 1.0];
       begin
          --  Given a zero size node, the caller gets Invalid_Input for x.
          E.Mean_Q_Ext (Xs, Ws, M, Buffer, Y, F);
