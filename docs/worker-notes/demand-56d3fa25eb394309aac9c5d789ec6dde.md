@@ -17,3 +17,4 @@ Start: fix perl 22-pages.t failure and Mie.pm:74 lint; run gate.
 - 2026-12-25T03:47:44Z launcher: no commit for 60 s; 1042 s elapsed. Files changed so far: docs/worker-notes/demand-56d3fa25eb394309aac9c5d789ec6dde.md.
 - 2026-12-25T03:48:45Z launcher: no commit for 60 s; 1104 s elapsed. Files changed so far: docs/worker-notes/demand-56d3fa25eb394309aac9c5d789ec6dde.md.
 - 2026-12-25T03:49:50Z launcher: no commit for 60 s; 1168 s elapsed. Files changed so far: docs/worker-notes/demand-56d3fa25eb394309aac9c5d789ec6dde.md.
+Fixed segfault in FFI.pm propagate: scalar(scalar_to_buffer) returned length; take element 0. perl prove passes.
