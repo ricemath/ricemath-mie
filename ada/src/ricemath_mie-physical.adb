@@ -1,5 +1,8 @@
+with Ricemath_Mie.Floats;
+
 package body Ricemath_Mie.Physical is
    use Kernel;
+
    package F renames Kernel.F;
 
    function Bad (Name : Argument_Name; Why : Reason_Kind) return Error
@@ -9,6 +12,17 @@ package body Ricemath_Mie.Physical is
    is (F.Is_Finite (V) and then V > 0.0);
 
    procedure Finish (V : Real; Value : out Real; Fault : out Error);
+
+   package Wide is new Ricemath_Mie.Floats (Long_Float);
+
+   --  Shared body: Is_Cross picks q*pi*r*r, otherwise c/(pi*r*r).
+
+   procedure Two_Input
+     (Is_Cross  : Boolean;
+      A, Radius : U.Measured;
+      Corr      : U.Correlation;
+      Result    : out U.Output;
+      Fault     : out Error);
 
    procedure Cross_Section
      (Q : Real; Radius : Real; Value : out Real; Fault : out Error) is
@@ -26,6 +40,21 @@ package body Ricemath_Mie.Physical is
          Fault := (No_Value, Not_Finite_Result);
    end Cross_Section;
 
+   procedure Cross_Section
+     (Q, Radius : U.Measured; Result : out U.Output; Fault : out Error) is
+   begin
+      Two_Input (True, Q, Radius, U.Identity, Result, Fault);
+   end Cross_Section;
+
+   procedure Cross_Section
+     (Q, Radius : U.Measured;
+      Corr      : U.Correlation;
+      Result    : out U.Output;
+      Fault     : out Error) is
+   begin
+      Two_Input (True, Q, Radius, Corr, Result, Fault);
+   end Cross_Section;
+
    procedure Efficiency_From_Cross_Section
      (C : Real; Radius : Real; Value : out Real; Fault : out Error) is
    begin
@@ -41,6 +70,21 @@ package body Ricemath_Mie.Physical is
       when Constraint_Error =>
          Value := 0.0;
          Fault := (No_Value, Not_Finite_Result);
+   end Efficiency_From_Cross_Section;
+
+   procedure Efficiency_From_Cross_Section
+     (C, Radius : U.Measured; Result : out U.Output; Fault : out Error) is
+   begin
+      Two_Input (False, C, Radius, U.Identity, Result, Fault);
+   end Efficiency_From_Cross_Section;
+
+   procedure Efficiency_From_Cross_Section
+     (C, Radius : U.Measured;
+      Corr      : U.Correlation;
+      Result    : out U.Output;
+      Fault     : out Error) is
+   begin
+      Two_Input (False, C, Radius, Corr, Result, Fault);
    end Efficiency_From_Cross_Section;
 
    procedure Finish (V : Real; Value : out Real; Fault : out Error) is
@@ -150,6 +194,52 @@ package body Ricemath_Mie.Physical is
          Value := 0.0;
          Fault := (No_Value, Not_Finite_Result);
    end Size_Parameter;
+
+   procedure Two_Input
+     (Is_Cross  : Boolean;
+      A, Radius : U.Measured;
+      Corr      : U.Correlation;
+      Result    : out U.Output;
+      Fault     : out Error)
+   is
+      Sd    : constant U.Std_Devs := [A.Std_Dev, Radius.Std_Dev, 0.0];
+      Value : Real;
+   begin
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      U.Check_Std_Devs (Sd);
+      U.Check_Correlation (Corr);
+      if Is_Cross then
+         Cross_Section (A.Value, Radius.Value, Value, Fault);
+      else
+         Efficiency_From_Cross_Section (A.Value, Radius.Value, Value, Fault);
+      end if;
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      declare
+         Wa   : constant Long_Float := Long_Float (A.Value);
+         Wr   : constant Long_Float := Long_Float (Radius.Value);
+         Pi   : constant Long_Float := Wide.Pi;
+         Grad : constant U.Wide_Gradient :=
+           (if Is_Cross
+            then [Pi * Wr * Wr, 2.0 * Wa * Pi * Wr, 0.0]
+            else [1.0 / (Pi * Wr * Wr), -2.0 * Wa / (Pi * Wr * Wr * Wr), 0.0]);
+         Note : U.Note;
+      begin
+         --  Rust: Cross_Section and Efficiency_From_Cross_Section use the
+         --  closed lower limit 0 for the first input and the open one for
+         --  the radius.
+         if U.Near (Wa, Long_Float (Sd (1)), 0.0, Long_Float'Last, False) then
+            Note :=
+              (U.Near_Limit, (if Is_Cross then U.Input_Q else U.Input_C));
+         elsif U.Near (Wr, Long_Float (Sd (2)), 0.0, Long_Float'Last, True)
+         then
+            Note := (U.Near_Limit, U.Input_Radius);
+         end if;
+         U.Evaluate (Value, Grad, Note, Sd, Corr, Result);
+      end;
+   end Two_Input;
 
    procedure Wavelength_From_Size_Parameter
      (X, Radius, N_Medium : Real; Value : out Real; Fault : out Error) is

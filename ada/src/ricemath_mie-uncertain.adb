@@ -105,6 +105,26 @@ package body Ricemath_Mie.Uncertain is
       return Item.Std_Dev;
    end Deviation;
 
+   procedure Evaluate
+     (Value   : Real;
+      Grad    : Wide_Gradient;
+      Warning : Note;
+      Sd      : Std_Devs;
+      R       : Correlation;
+      Result  : out Output)
+   is
+      Spec : Uncertain.Spec;
+   begin
+      Spec.Value := Value;
+      Spec.Grad := Grad;
+      Spec.Warning := Warning;
+      declare
+         Out_List : constant Output_Array := Propagate ([Spec], Sd, R);
+      begin
+         Result := Out_List (Out_List'First);
+      end;
+   end Evaluate;
+
    function Finite (Item : Wide_Gradient) return Boolean is
    begin
       for V of Item loop
@@ -117,10 +137,16 @@ package body Ricemath_Mie.Uncertain is
 
    function Image (Name : Input_Name) return String
    is (case Name is
-         when Input_X    => "x",
-         when Input_M_Re => "m_re",
-         when Input_M_Im => "m_im",
-         when Input_M    => "m");
+         when Input_X      => "x",
+         when Input_M_Re   => "m_re",
+         when Input_M_Im   => "m_im",
+         when Input_M      => "m",
+         when Input_G      => "g",
+         when Input_Mu     => "mu",
+         when Input_U      => "u",
+         when Input_Q      => "q",
+         when Input_Radius => "radius",
+         when Input_C      => "c");
 
    function Image (Item : Output) return String is
       Base : constant String :=
