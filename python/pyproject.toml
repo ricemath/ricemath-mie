@@ -11,7 +11,6 @@ description = "Calculate how light is scattered and absorbed by a round particle
 keywords = ["mie", "mie scattering", "light scattering", "scattering", "extinction", "absorption", "polarization", "mueller matrix", "optics", "aerosol", "sphere"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
