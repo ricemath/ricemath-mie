@@ -26,7 +26,9 @@ is
       G,
       U,
       Q_Ext,
-      Density);
+      Density,
+      Xs,
+      Weights);
 
    type Reason_Kind is
      (All_Weights_Zero,
