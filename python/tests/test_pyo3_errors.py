@@ -99,7 +99,10 @@ def test_pyo3_cargo_manifest() -> None:
     assert manifest["dependencies"]["ricemath-mie"]["path"] == "../.."
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    assert manifest["features"]["default"] == ["abi3"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert manifest["features"]["free-threaded"] == []
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text(encoding="utf-8"))
     locked = [p["version"] for p in lock["package"] if p["name"] == "pyo3"]
     assert locked == [pyo3["version"][1:]]
