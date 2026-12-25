@@ -44,12 +44,21 @@ package body Mean_Tests with SPARK_Mode => Off is
          return Line (First .. Stop - 1);
       end Field;
 
+      --  A number of the data. nan and inf are not in Ada 'Value; the
+      --  rows that have them are error rows, so -1.0 gives the same fault.
+      function Num (S : String) return Real is
+        (if S = "nan" or else S = "inf" or else S = "-inf"
+         then -1.0 else Real'Value (S));
+
       --  Comma separated numbers, indexed from 1.
       function List (S : String) return E.Real_Vector is
          Count : Natural := 1;
          Pos   : Natural := S'First;
          Next  : Natural;
       begin
+         if S'Length = 0 then
+            return E.Real_Vector'(1 .. 0 => 0.0);
+         end if;
          for I in S'Range loop
             if S (I) = ',' then
                Count := Count + 1;
@@ -63,7 +72,7 @@ package body Mean_Tests with SPARK_Mode => Off is
                if Next = 0 then
                   Next := S'Last + 1;
                end if;
-               V (I) := Real'Value (S (Pos .. Next - 1));
+               V (I) := Num (S (Pos .. Next - 1));
                Pos := Next + 1;
             end loop;
             return V;
@@ -95,21 +104,31 @@ package body Mean_Tests with SPARK_Mode => Off is
                         Real'Value (Field (Line, 5)));
                      Want : constant Long_Float :=
                        Long_Float'Value (Field (Line, 7));
+                     Err  : constant String := Field (Line, 11);
+                     Work : E.Complex_Array :=
+                       (if Err = "work" then Buffer (1 .. 0) else Buffer);
                      Y    : Real := 0.0;
                      F    : Error;
                   begin
                      if Name = "mean_q_ext" then
-                        E.Mean_Q_Ext (Xs, Ws, M, Buffer, Y, F);
+                        E.Mean_Q_Ext (Xs, Ws, M, Work, Y, F);
                      elsif Name = "mean_q_abs" then
-                        E.Mean_Q_Abs (Xs, Ws, M, Buffer, Y, F);
+                        E.Mean_Q_Abs (Xs, Ws, M, Work, Y, F);
                      else
                         goto Next_Line;
                      end if;
-                     Assert (F.Kind = Ok, "mean call " & Name);
-                     Assert
-                       (abs (Long_Float (Y) - Want)
-                        <= Tol,
-                        "mean value " & Name);
+                     if Err = "-" then
+                        Assert (F.Kind = Ok, "mean call " & Name);
+                        Assert
+                          (abs (Long_Float (Y) - Want) <= Tol,
+                           "mean value " & Name);
+                     else
+                        --  Given an error row, the fault is the named one.
+                        Assert
+                          (F.Kind = (if Err = "NoValue" then No_Value
+                                     else Invalid_Input),
+                           "fault " & Err);
+                     end if;
                      Rows := Rows + 1;
                   end;
                end if;
