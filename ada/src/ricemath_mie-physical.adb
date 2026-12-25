@@ -24,6 +24,15 @@ package body Ricemath_Mie.Physical is
       Result    : out U.Output;
       Fault     : out Error);
 
+   type Three_Kind is (Size, Radius_From, Wavelength_From, Mass_Extinction);
+
+   procedure Three_Input
+     (Kind    : Three_Kind;
+      A, B, C : U.Measured;
+      Corr    : U.Correlation;
+      Result  : out U.Output;
+      Fault   : out Error);
+
    procedure Cross_Section
      (Q : Real; Radius : Real; Value : out Real; Fault : out Error) is
    begin
@@ -122,6 +131,27 @@ package body Ricemath_Mie.Physical is
          Fault := (No_Value, Not_Finite_Result);
    end Mass_Extinction_Coefficient;
 
+   --  Shared body of the four 3-input forms. Names: the inputs in plain order.
+
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : U.Measured;
+      Result                 : out U.Output;
+      Fault                  : out Error) is
+   begin
+      Three_Input
+        (Mass_Extinction, Q_Ext, Radius, Density, U.Identity, Result, Fault);
+   end Mass_Extinction_Coefficient;
+
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : U.Measured;
+      Corr                   : U.Correlation;
+      Result                 : out U.Output;
+      Fault                  : out Error) is
+   begin
+      Three_Input
+        (Mass_Extinction, Q_Ext, Radius, Density, Corr, Result, Fault);
+   end Mass_Extinction_Coefficient;
+
    procedure Radius_From_Size_Parameter
      (X, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error) is
    begin
@@ -138,6 +168,24 @@ package body Ricemath_Mie.Physical is
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
+   end Radius_From_Size_Parameter;
+
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : U.Measured;
+      Result                  : out U.Output;
+      Fault                   : out Error) is
+   begin
+      Three_Input
+        (Radius_From, X, Wavelength, N_Medium, U.Identity, Result, Fault);
+   end Radius_From_Size_Parameter;
+
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : U.Measured;
+      Corr                    : U.Correlation;
+      Result                  : out U.Output;
+      Fault                   : out Error) is
+   begin
+      Three_Input (Radius_From, X, Wavelength, N_Medium, Corr, Result, Fault);
    end Radius_From_Size_Parameter;
 
    procedure Relative_Index
@@ -175,6 +223,71 @@ package body Ricemath_Mie.Physical is
          Fault := (No_Value, Not_Finite_Result);
    end Relative_Index;
 
+   procedure Relative_Index
+     (M_Particle : U.Measured_Complex;
+      N_Medium   : U.Measured;
+      Re, Im     : out U.Output;
+      Fault      : out Error) is
+   begin
+      Relative_Index (M_Particle, N_Medium, U.Identity, Re, Im, Fault);
+   end Relative_Index;
+
+   procedure Relative_Index
+     (M_Particle : U.Measured_Complex;
+      N_Medium   : U.Measured;
+      Corr       : U.Correlation;
+      Re, Im     : out U.Output;
+      Fault      : out Error)
+   is
+      Sd    : constant U.Std_Devs :=
+        [M_Particle.Re.Std_Dev, M_Particle.Im.Std_Dev, N_Medium.Std_Dev];
+      Value : Complex;
+   begin
+      Re := (others => <>);
+      Im := (others => <>);
+      Fault := (Kind => Ok);
+      U.Check_Std_Devs (Sd);
+      U.Check_Correlation (Corr);
+      Relative_Index
+        ((M_Particle.Re.Value, M_Particle.Im.Value),
+         N_Medium.Value,
+         Value,
+         Fault);
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      declare
+         Wr   : constant Long_Float := Long_Float (M_Particle.Re.Value);
+         Wi   : constant Long_Float := Long_Float (M_Particle.Im.Value);
+         Wn   : constant Long_Float := Long_Float (N_Medium.Value);
+         Ur   : constant Long_Float := Long_Float (Sd (1));
+         Ui   : constant Long_Float := Long_Float (Sd (2));
+         Un   : constant Long_Float := Long_Float (Sd (3));
+         Note : U.Note;
+      begin
+         --  Rust order: m_re, m_im, modulus (<= 1000), n_medium.
+         if U.Near (Wr, Ur, 0.0, Long_Float'Last, False) then
+            Note := (U.Near_Limit, U.Input_M_Re);
+         elsif U.Near (Wi, Ui, 0.0, Long_Float'Last, False) then
+            Note := (U.Near_Limit, U.Input_M_Im);
+         elsif U.Near
+                 (Wide.Hypot (Wr, Wi),
+                  Wide.Hypot (Ur, Ui),
+                  -Long_Float'Last,
+                  1_000.0,
+                  False)
+         then
+            Note := (U.Near_Limit, U.Input_M);
+         elsif U.Near (Wn, Un, 0.0, Long_Float'Last, True) then
+            Note := (U.Near_Limit, U.Input_N_Medium);
+         end if;
+         U.Evaluate
+           (Value.Re, [1.0 / Wn, 0.0, -Wr / (Wn * Wn)], Note, Sd, Corr, Re);
+         U.Evaluate
+           (Value.Im, [0.0, 1.0 / Wn, -Wi / (Wn * Wn)], Note, Sd, Corr, Im);
+      end;
+   end Relative_Index;
+
    procedure Size_Parameter
      (Radius, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error)
    is
@@ -194,6 +307,107 @@ package body Ricemath_Mie.Physical is
          Value := 0.0;
          Fault := (No_Value, Not_Finite_Result);
    end Size_Parameter;
+
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : U.Measured;
+      Result                       : out U.Output;
+      Fault                        : out Error) is
+   begin
+      Three_Input
+        (Size, Radius, Wavelength, N_Medium, U.Identity, Result, Fault);
+   end Size_Parameter;
+
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : U.Measured;
+      Corr                         : U.Correlation;
+      Result                       : out U.Output;
+      Fault                        : out Error) is
+   begin
+      Three_Input (Size, Radius, Wavelength, N_Medium, Corr, Result, Fault);
+   end Size_Parameter;
+
+   procedure Three_Input
+     (Kind    : Three_Kind;
+      A, B, C : U.Measured;
+      Corr    : U.Correlation;
+      Result  : out U.Output;
+      Fault   : out Error)
+   is
+      Sd    : constant U.Std_Devs := [A.Std_Dev, B.Std_Dev, C.Std_Dev];
+      Value : Real;
+   begin
+      Result := (others => <>);
+      Fault := (Kind => Ok);
+      U.Check_Std_Devs (Sd);
+      U.Check_Correlation (Corr);
+      case Kind is
+         when Size            =>
+            Size_Parameter (A.Value, B.Value, C.Value, Value, Fault);
+
+         when Radius_From     =>
+            Radius_From_Size_Parameter
+              (A.Value, B.Value, C.Value, Value, Fault);
+
+         when Wavelength_From =>
+            Wavelength_From_Size_Parameter
+              (A.Value, B.Value, C.Value, Value, Fault);
+
+         when Mass_Extinction =>
+            Mass_Extinction_Coefficient
+              (A.Value, B.Value, C.Value, Value, Fault);
+      end case;
+      if Fault.Kind /= Ok then
+         return;
+      end if;
+      declare
+         Wa    : constant Long_Float := Long_Float (A.Value);
+         Wb    : constant Long_Float := Long_Float (B.Value);
+         Wc    : constant Long_Float := Long_Float (C.Value);
+         Pi    : constant Long_Float := Wide.Pi;
+         Xf    : constant Long_Float := 2.0 * Pi * Wa * Wc / Wb;
+         Grad  : constant U.Wide_Gradient :=
+           (case Kind is
+              when Size            => [Xf / Wa, -Xf / Wb, Xf / Wc],
+              when Radius_From     =>
+                [Wb / (2.0 * Pi * Wc),
+                 Wa / (2.0 * Pi * Wc),
+                 -(Wa * Wb) / (2.0 * Pi * Wc * Wc)],
+              when Wavelength_From =>
+                [-(2.0 * Pi * Wb * Wc) / (Wa * Wa),
+                 2.0 * Pi * Wc / Wa,
+                 2.0 * Pi * Wb / Wa],
+              when Mass_Extinction =>
+                [3.0 / (4.0 * Wc * Wb),
+                 -3.0 * Wa / (4.0 * Wc * Wb * Wb),
+                 -3.0 * Wa / (4.0 * Wc * Wc * Wb)]);
+         Names : constant array (Three_Kind, 1 .. 3) of U.Input_Name :=
+           [Size            =>
+              [U.Input_Radius, U.Input_Wavelength, U.Input_N_Medium],
+            Radius_From     =>
+              [U.Input_X, U.Input_Wavelength, U.Input_N_Medium],
+            Wavelength_From => [U.Input_X, U.Input_Radius, U.Input_N_Medium],
+            Mass_Extinction =>
+              [U.Input_Q_Ext, U.Input_Radius, U.Input_Density]];
+         Vals  : constant U.Wide_Gradient := [Wa, Wb, Wc];
+         Note  : U.Note;
+      begin
+         --  Rust near_lower: first input within 2 std_dev of 0; only q_ext of
+         --  Mass_Extinction_Coefficient has a closed limit.
+         for I in 1 .. 3 loop
+            if U.Near
+                 (Vals (I),
+                  Long_Float (Sd (I)),
+                  0.0,
+                  Long_Float'Last,
+                  not (Kind = Mass_Extinction and then I = 1))
+            then
+               Note := (U.Near_Limit, Names (Kind, I));
+               exit;
+            end if;
+         end loop;
+         U.Evaluate (Value, Grad, Note, Sd, Corr, Result);
+      end;
+   end Three_Input;
 
    procedure Two_Input
      (Is_Cross  : Boolean;
@@ -257,5 +471,23 @@ package body Ricemath_Mie.Physical is
    exception
       when Constraint_Error =>
          Fault := (No_Value, Not_Finite_Result);
+   end Wavelength_From_Size_Parameter;
+
+   procedure Wavelength_From_Size_Parameter
+     (X, Radius, N_Medium : U.Measured;
+      Result              : out U.Output;
+      Fault               : out Error) is
+   begin
+      Three_Input
+        (Wavelength_From, X, Radius, N_Medium, U.Identity, Result, Fault);
+   end Wavelength_From_Size_Parameter;
+
+   procedure Wavelength_From_Size_Parameter
+     (X, Radius, N_Medium : U.Measured;
+      Corr                : U.Correlation;
+      Result              : out U.Output;
+      Fault               : out Error) is
+   begin
+      Three_Input (Wavelength_From, X, Radius, N_Medium, Corr, Result, Fault);
    end Wavelength_From_Size_Parameter;
 end Ricemath_Mie.Physical;
