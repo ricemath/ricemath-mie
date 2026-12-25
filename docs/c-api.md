@@ -49,13 +49,20 @@ Each archive has the C99 header, the shared library, the static library, and the
 The archive name is `ricemath-mie-capi-<version>-<target>.tar.gz`.
 On Windows, the archive name ends in `.zip`.
 
-These targets are supported:
+Each release has these archives. Use the normal archive (level baseline) unless you know your processor.
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+| Level | Targets | Archive name ends with | Use |
+| --- | --- | --- | --- |
+| baseline | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc` | `<target>` | Normal and recommended. Runs on every processor of its target. |
+| x86-64-v3 | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `<target>-x86-64-v3` | Processors with AVX2 (about 2015 and later). |
+| x86-64-v4 | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `<target>-x86-64-v4` | Processors with AVX-512. |
+
+The level builds do not use fused multiply-add, so the results have the same bits as the baseline archive.
+A release can say `<target> <level>: built and not run`. Then the build machine had no such processor, and the archive was not run there.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows the levels, for example `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
 
 Each release has a file named `SHA256SUMS.txt`.
 Download the archive and `SHA256SUMS.txt` into one folder.
