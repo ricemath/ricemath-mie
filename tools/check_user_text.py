@@ -55,7 +55,7 @@ def check_lines(lines, name, skip_fences=False):
             if in_fence:
                 continue
         for reason in problems(line):
-            bad.append("%s:%d: %s" % (name, number, reason))
+            bad.append(f"{name}:{number}: {reason}")
     return bad
 
 
