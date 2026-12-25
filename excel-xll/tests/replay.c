@@ -309,7 +309,7 @@ static void uncertain_coverage(HMODULE module) {
         double a[6] = {0.5, 0.01, 1.5, 0.01, 0.1, 0.01}; size_t n = 6;
         if (strncmp(names[i], "henyey_", 7) == 0) { a[0] = 0.3; a[2] = 0.5; }
         if (strncmp(names[i], "rayleigh_phase", 14) == 0) { a[0] = 0.4; n = 2; }
-        if (strcmp(names[i], "relative_index_u") == 0) { a[4] = 1; }
+        if (strcmp(names[i], "relative_index_u") == 0) { a[0] = 1.5; a[2] = 0.1; a[4] = 1; }
         if (strstr(names[i], "size_parameter") != NULL || strcmp(names[i], "mass_extinction_coefficient_u") == 0) { a[2] = 0.55; a[4] = 1; }
         int before = failures; XLOPER12 *out = invoke(module, names[i], a, n, 1);
         if (failures != before) { fprintf(stderr, "C bits differ: rm_mie_%s\n", names[i]); }
