@@ -1,5 +1,7 @@
 //! Executable README and guide examples, with documentation consistency checks.
 
+mod tool_present;
+
 #[test]
 fn readme_sections_and_complete_root_function_index() {
     // Given the root exports, when reading the README, then every function has one index row
