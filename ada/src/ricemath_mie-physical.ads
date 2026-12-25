@@ -29,6 +29,17 @@ package Ricemath_Mie.Physical with SPARK_Mode => Off is
    procedure Wavelength_From_Size_Parameter
      (X, Radius, N_Medium : Real; Value : out Real; Fault : out Error);
 
+   --  2*pi*radius*n_medium/wavelength; dimensionless. Invalid_Input checks
+   --  radius, wavelength, n_medium (each finite, > 0); No_Value as above.
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : Real;
+      Value                        : out Real;
+      Fault                        : out Error);
+   --  3*q_ext/(4*density*radius). Invalid_Input checks q_ext (finite, >= 0),
+   --  radius, density (each finite, > 0); No_Value as above.
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : Real; Value : out Real; Fault : out Error);
+
    --  c/(pi*radius*radius), in the unit of c over radius squared.
    --  Invalid_Input checks c (finite, >= 0), then radius (finite, > 0);
    --  No_Value if not finite.
@@ -55,4 +66,61 @@ package Ricemath_Mie.Physical with SPARK_Mode => Off is
       Corr      : U.Correlation;
       Result    : out U.Output;
       Fault     : out Error);
+
+   --  Uncertainty overloads of the five 3-input functions below (inputs in
+   --  the plain order, 3 x 3 matrix; same rules as above). The note names the
+   --  first input within 2 std_dev of its lower limit 0 (open, except q_ext
+   --  of Mass_Extinction_Coefficient, which is closed).
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : U.Measured;
+      Result                       : out U.Output;
+      Fault                        : out Error);
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : U.Measured;
+      Corr                         : U.Correlation;
+      Result                       : out U.Output;
+      Fault                        : out Error);
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : U.Measured;
+      Result                  : out U.Output;
+      Fault                   : out Error);
+   procedure Radius_From_Size_Parameter
+     (X, Wavelength, N_Medium : U.Measured;
+      Corr                    : U.Correlation;
+      Result                  : out U.Output;
+      Fault                   : out Error);
+   procedure Wavelength_From_Size_Parameter
+     (X, Radius, N_Medium : U.Measured;
+      Result              : out U.Output;
+      Fault               : out Error);
+   procedure Wavelength_From_Size_Parameter
+     (X, Radius, N_Medium : U.Measured;
+      Corr                : U.Correlation;
+      Result              : out U.Output;
+      Fault               : out Error);
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : U.Measured;
+      Result                 : out U.Output;
+      Fault                  : out Error);
+   procedure Mass_Extinction_Coefficient
+     (Q_Ext, Radius, Density : U.Measured;
+      Corr                   : U.Correlation;
+      Result                 : out U.Output;
+      Fault                  : out Error);
+
+   --  Relative_Index with measured parts: Re and Im are the outputs for the
+   --  real and imaginary part (inputs m_re, m_im, n_medium; the note, shared
+   --  by both, follows the Rust order m_re, m_im, modulus (max 1000), then
+   --  n_medium).
+   procedure Relative_Index
+     (M_Particle : U.Measured_Complex;
+      N_Medium   : U.Measured;
+      Re, Im     : out U.Output;
+      Fault      : out Error);
+   procedure Relative_Index
+     (M_Particle : U.Measured_Complex;
+      N_Medium   : U.Measured;
+      Corr       : U.Correlation;
+      Re, Im     : out U.Output;
+      Fault      : out Error);
 end Ricemath_Mie.Physical;

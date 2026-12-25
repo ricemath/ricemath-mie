@@ -21,7 +21,11 @@ package Ricemath_Mie.Uncertain with SPARK_Mode => Off is
       Input_U,
       Input_Q,
       Input_Radius,
-      Input_C);
+      Input_C,
+      Input_Wavelength,
+      Input_N_Medium,
+      Input_Q_Ext,
+      Input_Density);
 
    function Image (Name : Input_Name) return String;
 

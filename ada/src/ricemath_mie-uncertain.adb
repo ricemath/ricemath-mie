@@ -146,7 +146,11 @@ package body Ricemath_Mie.Uncertain is
          when Input_U      => "u",
          when Input_Q      => "q",
          when Input_Radius => "radius",
-         when Input_C      => "c");
+         when Input_C      => "c",
+         when Input_Wavelength => "wavelength",
+         when Input_N_Medium   => "n_medium",
+         when Input_Q_Ext      => "q_ext",
+         when Input_Density    => "density");
 
    function Image (Item : Output) return String is
       Base : constant String :=
