@@ -16,11 +16,12 @@
 #include "xll_abi.h"
 #include "ricemath_mie.h"
 static int failures;
-enum { UDF_COUNT = 0
-#define UDF(func, id, shape, help) +1
+static const unsigned char udf_marks[] = {
+#define UDF(func, id, shape, help) 1,
 #include "udf_list.h"
 #undef UDF
 };
+#define UDF_COUNT (sizeof(udf_marks) / sizeof(udf_marks[0]))
 static unsigned registered[UDF_COUNT];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal_text(const XLOPER12 *value, const char *text) {
