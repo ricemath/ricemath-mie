@@ -32,8 +32,10 @@ FOOTER = (
     "[Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), "
     "at your option.\n\n<!-- user-page -->"
 )
-LANGUAGE_PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-                  "fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md")
+LANGUAGE_PAGES = (
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+    "fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
+)
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
           "fixture", "route O", "route X", "not yet published", "names no overlap")
 
