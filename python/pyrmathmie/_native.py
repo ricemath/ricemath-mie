@@ -1,6 +1,7 @@
 """ctypes layouts and complete C ABI declarations."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -99,7 +100,10 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load RICEMATH_MIE_LIB, else the wheel library in _lib/, else the repository library.
+    """Load RICEMATH_MIE_LIB, else _lib/, else the repository library, else the pyo3 module file.
+
+    The pyo3 module keeps the exported C functions, so its file works as a C library. It is
+    found with importlib.util.find_spec and is not imported.
 
     An explicit RICEMATH_MIE_LIB takes precedence: if it is set and cannot be loaded, the
     other places are not tried.
@@ -112,6 +116,12 @@ def load() -> ct.CDLL:
     fallback = here.parents[1] / "target" / "release" / filename
     requested = os.environ.get("RICEMATH_MIE_LIB")
     candidates = [Path(requested).resolve()] if requested else [bundled, fallback]
+    module_file = None
+    if not requested:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+        module_file = spec.origin if spec is not None else None
+        if module_file:
+            candidates.append(Path(module_file))
     library = None
     error = None
     for candidate in candidates:
@@ -123,7 +133,7 @@ def load() -> ct.CDLL:
     if library is None:
         message = (
             f"Cannot load RICEMATH_MIE_LIB={requested!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}"
+            f"repository library: {fallback}; pyo3 module file: {module_file}"
         )
         raise LibraryNotFoundError(message) from error
     for name, (arguments, result) in PROTOTYPES.items():

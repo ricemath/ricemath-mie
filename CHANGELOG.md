@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded CPython 3.14t as `extra-` artifacts; they are not published.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - Ada: `Ricemath_Mie.Physical` (`Relative_Index`, `Cross_Section`, `Radius_From_Size_Parameter`, `Wavelength_From_Size_Parameter`) and `Ricemath_Mie.Sampling` (`Henyey_Greenstein_Phase`, `Henyey_Greenstein_Sample`, `Rayleigh_Phase`, `Rayleigh_Phase_Sample`) are new; the Ada uncertainty forms of these eight are not offered yet.
 - Perl: the 18 uncertainty-scope functions accept `{ value => ..., std_dev => ... }` records and return `value`, `std_dev` and `gradient`; plain calls are unchanged.

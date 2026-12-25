@@ -11,7 +11,6 @@ description = "Calculate how light is scattered and absorbed by a round particle
 keywords = ["mie", "mie scattering", "light scattering", "scattering", "extinction", "absorption", "polarization", "mueller matrix", "optics", "aerosol", "sphere"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -49,5 +48,5 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathmie"]
 # pyo3 is built with abi3-py311: one wheel per platform serves CPython 3.11 and later.
-features = ["pyo3/abi3-py311"]
+features = ["abi3"]
 include = [{ path = "pyrmathmie/py.typed", format = "wheel" }]

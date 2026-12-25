@@ -25,6 +25,12 @@ A wheel (a ready-made package) needs no compiler and no Rust. Wheels exist for t
 - macOS x86_64 and arm64.
 - Windows AMD64.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with CPython 3.11 or later | Wheel (abi3) | On PyPI |
+| Other platforms that have Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded CPython 3.14t (Linux, macOS, Windows) | Wheel (not abi3) | Built on release runs, not on PyPI yet |
+
 The import line is:
 
 ```python
