@@ -27,13 +27,19 @@ fn setup(tag: &str, ada_spec: &str) -> (PathBuf, PathBuf) {
 
 fn run(inc: &PathBuf, ada: &PathBuf, check: bool) -> (i32, String) {
     let mut cmd = Command::new("python3");
-    cmd.arg("-I").arg(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/ada_uncertainty_coverage.py"));
+    cmd.arg("-I").arg(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tools/ada_uncertainty_coverage.py"
+    ));
     if check {
         cmd.arg("--check");
     }
     cmd.arg("--include-dir").arg(inc).arg("--ada-dir").arg(ada);
     let out = cmd.output().expect("python3 runs");
-    (out.status.code().unwrap(), String::from_utf8(out.stdout).unwrap())
+    (
+        out.status.code().unwrap(),
+        String::from_utf8(out.stdout).unwrap(),
+    )
 }
 
 #[test]
@@ -46,7 +52,10 @@ fn missing_forms_are_listed_once_and_sorted() {
 
 #[test]
 fn check_mode_fails_on_a_missing_form_and_passes_when_complete() {
-    let (inc, ada) = setup("check", "package T is\n procedure Foo (A : Real);\nend T;\n");
+    let (inc, ada) = setup(
+        "check",
+        "package T is\n procedure Foo (A : Real);\nend T;\n",
+    );
     let (code, out) = run(&inc, &ada, true);
     assert_eq!(code, 1);
     assert_eq!(out, "bar\nfoo\n");
