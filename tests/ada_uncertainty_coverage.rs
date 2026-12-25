@@ -1,4 +1,4 @@
-//! Tests of tools/ada_uncertainty_coverage.py on small copies of the header and the Ada spec.
+//! Tests of `tools/ada_uncertainty_coverage.py` on small copies of the header and the Ada spec.
 //!
 //! Given a header with the three forms of one function and an Ada spec with none, the program lists
 //! the function once and exits 0; with --check it exits 1; when the spec has the form it exits 0.
