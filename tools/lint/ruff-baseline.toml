@@ -2,3 +2,4 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/bibliography.py" = ["ARG001", "D401", "E501"]

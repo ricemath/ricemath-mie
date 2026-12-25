@@ -88,8 +88,8 @@ def entry_for(name: str, functions: dict) -> tuple[str, dict] | None:
     """Find the entry of a function: exact key, else the `Type::*` key."""
     if name in functions:
         return name, functions[name]
-    if "::" in name and f"{name.split('::')[0]}::*" in functions:
-        key = f"{name.split('::')[0]}::*"
+    if "::" in name and f"{name.split('::', maxsplit=1)[0]}::*" in functions:
+        key = f"{name.split('::', maxsplit=1)[0]}::*"
         return key, functions[key]
     return None
 
@@ -117,7 +117,7 @@ def entry_errors(name: str, data: dict, public: dict, root: pathlib.Path) -> lis
         if listed:
             return []
         msg = (f"{name}: no entry in docs/bibliography/functions.toml and not in "
-               f"docs/missing-citations.txt; write [\"{name}\"] with its method section")
+               f'docs/missing-citations.txt; write ["{name}"] with its method section')
         return [msg]
     entry = found[1]
     if entry.get("kind") not in KINDS:
