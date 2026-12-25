@@ -79,8 +79,7 @@ package body Ricemath_Mie.Anomalous_Diffraction is
    begin
       Value := 0.0;
       Fault := (No_Value, Not_Finite_Result);
-      if V >= Long_Float (Real'First) and then V <= Long_Float (Real'Last)
-      then
+      if V >= Long_Float (Real'First) and then V <= Long_Float (Real'Last) then
          Value := Real (V);
          if Kernel.F.Is_Finite (Value) then
             Fault := (Kind => Ok);
@@ -156,8 +155,7 @@ package body Ricemath_Mie.Anomalous_Diffraction is
          begin
             for J in 1 .. 59 loop
                F :=
-                 -(Long_Float (J + 2))
-                 / (Long_Float (J) * Long_Float (J + 3));
+                 -(Long_Float (J + 2)) / (Long_Float (J) * Long_Float (J + 3));
                Term := Scale (Term * W, F);
                Sum := Sum + Term;
                exit when Norm_Sqr (Term) <= 1.0E-34 * Norm_Sqr (Sum);
@@ -181,8 +179,8 @@ package body Ricemath_Mie.Anomalous_Diffraction is
       end;
    end K_Prime;
 
-   procedure Q_Abs
-     (X : Real; M : Complex; Value : out Real; Fault : out Error) is
+   procedure Q_Abs (X : Real; M : Complex; Value : out Real; Fault : out Error)
+   is
    begin
       Value := 0.0;
       Check (X, M, Fault);
@@ -214,8 +212,7 @@ package body Ricemath_Mie.Anomalous_Diffraction is
       Call (False, X, M, Corr, Result, Fault);
    end Q_Abs;
 
-   procedure Q_Ext
-     (X : Real; M : Complex; Value : out Real; Fault : out Error)
+   procedure Q_Ext (X : Real; M : Complex; Value : out Real; Fault : out Error)
    is
       Xw : constant Long_Float := Long_Float (X);
    begin
