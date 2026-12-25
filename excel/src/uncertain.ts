@@ -51,7 +51,10 @@ function single(r: Measured): number[][] {
   return [row(r, "value", r.warnings, r.unavailable)] as unknown as number[][];
 }
 function pair(r: MeasuredPair): number[][] {
-  return [row(r.re, "re", r.warnings, r.unavailable), row(r.im, "im", r.warnings, r.unavailable)] as unknown as number[][];
+  return [
+    row(r.re, "re", r.warnings, r.unavailable),
+    row(r.im, "im", r.warnings, r.unavailable),
+  ] as unknown as number[][];
 }
 /**
  * Anomalous diffraction extinction efficiency, with standard deviations: rows [value, std_dev, note].
@@ -62,7 +65,12 @@ function pair(r: MeasuredPair): number[][] {
  * @customfunction ANOMALOUS_DIFFRACTION_Q_EXT_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function anomalous_diffraction_q_ext_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function anomalous_diffraction_q_ext_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.anomalousDiffractionQExt(measure(x, u_x), { re: m_m.re, im: m_m.im });
@@ -78,7 +86,12 @@ export function anomalous_diffraction_q_ext_u(x: number, m: number[][], u_x: num
  * @customfunction ANOMALOUS_DIFFRACTION_Q_ABS_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function anomalous_diffraction_q_abs_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function anomalous_diffraction_q_abs_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.anomalousDiffractionQAbs(measure(x, u_x), { re: m_m.re, im: m_m.im });
@@ -94,7 +107,12 @@ export function anomalous_diffraction_q_abs_u(x: number, m: number[][], u_x: num
  * @customfunction HENYEY_GREENSTEIN_PHASE_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function henyey_greenstein_phase_u(g: number, mu: number, u_g: number, u_mu: number): number[][] {
+export function henyey_greenstein_phase_u(
+  g: number,
+  mu: number,
+  u_g: number,
+  u_mu: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.henyeyGreensteinPhase(measure(g, u_g), measure(mu, u_mu));
     return single(r as Measured);
@@ -109,7 +127,12 @@ export function henyey_greenstein_phase_u(g: number, mu: number, u_g: number, u_
  * @customfunction HENYEY_GREENSTEIN_SAMPLE_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function henyey_greenstein_sample_u(g: number, u: number, u_g: number, u_u: number): number[][] {
+export function henyey_greenstein_sample_u(
+  g: number,
+  u: number,
+  u_g: number,
+  u_u: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.henyeyGreensteinSample(measure(g, u_g), measure(u, u_u));
     return single(r as Measured);
@@ -152,9 +175,20 @@ export function rayleigh_phase_sample_u(u: number, u_u: number): number[][] {
  * @customfunction SIZE_PARAMETER_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function size_parameter_u(radius: number, wavelength: number, n_medium: number, u_radius: number, u_wavelength: number, u_n_medium: number): number[][] {
+export function size_parameter_u(
+  radius: number,
+  wavelength: number,
+  n_medium: number,
+  u_radius: number,
+  u_wavelength: number,
+  u_n_medium: number,
+): number[][] {
   return call(() => {
-    const r = engine().f64.sizeParameter(measure(radius, u_radius), measure(wavelength, u_wavelength), measure(n_medium, u_n_medium));
+    const r = engine().f64.sizeParameter(
+      measure(radius, u_radius),
+      measure(wavelength, u_wavelength),
+      measure(n_medium, u_n_medium),
+    );
     return single(r as Measured);
   });
 }
@@ -167,7 +201,12 @@ export function size_parameter_u(radius: number, wavelength: number, n_medium: n
  * @customfunction RELATIVE_INDEX_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function relative_index_u(m: number[][], n_medium: number, u_m: number[][], u_n_medium: number): number[][] {
+export function relative_index_u(
+  m: number[][],
+  n_medium: number,
+  u_m: number[][],
+  u_n_medium: number,
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.relativeIndex({ re: m_m.re, im: m_m.im }, measure(n_medium, u_n_medium));
@@ -183,7 +222,12 @@ export function relative_index_u(m: number[][], n_medium: number, u_m: number[][
  * @customfunction CROSS_SECTION_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function cross_section_u(q: number, radius: number, u_q: number, u_radius: number): number[][] {
+export function cross_section_u(
+  q: number,
+  radius: number,
+  u_q: number,
+  u_radius: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.crossSection(measure(q, u_q), measure(radius, u_radius));
     return single(r as Measured);
@@ -200,9 +244,20 @@ export function cross_section_u(q: number, radius: number, u_q: number, u_radius
  * @customfunction RADIUS_FROM_SIZE_PARAMETER_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function radius_from_size_parameter_u(x: number, wavelength: number, n_medium: number, u_x: number, u_wavelength: number, u_n_medium: number): number[][] {
+export function radius_from_size_parameter_u(
+  x: number,
+  wavelength: number,
+  n_medium: number,
+  u_x: number,
+  u_wavelength: number,
+  u_n_medium: number,
+): number[][] {
   return call(() => {
-    const r = engine().f64.radiusFromSizeParameter(measure(x, u_x), measure(wavelength, u_wavelength), measure(n_medium, u_n_medium));
+    const r = engine().f64.radiusFromSizeParameter(
+      measure(x, u_x),
+      measure(wavelength, u_wavelength),
+      measure(n_medium, u_n_medium),
+    );
     return single(r as Measured);
   });
 }
@@ -217,9 +272,20 @@ export function radius_from_size_parameter_u(x: number, wavelength: number, n_me
  * @customfunction WAVELENGTH_FROM_SIZE_PARAMETER_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function wavelength_from_size_parameter_u(x: number, radius: number, n_medium: number, u_x: number, u_radius: number, u_n_medium: number): number[][] {
+export function wavelength_from_size_parameter_u(
+  x: number,
+  radius: number,
+  n_medium: number,
+  u_x: number,
+  u_radius: number,
+  u_n_medium: number,
+): number[][] {
   return call(() => {
-    const r = engine().f64.wavelengthFromSizeParameter(measure(x, u_x), measure(radius, u_radius), measure(n_medium, u_n_medium));
+    const r = engine().f64.wavelengthFromSizeParameter(
+      measure(x, u_x),
+      measure(radius, u_radius),
+      measure(n_medium, u_n_medium),
+    );
     return single(r as Measured);
   });
 }
@@ -232,7 +298,12 @@ export function wavelength_from_size_parameter_u(x: number, radius: number, n_me
  * @customfunction EFFICIENCY_FROM_CROSS_SECTION_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function efficiency_from_cross_section_u(c: number, radius: number, u_c: number, u_radius: number): number[][] {
+export function efficiency_from_cross_section_u(
+  c: number,
+  radius: number,
+  u_c: number,
+  u_radius: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.efficiencyFromCrossSection(measure(c, u_c), measure(radius, u_radius));
     return single(r as Measured);
@@ -249,9 +320,20 @@ export function efficiency_from_cross_section_u(c: number, radius: number, u_c: 
  * @customfunction MASS_EXTINCTION_COEFFICIENT_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function mass_extinction_coefficient_u(q_ext: number, radius: number, density: number, u_q_ext: number, u_radius: number, u_density: number): number[][] {
+export function mass_extinction_coefficient_u(
+  q_ext: number,
+  radius: number,
+  density: number,
+  u_q_ext: number,
+  u_radius: number,
+  u_density: number,
+): number[][] {
   return call(() => {
-    const r = engine().f64.massExtinctionCoefficient(measure(q_ext, u_q_ext), measure(radius, u_radius), measure(density, u_density));
+    const r = engine().f64.massExtinctionCoefficient(
+      measure(q_ext, u_q_ext),
+      measure(radius, u_radius),
+      measure(density, u_density),
+    );
     return single(r as Measured);
   });
 }
@@ -264,7 +346,12 @@ export function mass_extinction_coefficient_u(q_ext: number, radius: number, den
  * @customfunction RAYLEIGH_Q_SCA_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function rayleigh_q_sca_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function rayleigh_q_sca_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.rayleighQSca(measure(x, u_x), { re: m_m.re, im: m_m.im });
@@ -280,7 +367,12 @@ export function rayleigh_q_sca_u(x: number, m: number[][], u_x: number, u_m: num
  * @customfunction RAYLEIGH_Q_ABS_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function rayleigh_q_abs_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function rayleigh_q_abs_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.rayleighQAbs(measure(x, u_x), { re: m_m.re, im: m_m.im });
@@ -296,7 +388,12 @@ export function rayleigh_q_abs_u(x: number, m: number[][], u_x: number, u_m: num
  * @customfunction RAYLEIGH_Q_EXT_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function rayleigh_q_ext_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function rayleigh_q_ext_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.rayleighQExt(measure(x, u_x), { re: m_m.re, im: m_m.im });
@@ -312,7 +409,12 @@ export function rayleigh_q_ext_u(x: number, m: number[][], u_x: number, u_m: num
  * @customfunction RAYLEIGH_Q_BACK_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function rayleigh_q_back_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function rayleigh_q_back_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.rayleighQBack(measure(x, u_x), { re: m_m.re, im: m_m.im });
@@ -328,7 +430,12 @@ export function rayleigh_q_back_u(x: number, m: number[][], u_x: number, u_m: nu
  * @customfunction RAYLEIGH_Q_EXT_SECOND_ORDER_U
  * @returns Rows [value, std_dev, note]; the note is empty or a near_limit warning.
  */
-export function rayleigh_q_ext_second_order_u(x: number, m: number[][], u_x: number, u_m: number[][]): number[][] {
+export function rayleigh_q_ext_second_order_u(
+  x: number,
+  m: number[][],
+  u_x: number,
+  u_m: number[][],
+): number[][] {
   return call(() => {
     const m_m = measureIndex(m, u_m);
     const r = engine().f64.rayleighQExtSecondOrder(measure(x, u_x), { re: m_m.re, im: m_m.im });
