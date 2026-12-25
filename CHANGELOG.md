@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel: the add-in and the XLL have 18 functions with the suffix `_U` (for example `MIE.SIZE_PARAMETER_U`). They take the inputs of the plain function, then one standard deviation for each input, and return a row of value, std_dev and note. The plain functions do not change.
 - MATLAB: the 18 uncertainty-scope functions accept scalar `struct('value', ..., 'std_dev', ...)` inputs and return `value`, `std_dev`, `gradient` and `unavailable`; the warning id is `ricemath:mie:near_limit`; plain calls are unchanged.
 - Ada: `Ricemath_Mie.Physical` adds `Size_Parameter`, `Efficiency_From_Cross_Section` and `Mass_Extinction_Coefficient`; `tests/ada_coverage.rs` compares the Rust function list with the Ada list and names a reason for each function that Ada does not have yet.
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded CPython 3.14t as `extra-` artifacts; they are not published.
