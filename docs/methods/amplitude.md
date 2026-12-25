@@ -22,8 +22,7 @@ Source: not traced to a source that was read. Gap.
 
 What: the backward amplitude `S(pi)`.
 
-Equation: `S(pi) = sum_n (-1)^(n+1) (2n+1)/2 (a_n - b_n)`; the code uses the sign `+1` for odd `n` and `-1` for even `n`...
-that is, the factor is `-(-1)^n`... as written: `sign = -1` for even `n`, `+1` for odd `n`.
+Equation: `S(pi) = sum_n (-1)^(n+1) (2n+1)/2 (a_n - b_n)`; the code uses the factor `+1` for odd `n` and `-1` for even `n`.
 
 Steps: fill `work`; add terms from `n = n_max` down to 1; check that the result is finite.
 
