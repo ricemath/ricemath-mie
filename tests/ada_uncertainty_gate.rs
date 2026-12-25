@@ -24,7 +24,7 @@ fn step(args: &[&Path]) -> Output {
     cmd.output().unwrap()
 }
 
-/// Copy the Ada specs to a temporary directory and remove the form of Henyey_Greenstein_Sample.
+/// Copy the Ada specs to a temporary directory and remove the form of `Henyey_Greenstein_Sample`.
 fn broken_copy(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("rm_adagate_{}_{}", tag, std::process::id()));
     fs::create_dir_all(&dir).unwrap();
@@ -94,7 +94,7 @@ fn ada_forms() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for entry in fs::read_dir(root().join("ada/src")).unwrap() {
         let path = entry.unwrap().path();
-        if !path.extension().is_some_and(|e| e == "ads") {
+        if path.extension().is_none_or(|e| e != "ads") {
             continue;
         }
         let text: String = fs::read_to_string(&path)
