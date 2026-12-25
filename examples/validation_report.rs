@@ -168,7 +168,11 @@ struct Row {
 /// A value row: check `err <= k * eps * scale` as the test of the function does.
 fn value_row<T: Float>(line: &str, err: f64, scale: f64, k: f64, has_x: bool) -> Row {
     let unit = T::EPSILON.to_f64() * scale;
-    assert!(err <= k * unit, "{line}: error {err:e}, bound {:e}", k * unit);
+    assert!(
+        err <= k * unit,
+        "{line}: error {err:e}, bound {:e}",
+        k * unit
+    );
     Row {
         error_row: false,
         has_x,
@@ -253,7 +257,7 @@ fn edge<T: Float>(name: &str) -> common::Report {
                 if r[4] == "work" {
                     0
                 } else {
-                    ricemath_mie::work_len(x).unwrap_or(0)
+                    work_len(x).unwrap_or(0)
                 }
             ];
             let got = match name {
@@ -265,10 +269,7 @@ fn edge<T: Float>(name: &str) -> common::Report {
                 return error_row(line, &got, r[4]);
             }
             let g = got.unwrap_or_default();
-            let o = (
-                common::num(r[5]),
-                common::opt(r[6]).unwrap_or(0.0),
-            );
+            let o = (common::num(r[5]), common::opt(r[6]).unwrap_or(0.0));
             let err = (g.re.to_f64() - o.0).hypot(g.im.to_f64() - o.1);
             value_row::<T>(line, err, common::num(r[7]), common::num(r[8]), false)
         },
@@ -283,7 +284,7 @@ fn lidar<T: Float>() -> common::Report {
         |line, c| {
             let (x, m) = (num::<T>(c[1]), Complex::new(num::<T>(c[2]), num::<T>(c[3])));
             let got = if c[4] == "InvalidInput:work" {
-                let mut short = vec![Complex::default(); ricemath_mie::work_len(x).unwrap_or(1) - 1];
+                let mut short = vec![Complex::default(); work_len(x).unwrap_or(1) - 1];
                 lidar_ratio(x, m, &mut short)
             } else if c[4] == "InvalidInput:x" {
                 lidar_ratio(x, m, &mut [])
@@ -364,11 +365,7 @@ fn distribution<T: Float>(name: &str) -> common::Report {
         include_str!("../tests/data/size_distribution_f32.tsv"),
         name,
         |line, c| {
-            let list = |s: &str| {
-                s.split_terminator(',')
-                    .map(num::<T>)
-                    .collect::<Vec<T>>()
-            };
+            let list = |s: &str| s.split_terminator(',').map(num::<T>).collect::<Vec<T>>();
             let (xs, ws) = (list(c[1]), list(c[2]));
             let m = Complex::new(num::<T>(c[3]), num::<T>(c[4]));
             let mut work = vec![Complex::default(); c[5].parse().unwrap_or(0)];

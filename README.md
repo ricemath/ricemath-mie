@@ -3298,7 +3298,7 @@ Extensions and their limits:
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) covers 23 functions in `f64` and `f32`: 46 entries.
+[The validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) covers 47 functions in `f64` and `f32`: 94 entries.
 It records 16,075 test rows. 522 of them check that bad input gives an error.
 It compares 15,121 results with scipy and numpy in float64, for both number types.
 The main reference values come from mpmath at 50 digits. A second algorithm cross-checks them.
