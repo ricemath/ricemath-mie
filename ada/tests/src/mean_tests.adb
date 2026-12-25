@@ -113,6 +113,7 @@ package body Mean_Tests with SPARK_Mode => Off is
                   end;
                end if;
                <<Next_Line>>
+               null;
             end;
          end loop;
          Ada.Text_IO.Close (File);

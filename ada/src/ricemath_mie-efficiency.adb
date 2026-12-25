@@ -55,10 +55,10 @@ is
    begin
       Value := 0.0;
       if Xs'Length = 0 then
-         Fault := (Invalid_Input, Xs, Bad_Size);
+         Fault := (Invalid_Input, Ricemath_Mie.Xs, Bad_Size);
          return;
       elsif Weights'Length /= Xs'Length then
-         Fault := (Invalid_Input, Weights, Bad_Size);
+         Fault := (Invalid_Input, Ricemath_Mie.Weights, Bad_Size);
          return;
       end if;
       for I in Xs'Range loop
@@ -70,7 +70,7 @@ is
       end loop;
       for I in Weights'Range loop
          if not (F.Is_Finite (Weights (I)) and then Weights (I) >= 0.0) then
-            Fault := (Invalid_Input, Weights, Not_Nonnegative);
+            Fault := (Invalid_Input, Ricemath_Mie.Weights, Not_Nonnegative);
             return;
          end if;
          Max_W := F.Max (Max_W, Weights (I));
