@@ -122,6 +122,41 @@ Excel itself may reject an argument before it reaches the XLL. The XLL does not
 return the C detail struct as a cell message. Leave clear cells for array results;
 older Excel versions may require array entry rather than dynamic spilling.
 
+## Uncertainty
+
+Existing formulas do not change. This section is for a reader who has measured values with a standard deviation.
+
+A cell holds one number, so the plain name cannot also take a standard deviation. Each function that the library supports with an uncertainty has a second name with `_U` at the end. It takes the inputs in the order of the plain function, then one standard deviation for each input in the same order. A row `m` has a row of standard deviations `[u_re, u_im]`. An empty standard deviation cell counts as 0. The standard deviation has the unit of its input.
+
+The result is a row of three cells: the value, the standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it holds the `near_limit` warning as text. When an output is unavailable, its first two cells are `#N/A` and the note gives the reason. `MIE.RELATIVE_INDEX_U` gives two rows, one for the real and one for the imaginary part.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=MIE.SIZE_PARAMETER(0.5,0.55,1)` | `=MIE.SIZE_PARAMETER_U(0.5,0.55,1,0.01,0.01,0)` |
+
+The plain formula gives `5.71198664289`. The uncertain formula gives a row with `5.71198664289`, `0.154390520213` and an empty note. A negative, infinite or NaN standard deviation gives an error, as an input that is not allowed does. The XLL cannot carry the reason text in an error cell.
+
+| Function | Inputs | Result | C function |
+|---|---|---|---|
+| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_anomalous_diffraction_q_ext_propagate` |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_anomalous_diffraction_q_abs_propagate` |
+| `MIE.RAYLEIGH_Q_SCA_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_sca_propagate` |
+| `MIE.RAYLEIGH_Q_ABS_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_abs_propagate` |
+| `MIE.RAYLEIGH_Q_EXT_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_ext_propagate` |
+| `MIE.RAYLEIGH_Q_BACK_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_back_propagate` |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_ext_second_order_propagate` |
+| `MIE.HENYEY_GREENSTEIN_PHASE_U` | `g, mu`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_henyey_greenstein_phase_propagate` |
+| `MIE.HENYEY_GREENSTEIN_SAMPLE_U` | `g, u`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_henyey_greenstein_sample_propagate` |
+| `MIE.CROSS_SECTION_U` | `q, radius`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_cross_section_propagate` |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION_U` | `c, radius`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_efficiency_from_cross_section_propagate` |
+| `MIE.RAYLEIGH_PHASE_U` | `mu`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_phase_propagate` |
+| `MIE.RAYLEIGH_PHASE_SAMPLE_U` | `u`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_phase_sample_propagate` |
+| `MIE.SIZE_PARAMETER_U` | `radius, wavelength, n_medium`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_size_parameter_propagate` |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER_U` | `x, wavelength, n_medium`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_radius_from_size_parameter_propagate` |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER_U` | `x, radius, n_medium`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_wavelength_from_size_parameter_propagate` |
+| `MIE.MASS_EXTINCTION_COEFFICIENT_U` | `q_ext, radius, density`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_mass_extinction_coefficient_propagate` |
+| `MIE.RELATIVE_INDEX_U` | `m, n_medium`, then one standard deviation for each | 2 rows (re, im) of value, std_dev, note | `rm_mie_relative_index_propagate` |
+
 ## Build
 
 Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
