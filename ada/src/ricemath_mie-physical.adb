@@ -68,7 +68,9 @@ package body Ricemath_Mie.Physical is
          Fault := Bad (Ricemath_Mie.Density, Not_Positive);
       else
          Finish
-           (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius), Value, Fault);
+           (Real (3.0) * Q_Ext / (Real (4.0) * Density * Radius),
+            Value,
+            Fault);
       end if;
    exception
       when Constraint_Error =>
@@ -130,9 +132,8 @@ package body Ricemath_Mie.Physical is
    end Relative_Index;
 
    procedure Size_Parameter
-     (Radius, Wavelength, N_Medium : Real;
-      Value                        : out Real;
-      Fault                        : out Error) is
+     (Radius, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error)
+   is
    begin
       Value := 0.0;
       if not Positive_Input (Radius) then

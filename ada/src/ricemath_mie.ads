@@ -10,7 +10,23 @@ is
    type Status_Kind is (Ok, Invalid_Input, No_Value);
 
    type Argument_Name is
-     (X, M, Mu, A, B, C, D, Work, Radius, Wavelength, N_Medium, Q, R, G, U, Q_Ext, Density);
+     (X,
+      M,
+      Mu,
+      A,
+      B,
+      C,
+      D,
+      Work,
+      Radius,
+      Wavelength,
+      N_Medium,
+      Q,
+      R,
+      G,
+      U,
+      Q_Ext,
+      Density);
 
    type Reason_Kind is
      (All_Weights_Zero,
