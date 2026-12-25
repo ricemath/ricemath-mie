@@ -22,7 +22,7 @@ await test("Given generated metadata, when checked, then all 62 functions agree"
   };
   assert.equal(metadata.functions.length, 62);
   const register = read("excel/src/register.ts");
-  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map(
+  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|uncertain)\./gm)].map(
     (m): string => m[1] ?? "",
   );
   assert.deepEqual(ids.sort(), metadata.functions.map((f): string => f.id).sort());
