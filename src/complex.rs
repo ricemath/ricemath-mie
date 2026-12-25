@@ -41,6 +41,10 @@ impl<T: Float> Complex<T> {
     /// # See also
     ///
     /// - [`Complex::real`]: a value with a zero imaginary part.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexnew (kind: definition).
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
@@ -63,6 +67,10 @@ impl<T: Float> Complex<T> {
     ///
     /// - [`Complex::new`]: a value from both parts.
     /// - Reading: [Complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexreal (kind: definition).
     pub fn real(re: T) -> Self {
         Self { re, im: T::ZERO }
     }
@@ -86,6 +94,10 @@ impl<T: Float> Complex<T> {
     ///
     /// - [`Complex::norm_sqr`]: the real part of `z` times its conjugate.
     /// - Reading: [Complex conjugate](https://en.wikipedia.org/wiki/Complex_conjugate) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexconj (kind: definition).
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -112,6 +124,10 @@ impl<T: Float> Complex<T> {
     ///
     /// - [`Complex::abs`]: the modulus.
     /// - Reading: [Absolute value](https://en.wikipedia.org/wiki/Absolute_value) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexnorm_sqr (kind: definition).
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
@@ -134,6 +150,10 @@ impl<T: Float> Complex<T> {
     ///
     /// - [`Complex::norm_sqr`]: the squared modulus.
     /// - Reading: [Absolute value](https://en.wikipedia.org/wiki/Absolute_value) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexabs (kind: definition).
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
@@ -157,6 +177,10 @@ impl<T: Float> Complex<T> {
     ///
     /// - [`Complex::real`]: a real number as a complex value.
     /// - Reading: [Complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexscale (kind: definition).
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -184,6 +208,10 @@ impl<T: Float> Complex<T> {
     ///
     /// - [`Complex::abs`]: the modulus, which can overflow for finite parts.
     /// - Reading: [Complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/complex.md, section complexis_finite (kind: definition).
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
     }

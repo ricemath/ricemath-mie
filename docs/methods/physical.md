@@ -4,7 +4,7 @@ Symbols: `r` radius; `lambda` vacuum wavelength; `n_med` real index of the mediu
 unit); `m_p` complex index of the particle; `m` relative index; `Q` efficiency (no unit); `C` cross section;
 `rho` density. `r` and `lambda` share one length unit; the caller keeps the units consistent. The functions
 check their inputs with `check_positive` or `check_non_negative` (finite, and greater than 0 or at least 0);
-the error is `InvalidInput` with the name of the input, and `NoValue` when the result is not finite.
+the error is `InvalidInput` with the name of the input (`radius`, `wavelength`, `n_medium`, `q`, `c`, `x`, `density`), and `NoValue` when the result is not finite.
 
 ## `size_parameter`
 
@@ -22,7 +22,7 @@ What: the index of the particle relative to the medium.
 
 Definition: `m = m_p / n_med`, so `m_re = m_p_re / n_med`, `m_im = m_p_im / n_med`.
 
-Steps: check `m_p` parts finite and `n_med` greater than 0; divide both parts; check finite.
+Steps: check `m_p` with the limits of `m` in `coefficients.md` (name `m`) and `n_med` greater than 0; divide both parts; check finite.
 
 Source: definition.
 

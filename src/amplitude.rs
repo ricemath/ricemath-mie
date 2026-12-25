@@ -75,6 +75,13 @@ use crate::float::Float;
 /// - [`back_amplitude`]: the amplitude in the backward direction.
 /// - [`q_ext_optical_theorem`]: extinction from this forward amplitude.
 /// - Reading: [Forward scatter](https://en.wikipedia.org/wiki/Forward_scatter) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/amplitude.md, section forward_amplitude (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn forward_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -134,6 +141,13 @@ pub fn forward_amplitude<T: Float>(
 /// - [`forward_amplitude`]: the amplitude in the forward direction.
 /// - [`amplitude_s1`]: the angular form of the perpendicular amplitude.
 /// - Reading: [Backscatter](https://en.wikipedia.org/wiki/Backscatter) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/amplitude.md, section back_amplitude (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn back_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -195,6 +209,13 @@ pub fn back_amplitude<T: Float>(
 /// - [`forward_amplitude`]: the forward amplitude used by this calculation.
 /// - [`crate::efficiency::q_ext`]: the coefficient sum for extinction.
 /// - Reading: [Optical theorem](https://en.wikipedia.org/wiki/Optical_theorem) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/amplitude.md, section q_ext_optical_theorem (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn q_ext_optical_theorem<T: Float>(
     x: T,
     m: Complex<T>,
@@ -252,6 +273,13 @@ pub fn q_ext_optical_theorem<T: Float>(
 /// - [`mueller_s11`](crate::mueller::mueller_s11): the intensity built from both amplitudes.
 /// - [`phase_function`](crate::phase::phase_function): the normalized intensity.
 /// - Reading: [Scattering amplitude](https://en.wikipedia.org/wiki/Scattering_amplitude) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/amplitude.md, section amplitude_s1 (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn amplitude_s1<T: Float>(
     x: T,
     m: Complex<T>,
@@ -309,6 +337,13 @@ pub fn amplitude_s1<T: Float>(
 /// - [`mueller_s12`](crate::mueller::mueller_s12): the difference of the two intensities.
 /// - [`linear_polarization`](crate::phase::linear_polarization): the polarization degree.
 /// - Reading: [Scattering amplitude](https://en.wikipedia.org/wiki/Scattering_amplitude) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/amplitude.md, section amplitude_s2 (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn amplitude_s2<T: Float>(
     x: T,
     m: Complex<T>,

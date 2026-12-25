@@ -83,6 +83,13 @@ use crate::float::Float;
 /// - [`mueller_s34`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 /// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/mueller.md, section mueller_s11 (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn mueller_s11<T: Float>(
     x: T,
     m: Complex<T>,
@@ -142,6 +149,13 @@ pub fn mueller_s11<T: Float>(
 /// - [`mueller_s34`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 /// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/mueller.md, section mueller_s12 (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn mueller_s12<T: Float>(
     x: T,
     m: Complex<T>,
@@ -201,6 +215,13 @@ pub fn mueller_s12<T: Float>(
 /// - [`mueller_s34`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 /// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/mueller.md, section mueller_s33 (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn mueller_s33<T: Float>(
     x: T,
     m: Complex<T>,
@@ -260,6 +281,13 @@ pub fn mueller_s33<T: Float>(
 /// - [`mueller_s33`]: another Mueller element.
 /// - [`amplitude_s1`](crate::amplitude::amplitude_s1): the amplitudes behind the elements.
 /// - Reading: [Mueller calculus](https://en.wikipedia.org/wiki/Mueller_calculus) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/mueller.md, section mueller_s34 (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn mueller_s34<T: Float>(
     x: T,
     m: Complex<T>,

@@ -54,8 +54,7 @@ What: the extinction efficiency with the first correction in `x^2`.
 
 Equation: `Q_ext = 4 x Im( K (1 + x^2 K (m^4 + 27 m^2 + 38) / (15 (2 m^2 + 3)) ) ) + (8/3) x^4 Re(K^2)`.
 
-Steps: check inputs; form `K`, `m^2`, `m^4`; form the correction `1 + (K (m^4 + 27 m^2 + 38) / (2 m^2 + 3)) x^2 / 15`
-(the code multiplies by `K` inside the product `K * correction`); take `4 x` times the imaginary part of
-`K * correction`; add `(8/3) x^4 Re(K^2)`.
+Steps: check inputs; form `K`, `m^2`, `m^4`; form `c = 1 + x^2 K (m^4 + 27 m^2 + 38) / (15 (2 m^2 + 3))`; take `4 x`
+times `Im(K c)`; add `(8/3) x^4 Re(K^2)`.
 
 Source: none named; the correction is not derived here. Gap.

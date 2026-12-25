@@ -80,6 +80,11 @@ use crate::float::Float;
 /// - [`rayleigh_q_ext`]: scattering plus absorption.
 /// - [`size_parameter`](crate::size_parameter): `x` from a radius and a wavelength.
 /// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/rayleigh.md, section rayleigh_q_sca (kind: textbook).
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -136,6 +141,11 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`rayleigh_q_ext`]: scattering plus absorption.
 /// - [`cross_section`](crate::cross_section): the area from this efficiency.
 /// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/rayleigh.md, section rayleigh_q_abs (kind: textbook).
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -188,6 +198,11 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`rayleigh_q_abs`]: the absorption part only.
 /// - [`cross_section`](crate::cross_section): the area from this efficiency.
 /// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/rayleigh.md, section rayleigh_q_ext (kind: textbook).
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -237,6 +252,11 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`rayleigh_q_sca`]: the scattering over all angles.
 /// - [`rayleigh_q_ext`]: scattering plus absorption.
 /// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/rayleigh.md, section rayleigh_q_back (kind: textbook).
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -287,6 +307,11 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// - [`rayleigh_q_ext`]: the leading term only.
 /// - [`q_ext`](crate::q_ext): the full Mie series, with a work slice.
 /// - Reading: [Rayleigh scattering](https://en.wikipedia.org/wiki/Rayleigh_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/rayleigh.md, section rayleigh_q_ext_second_order (kind: textbook).
+/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
 pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -443,6 +468,11 @@ fn rayleigh_gradient(kind: u8, x: f64, a: f64, b: f64) -> [f64; 3] {
 /// # See also
 ///
 /// - [`rayleigh_q_sca`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_sca; see its sources.
+/// - Gap: same as rayleigh_q_sca, which is in the gap list.
 pub fn rayleigh_q_sca_u<T: Float>(
     x: Measured<T>,
     m_re: Measured<T>,
@@ -484,6 +514,11 @@ pub fn rayleigh_q_sca_u<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_sca`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_sca; see its sources.
+/// - Gap: same as rayleigh_q_sca, which is in the gap list.
 pub fn rayleigh_q_sca_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -542,6 +577,11 @@ pub fn rayleigh_q_sca_propagate<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_abs`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_abs; see its sources.
+/// - Gap: same as rayleigh_q_abs, which is in the gap list.
 pub fn rayleigh_q_abs_u<T: Float>(
     x: Measured<T>,
     m_re: Measured<T>,
@@ -583,6 +623,11 @@ pub fn rayleigh_q_abs_u<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_abs`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_abs; see its sources.
+/// - Gap: same as rayleigh_q_abs, which is in the gap list.
 pub fn rayleigh_q_abs_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -641,6 +686,11 @@ pub fn rayleigh_q_abs_propagate<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_ext`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_ext; see its sources.
+/// - Gap: same as rayleigh_q_ext, which is in the gap list.
 pub fn rayleigh_q_ext_u<T: Float>(
     x: Measured<T>,
     m_re: Measured<T>,
@@ -682,6 +732,11 @@ pub fn rayleigh_q_ext_u<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_ext`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_ext; see its sources.
+/// - Gap: same as rayleigh_q_ext, which is in the gap list.
 pub fn rayleigh_q_ext_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -740,6 +795,11 @@ pub fn rayleigh_q_ext_propagate<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_back`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_back; see its sources.
+/// - Gap: same as rayleigh_q_back, which is in the gap list.
 pub fn rayleigh_q_back_u<T: Float>(
     x: Measured<T>,
     m_re: Measured<T>,
@@ -781,6 +841,11 @@ pub fn rayleigh_q_back_u<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_back`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_back; see its sources.
+/// - Gap: same as rayleigh_q_back, which is in the gap list.
 pub fn rayleigh_q_back_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -839,6 +904,11 @@ pub fn rayleigh_q_back_propagate<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_ext_second_order`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_ext_second_order; see its sources.
+/// - Gap: same as rayleigh_q_ext_second_order, which is in the gap list.
 pub fn rayleigh_q_ext_second_order_u<T: Float>(
     x: Measured<T>,
     m_re: Measured<T>,
@@ -880,6 +950,11 @@ pub fn rayleigh_q_ext_second_order_u<T: Float>(
 /// # See also
 ///
 /// - [`rayleigh_q_ext_second_order`]: the plain call.
+///
+/// # References
+///
+/// - Same method as rayleigh_q_ext_second_order; see its sources.
+/// - Gap: same as rayleigh_q_ext_second_order, which is in the gap list.
 pub fn rayleigh_q_ext_second_order_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

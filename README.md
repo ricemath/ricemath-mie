@@ -3388,3 +3388,7 @@ The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pa
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:start -->
+Sources: 53 of 96 public functions of the checked modules show a complete source or derivation; 43 are in the gap list. See [the bibliography page](docs/pages/bibliography.md).
+<!-- bibliography:end -->
