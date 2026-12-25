@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no words from the work on the library.
 
 Standard library only. Fails, with file and line, on:
@@ -115,7 +114,7 @@ def self_test():
     for text, expect in cases:
         got = bool(problems(text))
         if got != expect:
-            print("self-test: wrong result for %r: got %s" % (text, got))
+            print(f"self-test: wrong result for {text!r}: got {got}")
             return 1
     fences = ["```", "the plan row WAVE-4 in code", "```", "plain text"]
     if check_lines(fences, "fence.md", skip_fences=True):
@@ -124,7 +123,7 @@ def self_test():
     if not check_lines(["plan row"], "x.md", skip_fences=True):
         print("self-test: a line outside a code block was not checked")
         return 1
-    print("self-test: check_user_text OK (%d cases)" % (len(cases) + 2))
+    print(f"self-test: check_user_text OK ({len(cases) + 2} cases)")
     return 0
 
 
@@ -137,7 +136,7 @@ def main(argv):
     for line in bad:
         print(line)
     if bad:
-        print("check_user_text: %d line(s) with words of the work" % len(bad))
+        print(f"check_user_text: {len(bad)} line(s) with words of the work")
         return 1
     print("check_user_text: user text is clean")
     return 0
