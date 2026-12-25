@@ -768,7 +768,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Size_Parameter
 
-**In plain words:** Gives the optical size of a sphere from its radius and the vacuum wavelength. Use it to make the x input of the Mie functions.
+**In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
 
 **Ada call:** `Phys.Size_Parameter (Radius, Wavelength, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
@@ -790,7 +790,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Efficiency_From_Cross_Section
 
-**In plain words:** Turns a cross-section area back into an efficiency. It is the inverse of Cross_Section.
+**In plain words:** Turns an effective area into an efficiency. Use it to compare results for particles with different radii.
 
 **Ada call:** `Phys.Efficiency_From_Cross_Section (C, Radius, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
@@ -811,7 +811,7 @@ Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phas
 
 ### Mass_Extinction_Coefficient
 
-**In plain words:** Gives the extinction per unit mass of a sphere. Use it for dust and aerosol mass budgets.
+**In plain words:** Tells you the beam loss per unit mass of particles. Use it when your particle amount is given as a mass.
 
 **Ada call:** `Phys.Mass_Extinction_Coefficient (Q_Ext, Radius, Density, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
 
