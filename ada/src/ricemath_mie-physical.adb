@@ -17,26 +17,6 @@ package body Ricemath_Mie.Physical is
 
    --  Shared body: Is_Cross picks q*pi*r*r, otherwise c/(pi*r*r).
 
-   procedure Size_Parameter
-     (Radius, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error)
-   is
-   begin
-      Value := 0.0;
-      if not Positive_Input (Radius) then
-         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
-      elsif not Positive_Input (Wavelength) then
-         Fault := Bad (Ricemath_Mie.Wavelength, Not_Positive);
-      elsif not Positive_Input (N_Medium) then
-         Fault := Bad (Ricemath_Mie.N_Medium, Not_Positive);
-      else
-         Finish (F.Two * F.Pi * Radius * N_Medium / Wavelength, Value, Fault);
-      end if;
-   exception
-      when Constraint_Error =>
-         Value := 0.0;
-         Fault := (No_Value, Not_Finite_Result);
-   end Size_Parameter;
-
    procedure Two_Input
      (Is_Cross  : Boolean;
       A, Radius : U.Measured;
@@ -194,6 +174,26 @@ package body Ricemath_Mie.Physical is
          Value := (0.0, 0.0);
          Fault := (No_Value, Not_Finite_Result);
    end Relative_Index;
+
+   procedure Size_Parameter
+     (Radius, Wavelength, N_Medium : Real; Value : out Real; Fault : out Error)
+   is
+   begin
+      Value := 0.0;
+      if not Positive_Input (Radius) then
+         Fault := Bad (Ricemath_Mie.Radius, Not_Positive);
+      elsif not Positive_Input (Wavelength) then
+         Fault := Bad (Ricemath_Mie.Wavelength, Not_Positive);
+      elsif not Positive_Input (N_Medium) then
+         Fault := Bad (Ricemath_Mie.N_Medium, Not_Positive);
+      else
+         Finish (F.Two * F.Pi * Radius * N_Medium / Wavelength, Value, Fault);
+      end if;
+   exception
+      when Constraint_Error =>
+         Value := 0.0;
+         Fault := (No_Value, Not_Finite_Result);
+   end Size_Parameter;
 
    procedure Two_Input
      (Is_Cross  : Boolean;
