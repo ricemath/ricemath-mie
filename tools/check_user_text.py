@@ -15,16 +15,16 @@ a reason, and are not scanned.
 
 Usage: python3 -I tools/check_user_text.py [--self-test]
 """
-import glob
-import os
+
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/*.md that no page links to, each with its reason. Empty: the scan of every
 # docs/*.md file finds no words of the work, so no file needs an exemption.
-WORK_NOTES = {}
+WORK_NOTES: dict[str, str] = {}
 
 PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
 TASK_NAME = re.compile(r"\bMIE(?:-[A-Z0-9]+){3,}\b")
@@ -32,7 +32,8 @@ ROW_BEFORE_MIE = re.compile(r"(?:\bRow|\btask) MIE-[A-Z0-9-]*")
 CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
 
 
-def problems(line):
+def problems(line: str) -> list[str]:
+    """Return the reasons why a line of user text has words of the work."""
     found = []
     if PLAN_ROW.search(line):
         found.append("'plan row' is a word of the work, not of the user")
@@ -43,7 +44,8 @@ def problems(line):
     return found
 
 
-def check_lines(lines, name, skip_fences=False):
+def check_lines(lines: list[str], name: str, *, skip_fences: bool = False) -> list[str]:
+    """Check each line; with skip_fences, lines inside a Markdown code block are not checked."""
     bad = []
     in_fence = False
     for number, line in enumerate(lines, 1):
@@ -53,53 +55,63 @@ def check_lines(lines, name, skip_fences=False):
                 continue
             if in_fence:
                 continue
-        for reason in problems(line):
-            bad.append(f"{name}:{number}: {reason}")
+        bad.extend(f"{name}:{number}: {reason}" for reason in problems(line))
     return bad
 
 
-def read_lines(path):
-    with open(path, encoding="utf-8", errors="replace") as handle:
-        return handle.read().splitlines()
+def read_lines(path: Path) -> list[str]:
+    """Read a text file as lines, replacing undecodable bytes."""
+    return path.read_text(encoding="utf-8", errors="replace").splitlines()
 
 
-def rel(path):
-    return os.path.relpath(path, ROOT).replace(os.sep, "/")
+def rel(path: Path) -> str:
+    """Return the path relative to the repository root, with forward slashes."""
+    return path.relative_to(ROOT).as_posix()
 
 
-def files_to_scan():
-    paths = [os.path.join(ROOT, "README.md"), os.path.join(ROOT, "CHANGELOG.md")]
-    paths += glob.glob(os.path.join(ROOT, "*", "README.md"))
+def files_to_scan() -> list[Path]:
+    """Return the user-facing text files, sorted, without the excluded work notes."""
+    paths = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
+    paths += ROOT.glob("*/README.md")
     for pattern in ("docs/*.md", "docs/pages/**/*", "docs/guide/**/*", "docs/validation/**/*"):
-        paths += glob.glob(os.path.join(ROOT, pattern), recursive=True)
-    seen = set()
+        paths += ROOT.glob(pattern)
+    seen: set[str] = set()
+    result = []
     for path in sorted(paths):
-        if not os.path.isfile(path):
+        if not path.is_file():
             continue
         name = rel(path)
         if name in WORK_NOTES or name in seen:
             continue
         seen.add(name)
-        yield path
+        result.append(path)
+    return result
 
 
-def scan_repository():
-    bad = []
+def scan_repository() -> list[str]:
+    """Scan every user-facing file and return the problem lines."""
+    bad: list[str] = []
     for path in files_to_scan():
-        skip = path.endswith(".md")
+        skip = path.suffix == ".md"
         bad += check_lines(read_lines(path), rel(path), skip_fences=skip)
-    for path in sorted(glob.glob(os.path.join(ROOT, "spec", "*.yaml"))):
+    for path in sorted(ROOT.glob("spec/*.yaml")):
         lines = read_lines(path)
         cited = [text if CITATION.match(text) else "" for text in lines]
         bad += check_lines(cited, rel(path))
-    for path in sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.rs"), recursive=True)):
-        docs = [text.strip()[3:] if text.strip().startswith("///") or text.strip().startswith("//!")
-                else "" for text in read_lines(path)]
+    for path in sorted((ROOT / "src").glob("**/*.rs")):
+        docs = []
+        for text in read_lines(path):
+            stripped = text.strip()
+            if stripped.startswith(("///", "//!")):
+                docs.append(stripped[3:])
+            else:
+                docs.append("")
         bad += check_lines(docs, rel(path))
     return bad
 
 
-def self_test():
+def self_test() -> int:
+    """Check the rules on known lines; return 0 when every case gives the expected result."""
     cases = [
         ("the pages say the plan row WAVE-4 here", True),
         ("see the plan rows of the work", True),
@@ -127,7 +139,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test and then the scan; return the exit code."""
     if "--self-test" in argv:
         return self_test()
     if self_test() != 0:
