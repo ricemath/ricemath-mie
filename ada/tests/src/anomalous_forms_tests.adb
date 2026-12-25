@@ -42,11 +42,11 @@ package body Anomalous_Forms_Tests with SPARK_Mode => Off is
       begin
          if Ext then
             A.Q_Ext (X, (Re, Im), Plain, F1);
-            A.Q_Ext (Mm (X, Sx), (Mm (Re, Sre), Mm (Im, Sim)), Corr,
+            A.Q_Ext (Mm (X, Sx), A.U.Measured_Complex'(Mm (Re, Sre), Mm (Im, Sim)), Corr,
                      Result, Fault);
          else
             A.Q_Abs (X, (Re, Im), Plain, F1);
-            A.Q_Abs (Mm (X, Sx), (Mm (Re, Sre), Mm (Im, Sim)), Corr,
+            A.Q_Abs (Mm (X, Sx), A.U.Measured_Complex'(Mm (Re, Sre), Mm (Im, Sim)), Corr,
                      Result, Fault);
          end if;
          Assert (F1.Kind = Fault.Kind, "same fault kind");
