@@ -29,6 +29,7 @@ package body Uncertain_Forms_Tests with SPARK_Mode => Off is
       use type P.U.Input_Name;
 
       Kinds : constant := 4;
+      type Grad_Array is array (1 .. 3) of Real;
 
       function Name_Of (Kind : Natural) return String
       is (case Kind is
@@ -52,7 +53,7 @@ package body Uncertain_Forms_Tests with SPARK_Mode => Off is
          A, B    : Real;
          Plain   : out Real;
          Unc     : out Real;
-         Grad    : out S.Unc.Gradient;
+         Grad    : out Grad_Array;
          Ok_Both : out Boolean)
       is
          F1, F2 : Error;
@@ -78,10 +79,10 @@ package body Uncertain_Forms_Tests with SPARK_Mode => Off is
          Ok_Both := F1.Kind = Ok and then F2.Kind = Ok;
          if Kind < 2 then
             Unc := Op.Value;
-            Grad := Op.Grad;
+            Grad := Grad_Array (Op.Grad);
          else
             Unc := Os.Value;
-            Grad := Os.Grad;
+            Grad := Grad_Array (Os.Grad);
          end if;
       end Both;
 
@@ -122,7 +123,7 @@ package body Uncertain_Forms_Tests with SPARK_Mode => Off is
                            Want : constant Long_Float :=
                              Long_Float'Value (Line (T3 + 1 .. Line'Last));
                            V1, V2 : Real;
-                           Gr     : S.Unc.Gradient;
+                           Gr     : Grad_Array;
                            Good   : Boolean;
                         begin
                            Both (Kind, A, B, V1, V2, Gr, Good);
@@ -145,7 +146,7 @@ package body Uncertain_Forms_Tests with SPARK_Mode => Off is
       procedure Plain_Bits (T : in out Fixture) is
          pragma Unreferenced (T);
          V1, V2 : Real;
-         Gr     : S.Unc.Gradient;
+         Gr     : Grad_Array;
          Good   : Boolean;
       begin
          --  Given the same input values, plain and uncertain values are equal.
