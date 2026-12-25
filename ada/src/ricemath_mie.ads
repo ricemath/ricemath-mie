@@ -10,7 +10,7 @@ is
    type Status_Kind is (Ok, Invalid_Input, No_Value);
 
    type Argument_Name is
-     (X, M, Mu, A, B, C, D, Work, Radius, Wavelength, N_Medium, Q, R);
+     (X, M, Mu, A, B, C, D, Work, Radius, Wavelength, N_Medium, Q, R, G, U);
 
    type Reason_Kind is
      (All_Weights_Zero,
@@ -21,7 +21,9 @@ is
       Bad_Size,
       Not_Positive,
       Order_Overflow,
-      Not_Finite_Result);
+      Not_Finite_Result,
+      Not_Open_Unit_Range,
+      Not_Closed_Unit_Interval);
 
    --  Same variants as the Rust Error enum.
    type Error (Kind : Status_Kind := Ok) is record

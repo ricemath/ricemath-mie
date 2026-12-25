@@ -45,6 +45,10 @@ The light arrives as a <abbr title="a plane wave: a wave whose equal-phase surfa
 4. `q_ext(x, m, &mut work)` and `q_sca(x, m, &mut work)` both give `0.4541540910257133`, and `q_abs` gives `0.0`. The bead does not absorb, so all lost light is redirected.
 5. `asymmetry(x, m, &mut work)` gives `0.3333137666869805`, which shows a bias toward the forward direction.
 
+## New in Ada
+
+The Ada package now has eight more functions: `relative_index`, `cross_section`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `henyey_greenstein_phase`, `henyey_greenstein_sample`, `rayleigh_phase` and `rayleigh_phase_sample`. Each is a procedure with a `Fault` out parameter. The [Ada page](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) gives units, errors and one example for each. The Ada forms with an uncertainty are not offered for these eight yet.
+
 ## Words to know
 
 - **[Scattering](https://en.wikipedia.org/wiki/Scattering):** light changes direction when it meets a particle.

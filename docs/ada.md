@@ -680,6 +680,174 @@ no value: {reason}
 
 Not in this language: mean_q_ext, mean_q_sca, mean_q_abs, henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample, anomalous_diffraction_q_ext, anomalous_diffraction_q_abs, size_parameter, relative_index, cross_section, radius_from_size_parameter, wavelength_from_size_parameter, efficiency_from_cross_section, mass_extinction_coefficient, Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel, size_parameter_u, size_parameter_propagate, relative_index_u, relative_index_propagate, rayleigh_phase_u, rayleigh_phase_propagate, henyey_greenstein_phase_u, henyey_greenstein_phase_propagate, henyey_greenstein_sample_u, henyey_greenstein_sample_propagate, rayleigh_phase_sample_u, rayleigh_phase_sample_propagate, anomalous_diffraction_q_ext_u, anomalous_diffraction_q_ext_propagate, anomalous_diffraction_q_abs_u, anomalous_diffraction_q_abs_propagate, cross_section_u, cross_section_propagate, radius_from_size_parameter_u, radius_from_size_parameter_propagate, wavelength_from_size_parameter_u, wavelength_from_size_parameter_propagate, efficiency_from_cross_section_u, efficiency_from_cross_section_propagate, mass_extinction_coefficient_u, mass_extinction_coefficient_propagate, rayleigh_q_sca_u, rayleigh_q_sca_propagate, rayleigh_q_abs_u, rayleigh_q_abs_propagate, rayleigh_q_ext_u, rayleigh_q_ext_propagate, rayleigh_q_back_u, rayleigh_q_back_propagate, rayleigh_q_ext_second_order_u, rayleigh_q_ext_second_order_propagate
 
+### Relative_Index
+
+**In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
+
+**Ada call:** `Phys.Relative_Index (M_Particle, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `M_Particle : Complex`, `N_Medium : Long_Float`; `Value : out Complex`.
+
+**Inputs:**
+
+- `m_particle`: dimensionless complex index of the particle; finite nonnegative parts, modulus greater than 0 and at most 1000.
+- `n_medium`: refractive index of the medium; finite and greater than 0.
+
+**Result:** The index of the particle relative to the medium, dimensionless: both parts divided by `n_medium`.
+
+**It fails when:** `m_particle` or `n_medium` breaks a limit above (`m` is checked first), or a part of the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Divides each part of `m_particle` by `n_medium`.
+
+**Example:** `Phys.Relative_Index ((1.5, 0.0), 1.33, M, Fault);` gives `M.Re = 1.12781954887218E+00, M.Im = 0.0` and `Fault.Kind = Ok`.
+
+### Cross_Section
+
+**In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
+
+**Ada call:** `Phys.Cross_Section (Q, Radius, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `Q : Long_Float`, `Radius : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `q`: dimensionless efficiency; finite and at least 0.
+- `radius`: sphere radius, in any length unit; finite and greater than 0.
+
+**Result:** The cross section in the length unit of `radius`, squared.
+
+**It fails when:** `q` or `radius` breaks a limit above (`q` is checked first), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `q * pi * radius * radius`, from left to right.
+
+**Example:** `Phys.Cross_Section (2.0, 0.5, Value, Fault);` gives `1.57079632679490E+00` and `Fault.Kind = Ok`.
+
+### Radius_From_Size_Parameter
+
+**In plain words:** Tells you the particle radius for a chosen optical size. Use it when you know the wavelength and surrounding material.
+
+**Ada call:** `Phys.Radius_From_Size_Parameter (X, Wavelength, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `X`, `Wavelength`, `N_Medium : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0.
+- `wavelength`: vacuum wavelength, in any length unit; finite and greater than 0.
+- `n_medium`: refractive index of the medium; finite and greater than 0.
+
+**Result:** The radius, in the unit of `wavelength`.
+
+**It fails when:** An input breaks a limit above (checked in the order x, wavelength, n_medium), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `x * wavelength / (2 * pi * n_medium)`.
+
+**Example:** `Phys.Radius_From_Size_Parameter (1.0, 0.5, 1.0, Value, Fault);` gives `7.95774715459477E-02` and `Fault.Kind = Ok`.
+
+### Wavelength_From_Size_Parameter
+
+**In plain words:** Tells you which vacuum wavelength gives a chosen optical size. Use it to choose light for a particle of known radius.
+
+**Ada call:** `Phys.Wavelength_From_Size_Parameter (X, Radius, N_Medium, Value, Fault);` with `package Phys is new Ricemath_Mie.Physical (Long_Float);`
+
+**Parameter types:** `X`, `Radius`, `N_Medium : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `x`: dimensionless size parameter; finite and greater than 0.
+- `radius`: sphere radius, in any length unit; finite and greater than 0.
+- `n_medium`: refractive index of the medium; finite and greater than 0.
+
+**Result:** The vacuum wavelength, in the unit of `radius`.
+
+**It fails when:** An input breaks a limit above (checked in the order x, radius, n_medium), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `2 * pi * radius * n_medium / x`.
+
+**Example:** `Phys.Wavelength_From_Size_Parameter (1.0, 0.5, 1.0, Value, Fault);` gives `3.14159265358979E+00` and `Fault.Kind = Ok`.
+
+### Henyey_Greenstein_Phase
+
+**In plain words:** Gives a simple estimate of the chance of scattering in a direction. Use it when you know the forward bias but do not need the full sphere calculation.
+
+**Ada call:** `Samp.Henyey_Greenstein_Phase (G, Mu, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
+
+**Parameter types:** `G`, `Mu : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `g`: dimensionless asymmetry parameter; finite and strictly between -1 and 1.
+- `mu`: cosine of the scattering angle; finite, from -1 to 1.
+
+**Result:** The normalized phase function, in sr^-1.
+
+**It fails when:** `g` or `mu` breaks a limit above (`g` is checked first), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates `(1 - g^2) / (4 pi d sqrt(d))` with `d = (1 - g)^2 + 2 g (1 - mu)`.
+
+**Example:** `Samp.Henyey_Greenstein_Phase (0.5, 0.5, Value, Fault);` gives `9.18881492369653E-02` and `Fault.Kind = Ok`.
+
+### Henyey_Greenstein_Sample
+
+**In plain words:** Chooses a scattering direction from a random number and a forward bias. Use it to follow light through many scattering events.
+
+**Ada call:** `Samp.Henyey_Greenstein_Sample (G, U, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
+
+**Parameter types:** `G`, `U : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `g`: dimensionless asymmetry parameter; finite and strictly between -1 and 1.
+- `u`: uniform number; finite, from 0 to 1.
+
+**Result:** The scattering cosine from -1 to 1. `U = 0` gives -1 and `U = 1` gives 1.
+
+**It fails when:** `g` or `u` breaks a limit above (`g` is checked first), or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Inverts the cumulative distribution; for `abs G < 0.001` it uses a first-order form.
+
+**Example:** `Samp.Henyey_Greenstein_Sample (0.5, 0.25, Value, Fault);` gives `2.50000000000000E-01` and `Fault.Kind = Ok`.
+
+### Rayleigh_Phase
+
+**In plain words:** Gives the relative chance of each direction for scattering by a very small sphere. Use it for light that starts with no preferred polarization.
+
+**Ada call:** `Samp.Rayleigh_Phase (Mu, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
+
+**Parameter types:** `Mu : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `mu`: cosine of the scattering angle; finite, from -1 to 1.
+
+**Result:** The normalized phase function `3 (1 + mu^2) / (16 pi)`, in sr^-1.
+
+**It fails when:** `mu` breaks the limit above, or the result is not finite. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Calculates the formula above in the type of the call.
+
+**Example:** `Samp.Rayleigh_Phase (0.5, Value, Fault);` gives `7.46038795743259E-02` and `Fault.Kind = Ok`.
+
+### Rayleigh_Phase_Sample
+
+**In plain words:** Chooses a scattering direction for a very small sphere from a random number. Use it to follow light through many small-particle scattering events.
+
+**Ada call:** `Samp.Rayleigh_Phase_Sample (U, Value, Fault);` with `package Samp is new Ricemath_Mie.Sampling (Long_Float);`
+
+**Parameter types:** `U : Long_Float`; `Value : out Long_Float`.
+
+**Inputs:**
+
+- `u`: uniform number; finite, from 0 to 1.
+
+**Result:** The scattering cosine from -1 to 1. `U = 0.5` gives 0.
+
+**It fails when:** `u` breaks the limit above. For `U = 1.5` the message is `invalid input u: must be finite and between 0 and 1`. The procedure sets `Fault` and the result is not valid.
+
+**Method:** Inverts the cumulative distribution with a closed cubic-root form.
+
+**Example:** `Samp.Rayleigh_Phase_Sample (0.25, Value, Fault);` gives `-5.96071637983322E-01` and `Fault.Kind = Ok`.
+
 ## Example
 
 The program is [ada/examples/mie_example.adb](../ada/examples/mie_example.adb). It finds the efficiencies
