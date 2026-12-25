@@ -89,7 +89,7 @@ use crate::float::Float;
 /// - Method: docs/methods/mueller.md, section mueller_s11 (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn mueller_s11<T: Float>(
     x: T,
     m: Complex<T>,
@@ -155,7 +155,7 @@ pub fn mueller_s11<T: Float>(
 /// - Method: docs/methods/mueller.md, section mueller_s12 (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn mueller_s12<T: Float>(
     x: T,
     m: Complex<T>,
@@ -221,7 +221,7 @@ pub fn mueller_s12<T: Float>(
 /// - Method: docs/methods/mueller.md, section mueller_s33 (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn mueller_s33<T: Float>(
     x: T,
     m: Complex<T>,
@@ -287,7 +287,7 @@ pub fn mueller_s33<T: Float>(
 /// - Method: docs/methods/mueller.md, section mueller_s34 (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn mueller_s34<T: Float>(
     x: T,
     m: Complex<T>,

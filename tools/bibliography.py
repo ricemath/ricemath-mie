@@ -22,6 +22,7 @@ KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constan
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
+PAGE_URL = "https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md"
 README_START, README_END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:(?:const|async|unsafe)\s+)*fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*(?:where\b.*)?\{?\s*$")
@@ -332,12 +333,16 @@ def render(root: pathlib.Path, data: dict, modules: list[str], public: dict) -> 
         text = (root / "README.md").read_text(encoding="utf-8")
         line = (f"Sources: {done} of {total} public functions of the checked modules show a complete source "
                 f"or derivation; {total - done} are in the gap list. See "
-                "[the bibliography page](docs/pages/bibliography.md).")
+                f"[the bibliography page]({PAGE_URL}).")
         block = f"{README_START}\n{line}\n{README_END}"
         if README_START in text and README_END in text:
             text = re.sub(re.escape(README_START) + ".*?" + re.escape(README_END), lambda _: block, text, flags=re.S)
         else:
-            text = text.rstrip("\n") + "\n\n" + block + "\n"
+            rule = text.find("\n---\n**[")
+            if rule < 0:
+                text = text.rstrip("\n") + "\n\n" + block + "\n"
+            else:
+                text = text[:rule].rstrip("\n") + "\n\n" + block + "\n" + text[rule:]
         out["README.md"] = text
     pages = root / "docs/pages/functions.md"
     if pages.exists():

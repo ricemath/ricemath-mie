@@ -84,7 +84,7 @@ use crate::float::Float;
 /// # References
 ///
 /// - Method: docs/methods/rayleigh.md, section rayleigh_q_sca (kind: textbook).
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -145,7 +145,7 @@ pub fn rayleigh_q_sca<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: docs/methods/rayleigh.md, section rayleigh_q_abs (kind: textbook).
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -202,7 +202,7 @@ pub fn rayleigh_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: docs/methods/rayleigh.md, section rayleigh_q_ext (kind: textbook).
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -256,7 +256,7 @@ pub fn rayleigh_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: docs/methods/rayleigh.md, section rayleigh_q_back (kind: textbook).
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -311,7 +311,7 @@ pub fn rayleigh_q_back<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: docs/methods/rayleigh.md, section rayleigh_q_ext_second_order (kind: textbook).
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 pub fn rayleigh_q_ext_second_order<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;

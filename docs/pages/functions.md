@@ -240,7 +240,7 @@ Arithmetic stays in the chosen float type, apart from the term count; a nonfinit
 
 **Method:** Uses downward and upward recurrences for the Mie coefficients.
 
-**Sources:** Method: docs/methods/coefficients.md, section coefficients (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/coefficients.md, section coefficients (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### internal_coefficients
 
@@ -264,7 +264,7 @@ Its internal radial functions can overflow for a large imaginary part of the ind
 
 **Method:** Uses logarithmic-derivative recurrences and internal-field ratios.
 
-**Sources:** Method: docs/methods/coefficients.md, section internal_coefficients (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/coefficients.md, section internal_coefficients (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Light removed, redirected, or absorbed
 
@@ -295,7 +295,7 @@ The full series uses the stated Mie input range and arithmetic in the selected f
 
 **Method:** Sums the real parts of the Mie coefficients.
 
-**Sources:** Method: docs/methods/efficiency.md, section q_ext (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/efficiency.md, section q_ext (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### q_sca
 
@@ -319,7 +319,7 @@ It uses the full checked Mie range rather than a small-sphere approximation.
 
 **Method:** Sums squared moduli of the Mie coefficients.
 
-**Sources:** Method: docs/methods/efficiency.md, section q_sca (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/efficiency.md, section q_sca (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### q_abs
 
@@ -367,7 +367,7 @@ It uses the full checked Mie range; small backward returns can be sensitive to c
 
 **Method:** Sums alternating Mie coefficient differences and takes the squared modulus.
 
-**Sources:** Method: docs/methods/backscatter.md, section q_back (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/backscatter.md, section q_back (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### q_pr
 
@@ -391,7 +391,7 @@ It computes this combination directly from the sums, so it does not divide by a 
 
 **Method:** Combines extinction with the direction-weighted scattering sum.
 
-**Sources:** Method: docs/methods/asymmetry.md, section q_pr (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/asymmetry.md, section q_pr (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### asymmetry
 
@@ -415,7 +415,7 @@ Zero scattering makes the ratio undefined, and the finite-result check returns `
 
 **Method:** Divides the direction-weighted scattering sum by the scattering sum.
 
-**Sources:** Method: docs/methods/asymmetry.md, section asymmetry (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/asymmetry.md, section asymmetry (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### lidar_ratio
 
@@ -570,7 +570,7 @@ The cosine range includes both endpoints, and arithmetic uses the chosen float t
 
 **Method:** Sums the angular Mie series with angular recurrences.
 
-**Sources:** Method: docs/methods/amplitude.md, section amplitude_s1 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/amplitude.md, section amplitude_s1 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### amplitude_s2
 
@@ -595,7 +595,7 @@ The cosine range includes both endpoints, and arithmetic uses the chosen float t
 
 **Method:** Sums the angular Mie series with angular recurrences.
 
-**Sources:** Method: docs/methods/amplitude.md, section amplitude_s2 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/amplitude.md, section amplitude_s2 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### forward_amplitude
 
@@ -619,7 +619,7 @@ This avoids the angular recurrence at the endpoint but still uses the full Mie r
 
 **Method:** Sums coefficient pairs from highest order to lowest order.
 
-**Sources:** Method: docs/methods/amplitude.md, section forward_amplitude (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/amplitude.md, section forward_amplitude (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### back_amplitude
 
@@ -643,7 +643,7 @@ The parallel amplitude has the opposite sign there; both use the same full Mie i
 
 **Method:** Sums alternating coefficient differences from highest order to lowest order.
 
-**Sources:** Method: docs/methods/amplitude.md, section back_amplitude (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/amplitude.md, section back_amplitude (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### q_ext_optical_theorem
 
@@ -667,7 +667,7 @@ It inherits the forward-amplitude input checks and finite-result checks.
 
 **Method:** Uses the real forward amplitude through the optical theorem, the relation between forward amplitude and extinction.
 
-**Sources:** Method: docs/methods/amplitude.md, section q_ext_optical_theorem (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/amplitude.md, section q_ext_optical_theorem (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Intensity and polarization
 
@@ -694,7 +694,7 @@ It inherits the Mie size and index limits and checks the final intensity for fin
 
 **Method:** Averages the two squared amplitude moduli.
 
-**Sources:** Method: docs/methods/mueller.md, section mueller_s11 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/mueller.md, section mueller_s11 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### mueller_s12
 
@@ -719,7 +719,7 @@ Cancellation can reduce precision when the two intensities nearly agree; the ful
 
 **Method:** Takes half the difference of the squared amplitude moduli.
 
-**Sources:** Method: docs/methods/mueller.md, section mueller_s12 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/mueller.md, section mueller_s12 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### mueller_s33
 
@@ -744,7 +744,7 @@ The amplitude input limits apply, and a nonfinite product gives `NoValue`.
 
 **Method:** Takes the real part of S2 times the conjugate of S1.
 
-**Sources:** Method: docs/methods/mueller.md, section mueller_s33 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/mueller.md, section mueller_s33 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### mueller_s34
 
@@ -769,7 +769,7 @@ Its sign follows the stated time convention; a nonfinite product gives `NoValue`
 
 **Method:** Takes the imaginary part of S2 times the conjugate of S1.
 
-**Sources:** Method: docs/methods/mueller.md, section mueller_s34 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/mueller.md, section mueller_s34 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### phase_function
 
@@ -794,7 +794,7 @@ The normalization is undefined when scattering vanishes, so a nonfinite ratio gi
 
 **Method:** Divides angular intensity by the total scattering normalization.
 
-**Sources:** Method: docs/methods/phase.md, section phase_function (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/phase.md, section phase_function (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### linear_polarization
 
@@ -819,7 +819,7 @@ A direction with zero total intensity has no defined polarization ratio and give
 
 **Method:** Divides the difference of the S1 and S2 intensities by their sum.
 
-**Sources:** Method: docs/methods/phase.md, section linear_polarization (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/phase.md, section linear_polarization (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Simple models for scattering directions
 
@@ -936,7 +936,7 @@ Both size and index modulus times size must be much smaller than one for the app
 
 **Method:** Uses the Rayleigh dipole expression.
 
-**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_sca (kind: textbook). Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_sca (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ### rayleigh_q_abs
 
@@ -959,7 +959,7 @@ The approximation needs both size and index modulus times size much smaller than
 
 **Method:** Uses the imaginary part of the Rayleigh dipole response.
 
-**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_abs (kind: textbook). Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_abs (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ### rayleigh_q_ext
 
@@ -982,7 +982,7 @@ Small-size validity is the caller responsibility, and the result is checked for 
 
 **Method:** Adds the Rayleigh scattering and absorption expressions.
 
-**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_ext (kind: textbook). Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_ext (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ### rayleigh_q_back
 
@@ -1005,7 +1005,7 @@ It needs size and index modulus times size much smaller than one, although the f
 
 **Method:** Uses the backward Rayleigh dipole expression.
 
-**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_back (kind: textbook). Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_back (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ### rayleigh_q_ext_second_order
 
@@ -1028,7 +1028,7 @@ It remains a small-size approximation rather than an error estimate, and its val
 
 **Method:** Applies the second-order Rayleigh extinction expression.
 
-**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_ext_second_order (kind: textbook). Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_ext_second_order (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ## Large spheres with a small index difference
 
@@ -1053,7 +1053,7 @@ The implementation switches to a Taylor series near zero to avoid cancellation, 
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
 
-**Sources:** Method: docs/methods/efficiency.md, section anomalous_diffraction_q_ext (kind: textbook). van de Hulst, H. C. (1957), formula; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/efficiency.md, section anomalous_diffraction_q_ext (kind: textbook). van de Hulst, H. C. (1957), formula; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### anomalous_diffraction_q_abs
 
@@ -1076,7 +1076,7 @@ A Taylor series handles arguments near zero; positive size alone does not ensure
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
 
-**Sources:** Method: docs/methods/efficiency.md, section anomalous_diffraction_q_abs (kind: textbook). van de Hulst, H. C. (1957), formula; locator: missing; not read. Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+**Sources:** Method: docs/methods/efficiency.md, section anomalous_diffraction_q_abs (kind: textbook). van de Hulst, H. C. (1957), formula; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Convert physical quantities
 

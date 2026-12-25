@@ -81,7 +81,7 @@ use crate::float::Float;
 /// - Method: docs/methods/amplitude.md, section forward_amplitude (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn forward_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -147,7 +147,7 @@ pub fn forward_amplitude<T: Float>(
 /// - Method: docs/methods/amplitude.md, section back_amplitude (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn back_amplitude<T: Float>(
     x: T,
     m: Complex<T>,
@@ -215,7 +215,7 @@ pub fn back_amplitude<T: Float>(
 /// - Method: docs/methods/amplitude.md, section q_ext_optical_theorem (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn q_ext_optical_theorem<T: Float>(
     x: T,
     m: Complex<T>,
@@ -279,7 +279,7 @@ pub fn q_ext_optical_theorem<T: Float>(
 /// - Method: docs/methods/amplitude.md, section amplitude_s1 (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn amplitude_s1<T: Float>(
     x: T,
     m: Complex<T>,
@@ -343,7 +343,7 @@ pub fn amplitude_s1<T: Float>(
 /// - Method: docs/methods/amplitude.md, section amplitude_s2 (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn amplitude_s2<T: Float>(
     x: T,
     m: Complex<T>,

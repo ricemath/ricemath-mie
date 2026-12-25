@@ -3382,13 +3382,13 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 
 The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/functions.md#batch-functions) are in the Rust library only.
 
+<!-- bibliography:start -->
+Sources: 53 of 96 public functions of the checked modules show a complete source or derivation; 43 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<!-- bibliography:start -->
-Sources: 53 of 96 public functions of the checked modules show a complete source or derivation; 43 are in the gap list. See [the bibliography page](docs/pages/bibliography.md).
-<!-- bibliography:end -->

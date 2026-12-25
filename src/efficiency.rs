@@ -102,7 +102,7 @@ pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
 /// - Method: docs/methods/efficiency.md, section q_ext (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (s_ext, _) = sums(
@@ -168,7 +168,7 @@ pub fn q_ext<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T
 /// - Method: docs/methods/efficiency.md, section q_sca (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn q_sca<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<T, Error> {
     let n = crate::coefficients::fill_work(x, m, work)?;
     let (_, s_sca) = sums(
@@ -523,7 +523,7 @@ fn ada_k<T: Float>(w: Complex<T>) -> Complex<T> {
 ///
 /// - Method: docs/methods/efficiency.md, section anomalous_diffraction_q_ext (kind: textbook).
 /// - van de Hulst, H. C. (1957), formula; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;
@@ -571,7 +571,7 @@ pub fn anomalous_diffraction_q_ext<T: Float>(x: T, m: Complex<T>) -> Result<T, E
 ///
 /// - Method: docs/methods/efficiency.md, section anomalous_diffraction_q_abs (kind: textbook).
 /// - van de Hulst, H. C. (1957), formula; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn anomalous_diffraction_q_abs<T: Float>(x: T, m: Complex<T>) -> Result<T, Error> {
     check_positive("x", x)?;
     check_m(m)?;

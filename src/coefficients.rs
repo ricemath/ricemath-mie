@@ -179,7 +179,7 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// - Method: docs/methods/coefficients.md, section coefficients (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn coefficients<T: Float>(
     x: T,
     m: Complex<T>,
@@ -255,7 +255,7 @@ pub fn coefficients<T: Float>(
 /// - Method: docs/methods/coefficients.md, section internal_coefficients (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn internal_coefficients<T: Float>(
     x: T,
     m: Complex<T>,

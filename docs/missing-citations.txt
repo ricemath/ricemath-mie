@@ -1,42 +1,42 @@
-amplitude_s1	formula not traced to a source that was read; the specs name the work and no reader has opened it
-amplitude_s2	formula not traced to a source that was read; the specs name the work and no reader has opened it
-anomalous_diffraction_q_abs	formula not traced to a source that was read; the specs name the work and no reader has opened it
+amplitude_s1	the specs name only a work that nobody read; the formula is not traced to a source that was read
+amplitude_s2	the specs name only a work that nobody read; the formula is not traced to a source that was read
+anomalous_diffraction_q_abs	the specs name only a work that nobody read; the formula is not traced to a source that was read
 anomalous_diffraction_q_abs_propagate	same as anomalous_diffraction_q_abs, which is in the gap list
 anomalous_diffraction_q_abs_u	same as anomalous_diffraction_q_abs, which is in the gap list
-anomalous_diffraction_q_ext	formula not traced to a source that was read; the specs name the work and no reader has opened it
+anomalous_diffraction_q_ext	the specs name only a work that nobody read; the formula is not traced to a source that was read
 anomalous_diffraction_q_ext_propagate	same as anomalous_diffraction_q_ext, which is in the gap list
 anomalous_diffraction_q_ext_u	same as anomalous_diffraction_q_ext, which is in the gap list
-asymmetry	formula not traced to a source that was read; the specs name the work and no reader has opened it
-back_amplitude	formula not traced to a source that was read; the specs name the work and no reader has opened it
-coefficients	formula not traced to a source that was read; the specs name the work and no reader has opened it
-forward_amplitude	formula not traced to a source that was read; the specs name the work and no reader has opened it
-internal_coefficients	formula not traced to a source that was read; the specs name the work and no reader has opened it
-linear_polarization	formula not traced to a source that was read; the specs name the work and no reader has opened it
-mueller_s11	formula not traced to a source that was read; the specs name the work and no reader has opened it
-mueller_s12	formula not traced to a source that was read; the specs name the work and no reader has opened it
-mueller_s33	formula not traced to a source that was read; the specs name the work and no reader has opened it
-mueller_s34	formula not traced to a source that was read; the specs name the work and no reader has opened it
-phase_function	formula not traced to a source that was read; the specs name the work and no reader has opened it
-q_back	formula not traced to a source that was read; the specs name the work and no reader has opened it
-q_ext	formula not traced to a source that was read; the specs name the work and no reader has opened it
-q_ext_optical_theorem	formula not traced to a source that was read; the specs name the work and no reader has opened it
-q_pr	formula not traced to a source that was read; the specs name the work and no reader has opened it
-q_sca	formula not traced to a source that was read; the specs name the work and no reader has opened it
-rayleigh_q_abs	formula not traced to a source that was read; the specs name the work and no reader has opened it
+asymmetry	the specs name only a work that nobody read; the formula is not traced to a source that was read
+back_amplitude	the specs name only a work that nobody read; the formula is not traced to a source that was read
+coefficients	the specs name only a work that nobody read; the formula is not traced to a source that was read
+forward_amplitude	the specs name only a work that nobody read; the formula is not traced to a source that was read
+internal_coefficients	the specs name only a work that nobody read; the formula is not traced to a source that was read
+linear_polarization	the specs name only a work that nobody read; the formula is not traced to a source that was read
+mueller_s11	the specs name only a work that nobody read; the formula is not traced to a source that was read
+mueller_s12	the specs name only a work that nobody read; the formula is not traced to a source that was read
+mueller_s33	the specs name only a work that nobody read; the formula is not traced to a source that was read
+mueller_s34	the specs name only a work that nobody read; the formula is not traced to a source that was read
+phase_function	the specs name only a work that nobody read; the formula is not traced to a source that was read
+q_back	the specs name only a work that nobody read; the formula is not traced to a source that was read
+q_ext	the specs name only a work that nobody read; the formula is not traced to a source that was read
+q_ext_optical_theorem	the specs name only a work that nobody read; the formula is not traced to a source that was read
+q_pr	the specs name only a work that nobody read; the formula is not traced to a source that was read
+q_sca	the specs name only a work that nobody read; the formula is not traced to a source that was read
+rayleigh_q_abs	small-sphere formula; the specs name no work for it, so there is no source to read
 rayleigh_q_abs_batch	same as rayleigh_q_abs, which is in the gap list
 rayleigh_q_abs_propagate	same as rayleigh_q_abs, which is in the gap list
 rayleigh_q_abs_u	same as rayleigh_q_abs, which is in the gap list
-rayleigh_q_back	formula not traced to a source that was read; the specs name the work and no reader has opened it
+rayleigh_q_back	small-sphere formula; the specs name no work for it, so there is no source to read
 rayleigh_q_back_propagate	same as rayleigh_q_back, which is in the gap list
 rayleigh_q_back_u	same as rayleigh_q_back, which is in the gap list
-rayleigh_q_ext	formula not traced to a source that was read; the specs name the work and no reader has opened it
+rayleigh_q_ext	small-sphere formula; the specs name no work for it, so there is no source to read
 rayleigh_q_ext_batch	same as rayleigh_q_ext, which is in the gap list
 rayleigh_q_ext_propagate	same as rayleigh_q_ext, which is in the gap list
-rayleigh_q_ext_second_order	formula not traced to a source that was read; the specs name the work and no reader has opened it
+rayleigh_q_ext_second_order	small-sphere formula; the specs name no work for it, so there is no source to read
 rayleigh_q_ext_second_order_propagate	same as rayleigh_q_ext_second_order, which is in the gap list
 rayleigh_q_ext_second_order_u	same as rayleigh_q_ext_second_order, which is in the gap list
 rayleigh_q_ext_u	same as rayleigh_q_ext, which is in the gap list
-rayleigh_q_sca	formula not traced to a source that was read; the specs name the work and no reader has opened it
+rayleigh_q_sca	small-sphere formula; the specs name no work for it, so there is no source to read
 rayleigh_q_sca_batch	same as rayleigh_q_sca, which is in the gap list
 rayleigh_q_sca_propagate	same as rayleigh_q_sca, which is in the gap list
 rayleigh_q_sca_u	same as rayleigh_q_sca, which is in the gap list

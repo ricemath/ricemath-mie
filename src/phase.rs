@@ -92,7 +92,7 @@ use crate::float::Float;
 /// - Method: docs/methods/phase.md, section phase_function (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn phase_function<T: Float>(
     x: T,
     m: Complex<T>,
@@ -170,7 +170,7 @@ pub fn phase_function<T: Float>(
 /// - Method: docs/methods/phase.md, section linear_polarization (kind: textbook).
 /// - Bohren, C. F. (1998), formula; locator: missing; not read.
 /// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
-/// - Gap: formula not traced to a source that was read; the specs name the work and no reader has opened it.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn linear_polarization<T: Float>(
     x: T,
     m: Complex<T>,
