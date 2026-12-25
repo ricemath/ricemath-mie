@@ -168,7 +168,7 @@ impl<'a> Cols<'a> {
 
 /// The result of one fixture row of the later functions.
 struct Row {
-    error_row: bool,
+    is_error: bool,
     has_x: bool,
     /// Error of route O in units of `eps * scale` (0 for an error row).
     units: f64,
@@ -183,7 +183,7 @@ fn value_row<T: Float>(line: &str, err: f64, scale: f64, k: f64, has_x: bool) ->
         k * unit
     );
     Row {
-        error_row: false,
+        is_error: false,
         has_x,
         units: if unit > 0.0 { err / unit } else { 0.0 },
     }
@@ -198,7 +198,7 @@ fn error_row<V: core::fmt::Debug>(line: &str, got: &Result<V, Error>, want: &str
     };
     assert!(ok, "{line}: expected {want}, got {got:?}");
     Row {
-        error_row: true,
+        is_error: true,
         has_x: false,
         units: 0.0,
     }
@@ -211,7 +211,7 @@ fn any_error_row<V: core::fmt::Debug>(line: &str, got: &Result<V, Error>) -> Row
         "{line}: {got:?}"
     );
     Row {
-        error_row: true,
+        is_error: true,
         has_x: false,
         units: 0.0,
     }
@@ -222,7 +222,7 @@ fn tally<T: Float>(
     f64_data: &str,
     f32_data: &str,
     name: &str,
-    f: impl Fn(&str, &Cols) -> Row,
+    f: impl Fn(&str, &Cols<'_>) -> Row,
 ) -> common::Report {
     let data = if T::MANTISSA_DIGITS == 53 {
         f64_data
@@ -240,7 +240,7 @@ fn tally<T: Float>(
         }
         let row = f(line, &c);
         report.rows += 1;
-        report.error_rows += usize::from(row.error_row);
+        report.error_rows += usize::from(row.is_error);
         report.x_rows += usize::from(row.has_x);
         report.worst = report.worst.max(row.units);
     }
@@ -347,12 +347,12 @@ fn internal<T: Float>() -> common::Report {
             let mut units = 0.0_f64;
             for (y, i) in [(c.get(n), 6), (d.get(n), 8)] {
                 let y = y.copied().unwrap_or(zero);
-                let o = (common::num(r[i]), common::num(r[i + 1]));
+                let o = (common::num(r.at(i)), common::num(r.at(i + 1)));
                 let err = (y.re.to_f64() - o.0).hypot(y.im.to_f64() - o.1);
                 units = units.max(value_row::<T>(line, err, scale, k, true).units);
             }
             Row {
-                error_row: false,
+                is_error: false,
                 has_x: true,
                 units,
             }
@@ -446,7 +446,7 @@ fn physical<T: Float>(name: &str) -> common::Report {
         include_str!("../tests/data/physical_more_f32.tsv"),
         name,
         |line, r| {
-            let val = |i: usize| num::<T>(r[i]);
+            let val = |i: usize| num::<T>(r.at(i));
             let got = match name {
                 "radius_from_size_parameter" => radius_from_size_parameter(val(1), val(2), val(3)),
                 "wavelength_from_size_parameter" => {
