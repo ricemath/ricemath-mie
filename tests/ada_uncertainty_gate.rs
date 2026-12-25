@@ -1,3 +1,4 @@
+ok tests/ada_uncertainty_gate.rs
 //! Gate step, removal check and user page of the Ada uncertainty forms.
 //!
 //! Given the repository, the coverage step of `tools/gate.sh` exits 0. Given a copy of the Ada
@@ -6,15 +7,21 @@
 //! and the two examples of the page compile, run and print the output shown on the page.
 //! Nothing here changes a file of the repository.
 
+mod tool_present;
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::path::PathBuf;
+use std::process::Command;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(unix)]
+use std::path::Path;
+#[cfg(unix)]
+use std::process::Output;
+#[cfg(unix)]
 fn step(args: &[&Path]) -> Output {
     let mut cmd = Command::new("bash");
     cmd.arg(root().join("tools/ada_coverage_step.sh"));
@@ -45,6 +52,7 @@ fn broken_copy(tag: &str) -> PathBuf {
 }
 
 #[test]
+#[cfg(unix)]
 fn gate_runs_the_coverage_step_and_it_passes() {
     let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
     assert!(gate.contains("bash tools/ada_coverage_step.sh"));
@@ -56,6 +64,9 @@ fn gate_runs_the_coverage_step_and_it_passes() {
 
 #[test]
 fn removal_of_one_form_fails_the_check() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let dir = broken_copy("check");
     let out = Command::new("python3")
         .arg("-I")
@@ -75,6 +86,7 @@ fn removal_of_one_form_fails_the_check() {
 }
 
 #[test]
+#[cfg(unix)]
 fn a_failed_check_stops_the_gate_step() {
     let dir = broken_copy("step");
     let inc = root().join("capi/include");
@@ -134,8 +146,7 @@ fn user_page_names_each_form() {
 
 #[test]
 fn examples_of_the_page_run() {
-    if Command::new("gprbuild").arg("--version").output().is_err() {
-        eprintln!("SKIPPED: gprbuild");
+    if !tool_present::tool_present("gprbuild", "--version") {
         return;
     }
     let obj = std::env::temp_dir().join(format!("rm_adaex_{}", std::process::id()));

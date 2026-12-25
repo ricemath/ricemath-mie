@@ -1,8 +1,10 @@
+ok tests/ada_uncertainty_coverage.rs
 //! Tests of `tools/ada_uncertainty_coverage.py` on small copies of the header and the Ada spec.
 //!
 //! Given a header with the three forms of one function and an Ada spec with none, the program lists
 //! the function once and exits 0; with --check it exits 1; when the spec has the form it exits 0.
 
+mod tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -44,6 +46,9 @@ fn run(inc: &PathBuf, ada: &PathBuf, check: bool) -> (i32, String) {
 
 #[test]
 fn missing_forms_are_listed_once_and_sorted() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (inc, ada) = setup("list", "package T is\n procedure Foo (A : Real);\nend T;\n");
     let (code, out) = run(&inc, &ada, false);
     assert_eq!(code, 0);
@@ -52,6 +57,9 @@ fn missing_forms_are_listed_once_and_sorted() {
 
 #[test]
 fn check_mode_fails_on_a_missing_form_and_passes_when_complete() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (inc, ada) = setup(
         "check",
         "package T is\n procedure Foo (A : Real);\nend T;\n",
@@ -68,6 +76,9 @@ fn check_mode_fails_on_a_missing_form_and_passes_when_complete() {
 
 #[test]
 fn first_half_of_the_missing_list_has_forms() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let inc = root.join("capi/include");
     let ada = root.join("ada");
@@ -85,6 +96,9 @@ fn first_half_of_the_missing_list_has_forms() {
 
 #[test]
 fn no_ada_form_is_missing_and_check_passes() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     // Given the repository, When the program runs with --check, Then it exits 0 and lists no name.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let (code, out) = run(&root.join("capi/include"), &root.join("ada"), true);
@@ -121,6 +135,9 @@ fn each_exception_has_a_real_reason() {
 
 #[test]
 fn second_half_has_forms() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let (code, out) = run(&root.join("capi/include"), &root.join("ada"), false);
     assert_eq!(code, 0);
