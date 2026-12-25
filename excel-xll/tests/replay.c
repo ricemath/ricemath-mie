@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ricemath_mie.h"
+#include "ricemath_mie_uncertain.h"
 #ifndef RICEMATH_XLL_ABI_H
 #if defined(_WIN64)
 #include "../src/xll_abi.h"
@@ -157,6 +158,52 @@ static XLOPER12 *invoke_MEAN(FARPROC proc, const double *a, size_t n, Check_MEAN
     if (baseline) { double out = {0}; int32_t code = core(a + 3, nx, a + 3 + nx, n - 3 - nx, (rm_mie_complex){a[0], a[1]}, replay_work, 20400, &out, NULL); const double expected[] = {out}; check(code == 0 && result_matches(udf(&xs, &weights, &input), expected, 1, code)); }
     return udf(&xs, &weights, &input);
 }
+/* Uncertain forms: the result has `rows` rows of {value, std_dev, note}; an error maps as for a plain form. */
+static int measured_matches(const XLOPER12 *out, const rm_measured_out *expected, size_t rows, int32_t code) {
+    if (code != 0) { return result_matches(out, NULL, 0, code); }
+    if (out == NULL || out->xltype != xltypeMulti || out->val.array.rows != (int32_t)rows || out->val.array.columns != 3 || out->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < rows; ++i) {
+        const XLOPER12 *c = out->val.array.lparray + 3 * i;
+        if (c[0].xltype != xltypeNum || c[1].xltype != xltypeNum || c[2].xltype != xltypeNum) { return 0; }
+        if (!same_bits(c[0].val.num, expected[i].value) || !same_bits(c[1].val.num, expected[i].std_dev) || !same_bits(c[2].val.num, (double)expected[i].note)) { return 0; }
+    }
+    return 1;
+}
+typedef int32_t (*Check_UONE)(rm_measured, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *invoke_UONE(FARPROC proc, const double *a, size_t n, Check_UONE core, int baseline) {
+    if (proc == NULL || n < 2) { return NULL; }
+    XLOPER12 *(*udf)(double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
+    if (baseline) { rm_measured_out out = {0}; int32_t code = core((rm_measured){a[0], a[1]}, &out, NULL); check(measured_matches(udf(a[0], a[1]), &out, 1, code)); }
+    return udf(a[0], a[1]);
+}
+typedef int32_t (*Check_UTWO)(rm_measured, rm_measured, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *invoke_UTWO(FARPROC proc, const double *a, size_t n, Check_UTWO core, int baseline) {
+    if (proc == NULL || n < 4) { return NULL; }
+    XLOPER12 *(*udf)(double, double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
+    if (baseline) { rm_measured_out out = {0}; int32_t code = core((rm_measured){a[0], a[1]}, (rm_measured){a[2], a[3]}, &out, NULL); check(measured_matches(udf(a[0], a[1], a[2], a[3]), &out, 1, code)); }
+    return udf(a[0], a[1], a[2], a[3]);
+}
+typedef int32_t (*Check_UTHREE)(rm_measured, rm_measured, rm_measured, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *invoke_UTHREE(FARPROC proc, const double *a, size_t n, Check_UTHREE core, int baseline) {
+    if (proc == NULL || n < 6) { return NULL; }
+    XLOPER12 *(*udf)(double, double, double, double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
+    if (baseline) { rm_measured_out out = {0}; int32_t code = core((rm_measured){a[0], a[1]}, (rm_measured){a[2], a[3]}, (rm_measured){a[4], a[5]}, &out, NULL); check(measured_matches(udf(a[0], a[1], a[2], a[3], a[4], a[5]), &out, 1, code)); }
+    return udf(a[0], a[1], a[2], a[3], a[4], a[5]);
+}
+typedef int32_t (*Check_UXM)(rm_measured, rm_measured_complex, rm_measured_out *, rm_mie_error_detail *);
+static XLOPER12 *invoke_UXM(FARPROC proc, const double *a, size_t n, Check_UXM core, int baseline) {
+    if (proc == NULL || n < 6) { return NULL; }
+    XLOPER12 *(*udf)(double, double, double, double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
+    if (baseline) { rm_measured_out out = {0}; int32_t code = core((rm_measured){a[0], a[1]}, (rm_measured_complex){{a[2], a[3]}, {a[4], a[5]}}, &out, NULL); check(measured_matches(udf(a[0], a[1], a[2], a[3], a[4], a[5]), &out, 1, code)); }
+    return udf(a[0], a[1], a[2], a[3], a[4], a[5]);
+}
+typedef int32_t (*Check_UREL)(rm_measured_complex, rm_measured, rm_measured_complex_out *, rm_mie_error_detail *);
+static XLOPER12 *invoke_UREL(FARPROC proc, const double *a, size_t n, Check_UREL core, int baseline) {
+    if (proc == NULL || n < 6) { return NULL; }
+    XLOPER12 *(*udf)(double, double, double, double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf));
+    if (baseline) { rm_measured_complex_out out = {{0, 0, 0}, {0, 0, 0}}; int32_t code = core((rm_measured_complex){{a[0], a[1]}, {a[2], a[3]}}, (rm_measured){a[4], a[5]}, &out, NULL); const rm_measured_out rows[2] = {out.re, out.im}; check(measured_matches(udf(a[0], a[1], a[2], a[3], a[4], a[5]), rows, 2, code)); }
+    return udf(a[0], a[1], a[2], a[3], a[4], a[5]);
+}
 static XLOPER12 *invoke_COUNT(FARPROC proc, const double *a, size_t n) {
     if (proc == NULL || n != 1) { return NULL; }
     XLOPER12 *(*udf)(double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); return udf(a[0]);
@@ -177,6 +224,11 @@ static XLOPER12 *invoke_COEFF(FARPROC proc, const double *a, size_t n) {
 #define CALL_ONE(func) invoke_ONE(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define CALL_TWO(func) invoke_TWO(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define CALL_THREE(func) invoke_THREE(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
+#define CALL_UONE(func) invoke_UONE(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
+#define CALL_UTWO(func) invoke_UTWO(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
+#define CALL_UTHREE(func) invoke_UTHREE(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
+#define CALL_UXM(func) invoke_UXM(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
+#define CALL_UREL(func) invoke_UREL(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define CALL_MEAN(func) invoke_MEAN(GetProcAddress(module, "xll_" #func), a, n, rm_mie_##func, baseline)
 #define UDF(func, id, shape, help) \
     static XLOPER12 *call_##func(HMODULE module, const double *a, size_t n, int baseline) { (void)baseline; return CALL_##shape(func); }
@@ -243,6 +295,30 @@ static int replay(HMODULE module, const char *path) {
     printf("XLL replay: %llu replayed, %llu skipped, %llu differences (%llu R lines)\n", (unsigned long long)(rows - skipped), (unsigned long long)skipped, (unsigned long long)differences, (unsigned long long)rows);
     return differences != 0;
 }
+static void uncertain_coverage(HMODULE module) {
+    /* Independent list of the uncertain forms (the C names without the prefix). Each must be
+     * exported, equal the C result bit for bit, and map an invalid input to an Excel error. */
+    static const char *const names[] = {
+        "anomalous_diffraction_q_abs_u", "anomalous_diffraction_q_ext_u", "cross_section_u", "efficiency_from_cross_section_u",
+        "henyey_greenstein_phase_u", "henyey_greenstein_sample_u", "mass_extinction_coefficient_u", "radius_from_size_parameter_u",
+        "rayleigh_phase_u", "rayleigh_phase_sample_u", "rayleigh_q_abs_u", "rayleigh_q_back_u", "rayleigh_q_ext_u",
+        "rayleigh_q_ext_second_order_u", "rayleigh_q_sca_u", "relative_index_u", "size_parameter_u", "wavelength_from_size_parameter_u",
+    };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        /* Inputs in call order, each followed by a standard deviation. */
+        double a[6] = {0.5, 0.01, 1.5, 0.01, 0.1, 0.01}; size_t n = 6;
+        if (strncmp(names[i], "henyey_", 7) == 0) { a[0] = 0.3; a[2] = 0.5; }
+        if (strncmp(names[i], "rayleigh_phase", 14) == 0) { a[0] = 0.4; n = 2; }
+        if (strcmp(names[i], "relative_index_u") == 0) { a[0] = 1.5; a[2] = 0.1; a[4] = 1; }
+        if (strstr(names[i], "size_parameter") != NULL || strcmp(names[i], "mass_extinction_coefficient_u") == 0) { a[2] = 0.55; a[4] = 1; }
+        int before = failures; const XLOPER12 *out = invoke(module, names[i], a, n, 1);
+        if (failures != before) { fprintf(stderr, "C bits differ: rm_mie_%s\n", names[i]); }
+        if (out == NULL) { fprintf(stderr, "Missing C export UDF: rm_mie_%s\n", names[i]); ++failures; continue; }
+        a[1] = -1; /* A negative standard deviation is invalid for every form. */
+        before = failures; out = invoke(module, names[i], a, n, 1);
+        if (out == NULL || out->xltype != xltypeErr || failures != before) { fprintf(stderr, "Bad std_dev not an Excel error: rm_mie_%s\n", names[i]); ++failures; }
+    }
+}
 static void scoped_coverage(HMODULE module) {
     /* Independent scope list: deleting a registration row must fail by name. */
     static const char *const names[] = {
@@ -261,6 +337,7 @@ static void scoped_coverage(HMODULE module) {
         if (failures != before) { fprintf(stderr, "C bits differ: rm_mie_%s\n", names[i]); }
         if (out == NULL) { fprintf(stderr, "Missing C export UDF: rm_mie_%s\n", names[i]); ++failures; }
     }
+    uncertain_coverage(module);
 }
 static void range_edges(HMODULE module) {
     XLOPER12 *(*udf)(XLOPER12 *, XLOPER12 *, XLOPER12 *) = NULL; FARPROC proc = symbol(module, "xll_mean_q_ext");
