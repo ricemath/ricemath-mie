@@ -122,7 +122,12 @@ A plain call is unchanged. Numbers go in, a number comes out, with the same erro
 
 ```perl
 use Math::RiceMath::Mie qw(size_parameter);
-my $x = size_parameter( 0.5, 0.55, 1.33 );    # 5.71198664289053
+my $x = size_parameter( 0.5, 0.55, 1.33 );
+print "$x\n";
+```
+
+```text
+7.59694223504441
 ```
 
 To pass a measured input, give a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument position and under the same function name. The standard deviation is in the unit of the input. Plain numbers in the same call count as exact. The library looks at records only after it finds an argument that is not a number, so a plain call does no extra work.
@@ -130,7 +135,11 @@ To pass a measured input, give a record `{ value => ..., std_dev => ... }` in pl
 ```perl
 use Math::RiceMath::Mie qw(size_parameter);
 my $r = size_parameter( { value => 0.5, std_dev => 0.01 }, 0.55, 1.33 );
-printf "%.15g +- %.15g\n", $r->{value}, $r->{std_dev};    # 5.71198664289053 +- 0.151938844700888
+printf "%.15g +- %.15g\n", $r->{value}, $r->{std_dev};
+```
+
+```text
+7.59694223504441 +- 0.151938844700888
 ```
 
 Side by side:
@@ -155,6 +164,11 @@ my @g = @{ $r->{gradient} };
 my $var = 0;
 for my $i ( 0 .. 2 ) { for my $j ( 0 .. 2 ) { $var += $g[$i] * $c[$i][$j] * $g[$j]; } }
 my $std_dev = sqrt $var;
+printf "%.15g\n", $std_dev;
+```
+
+```text
+0.153810851791849
 ```
 
 These calls cover every function with an uncertainty form: `size_parameter`, `relative_index`, `cross_section`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`, `mass_extinction_coefficient`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`, `rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs`, `rayleigh_phase`, `henyey_greenstein_phase`, `henyey_greenstein_sample` and `rayleigh_phase_sample`. The `_f32` forms give the single-precision value and take the standard deviation and gradient from the double-precision calculation.

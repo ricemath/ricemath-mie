@@ -1,5 +1,7 @@
 /* MEX gateway of the ricemath.mie functions: one translation unit over the C library.
  * Commands: 'version', 'functions', 'call' <name> <args...>. */
+#include <float.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -7,6 +9,7 @@
 
 #include "mex.h"
 #include "ricemath_mie.h"
+#include "ricemath_mie_uncertain.h"
 
 #define RMX_MAX_IN 16
 
@@ -20,6 +23,17 @@ typedef struct rmx_entry {
     rmx_fn f64;
     rmx_fn f32;
 } rmx_entry;
+
+typedef int32_t (*rmx_prop)(const double *values, const double *std_devs, const double *correlation,
+                            double *out_value, double *out_std_dev, int32_t *out_note,
+                            double *out_grad, rm_mie_error_detail *detail);
+typedef struct rmx_mentry {
+    const char *name;
+    size_t slots; /* real input slots; a complex input takes two */
+    size_t outs;  /* real outputs; 2 for a complex result */
+    const char *const *names;
+    rmx_prop f;
+} rmx_mentry;
 
 static void fail_text(const char *kind, const char *text)
 {
@@ -193,10 +207,225 @@ static void gather(const rmx_entry *e, const mxArray *const *args, size_t idx, d
     }
 }
 
+/* ---- Measured inputs: reached only after a plain argument is not a number. ---- */
+
+static const rmx_mentry *find_measured(const char *name)
+{
+    for (size_t i = 0; i < RMX_MCOUNT; i++) {
+        if (strcmp(rmx_mtable[i].name, name) == 0) {
+            return &rmx_mtable[i];
+        }
+    }
+    return NULL;
+}
+
+static int has_record(const rmx_entry *e, const mxArray *const *args)
+{
+    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
+        if (!mxIsNumeric(args[i]) && mxIsStruct(args[i])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static mxArray *scalar_of(double v, int single)
+{
+    if (!single) {
+        return mxCreateDoubleScalar(v);
+    }
+    mxArray *a = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    store_at(a, 0, 0, v);
+    return a;
+}
+
+static const mxArray *measured_number(const mxArray *a, char kind, const char *what, int *single)
+{
+    if (a == NULL || !mxIsNumeric(a) || mxIsSparse(a) || !(mxIsDouble(a) || mxIsSingle(a)) ||
+        mxGetNumberOfElements(a) != 1) {
+        char text[160];
+        (void)snprintf(text, sizeof text, "%s must be a real or complex scalar number", what);
+        fail_text("invalid_input", text);
+    }
+    if (kind != 'c' && mxIsComplex(a)) {
+        fail_text("invalid_input", "a real argument must not be complex");
+    }
+    *single = *single || mxIsSingle(a);
+    return a;
+}
+
+static void check_std(double sd, const char *slot)
+{
+    if (!(sd >= 0.0 && sd <= DBL_MAX)) {
+        char text[160];
+        (void)snprintf(text, sizeof text, "std_dev of %s is negative, infinite or NaN", slot);
+        fail_text("bad_std_dev", text);
+    }
+}
+
+static void record_fields(const mxArray *a, char kind, const mxArray **value, const mxArray **dev,
+                          int *single)
+{
+    if (mxGetNumberOfElements(a) != 1) {
+        fail_text("invalid_input", "a measured input must be a scalar struct, not a struct array");
+    }
+    *value = mxGetField(a, 0, "value");
+    *dev = mxGetField(a, 0, "std_dev");
+    if (*value == NULL || *dev == NULL) {
+        fail_text("invalid_input", "a measured input needs the fields value and std_dev");
+    }
+    (void)measured_number(*dev, kind, "std_dev", single);
+}
+
+/* Splits the arguments into nominal values and standard deviations, one slot per real part. */
+static void split_measured(const rmx_entry *e, const rmx_mentry *m, const mxArray *const *args,
+                           double *in, double *sd, int *single)
+{
+    size_t k = 0;
+    for (size_t i = 0; e->kinds[i] != '\0'; i++) {
+        const mxArray *a = args[i];
+        const char kind = e->kinds[i];
+        const mxArray *value = a;
+        const mxArray *dev = NULL;
+        if (mxIsStruct(a)) {
+            record_fields(a, kind, &value, &dev, single);
+        }
+        (void)measured_number(value, kind, "argument", single);
+        const size_t parts = kind == 'c' ? 2U : 1U;
+        for (size_t p = 0; p < parts; p++, k++) {
+            in[k] = value_at(value, 0, (int)p);
+            if (dev != NULL) {
+                sd[k] = value_at(dev, 0, mxIsComplex(dev) ? (int)p : 0);
+                check_std(sd[k], m->names[k]);
+            } else {
+                sd[k] = 0.0;
+            }
+        }
+    }
+}
+
+static double nan_value(void)
+{
+    return nan("");
+}
+
+static const char *slot_label(const rmx_mentry *m, int32_t note)
+{
+    const int32_t pos = note >> 8;
+    return (pos > 0 && (size_t)pos <= m->slots) ? m->names[pos - 1] : "an input";
+}
+
+static mxArray *measured_row(double v, double s, const double *g, size_t n, int single)
+{
+    const char *fields[] = {"value", "std_dev", "gradient"};
+    mxArray *row = mxCreateStructMatrix(1, 1, 3, fields);
+    mxArray *grad = mxCreateNumericMatrix(1, (mwSize)n, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                          mxREAL);
+    for (size_t j = 0; j < n; j++) {
+        store_at(grad, j, 0, g[j]);
+    }
+    mxSetField(row, 0, "value", scalar_of(v, single));
+    mxSetField(row, 0, "std_dev", scalar_of(s, single));
+    mxSetField(row, 0, "gradient", grad);
+    return row;
+}
+
+/* One output: a normal row, or NaN with its reason in lost when it is unavailable. */
+static mxArray *output_row(const rmx_mentry *m, size_t k, double plain, double dev, int32_t note,
+                           const double *g, int single, mxArray *lost)
+{
+    int bad = (note & 255) == RM_MIE_NOTE_UNAVAILABLE || !(dev - dev == 0.0);
+    for (size_t j = 0; j < m->slots; j++) {
+        bad = bad || !(g[j] - g[j] == 0.0);
+    }
+    if (bad) {
+        const double nan = nan_value();
+        double ng[RMX_MAX_IN] = {0.0};
+        char text[160];
+        const char *const labels[3] = {"value", "re", "im"};
+        const char *label = labels[m->outs == 2 ? 1U + k : 0U];
+        for (size_t j = 0; j < m->slots; j++) { ng[j] = nan; }
+        (void)snprintf(text, sizeof text, "unavailable: %s", slot_label(m, note));
+        (void)mxAddField(lost, label);
+        mxSetField(lost, 0, label, mxCreateString(text));
+        return measured_row(nan, nan, ng, m->slots, single);
+    }
+    if ((note & 255) == RM_MIE_NOTE_NEAR_LIMIT) {
+        mexWarnMsgIdAndTxt("ricemath:mie:near_limit", "near_limit: %s", slot_label(m, note));
+    }
+    return measured_row(plain, dev, g, m->slots, single);
+}
+
+static void fail_status(int32_t code, const rm_mie_error_detail *detail, mxArray **result)
+{
+    result[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    result[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    result[2] = status_detail(code, detail);
+}
+
+static void run_measured(const rmx_entry *e, const mxArray *const *args, mxArray **result)
+{
+    const rmx_mentry *m = find_measured(e->name);
+    if (m == NULL || e->pair || strchr(e->kinds, 'v') != NULL) {
+        fail_text("invalid_input", "measured inputs are not supported for this function");
+        return;
+    }
+    double in[RMX_MAX_IN] = {0.0};
+    double sd[RMX_MAX_IN] = {0.0};
+    int single = 0;
+    split_measured(e, m, args, in, sd, &single);
+
+    /* The plain call on the nominal values: its errors name an invalid nominal input. */
+    double plain[2] = {0.0, 0.0};
+    mxArray *scratch[3] = {NULL, NULL, NULL};
+    rm_mie_error_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    int32_t code = (single ? e->f32 : e->f64)(in, plain, args, scratch, &detail);
+    if (code != 0) {
+        fail_status(code, &detail, result);
+        return;
+    }
+    double value[2] = {0.0, 0.0};
+    double dev[2] = {0.0, 0.0};
+    double grad[2 * RMX_MAX_IN] = {0.0};
+    int32_t note[2] = {0, 0};
+    (void)memset(&detail, 0, sizeof detail);
+    code = m->f(in, sd, NULL, value, dev, note, grad, &detail);
+    if (code != 0) {
+        fail_status(code, &detail, result);
+        return;
+    }
+    mxArray *rows[2] = {NULL, NULL};
+    mxArray *lost = mxCreateStructMatrix(1, 1, 0, NULL);
+    const size_t outs = m->outs < 2U ? m->outs : 2U;
+    for (size_t k = 0; k < outs; k++) {
+        rows[k] = output_row(m, k, plain[k], dev[k], note[k], &grad[k * m->slots], single, lost);
+    }
+    mxArray *out;
+    if (m->outs == 2) {
+        const char *fields[] = {"re", "im", "unavailable"};
+        out = mxCreateStructMatrix(1, 1, 3, fields);
+        mxSetField(out, 0, "re", rows[0]);
+        mxSetField(out, 0, "im", rows[1]);
+        mxSetField(out, 0, "unavailable", lost);
+    } else {
+        out = rows[0];
+        (void)mxAddField(out, "unavailable");
+        mxSetField(out, 0, "unavailable", lost);
+    }
+    result[0] = out;
+    result[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    result[2] = mxCreateDoubleMatrix(0, 0, mxREAL);
+}
+
 static void run_call(const rmx_entry *e, const mxArray *const *args, mxArray **result)
 {
     const mxArray *shape = NULL;
     int single = 0;
+    if (has_record(e, args)) {
+        run_measured(e, args, result);
+        return;
+    }
     if (check_args(e, args, &shape, &single) != 0) {
         return;
     }

@@ -17,8 +17,9 @@ my ( $FFI, %FUNCTION );
 sub library_names {
     my ($os) = @_;
     $os //= $^O;
-    return ( 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' ) if $os eq 'MSWin32';
-    return ('libricemath_mie_capi.dylib')                          if $os eq 'darwin';
+    return ( 'ricemath_mie_capi.dll', 'libricemath_mie_capi.dll' )
+        if $os eq 'MSWin32';
+    return ('libricemath_mie_capi.dylib') if $os eq 'darwin';
     return ('libricemath_mie_capi.so');
 }
 
@@ -65,10 +66,12 @@ sub library_path {
     my $root  = Cwd::abs_path( File::Spec->catdir( $here, ( File::Spec->updir ) x 5 ) );
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Mie) ) } @INC;
     my $found = _optional( sub { require Alien::RiceMath; ( Alien::RiceMath->dynamic_libs )[0] } )
-        // _first_in( \@share, \@names )
-        // _optional(
-        sub { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' ) } )
-        // _first_in( [ _search_dirs() ], \@names ) // (
+        // _first_in( \@share, \@names ) // _optional(
+        sub {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_mie_capi' );
+        }
+        ) // _first_in( [ _search_dirs() ], \@names ) // (
         defined $root
         ? _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names )
         : undef
@@ -88,7 +91,10 @@ sub _records {
     {
 
         package Math::RiceMath::Mie::FFI::Complex;
-        FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
+        FFI::Platypus::Record::record_layout_1(
+            double => 're',
+            double => 'im'
+        );
     }
     {
 
@@ -305,7 +311,7 @@ sub propagate {
     {
         my $b = $bytes . ( "\0" x 16 );
         push @buf, \$b;
-        push @ptr, scalar FFI::Platypus::Buffer::scalar_to_buffer($b);
+        push @ptr, ( FFI::Platypus::Buffer::scalar_to_buffer($b) )[0];
     }
     my $detail = "${PFX}Detail"->new;
     my $code   = _function( $cname, [ ('opaque') x 7, "record(${PFX}Detail)*" ] )
