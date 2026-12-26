@@ -97,7 +97,8 @@ def page_errors(path: str, text: str, canonical: dict[str, str],
         errors.append("missing Languages line")
     if not text.rstrip().endswith(FOOTER):
         errors.append("missing exact footer")
-    exempt = path in ("docs/pages/functions.md", "docs/pages/under-construction.md")
+    exempt = path in ("docs/pages/functions.md", "docs/pages/under-construction.md",
+                      "docs/guide/numbers-with-an-uncertainty.md")
     if not exempt and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes")
     public = text.split("\n## Technical notes\n", 1)[0]
@@ -181,6 +182,7 @@ def main() -> int:
     canonical = {h.strip("` "): paragraph(b) for h, b in sections(text)}
     rust_only = {h.strip("` ") for h, b in sections(text) if "**Languages:** Rust only." in b}
     paths = [ROOT / p for p in LANGUAGE_PAGES]
+    paths.append(ROOT / "docs/guide/numbers-with-an-uncertainty.md")
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()

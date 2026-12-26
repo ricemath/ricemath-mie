@@ -1332,6 +1332,8 @@ CALL STATIC "rm_mie_mass_extinction_coefficient" USING BY VALUE Q-EXT BY VALUE R
 
 ## Uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is optional. Copy `RMUNCERT.cpy` to get the -U entries, one for each function that has
 a measured form (for example `RM-SIZE-PARAMETER-U` for `rm_mie_size_parameter_propagate`). libcob limits a dynamic CALL name to 31 characters, so for a longer C name use `CALL STATIC` with the literal and compile with `cobc -fstatic-call`.
 The plain calls do not change: same signatures, same status codes, same result bits.

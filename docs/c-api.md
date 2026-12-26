@@ -2543,6 +2543,8 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ## Numbers with an uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The optional header `ricemath_mie_uncertain.h` adds a measured form of each plain call.
 It includes `ricemath_mie.h`, which stays unchanged. The C archive holds both headers in `include/`.
 A measured call takes each input as a pair `{value, std_dev}` and returns the result as

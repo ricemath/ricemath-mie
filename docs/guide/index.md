@@ -29,5 +29,9 @@ The pages follow the task order in the [README](../../README.md#what-you-can-com
 | How do I use the small-particle or Rayleigh dipole approximation? | `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext` | [Small-sphere efficiencies](rayleigh-small-sphere-efficiencies.md) |
 | How do I convert radius and vacuum wavelength to x, particle index to relative m, or efficiency to area? | `size_parameter`, `relative_index`, `cross_section` | [Physical inputs and cross sections](size-parameter-relative-index-and-cross-section.md) |
 
+## Measured inputs
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a value and a standard deviation for each input and get the standard deviation of the result.
+
 All README task groups have pages. See the [validation report](../validation-report.json) and
 [plan](../../PLAN.md) for the measured checks and their limits.

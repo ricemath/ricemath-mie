@@ -116,63 +116,6 @@ x
 must be finite and between 2^-20 and 1e4
 ```
 
-## Measured inputs and uncertainty
-
-A plain call is unchanged. Numbers go in, a number comes out, with the same errors and the same result bits:
-
-```perl
-use Math::RiceMath::Mie qw(size_parameter);
-my $x = size_parameter( 0.5, 0.55, 1.33 );
-print "$x\n";
-```
-
-```text
-7.59694223504441
-```
-
-To pass a measured input, give a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument position and under the same function name. The standard deviation is in the unit of the input. Plain numbers in the same call count as exact. The library looks at records only after it finds an argument that is not a number, so a plain call does no extra work.
-
-```perl
-use Math::RiceMath::Mie qw(size_parameter);
-my $r = size_parameter( { value => 0.5, std_dev => 0.01 }, 0.55, 1.33 );
-printf "%.15g +- %.15g\n", $r->{value}, $r->{std_dev};
-```
-
-```text
-7.59694223504441 +- 0.151938844700888
-```
-
-Side by side:
-
-| Plain call | Measured call |
-|---|---|
-| `size_parameter( 0.5, 0.55, 1.33 )` returns a number | `size_parameter( { value => 0.5, std_dev => 0.01 }, 0.55, 1.33 )` returns a hash with `value`, `std_dev` and `gradient` |
-
-**Independence.** Every record is an independent input, and every plain number is exact. The `std_dev` of the result is the square root of the sum of the squares of each gradient times its standard deviation. It holds no correlation term.
-
-The result hash has `value` (the plain result), `std_dev`, `gradient` (the partial derivative for each input, in argument order, with a complex `m` counting as `m_re` then `m_im`) and `unavailable`. `relative_index` returns `re` and `im`, each with those three keys. A `std_dev` that is negative, infinite or NaN dies with `Math::RiceMath::Mie::Error::BadStdDev` and the field `std_dev`. A RiceMath Uncertain object dies with `InvalidInput`, because its correlations would be lost: pass records instead.
-
-If a valid input is within two standard deviations of a limit or of a seam, the call returns the full result and `carp` writes `near_limit: <input>`. If a seam is too close for a safe result, the affected output is `undef`, and its reason is in `unavailable`; the other outputs stay normal. If no output is left, the call dies with `Math::RiceMath::Mie::Error::Unavailable`.
-
-**Correlated inputs.** Use the gradient with your own covariance matrix `C` (the full matrix, with variances on the diagonal): the variance of the result is `g' C g`.
-
-```perl
-use Math::RiceMath::Mie qw(size_parameter);
-my $r = size_parameter( { value => 0.5, std_dev => 0.01 }, { value => 0.55, std_dev => 0.005 }, 1.33 );
-my @c = ( [ 1e-4, 1e-5, 0 ], [ 1e-5, 2.5e-5, 0 ], [ 0, 0, 0 ] );    # full covariance matrix
-my @g = @{ $r->{gradient} };
-my $var = 0;
-for my $i ( 0 .. 2 ) { for my $j ( 0 .. 2 ) { $var += $g[$i] * $c[$i][$j] * $g[$j]; } }
-my $std_dev = sqrt $var;
-printf "%.15g\n", $std_dev;
-```
-
-```text
-0.153810851791849
-```
-
-These calls cover every function with an uncertainty form: `size_parameter`, `relative_index`, `cross_section`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`, `mass_extinction_coefficient`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`, `rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs`, `rayleigh_phase`, `henyey_greenstein_phase`, `henyey_greenstein_sample` and `rayleigh_phase_sample`. The `_f32` forms give the single-precision value and take the standard deviation and gradient from the double-precision calculation.
-
 ## Functions
 
 Arguments are positional. The index `m` is a number (a real index), an array ref `[re, im]` or a hash ref `{re, im}`. The optional last argument `work` is a count of work elements. The default is the count that `work_len` gives, so you can leave it out. `mu` is the cosine of the scattering angle. A complex result is a hash ref `{re, im}`. Each function has a single-precision twin with the suffix `_f32`.
@@ -1594,6 +1537,65 @@ Every result comes from the C library, which runs the Rust code. The Perl module
 The Rust validation report covers 46 entries (functions in `f64` and `f32`) and 16,075 rows. The references come from mpmath, scipy and numpy. The largest error is 3.597 in units of `eps * scale` (machine epsilon times the reference scale). The bound applies to the tested rows only. It is no promise for all inputs.
 
 The batch functions are available in the Rust library only.
+
+## Measured inputs and uncertainty
+
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+A plain call is unchanged. Numbers go in, a number comes out, with the same errors and the same result bits:
+
+```perl
+use Math::RiceMath::Mie qw(size_parameter);
+my $x = size_parameter( 0.5, 0.55, 1.33 );
+print "$x\n";
+```
+
+```text
+7.59694223504441
+```
+
+To pass a measured input, give a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument position and under the same function name. The standard deviation is in the unit of the input. Plain numbers in the same call count as exact. The library looks at records only after it finds an argument that is not a number, so a plain call does no extra work.
+
+```perl
+use Math::RiceMath::Mie qw(size_parameter);
+my $r = size_parameter( { value => 0.5, std_dev => 0.01 }, 0.55, 1.33 );
+printf "%.15g +- %.15g\n", $r->{value}, $r->{std_dev};
+```
+
+```text
+7.59694223504441 +- 0.151938844700888
+```
+
+Side by side:
+
+| Plain call | Measured call |
+|---|---|
+| `size_parameter( 0.5, 0.55, 1.33 )` returns a number | `size_parameter( { value => 0.5, std_dev => 0.01 }, 0.55, 1.33 )` returns a hash with `value`, `std_dev` and `gradient` |
+
+**Independence.** Every record is an independent input, and every plain number is exact. The `std_dev` of the result is the square root of the sum of the squares of each gradient times its standard deviation. It holds no correlation term.
+
+The result hash has `value` (the plain result), `std_dev`, `gradient` (the partial derivative for each input, in argument order, with a complex `m` counting as `m_re` then `m_im`) and `unavailable`. `relative_index` returns `re` and `im`, each with those three keys. A `std_dev` that is negative, infinite or NaN dies with `Math::RiceMath::Mie::Error::BadStdDev` and the field `std_dev`. A RiceMath Uncertain object dies with `InvalidInput`, because its correlations would be lost: pass records instead.
+
+If a valid input is within two standard deviations of a limit or of a seam, the call returns the full result and `carp` writes `near_limit: <input>`. If a seam is too close for a safe result, the affected output is `undef`, and its reason is in `unavailable`; the other outputs stay normal. If no output is left, the call dies with `Math::RiceMath::Mie::Error::Unavailable`.
+
+**Correlated inputs.** Use the gradient with your own covariance matrix `C` (the full matrix, with variances on the diagonal): the variance of the result is `g' C g`.
+
+```perl
+use Math::RiceMath::Mie qw(size_parameter);
+my $r = size_parameter( { value => 0.5, std_dev => 0.01 }, { value => 0.55, std_dev => 0.005 }, 1.33 );
+my @c = ( [ 1e-4, 1e-5, 0 ], [ 1e-5, 2.5e-5, 0 ], [ 0, 0, 0 ] );    # full covariance matrix
+my @g = @{ $r->{gradient} };
+my $var = 0;
+for my $i ( 0 .. 2 ) { for my $j ( 0 .. 2 ) { $var += $g[$i] * $c[$i][$j] * $g[$j]; } }
+my $std_dev = sqrt $var;
+printf "%.15g\n", $std_dev;
+```
+
+```text
+0.153810851791849
+```
+
+These calls cover every function with an uncertainty form: `size_parameter`, `relative_index`, `cross_section`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`, `mass_extinction_coefficient`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`, `rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs`, `rayleigh_phase`, `henyey_greenstein_phase`, `henyey_greenstein_sample` and `rayleigh_phase_sample`. The `_f32` forms give the single-precision value and take the standard deviation and gradient from the double-precision calculation.
 
 ## Release notes
 

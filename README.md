@@ -3326,6 +3326,18 @@ The reference values come from mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 (all B
 `libm` is the only library dependency (MIT OR Apache-2.0).
 For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/blob/main/PROVENANCE.md) and [NOTICE](https://github.com/ricemath/ricemath-mie/blob/main/NOTICE).
 
+## Numbers with an uncertainty
+
+If your inputs are measured, give each one as a value and a standard deviation, in the order of the plain function.
+The result then has its own standard deviation. The value is the same as the plain result.
+
+| Plain call | Uncertain call |
+|---|---|
+| `size_parameter(0.5, 0.55, 1.33)` | `size_parameter_u(Measured::new(0.5, 0.005)?, Measured::new(0.55, 0.001)?, Measured::exact(1.33))` |
+| gives `7.596942` | gives `7.596942` with `std_dev` `0.077215` |
+
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 ### Rust 0.1.2 (2026-12-14)

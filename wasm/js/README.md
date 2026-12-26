@@ -1738,6 +1738,8 @@ The batch functions are available in the Rust library only.
 
 ## Numbers with an uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each plain call stays as it is. Plain calls do not change: they take numbers and return numbers.
 The calls that follow add a second way to call 18 functions: a measured input.
 These functions are `anomalousDiffractionQAbs`, `anomalousDiffractionQExt`, `crossSection`,

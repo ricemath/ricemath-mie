@@ -1051,6 +1051,8 @@ error = invalid input x: must be finite and between 2^-20 and 1e4
 
 ## Uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The five `Rayleigh` functions have same-name overloads for inputs with a standard deviation. The plain
 calls do not change: their signatures, results, errors and dependencies stay as they are. Both calls
 side by side (`U` is the `Uncertain` instance inside the `Rayleigh` instance):
