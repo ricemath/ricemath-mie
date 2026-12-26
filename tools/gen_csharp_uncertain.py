@@ -55,15 +55,15 @@ def build():
         names = cnames(params)
         n_in = len(names)
         ret = "MeasuredComplexResult" if n_out == 2 else "MeasuredResult"
-        quoted = ", ".join('"%s"' % n for n in names)
+        quoted = ", ".join(f'"{n}"' for n in names)
         out += [f"    private static readonly string[] {cs}Names = [{quoted}];", ""]
         out += [f"    /// <summary>The lower-level form of <see cref=\"{cs}(" +
                 ", ".join("MeasuredComplex" if k == C else "Measured" for _, k in params) + ")\"/>: "
                 f"{n_in} values and {n_in} standard deviations in the order of the plain method"
                 + (" (a complex input is its real part, then its imaginary part)" if any(k == C for _, k in params) else "")
                 + ", and an optional row-major correlation matrix of the same size (empty for independent inputs).</summary>",
-                f"    public static {ret} {cs}Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, "
-                "ReadOnlySpan<double> correlation = default)"]
+                (f"    public static {ret} {cs}Propagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, "
+                 "ReadOnlySpan<double> correlation = default)")]
         call = f"Uncertain.Run(&Native.rm_mie_{c}_propagate, {n_out}, {cs}Names, values, stdDevs, correlation)"
         out += [f"        => {'Uncertain.Pair(' + call + ')' if n_out == 2 else call + '[0]'};", ""]
         sig = ", ".join(f"{'MeasuredComplex' if k == C else 'Measured'} {p}" for p, k in params)
@@ -75,8 +75,8 @@ def build():
             else:
                 vals.append(f"{p}.Value")
                 sds.append(f"{p}.StdDev")
-        out += [f"    /// <summary>The same calculation as the plain <c>{cs}</c>, for inputs with a standard deviation. "
-                "The value of the result has the same bits as the plain result.</summary>",
+        out += [(f"    /// <summary>The same calculation as the plain <c>{cs}</c>, for inputs with a standard deviation. "
+                 "The value of the result has the same bits as the plain result.</summary>"),
                 f"    public static {ret} {cs}({sig})",
                 f"        => {cs}Propagate([{', '.join(vals)}], [{', '.join(sds)}]);", ""]
     out[-1:] = ["}"]
