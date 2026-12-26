@@ -167,8 +167,7 @@ ROOT_FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.js
 FOLDERS = ("src/", "tests/", "examples/")
 # Paths outside the release files that a test reads (Cargo.toml `include`); a folder ends in "/".
 EXTRA = ("docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
-         "docs/sverif/report.md", "docs/sverif/dod.md", "docs/sverif/followups.md",
-         "docs/uncertainty-scope.md", "capi/include/ricemath_mie.h")
+         "docs/sverif/report.md", "docs/sverif/dod.md", "docs/sverif/followups.md")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
