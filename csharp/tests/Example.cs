@@ -44,7 +44,7 @@ internal static class Example
     {
         var text = new StringBuilder();
         MeasuredResult result = Scattering.HenyeyGreensteinPhase(new Measured(0.99, 0.01), Measured.Exact(0.2));
-        text.AppendLine(FormattableString.Invariant($"phase = {result.Value:F4} +/- {result.StdDev:F4}"));
+        text.AppendLine(FormattableString.Invariant($"phase = {result.Value:F6} +/- {result.StdDev:F6}"));
         text.AppendLine("warning: " + string.Join("; ", result.Warnings));
         return text.ToString();
     }
