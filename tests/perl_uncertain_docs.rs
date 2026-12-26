@@ -25,7 +25,7 @@ fn plain_call_comes_before_the_measured_call() {
 fn independence_sits_beside_the_example_and_gradient_uses_full_matrix() {
     let p = page();
     let start = p.find("## Measured inputs and uncertainty").unwrap();
-    let end = p.find("\n## Functions").unwrap();
+    let end = start + p[start..].find("\n## Release notes").unwrap();
     let s = &p[start..end];
     let example = s.find("Side by side").unwrap();
     let independence = s.find("**Independence.**").unwrap();
