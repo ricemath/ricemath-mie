@@ -40,6 +40,7 @@ include = [
     "!/tests/validation_report_coverage.rs",
     "!/tests/version_tree.rs",
     "!/tests/xll_uncertain_coverage.rs",
+    "!/tests/doc_links.rs",
     "!/tests/bibliography/**",
 ]
 
