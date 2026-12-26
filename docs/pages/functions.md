@@ -1703,6 +1703,31 @@ Each function below takes a measured number for each real input, in the order of
 
 Excel XLL: each of these functions has a form with the ending `_U` (for example `MIE.SIZE_PARAMETER_U`). Each real input is followed by its standard deviation. The result is a row with value, std_dev and note; `MIE.RELATIVE_INDEX_U` gives two rows. See [Excel XLL](../excel-xll.md).
 
+**Which functions take measured numbers**
+
+Each function in this table has an uncertain form with the ending `_u`. The warning `near_limit` appears when an input, plus or minus 2 standard deviations, leaves the range in the second column. No function in this table has a corner or a jump: the result is always complete, and no output is unavailable. Every other function in this document takes plain numbers only.
+
+| Function | Uncertain form | Limits that give a `near_limit` warning | Jump where an output is unavailable |
+|---|---|---|---|
+| `anomalous_diffraction_q_ext` | [`anomalous_diffraction_q_ext_u`](#anomalous_diffraction_q_ext_u) | x > 0; index m inside its range | None |
+| `anomalous_diffraction_q_abs` | [`anomalous_diffraction_q_abs_u`](#anomalous_diffraction_q_abs_u) | x > 0; index m inside its range | None |
+| `henyey_greenstein_phase` | [`henyey_greenstein_phase_u`](#henyey_greenstein_phase_u) | -1 < g < 1; -1 <= mu <= 1 | None |
+| `henyey_greenstein_sample` | [`henyey_greenstein_sample_u`](#henyey_greenstein_sample_u) | -1 < g < 1; 0 <= u <= 1 | None |
+| `rayleigh_phase` | [`rayleigh_phase_u`](#rayleigh_phase_u) | -1 <= mu <= 1 | None |
+| `rayleigh_phase_sample` | [`rayleigh_phase_sample_u`](#rayleigh_phase_sample_u) | 0 <= u <= 1 | None |
+| `size_parameter` | [`size_parameter_u`](#size_parameter_u) | radius, wavelength and n_medium > 0 | None |
+| `relative_index` | [`relative_index_u`](#relative_index_u) | the index of the particle inside its range; n_medium > 0 | None (the result has a real and an imaginary part) |
+| `cross_section` | [`cross_section_u`](#cross_section_u) | q >= 0; radius > 0 | None |
+| `radius_from_size_parameter` | [`radius_from_size_parameter_u`](#radius_from_size_parameter_u) | x, wavelength and n_medium > 0 | None |
+| `wavelength_from_size_parameter` | [`wavelength_from_size_parameter_u`](#wavelength_from_size_parameter_u) | x, radius and n_medium > 0 | None |
+| `efficiency_from_cross_section` | [`efficiency_from_cross_section_u`](#efficiency_from_cross_section_u) | c >= 0; radius > 0 | None |
+| `mass_extinction_coefficient` | [`mass_extinction_coefficient_u`](#mass_extinction_coefficient_u) | q_ext >= 0; radius and density > 0 | None |
+| `rayleigh_q_sca` | [`rayleigh_q_sca_u`](#rayleigh_q_sca_u) | x > 0; index m inside its range | None |
+| `rayleigh_q_abs` | [`rayleigh_q_abs_u`](#rayleigh_q_abs_u) | x > 0; index m inside its range | None |
+| `rayleigh_q_ext` | [`rayleigh_q_ext_u`](#rayleigh_q_ext_u) | x > 0; index m inside its range | None |
+| `rayleigh_q_back` | [`rayleigh_q_back_u`](#rayleigh_q_back_u) | x > 0; index m inside its range | None |
+| `rayleigh_q_ext_second_order` | [`rayleigh_q_ext_second_order_u`](#rayleigh_q_ext_second_order_u) | x > 0; index m inside its range | None |
+
 ### size_parameter_u
 
 **In plain words:** Gives the size parameter and its standard deviation from a measured radius, wavelength and medium index.
