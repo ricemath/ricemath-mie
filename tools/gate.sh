@@ -233,6 +233,8 @@ for tool in cargo rustc cc gcc ld as ar; do
   ln -s "$tool_path" "$PKG_TMP/bin/$tool"
 done
 PKG_REPO=$PWD
+# A fresh target folder: a test binary of an earlier unpacked folder has its path inside it.
+rm -rf "$PKG_REPO/target/package-test"
 (cd "$PKG_DIR" && PATH="$PKG_TMP/bin" CARGO_TARGET_DIR="$PKG_REPO/target/package-test" \
   cargo test --offline --config "$PKG_CONFIG") 2>&1 | tee "$PKG_TMP/test.log"
 test "${PIPESTATUS[0]}" -eq 0 || fail "the tests of the unpacked package failed"
