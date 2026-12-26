@@ -208,7 +208,7 @@ fn errors_name_std_dev_and_write_nothing() {
     assert_eq!(
         d.field[..7]
             .iter()
-            .map(|c| c.cast_unsigned())
+            .map(|c| c.to_ne_bytes()[0])
             .collect::<Vec<_>>(),
         b"std_dev"
     );
