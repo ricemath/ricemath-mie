@@ -71,6 +71,12 @@ fn n_max<T: Float>(x: T) -> usize {
 /// - [`work_len`]: the work slice length, `2 * terms(x)`.
 /// - [`coefficients`]: the function that fills `n_max` coefficients.
 /// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/coefficients.md, section terms (kind: algorithm).
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: the rule has fitted constants; the named source was not read.
 pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
     check_x(x)?;
     Ok(n_max(x))
@@ -109,6 +115,10 @@ pub fn terms<T: Float>(x: T) -> Result<usize, Error> {
 /// - [`terms`]: the number of terms; `work_len` is twice that.
 /// - [`coefficients`]: needs two slices of `terms(x)` each.
 /// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/coefficients.md, section `work_len` (kind: definition).
 pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
     Ok(2 * terms(x)?)
 }
@@ -163,6 +173,13 @@ pub fn work_len<T: Float>(x: T) -> Result<usize, Error> {
 /// - [`work_len`]: the combined length for the other functions.
 /// - [`q_ext`](crate::efficiency::q_ext): a sum over these coefficients.
 /// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/coefficients.md, section coefficients (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn coefficients<T: Float>(
     x: T,
     m: Complex<T>,
@@ -232,6 +249,13 @@ pub fn coefficients<T: Float>(
 /// - [`coefficients`]: external scattering coefficients `a_n`, `b_n`.
 /// - [`terms`]: required slice length.
 /// - Reading: [Mie scattering](https://en.wikipedia.org/wiki/Mie_scattering) on English Wikipedia.
+///
+/// # References
+///
+/// - Method: docs/methods/coefficients.md, section `internal_coefficients` (kind: textbook).
+/// - Bohren, C. F. (1998), formula; locator: missing; not read.
+/// - Wiscombe, W. J. (1980), algorithm; locator: missing; not read.
+/// - Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 pub fn internal_coefficients<T: Float>(
     x: T,
     m: Complex<T>,

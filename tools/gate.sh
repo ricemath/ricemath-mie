@@ -8,6 +8,8 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
+# A test that needs another program fails in the gate when that program is missing.
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -215,6 +217,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each public function has its source entry and method section (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -324,7 +329,7 @@ cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/cobol
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/cobol/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/cobol/extended_results.tsv
-for program in test/replay test/errors test/uncertainty example/fog example/uncertain; do
+for program in test/replay test/errors test/uncertainty example/fog example/uncertain example/functions; do
   cobc -x -free -fstatic-call -I cobol/copy -o "target/cobol/$(basename "$program")" "cobol/$program.cob" \
     -L"$PWD/target/release" -lricemath_mie_capi
   LD_LIBRARY_PATH="$PWD/target/release" \
@@ -578,7 +583,6 @@ PYO3_PYTHON=python3 cargo check --offline --no-default-features --features free-
 step "Python: package tests under pytest (pyo3 module and ctypes layer over the C library)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -907,5 +911,9 @@ dotnet build csharp/package-tests/RiceMath.Mie.PackageTests.csproj --nologo -v q
 CS_PKG_TEST=target/csharp/bin/RiceMath.Mie.PackageTests/Debug/net10.0/RiceMath.Mie.PackageTests.dll
 env -u RICEMATH_MIE_LIB dotnet "$CS_PKG_TEST" target/csharp/fixture_results.tsv target/csharp/extended_results.tsv
 env -u RICEMATH_MIE_LIB dotnet "$CS_PKG_TEST" loader success
+
+step "user text: no plan row, no task name, no task word before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 printf '\nGATE GREEN\n'

@@ -1,6 +1,6 @@
 # ricemath-mie
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-mie/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -193,6 +193,8 @@ It uses `f64` even for `f32` inputs, so the count avoids rounding in the narrowe
 
 **Method:** Rounds down `x + 8 cbrt(x) + 3`, calculated in `f64`.
 
+**Sources:** Method: docs/methods/coefficients.md, section terms (kind: algorithm). Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the rule has fitted constants; the named source was not read.
+
 ### work_len
 
 **In plain words:** Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice.
@@ -212,6 +214,8 @@ The integer result uses the same checked size range as the term rule.
 **It fails when:** The size parameter breaks its limit above.
 
 **Method:** Doubles the term count.
+
+**Sources:** Method: docs/methods/coefficients.md, section work_len (kind: definition).
 
 ### coefficients
 
@@ -236,6 +240,8 @@ Arithmetic stays in the chosen float type, apart from the term count; a nonfinit
 
 **Method:** Uses downward and upward recurrences for the Mie coefficients.
 
+**Sources:** Method: docs/methods/coefficients.md, section coefficients (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### internal_coefficients
 
 **In plain words:** Gives the separate wave contributions inside the particle. Use them to study the light within the material.
@@ -257,6 +263,8 @@ Its internal radial functions can overflow for a large imaginary part of the ind
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A large imaginary part of the internal size can cause overflow.
 
 **Method:** Uses logarithmic-derivative recurrences and internal-field ratios.
+
+**Sources:** Method: docs/methods/coefficients.md, section internal_coefficients (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Light removed, redirected, or absorbed
 
@@ -287,6 +295,8 @@ The full series uses the stated Mie input range and arithmetic in the selected f
 
 **Method:** Sums the real parts of the Mie coefficients.
 
+**Sources:** Method: docs/methods/efficiency.md, section q_ext (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### q_sca
 
 **In plain words:** Tells you how much light the particle sends into other directions. Use it to separate redirected light from light taken in by the particle.
@@ -308,6 +318,8 @@ It uses the full checked Mie range rather than a small-sphere approximation.
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Sums squared moduli of the Mie coefficients.
+
+**Sources:** Method: docs/methods/efficiency.md, section q_sca (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### q_abs
 
@@ -331,6 +343,8 @@ Cancellation can leave a small negative result for a nonabsorbing sphere; the im
 
 **Method:** Subtracts the scattering sum from the extinction sum.
 
+**Sources:** Method: docs/methods/efficiency.md, section q_abs (kind: definition).
+
 ### q_back
 
 **In plain words:** Tells you how strongly the particle returns light toward its source. Use it for a sensor that receives light from the direction it sends it.
@@ -352,6 +366,8 @@ It uses the full checked Mie range; small backward returns can be sensitive to c
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Sums alternating Mie coefficient differences and takes the squared modulus.
+
+**Sources:** Method: docs/methods/backscatter.md, section q_back (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### q_pr
 
@@ -375,6 +391,8 @@ It computes this combination directly from the sums, so it does not divide by a 
 
 **Method:** Combines extinction with the direction-weighted scattering sum.
 
+**Sources:** Method: docs/methods/asymmetry.md, section q_pr (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### asymmetry
 
 **In plain words:** Tells you whether scattered light mostly goes forward or backward. Use it when a model needs one number for the direction bias.
@@ -396,6 +414,8 @@ Zero scattering makes the ratio undefined, and the finite-result check returns `
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero scattering makes the mean undefined.
 
 **Method:** Divides the direction-weighted scattering sum by the scattering sum.
+
+**Sources:** Method: docs/methods/asymmetry.md, section asymmetry (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### lidar_ratio
 
@@ -419,6 +439,8 @@ A zero backward return cannot define the ratio and gives `NoValue`.
 
 **Method:** Divides extinction by backscattering and multiplies by four pi.
 
+**Sources:** Method: docs/methods/backscatter.md, section lidar_ratio (kind: derived).
+
 ### single_scattering_albedo
 
 **In plain words:** Tells you what share of the removed light is redirected rather than taken in. Use it to distinguish reflective particles from absorbing particles.
@@ -440,6 +462,8 @@ It rejects zero extinction and an index equal to the medium, then clamps a finit
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero extinction or an index equal to the medium makes the ratio undefined.
 
 **Method:** Divides the scattering sum by the extinction sum.
+
+**Sources:** Method: docs/methods/efficiency.md, section single_scattering_albedo (kind: definition).
 
 ## Light from a mixture of sizes
 
@@ -466,6 +490,8 @@ Weights are scaled by their largest value before summing to reduce overflow risk
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
 
+**Sources:** Method: docs/methods/efficiency.md, section mean_q_ext (kind: definition).
+
 ### mean_q_sca
 
 **In plain words:** Tells you the mean efficiency for light redirected by particles of different sizes. Use it when you have chosen sizes and their weights.
@@ -489,6 +515,8 @@ Weights are scaled by their largest value before summing to reduce overflow risk
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
 
+**Sources:** Method: docs/methods/efficiency.md, section mean_q_sca (kind: definition).
+
 ### mean_q_abs
 
 **In plain words:** Tells you the mean efficiency for light taken in by particles of different sizes. Use it when you have chosen sizes and their weights.
@@ -511,6 +539,8 @@ Weights are scaled by their largest value before summing to reduce overflow risk
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. All weights are zero. The function does not choose points or estimate integration error.
 
 **Method:** Sums efficiencies at the supplied quadrature points with area weights.
+
+**Sources:** Method: docs/methods/efficiency.md, section mean_q_abs (kind: definition).
 
 ## Wave strength in a chosen direction
 
@@ -540,6 +570,8 @@ The cosine range includes both endpoints, and arithmetic uses the chosen float t
 
 **Method:** Sums the angular Mie series with angular recurrences.
 
+**Sources:** Method: docs/methods/amplitude.md, section amplitude_s1 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### amplitude_s2
 
 **In plain words:** Tells you the scattered wave strength and timing for light polarized parallel to the scattering plane. Use it at the direction you want to observe.
@@ -563,6 +595,8 @@ The cosine range includes both endpoints, and arithmetic uses the chosen float t
 
 **Method:** Sums the angular Mie series with angular recurrences.
 
+**Sources:** Method: docs/methods/amplitude.md, section amplitude_s2 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### forward_amplitude
 
 **In plain words:** Tells you the wave strength and timing straight ahead. Use it when you only need the forward direction.
@@ -584,6 +618,8 @@ This avoids the angular recurrence at the endpoint but still uses the full Mie r
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Sums coefficient pairs from highest order to lowest order.
+
+**Sources:** Method: docs/methods/amplitude.md, section forward_amplitude (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### back_amplitude
 
@@ -607,6 +643,8 @@ The parallel amplitude has the opposite sign there; both use the same full Mie i
 
 **Method:** Sums alternating coefficient differences from highest order to lowest order.
 
+**Sources:** Method: docs/methods/amplitude.md, section back_amplitude (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### q_ext_optical_theorem
 
 **In plain words:** Tells you the beam loss from the wave that travels straight ahead. Use it to connect forward wave strength with total light removal.
@@ -628,6 +666,8 @@ It inherits the forward-amplitude input checks and finite-result checks.
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Uses the real forward amplitude through the optical theorem, the relation between forward amplitude and extinction.
+
+**Sources:** Method: docs/methods/amplitude.md, section q_ext_optical_theorem (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Intensity and polarization
 
@@ -654,6 +694,8 @@ It inherits the Mie size and index limits and checks the final intensity for fin
 
 **Method:** Averages the two squared amplitude moduli.
 
+**Sources:** Method: docs/methods/mueller.md, section mueller_s11 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### mueller_s12
 
 **In plain words:** Tells you how two perpendicular linear polarizations differ in intensity. Use it as the S12 part of a polarization calculation.
@@ -676,6 +718,8 @@ Cancellation can reduce precision when the two intensities nearly agree; the ful
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Takes half the difference of the squared amplitude moduli.
+
+**Sources:** Method: docs/methods/mueller.md, section mueller_s12 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### mueller_s33
 
@@ -700,6 +744,8 @@ The amplitude input limits apply, and a nonfinite product gives `NoValue`.
 
 **Method:** Takes the real part of S2 times the conjugate of S1.
 
+**Sources:** Method: docs/methods/mueller.md, section mueller_s33 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### mueller_s34
 
 **In plain words:** Tells you how scattering transfers between tilted linear and circular polarization. Use it as the S34 part of a Mueller matrix.
@@ -722,6 +768,8 @@ Its sign follows the stated time convention; a nonfinite product gives `NoValue`
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Takes the imaginary part of S2 times the conjugate of S1.
+
+**Sources:** Method: docs/methods/mueller.md, section mueller_s34 (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ### phase_function
 
@@ -746,6 +794,8 @@ The normalization is undefined when scattering vanishes, so a nonfinite ratio gi
 
 **Method:** Divides angular intensity by the total scattering normalization.
 
+**Sources:** Method: docs/methods/phase.md, section phase_function (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### linear_polarization
 
 **In plain words:** Tells you how strongly scattered light prefers one linear polarization direction. Use it for light that starts with no preferred polarization.
@@ -768,6 +818,8 @@ A direction with zero total intensity has no defined polarization ratio and give
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. Zero intensity makes polarization undefined.
 
 **Method:** Divides the difference of the S1 and S2 intensities by their sum.
+
+**Sources:** Method: docs/methods/phase.md, section linear_polarization (kind: textbook). Bohren, C. F. (1998), formula; locator: missing; not read. Wiscombe, W. J. (1980), algorithm; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Simple models for scattering directions
 
@@ -792,6 +844,8 @@ The implementation requires bias strictly between the endpoints; it does not rep
 
 **Method:** Evaluates the Henyey-Greenstein expression.
 
+**Sources:** Method: docs/methods/phase.md, section henyey_greenstein_phase (kind: definition).
+
 ### henyey_greenstein_sample
 
 **In plain words:** Chooses a scattering direction from a random number and a forward bias. Use it to follow light through many scattering events.
@@ -813,6 +867,8 @@ It uses a first-order expansion for bias modulus below 0.001 to avoid cancellati
 
 **Method:** Inverts the cumulative Henyey-Greenstein distribution with a small-bias expansion when the bias modulus is below 0.001.
 
+**Sources:** Method: docs/methods/phase.md, section henyey_greenstein_sample (kind: derived).
+
 ### rayleigh_phase
 
 **In plain words:** Gives the relative chance of each direction for scattering by a very small sphere. Use it for light that starts with no preferred polarization.
@@ -833,6 +889,8 @@ It checks the cosine interval but takes no size or index, so the caller must dec
 
 **Method:** Evaluates the Rayleigh angular expression.
 
+**Sources:** Method: docs/methods/phase.md, section rayleigh_phase (kind: definition).
+
 ### rayleigh_phase_sample
 
 **In plain words:** Chooses a scattering direction for a very small sphere from a random number. Use it to follow light through many small-particle scattering events.
@@ -852,6 +910,8 @@ A rearranged expression avoids subtracting nearly equal roots near the middle, a
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Solves the cubic inverse of the cumulative Rayleigh distribution.
+
+**Sources:** Method: docs/methods/phase.md, section rayleigh_phase_sample (kind: derived).
 
 ## Small-sphere estimates
 
@@ -876,6 +936,8 @@ Both size and index modulus times size must be much smaller than one for the app
 
 **Method:** Uses the Rayleigh dipole expression.
 
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_sca (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
+
 ### rayleigh_q_abs
 
 **In plain words:** Estimates how much light energy a very small sphere takes in. Use it to estimate heating in the small-sphere limit.
@@ -896,6 +958,8 @@ The approximation needs both size and index modulus times size much smaller than
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
 **Method:** Uses the imaginary part of the Rayleigh dipole response.
+
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_abs (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ### rayleigh_q_ext
 
@@ -918,6 +982,8 @@ Small-size validity is the caller responsibility, and the result is checked for 
 
 **Method:** Adds the Rayleigh scattering and absorption expressions.
 
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_ext (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
+
 ### rayleigh_q_back
 
 **In plain words:** Estimates how much light a very small sphere returns toward its source. Use it for a simple return-signal calculation.
@@ -939,6 +1005,8 @@ It needs size and index modulus times size much smaller than one, although the f
 
 **Method:** Uses the backward Rayleigh dipole expression.
 
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_back (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
+
 ### rayleigh_q_ext_second_order
 
 **In plain words:** Estimates beam loss with a correction to the simplest small-sphere model. Use it when you need that extra small-size correction.
@@ -959,6 +1027,8 @@ It remains a small-size approximation rather than an error estimate, and its val
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite. A zero denominator in the small-sphere response also gives no value.
 
 **Method:** Applies the second-order Rayleigh extinction expression.
+
+**Sources:** Method: docs/methods/rayleigh.md, section rayleigh_q_ext_second_order (kind: textbook). Gap: small-sphere formula; the specs name no work for it, so there is no source to read.
 
 ## Large spheres with a small index difference
 
@@ -983,6 +1053,8 @@ The implementation switches to a Taylor series near zero to avoid cancellation, 
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
 
+**Sources:** Method: docs/methods/efficiency.md, section anomalous_diffraction_q_ext (kind: textbook). van de Hulst, H. C. (1957), formula; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
+
 ### anomalous_diffraction_q_abs
 
 **In plain words:** Estimates how much light a large sphere takes in. Use it when the particle index is close to the medium index.
@@ -1003,6 +1075,8 @@ A Taylor series handles arguments near zero; positive size alone does not ensure
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Evaluates the anomalous diffraction expression with a series near zero.
+
+**Sources:** Method: docs/methods/efficiency.md, section anomalous_diffraction_q_abs (kind: textbook). van de Hulst, H. C. (1957), formula; locator: missing; not read. Gap: the specs name only a work that nobody read; the formula is not traced to a source that was read.
 
 ## Convert physical quantities
 
@@ -1028,6 +1102,8 @@ The two lengths must share a unit; the output can lie outside the range accepted
 
 **Method:** Multiplies radius by two pi and medium index, then divides by vacuum wavelength.
 
+**Sources:** Method: docs/methods/physical.md, section size_parameter (kind: definition).
+
 ### relative_index
 
 **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
@@ -1049,6 +1125,8 @@ It checks the particle index first, but does not cap the modulus of the divided 
 
 **Method:** Divides each particle-index part by the real medium index.
 
+**Sources:** Method: docs/methods/physical.md, section relative_index (kind: definition).
+
 ### cross_section
 
 **In plain words:** Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam.
@@ -1069,6 +1147,8 @@ The function accepts only nonnegative efficiency, so a small negative absorption
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Multiplies efficiency by the circular outline area.
+
+**Sources:** Method: docs/methods/physical.md, section cross_section (kind: definition).
 
 ### radius_from_size_parameter
 
@@ -1092,6 +1172,8 @@ Every input must be positive and finite, but size is not limited to the full Mie
 
 **Method:** Inverts the size-parameter definition for radius.
 
+**Sources:** Method: docs/methods/physical.md, section radius_from_size_parameter (kind: definition).
+
 ### wavelength_from_size_parameter
 
 **In plain words:** Tells you which vacuum wavelength gives a chosen optical size. Use it to choose light for a particle of known radius.
@@ -1114,6 +1196,8 @@ Positive finite inputs are required, and overflow of the computed wavelength giv
 
 **Method:** Inverts the size-parameter definition for wavelength.
 
+**Sources:** Method: docs/methods/physical.md, section wavelength_from_size_parameter (kind: definition).
+
 ### efficiency_from_cross_section
 
 **In plain words:** Turns an effective area into an efficiency. Use it to compare results for particles with different radii.
@@ -1134,6 +1218,8 @@ The area must use the square of the radius unit, and overflow or division produc
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 **Method:** Divides cross section by the circular outline area.
+
+**Sources:** Method: docs/methods/physical.md, section efficiency_from_cross_section (kind: definition).
 
 ### mass_extinction_coefficient
 
@@ -1157,6 +1243,8 @@ Consistent length and density units are required, and the calculation assumes on
 
 **Method:** Divides three times extinction efficiency by four times density and radius.
 
+**Sources:** Method: docs/methods/physical.md, section mass_extinction_coefficient (kind: derived).
+
 ## Complex number methods
 
 ### Complex::new
@@ -1179,6 +1267,8 @@ No range check is applied here, so an index built this way still needs validatio
 
 **Method:** Stores the two parts unchanged.
 
+**Sources:** Method: docs/methods/complex.md, section complexnew (kind: definition).
+
 ### Complex::real
 
 **In plain words:** Builds a complex number with no imaginary part. Use it for a material that does not absorb light.
@@ -1198,6 +1288,8 @@ This constructor accepts nonfinite real values without a check.
 **It fails when:** No input validation or Error return; nonfinite inputs or overflow can give nonfinite values.
 
 **Method:** Stores the real part and zero.
+
+**Sources:** Method: docs/methods/complex.md, section complexreal (kind: definition).
 
 ### Complex::conj
 
@@ -1219,6 +1311,8 @@ For finite values this changes a sign without rounding the magnitude.
 
 **Method:** Negates the imaginary part.
 
+**Sources:** Method: docs/methods/complex.md, section complexconj (kind: definition).
+
 ### Complex::norm_sqr
 
 **In plain words:** Tells you the squared size of a complex number. Use it to get intensity from a wave amplitude.
@@ -1239,6 +1333,8 @@ Squaring can overflow or underflow even when both input parts are finite.
 
 **Method:** Adds the squares of the two parts.
 
+**Sources:** Method: docs/methods/complex.md, section complexnorm_sqr (kind: definition).
+
 ### Complex::abs
 
 **In plain words:** Tells you the size of a complex number. Use it to check how large an index or amplitude is.
@@ -1258,6 +1354,8 @@ The final magnitude can still overflow when the true length exceeds the float ra
 **It fails when:** No input validation or Error return; nonfinite inputs or overflow can give nonfinite values.
 
 **Method:** Uses hypot to avoid overflow from squaring each part.
+
+**Sources:** Method: docs/methods/complex.md, section complexabs (kind: definition).
 
 ### Complex::scale
 
@@ -1280,6 +1378,8 @@ Each product rounds in the chosen type and can overflow without returning an err
 
 **Method:** Multiplies each part by the real factor.
 
+**Sources:** Method: docs/methods/complex.md, section complexscale (kind: definition).
+
 ### Complex::is_finite
 
 **In plain words:** Checks whether both parts are ordinary finite numbers. Use it before you accept a complex result.
@@ -1299,6 +1399,8 @@ It accepts finite parts even when a later squared modulus would overflow.
 **It fails when:** Never returns an error; reports false for a nonfinite part.
 
 **Method:** Tests both components for finiteness.
+
+**Sources:** Method: docs/methods/complex.md, section complexis_finite (kind: definition).
 
 ## Floating point methods
 
@@ -1599,6 +1701,8 @@ This reports the selected path rather than an accuracy estimate or a particle co
 
 Each function below takes a measured number for each real input, in the order of its plain function. A measured number is a value and a standard deviation. The value of the result has the same bits as the plain result. A standard deviation of 0 means an exact input. The warning `near_limit` names an input whose value plus or minus 2 standard deviations leaves its range; the result is still complete. These functions have no corner and no jump.
 
+Excel XLL: each of these functions has a form with the ending `_U` (for example `MIE.SIZE_PARAMETER_U`). Each real input is followed by its standard deviation. The result is a row with value, std_dev and note; `MIE.RELATIVE_INDEX_U` gives two rows. See [Excel XLL](../excel-xll.md).
+
 ### size_parameter_u
 
 **In plain words:** Gives the size parameter and its standard deviation from a measured radius, wavelength and medium index.
@@ -1619,6 +1723,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as size_parameter; see its sources.
 
 ### size_parameter_propagate
 
@@ -1641,6 +1747,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as size_parameter; see its sources.
+
 ### relative_index_u
 
 **In plain words:** Gives the relative refractive index and its standard deviations from a measured particle index and medium index.
@@ -1661,6 +1769,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is not valid, or the plain call fails.
 
 **Method:** Divides each part by the medium index and uses the exact derivatives.
+
+**Sources:** Same method as relative_index; see its sources.
 
 ### relative_index_propagate
 
@@ -1683,6 +1793,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as relative_index; see its sources.
+
 ### rayleigh_phase_u
 
 **In plain words:** Gives the Rayleigh phase density and its standard deviation from a measured scattering cosine.
@@ -1701,6 +1813,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** The standard deviation is not valid, or the plain call fails.
 
 **Method:** Multiplies the exact derivative by the standard deviation.
+
+**Sources:** Same method as rayleigh_phase; see its sources.
 
 ### rayleigh_phase_propagate
 
@@ -1723,6 +1837,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Multiplies the exact derivative by the standard deviation.
 
+**Sources:** Same method as rayleigh_phase; see its sources.
+
 ### henyey_greenstein_phase_u
 
 **In plain words:** Gives the Henyey-Greenstein phase density and its standard deviation from a measured mean cosine and scattering cosine.
@@ -1742,6 +1858,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is not valid, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as henyey_greenstein_phase; see its sources.
 
 ### henyey_greenstein_phase_propagate
 
@@ -1764,6 +1882,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as henyey_greenstein_phase; see its sources.
+
 ### henyey_greenstein_sample_u
 
 **In plain words:** Gives a sampled scattering cosine and its standard deviation from a measured mean cosine and a measured uniform number.
@@ -1783,6 +1903,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is not valid, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as henyey_greenstein_sample; see its sources.
 
 ### henyey_greenstein_sample_propagate
 
@@ -1805,6 +1927,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as henyey_greenstein_sample; see its sources.
+
 ### rayleigh_phase_sample_u
 
 **In plain words:** Gives a sampled scattering cosine and its standard deviation from a measured uniform number.
@@ -1823,6 +1947,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** The standard deviation is not valid, or the plain call fails.
 
 **Method:** Multiplies the implicit derivative by the standard deviation.
+
+**Sources:** Same method as rayleigh_phase_sample; see its sources.
 
 ### rayleigh_phase_sample_propagate
 
@@ -1845,6 +1971,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Multiplies the implicit derivative by the standard deviation.
 
+**Sources:** Same method as rayleigh_phase_sample; see its sources.
+
 ### anomalous_diffraction_q_ext_u
 
 **In plain words:** Gives the result of `anomalous_diffraction_q_ext` with its standard deviation from measured `x`, `m.re` and `m.im`.
@@ -1865,6 +1993,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as anomalous_diffraction_q_ext; see its sources. Gap: same as anomalous_diffraction_q_ext, which is in the gap list.
 
 ### anomalous_diffraction_q_ext_propagate
 
@@ -1887,6 +2017,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as anomalous_diffraction_q_ext; see its sources. Gap: same as anomalous_diffraction_q_ext, which is in the gap list.
+
 ### anomalous_diffraction_q_abs_u
 
 **In plain words:** Gives the result of `anomalous_diffraction_q_abs` with its standard deviation from measured `x`, `m.re` and `m.im`.
@@ -1907,6 +2039,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as anomalous_diffraction_q_abs; see its sources. Gap: same as anomalous_diffraction_q_abs, which is in the gap list.
 
 ### anomalous_diffraction_q_abs_propagate
 
@@ -1929,6 +2063,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as anomalous_diffraction_q_abs; see its sources. Gap: same as anomalous_diffraction_q_abs, which is in the gap list.
+
 ### cross_section_u
 
 **In plain words:** Gives a cross section and its standard deviation from measured inputs.
@@ -1948,6 +2084,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as cross_section; see its sources.
 
 ### cross_section_propagate
 
@@ -1970,6 +2108,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as cross_section; see its sources.
+
 ### radius_from_size_parameter_u
 
 **In plain words:** Gives a radius and its standard deviation from measured inputs.
@@ -1990,6 +2130,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as radius_from_size_parameter; see its sources.
 
 ### radius_from_size_parameter_propagate
 
@@ -2012,6 +2154,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as radius_from_size_parameter; see its sources.
+
 ### wavelength_from_size_parameter_u
 
 **In plain words:** Gives a vacuum wavelength and its standard deviation from measured inputs.
@@ -2032,6 +2176,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as wavelength_from_size_parameter; see its sources.
 
 ### wavelength_from_size_parameter_propagate
 
@@ -2054,6 +2200,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as wavelength_from_size_parameter; see its sources.
+
 ### efficiency_from_cross_section_u
 
 **In plain words:** Gives an efficiency and its standard deviation from measured inputs.
@@ -2073,6 +2221,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as efficiency_from_cross_section; see its sources.
 
 ### efficiency_from_cross_section_propagate
 
@@ -2095,6 +2245,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as efficiency_from_cross_section; see its sources.
+
 ### mass_extinction_coefficient_u
 
 **In plain words:** Gives a mass extinction coefficient and its standard deviation from measured inputs.
@@ -2115,6 +2267,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as mass_extinction_coefficient; see its sources.
 
 ### mass_extinction_coefficient_propagate
 
@@ -2137,6 +2291,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as mass_extinction_coefficient; see its sources.
+
 ### rayleigh_q_sca_u
 
 **In plain words:** Gives the scattering efficiency and its standard deviation from measured inputs.
@@ -2157,6 +2313,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as rayleigh_q_sca; see its sources. Gap: same as rayleigh_q_sca, which is in the gap list.
 
 ### rayleigh_q_sca_propagate
 
@@ -2179,6 +2337,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as rayleigh_q_sca; see its sources. Gap: same as rayleigh_q_sca, which is in the gap list.
+
 ### rayleigh_q_abs_u
 
 **In plain words:** Gives the absorption efficiency and its standard deviation from measured inputs.
@@ -2199,6 +2359,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as rayleigh_q_abs; see its sources. Gap: same as rayleigh_q_abs, which is in the gap list.
 
 ### rayleigh_q_abs_propagate
 
@@ -2221,6 +2383,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as rayleigh_q_abs; see its sources. Gap: same as rayleigh_q_abs, which is in the gap list.
+
 ### rayleigh_q_ext_u
 
 **In plain words:** Gives the extinction efficiency and its standard deviation from measured inputs.
@@ -2241,6 +2405,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as rayleigh_q_ext; see its sources. Gap: same as rayleigh_q_ext, which is in the gap list.
 
 ### rayleigh_q_ext_propagate
 
@@ -2263,6 +2429,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as rayleigh_q_ext; see its sources. Gap: same as rayleigh_q_ext, which is in the gap list.
+
 ### rayleigh_q_back_u
 
 **In plain words:** Gives the backscattering efficiency and its standard deviation from measured inputs.
@@ -2283,6 +2451,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation is negative, infinite or NaN, or the plain call fails.
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
+
+**Sources:** Same method as rayleigh_q_back; see its sources. Gap: same as rayleigh_q_back, which is in the gap list.
 
 ### rayleigh_q_back_propagate
 
@@ -2305,6 +2475,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
 
+**Sources:** Same method as rayleigh_q_back; see its sources. Gap: same as rayleigh_q_back, which is in the gap list.
+
 ### rayleigh_q_ext_second_order_u
 
 **In plain words:** Gives the extinction efficiency with the second-order term and its standard deviation from measured inputs.
@@ -2326,6 +2498,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Adds the squares of each partial derivative times each standard deviation.
 
+**Sources:** Same method as rayleigh_q_ext_second_order; see its sources. Gap: same as rayleigh_q_ext_second_order, which is in the gap list.
+
 ### rayleigh_q_ext_second_order_propagate
 
 **In plain words:** Gives the same result as `rayleigh_q_ext_second_order_u` from arrays, with an optional correlation matrix, and also the gradient.
@@ -2346,6 +2520,8 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **It fails when:** A standard deviation or the matrix is not valid, or the plain call fails.
 
 **Method:** Uses the sum over i and j of the gradient, the standard deviations and the correlation.
+
+**Sources:** Same method as rayleigh_q_ext_second_order; see its sources. Gap: same as rayleigh_q_ext_second_order, which is in the gap list.
 
 
 ---

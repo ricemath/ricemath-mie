@@ -13,12 +13,14 @@ formula: "n_max = floor(x + 8 x^(1/3) + 3), computed in f64 (the form of Wiscomb
 range_note: "x finite in [2^-20, 1e4] (else InvalidInput x); fixtures: 14 size parameters from 2^-20 to 1e4"
 citations:
   - source: "The Mie series of a homogeneous sphere and the Riccati-Bessel functions, as the textbooks give them (for example Bohren, C. F. and Huffman, D. R. (1983), Absorption and Scattering of Light by Small Particles); no source text was read in the seed session"
+    work: bohren1998
     locator: "missing"
     read: none
-  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the source that the plan row WAVE-4 names; the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+  - source: "Wiscombe, W. J. (1980), Improved Mie scattering algorithms (the form of the rule for the number of terms and the downward recurrence of D_n); not on the machine of the seed session"
+    work: wiscombe1980
     locator: "missing"
     read: none
-  - source: "miepython (MIT), named by the plan row WAVE-4; not installed, no code read or copied"
+  - source: "miepython (MIT); not installed, no code read or copied"
     locator: "missing"
     read: none
 validation:

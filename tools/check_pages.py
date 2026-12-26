@@ -21,7 +21,8 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb")))
+        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("COBOL", "cobol/README.md")))
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -30,6 +31,10 @@ FOOTER = (
     "(https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the "
     "[Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), "
     "at your option.\n\n<!-- user-page -->"
+)
+LANGUAGE_PAGES = (
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+    "fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
 )
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
           "fixture", "route O", "route X", "not yet published", "names no overlap")
@@ -158,6 +163,10 @@ def self_test() -> None:
     assert reference_errors("", ["q_ext"])
     assert reference_errors("### q_ext\n\n**Inputs:** none\n", ["q_ext"])
     assert reference_errors("### q_ext\n\n**In plain words:** Test.\n", ["q_ext"])
+    assert "cobol/README.md" in LANGUAGE_PAGES
+    cobol = good.replace(body, body.replace("### QExt", "### q_ext"))
+    assert not page_errors("cobol/README.md", cobol, canonical)
+    assert page_errors("cobol/README.md", good.replace(body, "### other\n\n"), canonical)
     print("check_pages self-test: OK")
 
 
@@ -171,9 +180,7 @@ def main() -> int:
     errors = [f"docs/pages/functions.md: {e}" for e in reference_errors(text, public_names(ROOT))]
     canonical = {h.strip("` "): paragraph(b) for h, b in sections(text)}
     rust_only = {h.strip("` ") for h, b in sections(text) if "**Languages:** Rust only." in b}
-    paths = [ROOT / p for p in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-              "fortran/README.md", "java/README.md", "csharp/README.md")]
+    paths = [ROOT / p for p in LANGUAGE_PAGES]
     paths += sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()

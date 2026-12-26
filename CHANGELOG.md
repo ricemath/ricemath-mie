@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada: `mean_q_ext`, `mean_q_abs` (`Ricemath_Mie.Efficiency.Mean_Q_Ext`, `Mean_Q_Abs`) and `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs` (`Ricemath_Mie.Anomalous_Diffraction.Q_Ext`, `Q_Abs`) were already in Ada; the Ada page no longer lists them as missing, and `tests/ada_coverage.rs` maps their names.
+- Excel XLL: 18 new functions with the ending `_U` (`MIE.SIZE_PARAMETER_U`, `MIE.RAYLEIGH_Q_EXT_U` and 16 more) give value, std_dev and note from inputs with a standard deviation; the harness checks them against the C functions and the page lists them.
 - Excel: the add-in and the XLL have 18 functions with the suffix `_U` (for example `MIE.SIZE_PARAMETER_U`). They take the inputs of the plain function, then one standard deviation for each input, and return a row of value, std_dev and note. The plain functions do not change.
 - MATLAB: the 18 uncertainty-scope functions accept scalar `struct('value', ..., 'std_dev', ...)` inputs and return `value`, `std_dev`, `gradient` and `unavailable`; the warning id is `ricemath:mie:near_limit`; plain calls are unchanged.
 - Ada: `Ricemath_Mie.Physical` adds `Size_Parameter`, `Efficiency_From_Cross_Section` and `Mass_Extinction_Coefficient`; `tests/ada_coverage.rs` compares the Rust function list with the Ada list and names a reason for each function that Ada does not have yet.
@@ -37,6 +39,24 @@ with 50-digit seam calculations. The plain library API and implementation are un
 Add Rust `_u` and `_propagate` forms for the helpers of `physical` (cross section, radius and
 wavelength from the size parameter, efficiency from a cross section, mass extinction coefficient)
 and for the five Rayleigh efficiencies. The value keeps the bits of the plain result.
+
+These interfaces are available in this repository for builds from a checkout:
+
+- The C interface provides static and shared libraries, a generated header, and single and double precision functions. Each call can fill a caller-owned error detail structure.
+- `Complex<T>` has a C-compatible layout with the real part first.
+- The Go port uses the Go standard library. Build it from a checkout as described in [the Go guide](docs/go.md); `go get` is not available yet.
+- Perl, MATLAB and Octave, and both Excel interfaces can be built from a checkout. See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md), [Excel Office add-in](docs/excel.md), and [Excel XLL add-in](docs/excel-xll.md) guides.
+
+## Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch` and `rayleigh_q_ext_batch` for Rayleigh scattering, absorption and extinction. `batch_kernel` gives the name of the kernel.
+  Each lane keeps the scalar result bits and errors. Wrong lengths give the error `BatchError` and leave all outputs unchanged.
+- No change to the other functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-24
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## Python 0.1.2 (2026-12-14)
 
@@ -84,12 +104,3 @@ The Python interface calls the C library and returns the same result bits as the
 Install `@ricemath/mie` from npm to use the calculations from JavaScript or TypeScript.
 The JavaScript wrapper calls the WebAssembly module.
 It supports single and double precision.
-
-## Unreleased
-
-These interfaces are available in this repository for builds from a checkout:
-
-- The C interface provides static and shared libraries, a generated header, and single and double precision functions. Each call can fill a caller-owned error detail structure.
-- `Complex<T>` has a C-compatible layout with the real part first.
-- The Go port uses the Go standard library. Build it from a checkout as described in [the Go guide](docs/go.md); `go get` is not available yet.
-- Perl, MATLAB and Octave, and both Excel interfaces can be built from a checkout. See the [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md), [Excel Office add-in](docs/excel.md), and [Excel XLL add-in](docs/excel-xll.md) guides.

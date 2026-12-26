@@ -1,10 +1,10 @@
 # ricemath-mie
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-mie/blob/main/cobol/README.md)
 
 Perl: install with `cpanm Math::RiceMath::Mie`. See the [Perl install guide](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md).
 
-Ada: install with `alr with ricemath_mie`. See the [Ada user page](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md).
+Ada: the package is not on the Alire index yet. The [Ada user page](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) gives the steps from the source.
 
 This library calculates what happens when light meets a round particle.
 It tells you how much light changes direction and how much the particle takes in.
@@ -3298,7 +3298,7 @@ Extensions and their limits:
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) covers 23 functions in `f64` and `f32`: 46 entries.
+[The validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) covers 47 functions in `f64` and `f32`: 94 entries.
 It records 16,075 test rows. 522 of them check that bad input gives an error.
 It compares 15,121 results with scipy and numpy in float64, for both number types.
 The main reference values come from mpmath at 50 digits. A second algorithm cross-checks them.
@@ -3381,6 +3381,10 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 **In plain words:** Tells you which batch calculation method is in use.
 
 The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/functions.md#batch-functions) are in the Rust library only.
+
+<!-- bibliography:start -->
+Sources: 53 of 96 public functions of the checked modules show a complete source or derivation; 43 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
