@@ -12,16 +12,16 @@ static XLOPER12 *call_uncertain(HMODULE module, const char *name, const char *sh
     if (strcmp(shape, "U3") == 0) {
         XLOPER12 *(*udf)(double, double, double, double, double, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); return udf(v[0], v[1], v[2], s[0], s[1], s[2]);
     }
-    XLOPER12 value_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
-    XLOPER12 spread_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
-    XLOPER12 row = {.val.array = {value_cells, 1, 2}, .xltype = xltypeMulti};
-    XLOPER12 spread = {.val.array = {spread_cells, 1, 2}, .xltype = xltypeMulti};
+    static XLOPER12 value_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+    static XLOPER12 spread_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+    static XLOPER12 row = {.val.array = {value_cells, 1, 2}, .xltype = xltypeMulti};
+    static XLOPER12 spread = {.val.array = {spread_cells, 1, 2}, .xltype = xltypeMulti};
     if (strcmp(shape, "UXM") == 0) {
         value_cells[0].val.num = v[1]; value_cells[1].val.num = v[2]; spread_cells[0].val.num = s[1]; spread_cells[1].val.num = s[2];
-        XLOPER12 *(*udf)(double, XLOPER12 *, double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); return udf(v[0], &row, s[0], &spread);
+        XLOPER12 *(*udf)(double, XLOPER12 *, double, XLOPER12 *) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); XLOPER12 *result = udf(v[0], &row, s[0], &spread); return result;
     }
     value_cells[0].val.num = v[0]; value_cells[1].val.num = v[1]; spread_cells[0].val.num = s[0]; spread_cells[1].val.num = s[1];
-    XLOPER12 *(*udf)(XLOPER12 *, double, XLOPER12 *, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); return udf(&row, v[2], &spread, s[2]);
+    XLOPER12 *(*udf)(XLOPER12 *, double, XLOPER12 *, double) = NULL; memcpy((void *)&udf, (const void *)&proc, sizeof(udf)); XLOPER12 *result = udf(&row, v[2], &spread, s[2]); return result;
 }
 static const char *shape_of(const char *name) {
     static const struct { const char *name; const char *shape; } entries[] = {
@@ -54,8 +54,8 @@ static void uncertain_reference(HMODULE module) {
     static char line[512]; char previous[512] = ""; char previous_name[96] = ""; double v[3] = {0}; double g[3] = {0}; size_t n = 0; size_t ng = 0; size_t groups = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
         if (line[0] == '#' || line[0] == '\n') { continue; }
-        char *context = NULL; char *name = split_field(line, "\t\r\n", &context); char *inputs = split_field(NULL, "\t\r\n", &context);
-        char *index = split_field(NULL, "\t\r\n", &context); char *derivative = split_field(NULL, "\t\r\n", &context);
+        char *context = NULL; const char *name = split_field(line, "\t\r\n", &context); const char *inputs = split_field(NULL, "\t\r\n", &context);
+        const char *index = split_field(NULL, "\t\r\n", &context); const char *derivative = split_field(NULL, "\t\r\n", &context);
         if (name == NULL || inputs == NULL || index == NULL || derivative == NULL) { ++failures; continue; }
         char key[512]; (void)snprintf(key, sizeof(key), "%s %s", name, inputs);
         if (strcmp(key, previous) != 0) {
