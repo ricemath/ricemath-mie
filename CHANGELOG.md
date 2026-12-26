@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gate: the Ada coding rules check (gnatcheck) runs when its folder `$HOME/.local/opt/gnatcheck/gate-bin` exists, and any finding or unknown rule makes the gate red. A missing AUnit is an error when gprbuild is found. The rules file uses the four rules in the exact form, with the complexity limit at 20.
+
 - CI: the gate workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches no longer start it on each push, and a newer run cancels an older one except for tags and release branches.
 
 - C#: the 18 uncertainty-scope methods have an overload with the same name that takes `Measured(value, stdDev)` inputs and returns a `MeasuredResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`); methods with the ending `Propagate` take spans and a correlation matrix. `MieErrorKind` has `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls are unchanged.
