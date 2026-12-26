@@ -59,12 +59,12 @@ static void uncertain_reference(HMODULE module) {
         if (name == NULL || inputs == NULL || index == NULL || derivative == NULL) { ++failures; continue; }
         char key[512]; (void)snprintf(key, sizeof(key), "%s %s", name, inputs);
         if (strcmp(key, previous) != 0) {
-            if (previous[0] != 0) { check(uncertain_group(module, previous_name, v, n, g, ng)); ++groups; }
+            if (previous[0] != 0) { if (!uncertain_group(module, previous_name, v, n, g, ng)) { fprintf(stderr, "XLL uncertain: %s disagrees with the reference\n", previous); ++failures; } ++groups; }
             (void)snprintf(previous, sizeof(previous), "%s", key); (void)snprintf(previous_name, sizeof(previous_name), "%s", name); n = 0; ng = 0;
             char *point = NULL; for (const char *part = split_field(inputs, ";", &point); part != NULL && n < 3; part = split_field(NULL, ";", &point)) { v[n++] = strtod(part, NULL); }
         }
         if (ng < 3) { g[ng++] = strtod(derivative, NULL); }
     }
-    if (previous[0] != 0) { check(uncertain_group(module, previous_name, v, n, g, ng)); ++groups; }
+    if (previous[0] != 0) { if (!uncertain_group(module, previous_name, v, n, g, ng)) { fprintf(stderr, "XLL uncertain: %s disagrees with the reference\n", previous); ++failures; } ++groups; }
     (void)fclose(input); check(groups > 40);
 }
