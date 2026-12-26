@@ -100,46 +100,12 @@ fn readme_examples_print_the_shown_result() {
     }
     writeln!(source, "fn main() {{\n{calls}}}").unwrap();
 
-    // Given a rustc for another processor or system, when the examples would be built, then skip.
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
-    let version = String::from_utf8(
-        std::process::Command::new(&rustc)
-            .arg("-vV")
-            .output()
-            .expect("rustc -vV runs")
-            .stdout,
-    )
-    .expect("rustc -vV prints UTF-8");
-    let host = rustc_host(&version).unwrap_or_else(|message| panic!("{message}"));
-    if !host_runs_program(host, std::env::consts::ARCH, std::env::consts::OS) {
-        println!(
-            "skipped: rustc builds for {host}; this program runs on {} {}",
-            std::env::consts::ARCH,
-            std::env::consts::OS
-        );
-        // The gate sets RICEMATH_REPO_TESTS=1: there a skip is a failure.
-        assert_ne!(
-            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
-            Ok("1"),
-            "the examples were skipped in the gate"
-        );
+    if !rustc_builds_for_this_program(&rustc) {
         return;
     }
 
-    // Find the crate library and its dependency: first in the profile folder that holds `deps`
-    // (above this test program), then in CARGO_TARGET_DIR when it is set.
-    let exe = std::env::current_exe().expect("test program path");
-    let mut searched: Vec<std::path::PathBuf> = Vec::new();
-    if let Some(profile) = exe
-        .ancestors()
-        .skip(1)
-        .find(|path| path.join("deps").is_dir())
-    {
-        searched.push(profile.to_path_buf());
-    }
-    if let Some(dir) = std::env::var_os("CARGO_TARGET_DIR") {
-        searched.push(std::path::PathBuf::from(dir));
-    }
+    let searched = library_folders();
     let (mut crates, mut libm) = (Vec::new(), Vec::new());
     for folder in &searched {
         find_rlibs(folder, "libricemath_mie-", &mut crates);
@@ -196,6 +162,53 @@ fn readme_examples_print_the_shown_result() {
     }
 }
 
+/// Whether the examples built by `rustc` run on this program's processor and system. A skip
+/// prints one line; in the gate (`RICEMATH_REPO_TESTS=1`) a skip is a failure.
+fn rustc_builds_for_this_program(rustc: &str) -> bool {
+    // Given a rustc for another processor or system, when the examples would be built, then skip.
+    let version = String::from_utf8(
+        std::process::Command::new(rustc)
+            .arg("-vV")
+            .output()
+            .expect("rustc -vV runs")
+            .stdout,
+    )
+    .expect("rustc -vV prints UTF-8");
+    let host = rustc_host(&version).unwrap_or_else(|message| panic!("{message}"));
+    if host_runs_program(host, std::env::consts::ARCH, std::env::consts::OS) {
+        return true;
+    }
+    println!(
+        "skipped: rustc builds for {host}; this program runs on {} {}",
+        std::env::consts::ARCH,
+        std::env::consts::OS
+    );
+    assert_ne!(
+        std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+        Ok("1"),
+        "the examples were skipped in the gate"
+    );
+    false
+}
+
+/// The folders searched for the library: the profile folder above this test program (the one
+/// that holds `deps` or `build`), then `CARGO_TARGET_DIR` when it is set.
+fn library_folders() -> Vec<std::path::PathBuf> {
+    let exe = std::env::current_exe().expect("test program path");
+    let mut folders = Vec::new();
+    if let Some(profile) = exe
+        .ancestors()
+        .skip(1)
+        .find(|path| path.join("deps").is_dir() || path.join("build").is_dir())
+    {
+        folders.push(profile.to_path_buf());
+    }
+    if let Some(dir) = std::env::var_os("CARGO_TARGET_DIR") {
+        folders.push(std::path::PathBuf::from(dir));
+    }
+    folders
+}
+
 /// The host triple from the `host:` line of `rustc -vV` text; an error when there is none.
 fn rustc_host(version: &str) -> Result<&str, String> {
     version
@@ -205,7 +218,7 @@ fn rustc_host(version: &str) -> Result<&str, String> {
         .ok_or_else(|| "rustc -vV prints no host line".to_string())
 }
 
-/// Whether a program built for `arch` and `os` (std::env::consts) runs where `host` (a target
+/// Whether a program built for `arch` and `os` (`std::env::consts`) runs where `host` (a target
 /// triple such as `x86_64-unknown-linux-gnu`) is the compiler's host.
 fn host_runs_program(host: &str, arch: &str, os: &str) -> bool {
     let parts: Vec<&str> = host.split('-').collect();
