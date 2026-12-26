@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Standard-library check: every `cross test` step of the job `emulated` in
 .github/workflows/release-ci.yml has the settings file (CROSS_CONFIG), the QEMU
 handler step comes first, and .github/cross.toml has a table for each matrix target
