@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the gate workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches no longer start it on each push, and a newer run cancels an older one except for tags and release branches.
+
 - C#: the 18 uncertainty-scope methods have an overload with the same name that takes `Measured(value, stdDev)` inputs and returns a `MeasuredResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`); methods with the ending `Propagate` take spans and a correlation matrix. `MieErrorKind` has `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls are unchanged.
 - Docs: new guide page `docs/guide/numbers-with-an-uncertainty.md` explains numbers with an uncertainty; the README and each language page link to it, and `docs/pages/functions.md` has a table of the 18 functions that have an uncertain form. Plain calls are unchanged.
 - Ada: `mean_q_ext`, `mean_q_abs` (`Ricemath_Mie.Efficiency.Mean_Q_Ext`, `Mean_Q_Abs`) and `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs` (`Ricemath_Mie.Anomalous_Diffraction.Q_Ext`, `Q_Abs`) were already in Ada; the Ada page no longer lists them as missing, and `tests/ada_coverage.rs` maps their names.
