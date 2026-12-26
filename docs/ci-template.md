@@ -26,6 +26,14 @@ Change its package name and URL by hand.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
 
+## Tests of the package
+
+The jobs `native`, `musl` and `emulated` of `release-ci.yml` test the main crate from its unpacked package, as a user gets it:
+`cargo package`, exactly one `.crate` file, an empty folder, then `cargo test --release` (`cross test --release` in `emulated`).
+The other crates keep `--workspace --exclude <main crate>`. The job `emulated` reads `.github/cross.toml`
+(`CROSS_CONFIG`): one table for each target of the matrix, and `runner = "native"` for s390x and powerpc64le.
+A library with a crate that is not on crates.io yet adds `--config 'patch.crates-io.<crate>.path="<folder>"'` and copies the folder into the unpacked package; that copy is only for this test.
+
 ## Fixed rules
 
 - Pin each action to a full commit id.
