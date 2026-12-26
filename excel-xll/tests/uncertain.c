@@ -54,7 +54,7 @@ static void uncertain_reference(HMODULE module) {
     static char line[512]; char previous[512] = ""; char previous_name[96] = ""; double v[3] = {0}; double g[3] = {0}; size_t n = 0; size_t ng = 0; size_t groups = 0;
     while (fgets(line, sizeof(line), input) != NULL) {
         if (line[0] == '#' || line[0] == '\n') { continue; }
-        char *context = NULL; const char *name = split_field(line, "\t\r\n", &context); const char *inputs = split_field(NULL, "\t\r\n", &context);
+        char *context = NULL; const char *name = split_field(line, "\t\r\n", &context); char *inputs = split_field(NULL, "\t\r\n", &context);
         const char *index = split_field(NULL, "\t\r\n", &context); const char *derivative = split_field(NULL, "\t\r\n", &context);
         if (name == NULL || inputs == NULL || index == NULL || derivative == NULL) { ++failures; continue; }
         char key[512]; (void)snprintf(key, sizeof(key), "%s %s", name, inputs);
