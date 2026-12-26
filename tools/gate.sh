@@ -215,6 +215,35 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, gzip archive {size} bytes")
 PY
 
+step "crates.io package: unpack it in an empty folder and run its tests with a PATH of build tools only"
+# The core crate is not on crates.io yet: cargo takes it from the checked copy through --config, and the copy
+# in the unpacked folder exists only for this test.
+PKG_CONFIG="patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
+cargo package --no-verify --allow-dirty --offline --config "$PKG_CONFIG"
+set -- target/package/ricemath-mie-*.crate
+test "$#" -eq 1 && test -f "$1" || fail "expected exactly one ricemath-mie .crate file in target/package"
+PKG_TMP=$(mktemp -d)
+mkdir "$PKG_TMP/unpacked" "$PKG_TMP/bin"
+tar -xzf "$1" -C "$PKG_TMP/unpacked"
+set -- "$PKG_TMP"/unpacked/ricemath-mie-*
+test "$#" -eq 1 && test -d "$1" || fail "the package did not unpack to one folder"
+PKG_DIR=$1
+mkdir -p "$PKG_DIR/vendor/generated"
+cp -R vendor/generated/num-core "$PKG_DIR/vendor/generated/num-core"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool") || fail "build tool is missing: $tool"
+  ln -s "$tool_path" "$PKG_TMP/bin/$tool"
+done
+PKG_REPO=$PWD
+# A fresh target folder: a test binary of an earlier unpacked folder has its path inside it.
+rm -rf "$PKG_REPO/target/package-test"
+(cd "$PKG_DIR" && PATH="$PKG_TMP/bin" CARGO_TARGET_DIR="$PKG_REPO/target/package-test" \
+  cargo test --offline --config "$PKG_CONFIG") 2>&1 | tee "$PKG_TMP/test.log"
+test "${PIPESTATUS[0]}" -eq 0 || fail "the tests of the unpacked package failed"
+PKG_RAN=$(grep -E '^test result: ok\. [0-9]+ passed' "$PKG_TMP/test.log" | awk '{n += $4} END {print n + 0}')
+test "$PKG_RAN" -gt 0 || fail "no test ran in the unpacked package"
+echo "unpacked package: $PKG_RAN tests passed"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
