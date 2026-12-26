@@ -23,6 +23,8 @@ UDF(internal_coefficients, INTERNAL_COEFFICIENTS, COEFF, "Internal field coeffic
 #define ARGS_THREE "first,second,third"
 #define TYPE_MEAN "QQQQ$"
 #define ARGS_MEAN "xs,weights,m"
+#endif
+UDF(forward_amplitude, FORWARD_AMPLITUDE, WC, "Forward amplitude (dimensionless).")
 UDF(back_amplitude, BACK_AMPLITUDE, WC, "Back amplitude (dimensionless).")
 UDF(q_ext_optical_theorem, Q_EXT_OPTICAL_THEOREM, WS, "Q ext optical theorem (dimensionless).")
 UDF(asymmetry, ASYMMETRY, WS, "Asymmetry (dimensionless).")
