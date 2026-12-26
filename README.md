@@ -3395,7 +3395,7 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/functions.md#batch-functions) are in the Rust library only.
 
 <!-- bibliography:start -->
-Sources: 53 of 96 public functions of the checked modules show a complete source or derivation; 43 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md).
+Sources: 49 of 92 public functions of the checked modules show a complete source or derivation; 43 are in the gap list. See [the bibliography page](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ---
