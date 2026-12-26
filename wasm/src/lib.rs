@@ -486,7 +486,8 @@ mod tests {
         let source = include_str!("../../tests/fixtures.rs");
         let plan: Vec<_> = source.lines().skip_while(|l| !l.starts_with("const PLAN:")).skip(1).take_while(|l| !l.starts_with("];")).map(|l| l.trim().trim_end_matches(',').trim_matches('"')).collect();
         assert_eq!(FUNCTION_NAMES[..23].iter().map(|n| n.to_bytes()).collect::<Vec<_>>(), plan.iter().map(|n| n.as_bytes()).collect::<Vec<_>>());
-        assert_eq!(kind_name(100), c"bad_call".as_ptr());
+        // SAFETY: kind_name returns a static, terminated string; compare its text, not its address.
+        assert_eq!(unsafe { CStr::from_ptr(kind_name(100)) }, c"bad_call");
         assert_eq!(rm_mie_wasm_function_count(), 44);
         assert_eq!(rm_mie_wasm_function_name(44), 0);
         // SAFETY: both C API pointers refer to static, terminated strings.
