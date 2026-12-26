@@ -52,6 +52,8 @@ fn numbers_with_an_uncertainty_block_2() {
 
 #[test]
 fn rust_blocks_equal_the_tests_and_outputs_equal_the_page() {
+    use ricemath_mie::physical::{size_parameter, size_parameter_u};
+    use ricemath_mie::uncertain::Measured;
     // Given the Rust blocks on the page, when compared, then each equals its test body.
     let rust = blocks("rust");
     assert_eq!(rust.len(), 2);
@@ -60,8 +62,6 @@ fn rust_blocks_equal_the_tests_and_outputs_equal_the_page() {
         assert_eq!(*block, body_of(&name), "{name}");
     }
     // Given the same calls, when run here, then the printed text is in the text blocks.
-    use ricemath_mie::physical::{size_parameter, size_parameter_u};
-    use ricemath_mie::uncertain::Measured;
     let plain = size_parameter(0.5_f64, 0.55, 1.33).unwrap();
     let u = size_parameter_u(
         Measured::new(0.5, 0.005).unwrap(),
