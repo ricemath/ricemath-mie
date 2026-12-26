@@ -1,9 +1,0 @@
-MIE-C-STRING-TESTS-COMPARE-THE-TEXT: tests compare the text of C strings, not the address
-
-wasm/src/lib.rs names_and_version compared kind_name(100) with a fresh
-c"bad_call".as_ptr(). Equal C strings do not always share an address, so
-the assert now compares the text through CStr::from_ptr. The same test
-already had a text assert on the next line; no result, tolerance or
-reference value changed. capi/ has no address comparison of a C string.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
