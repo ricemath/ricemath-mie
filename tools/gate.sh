@@ -624,6 +624,13 @@ bash tools/ada_coverage_step.sh
 
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
+# The local gnatcheck install is not on the default PATH: put its folder first when it exists.
+GNATCHECK_BIN="$HOME/.local/opt/gnatcheck/gate-bin"
+if [ -d "$GNATCHECK_BIN" ]; then
+  export PATH="$GNATCHECK_BIN:$PATH"
+fi
+# AUnit is installed system-wide; gprbuild finds it through /usr/share/gpr.
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/ricemath_mie.gpr -p -q
@@ -638,7 +645,11 @@ else
 fi
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -P ada/ricemath_mie.gpr -rules -from=ada/gnatcheck.rules
+  # Findings go to gnatcheck.out in the object folder: print them when the tool fails.
+  if ! gnatcheck -P ada/ricemath_mie.gpr -rules -from=ada/gnatcheck.rules; then
+    if [ -f "$ADA_OBJ/lib/gnatcheck.out" ]; then cat "$ADA_OBJ/lib/gnatcheck.out"; fi
+    fail "gnatcheck reports findings or an unknown rule"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
@@ -656,7 +667,9 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_mie_tests.gpr >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1; then
+  # With gprbuild installed, a missing AUnit is an error, not a skip.
+  gprls -P ada/tests/ricemath_mie_tests.gpr >/dev/null 2>&1 || fail "AUnit is missing (gprls cannot find aunit.gpr; install AUnit)"
   gprbuild -P ada/tests/ricemath_mie_tests.gpr -p -q
   "$ADA_OBJ/tests/run_tests"
 else
