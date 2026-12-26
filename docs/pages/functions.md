@@ -1705,6 +1705,8 @@ Excel XLL: each of these functions has a form with the ending `_U` (for example 
 
 **Which functions take measured numbers**
 
+Read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md) first.
+
 Each function in this table has an uncertain form with the ending `_u`. The warning `near_limit` appears when an input, plus or minus 2 standard deviations, leaves the range in the second column. No function in this table has a corner or a jump: the result is always complete, and no output is unavailable. Every other function in this document takes plain numbers only.
 
 | Function | Uncertain form | Limits that give a `near_limit` warning | Jump where an output is unavailable |
