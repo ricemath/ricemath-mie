@@ -20,6 +20,9 @@ static const unsigned char udf_marks[] = {
 #define UDF(func, id, shape, help) 1,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(func, id, shape, help) 1,
+#include "udf_list_u.h"
+#undef UDFU
 };
 #define UDF_COUNT (sizeof(udf_marks) / sizeof(udf_marks[0]))
 static unsigned registered[UDF_COUNT];
