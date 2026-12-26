@@ -1699,6 +1699,8 @@ This reports the selected path rather than an accuracy estimate or a particle co
 
 ## Numbers with an uncertainty (Rust)
 
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they are the types of the crate `ricemath-core` (alias `num_core`, module `measured`), and `ricemath_mie::uncertain` exports them again. A `Measured` value of another ricemath library goes into a `_u` function with no conversion. `Measured::from_fraction` is available through the exported `Fraction`.
+
 Each function below takes a measured number for each real input, in the order of its plain function. A measured number is a value and a standard deviation. The value of the result has the same bits as the plain result. A standard deviation of 0 means an exact input. The warning `near_limit` names an input whose value plus or minus 2 standard deviations leaves its range; the result is still complete. These functions have no corner and no jump.
 
 Excel XLL: each of these functions has a form with the ending `_U` (for example `MIE.SIZE_PARAMETER_U`). Each real input is followed by its standard deviation. The result is a row with value, std_dev and note; `MIE.RELATIVE_INDEX_U` gives two rows. See [Excel XLL](../excel-xll.md).

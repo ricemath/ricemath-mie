@@ -5,6 +5,10 @@
 //! (same bits) with a standard deviation from the exact first derivatives. A `_propagate` function
 //! takes arrays of values and standard deviations and an optional correlation matrix and also
 //! returns the full gradient. `f32` forms calculate the derivatives in `f64` and round once.
+//!
+//! The types [`Measured`], [`Uncertain`], [`Warning`], [`WarningKind`], [`Unavailable`] and [`Field`]
+//! are shared by the ricemath libraries: they come from the crate `ricemath-core` and are exported
+//! again here.
 
 use core::fmt;
 
@@ -14,7 +18,7 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of the uncertain calls.
 #[derive(Debug, Clone, Copy, PartialEq)]

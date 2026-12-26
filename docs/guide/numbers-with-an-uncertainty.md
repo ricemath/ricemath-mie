@@ -6,6 +6,8 @@ result with its own `std_dev`.
 
 ## When to use it
 
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they are the types of the crate `ricemath-core` (alias `num_core`, module `measured`), and `ricemath_mie::uncertain` exports them again. A `Measured` value of another ricemath library goes into a `_u` function with no conversion. `Measured::from_fraction` is available through the exported `Fraction`.
+
 - Your radius, wavelength or index comes from a measurement and has an error bar.
 - You want the error bar of a size parameter, a cross section or a Rayleigh efficiency.
 - You want to know which input causes most of the error. The gradient tells you.

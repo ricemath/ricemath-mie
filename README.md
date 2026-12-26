@@ -3328,6 +3328,8 @@ For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/bl
 
 ## Numbers with an uncertainty
 
+The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they are the types of the crate `ricemath-core` (alias `num_core`, module `measured`), and `ricemath_mie::uncertain` exports them again. A `Measured` value of another ricemath library goes into a `_u` function with no conversion. `Measured::from_fraction` is available through the exported `Fraction`.
+
 If your inputs are measured, give each one as a value and a standard deviation, in the order of the plain function.
 The result then has its own standard deviation. The value is the same as the plain result.
 
