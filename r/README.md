@@ -48,35 +48,6 @@ print(terms(x))
 [1] 23
 ```
 
-## Uncertainty
-
-Eighteen functions also accept uncertain numbers: `size_parameter`, `relative_index`, `cross_section`,
-`radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`,
-`mass_extinction_coefficient`, `rayleigh_phase`, `rayleigh_phase_sample`, `henyey_greenstein_phase`,
-`henyey_greenstein_sample`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`,
-`rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext` and `anomalous_diffraction_q_abs`.
-An uncertain number is an S3 object of class `uncertain`. Your class gives the methods `nominal(x)` and
-`std_dev(x)`, and optionally `covariance(a, b)`. It can stand at any scalar position and can be mixed with plain
-numbers. For `m`, the `std_dev` belongs to the real part and the imaginary part is exact.
-
-**The plain calls do not change.** A call with plain numbers has the same signature, the same errors, the same
-result bits and the same speed as before. The uncertain path starts only when an argument has a class.
-
-Side by side, with an uncertain radius `radius` (an object of class `uncertain`):
-
-| Call | Result |
-|---|---|
-| `size_parameter(0.5, 0.55, 1.0)` | a plain number |
-| `size_parameter(radius, 0.55, 1.0)` | your class: `nominal()` equals the plain result |
-
-- Each result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, built with your operators `+`, `-` and `*`.
-- If `covariance(a, b)` returns a number, the C call receives the correlations.
-- `relative_index` returns a list of class `ricemath_uncertain_complex` with `real`, `imag` and `unavailable`.
-- An input near a limit gives a warning of class `ricemath_near_limit`; the result keeps its value.
-- A field without a valid uncertainty is `NULL`, with its reason in `unavailable`. If no field is left, the call stops with an error.
-- A bad `std_dev` stops with a `ricemath_mie_error` of kind `bad_std_dev` that names `std_dev`.
-- An uncertain element in `mean_q_ext`, `mean_q_sca` or `mean_q_abs` stops with a `ricemath_type_error`.
-
 ## Errors
 
 A bad input stops the call with an R error. The session goes on, and you can catch the error with `tryCatch`.
@@ -781,6 +752,37 @@ Each function returns its result, or stops with an error as the Errors section s
 **It fails when:** An input breaks a limit above, or an intermediate value or result is not finite.
 
 Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel, size_parameter_u, size_parameter_propagate, relative_index_u, relative_index_propagate, rayleigh_phase_u, rayleigh_phase_propagate, henyey_greenstein_phase_u, henyey_greenstein_phase_propagate, henyey_greenstein_sample_u, henyey_greenstein_sample_propagate, rayleigh_phase_sample_u, rayleigh_phase_sample_propagate, anomalous_diffraction_q_ext_u, anomalous_diffraction_q_ext_propagate, anomalous_diffraction_q_abs_u, anomalous_diffraction_q_abs_propagate, cross_section_u, cross_section_propagate, radius_from_size_parameter_u, radius_from_size_parameter_propagate, wavelength_from_size_parameter_u, wavelength_from_size_parameter_propagate, efficiency_from_cross_section_u, efficiency_from_cross_section_propagate, mass_extinction_coefficient_u, mass_extinction_coefficient_propagate, rayleigh_q_sca_u, rayleigh_q_sca_propagate, rayleigh_q_abs_u, rayleigh_q_abs_propagate, rayleigh_q_ext_u, rayleigh_q_ext_propagate, rayleigh_q_back_u, rayleigh_q_back_propagate, rayleigh_q_ext_second_order_u, rayleigh_q_ext_second_order_propagate
+
+## Uncertainty
+
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+Eighteen functions also accept uncertain numbers: `size_parameter`, `relative_index`, `cross_section`,
+`radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`,
+`mass_extinction_coefficient`, `rayleigh_phase`, `rayleigh_phase_sample`, `henyey_greenstein_phase`,
+`henyey_greenstein_sample`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`,
+`rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext` and `anomalous_diffraction_q_abs`.
+An uncertain number is an S3 object of class `uncertain`. Your class gives the methods `nominal(x)` and
+`std_dev(x)`, and optionally `covariance(a, b)`. It can stand at any scalar position and can be mixed with plain
+numbers. For `m`, the `std_dev` belongs to the real part and the imaginary part is exact.
+
+**The plain calls do not change.** A call with plain numbers has the same signature, the same errors, the same
+result bits and the same speed as before. The uncertain path starts only when an argument has a class.
+
+Side by side, with an uncertain radius `radius` (an object of class `uncertain`):
+
+| Call | Result |
+|---|---|
+| `size_parameter(0.5, 0.55, 1.0)` | a plain number |
+| `size_parameter(radius, 0.55, 1.0)` | your class: `nominal()` equals the plain result |
+
+- Each result is `value + sum(g[i] * (x[i] - nominal(x[i])))`, built with your operators `+`, `-` and `*`.
+- If `covariance(a, b)` returns a number, the C call receives the correlations.
+- `relative_index` returns a list of class `ricemath_uncertain_complex` with `real`, `imag` and `unavailable`.
+- An input near a limit gives a warning of class `ricemath_near_limit`; the result keeps its value.
+- A field without a valid uncertainty is `NULL`, with its reason in `unavailable`. If no field is left, the call stops with an error.
+- A bad `std_dev` stops with a `ricemath_mie_error` of kind `bad_std_dev` that names `std_dev`.
+- An uncertain element in `mean_q_ext`, `mean_q_sca` or `mean_q_abs` stops with a `ricemath_type_error`.
 
 ## Release notes
 

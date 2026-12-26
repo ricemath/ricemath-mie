@@ -1626,6 +1626,8 @@ Hover over the cell error to read the detail. For example, an invalid `x` says `
 
 ## Uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Existing formulas do not change. This section is for a reader who has measured values with a standard deviation.
 
 A cell holds one number, so the plain name cannot also take a standard deviation. Each function that the library supports with an uncertainty has a second name with `_U` at the end, in the add-in and in the XLL. It takes the inputs in the order of the plain function, then one standard deviation for each input in the same order. A row `m` has a row of standard deviations `[u_re, u_im]`. An empty standard deviation cell counts as 0. The standard deviation has the unit of its input; for a temperature it would be a difference.

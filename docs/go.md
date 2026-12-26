@@ -189,6 +189,8 @@ error = invalid input x: must be finite and between 2^-20 and 1e4
 
 ## Uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each function that returns one number also has a form that takes measured inputs. `NewMeasured(value, stdDev)`
 makes a measured input, and `Exact(value)` makes one with no uncertainty. The plain call and the uncertain call
 (the name with `U` added) sit side by side below. Plain calls do not change: their signatures, errors, return

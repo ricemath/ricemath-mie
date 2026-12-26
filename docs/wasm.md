@@ -204,6 +204,8 @@ A browser example page is not made yet.
 
 ## Numbers with an uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The plain functions keep their signatures, errors and result bits. Plain calls do not change.
 The module adds `rm_mie_wasm_propagate(id)`, with `rm_mie_wasm_propagate_count()` and
 `rm_mie_wasm_propagate_name(id)`, for the 18 functions that have a measured form. It uses f64 arithmetic.

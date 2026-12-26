@@ -782,6 +782,8 @@ call mie_mass_extinction_coefficient(q_ext, radius, density, out, status)
 
 ## Uncertainty
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The module `ricemath_mie_uncertain` adds same-name generic interfaces for inputs with a standard deviation.
 It covers the size parameter, the relative index, the cross-section conversions, the Rayleigh functions, the
 anomalous diffraction functions and the phase and sampling functions. The plain calls do not change: their

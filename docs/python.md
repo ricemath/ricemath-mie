@@ -170,6 +170,8 @@ Kind and kind name come from `rm_mie_error_kind` and `rm_mie_error_kind_name`.
 
 ## Measured inputs
 
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Six functions also accept measured numbers: `size_parameter`, `relative_index`,
 `cross_section`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext` and their `_f32`
 twins. A measured number is any object with numeric `nominal` and `std_dev` attributes.

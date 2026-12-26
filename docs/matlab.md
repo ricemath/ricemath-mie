@@ -163,47 +163,6 @@ Printed result:
 ricemath:mie:invalid_input
 ```
 
-## Measured inputs and uncertainty
-
-A plain call is unchanged. Numbers go in, a number comes out, with the same errors, the same class and the same result bits:
-
-```matlab
-x = ricemath.mie.size_parameter(0.5, 0.55, 1);    % 5.71198664289
-```
-
-To pass a measured input, give a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument position and under the same function name. The standard deviation is in the unit of the input. Plain numbers in the same call count as exact. The gateway looks at structs only after it finds an argument that is not a number, so a plain call does no extra work. A struct array is an error.
-
-```matlab
-r = ricemath.mie.size_parameter(struct('value', 0.5, 'std_dev', 0.01), 0.55, 1);
-fprintf('%.12g +- %.12g\n', r.value, r.std_dev);    % 5.71198664289 +- 0.114239732858
-```
-
-Side by side:
-
-| Plain call | Measured call |
-|---|---|
-| `ricemath.mie.size_parameter(0.5, 0.55, 1)` returns a number | `ricemath.mie.size_parameter(struct('value', 0.5, 'std_dev', 0.01), 0.55, 1)` returns a struct with `value`, `std_dev`, `gradient` and `unavailable` |
-
-**Independence.** Every struct is an independent input, and every plain number is exact. The `std_dev` of the result is the square root of the sum of the squares of each gradient times its standard deviation. It holds no correlation term.
-
-The result `value` is the plain result. `gradient` is a row with the partial derivative for each input in argument order; a complex `m` counts as `m_re` then `m_im`, and its `std_dev` may be a real number (used for both parts) or a complex number (real part for `m_re`, imaginary part for `m_im`). `relative_index` returns the structs `re` and `im`, each with `value`, `std_dev` and `gradient`, and one `unavailable`. A `std_dev` that is negative, infinite or NaN throws `ricemath:mie:bad_std_dev` and the message names `std_dev`. An invalid nominal value throws the same error as the plain call.
-
-If a valid input is within two standard deviations of a limit or of a seam, the call returns the full result and `warning` raises `ricemath:mie:near_limit` with the text `near_limit: <input>`. If a seam is too close for a safe result, the affected output is NaN in `value`, `std_dev` and `gradient`, and its reason is in the struct `unavailable`; the other outputs stay normal. If no output is left, the call throws `ricemath:mie:unavailable`.
-
-**Correlated inputs.** Use the gradient with your own covariance matrix `C` (the full covariance matrix, with variances on the diagonal): the variance of the result is `g' C g`.
-
-```matlab
-r = ricemath.mie.size_parameter(struct('value', 0.5, 'std_dev', 0.01), ...
-                                struct('value', 0.55, 'std_dev', 0.005), 1);
-C = [1e-4 1e-5 0; 1e-5 2.5e-5 0; 0 0 0];    % full covariance matrix
-g = r.gradient(:);
-std_dev = sqrt(g' * C * g);                  % 0.115647256986
-```
-
-**One limit.** MATLAB cannot tell a RiceMath `Uncertain` handle that is stored in a plain `double` from any other number. Pass `struct('value', ..., 'std_dev', ...)` records, not the handle, and apply your correlation matrix to the gradient.
-
-These calls cover every function that has an uncertainty form: `size_parameter`, `relative_index`, `cross_section`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`, `mass_extinction_coefficient`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`, `rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs`, `rayleigh_phase`, `henyey_greenstein_phase`, `henyey_greenstein_sample` and `rayleigh_phase_sample`. Other functions throw `ricemath:mie:invalid_input` for a struct.
-
 ## Functions
 
 All calls are in the package `ricemath.mie`. Click a name to go to its section.
@@ -1820,6 +1779,49 @@ The Rust core was compared with a 50-digit reference (mpmath) and with scipy and
 The largest error is 3.6 times machine epsilon times a scale set by the test row (the value `eps * scale`). It is not a relative error. There is no guarantee of accuracy beyond the compared rows, and there was no comparison with another Mie package. Read [the validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) for each function.
 
 The batch functions are available in the Rust library only.
+
+## Measured inputs and uncertainty
+
+Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+A plain call is unchanged. Numbers go in, a number comes out, with the same errors, the same class and the same result bits:
+
+```matlab
+x = ricemath.mie.size_parameter(0.5, 0.55, 1);    % 5.71198664289
+```
+
+To pass a measured input, give a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument position and under the same function name. The standard deviation is in the unit of the input. Plain numbers in the same call count as exact. The gateway looks at structs only after it finds an argument that is not a number, so a plain call does no extra work. A struct array is an error.
+
+```matlab
+r = ricemath.mie.size_parameter(struct('value', 0.5, 'std_dev', 0.01), 0.55, 1);
+fprintf('%.12g +- %.12g\n', r.value, r.std_dev);    % 5.71198664289 +- 0.114239732858
+```
+
+Side by side:
+
+| Plain call | Measured call |
+|---|---|
+| `ricemath.mie.size_parameter(0.5, 0.55, 1)` returns a number | `ricemath.mie.size_parameter(struct('value', 0.5, 'std_dev', 0.01), 0.55, 1)` returns a struct with `value`, `std_dev`, `gradient` and `unavailable` |
+
+**Independence.** Every struct is an independent input, and every plain number is exact. The `std_dev` of the result is the square root of the sum of the squares of each gradient times its standard deviation. It holds no correlation term.
+
+The result `value` is the plain result. `gradient` is a row with the partial derivative for each input in argument order; a complex `m` counts as `m_re` then `m_im`, and its `std_dev` may be a real number (used for both parts) or a complex number (real part for `m_re`, imaginary part for `m_im`). `relative_index` returns the structs `re` and `im`, each with `value`, `std_dev` and `gradient`, and one `unavailable`. A `std_dev` that is negative, infinite or NaN throws `ricemath:mie:bad_std_dev` and the message names `std_dev`. An invalid nominal value throws the same error as the plain call.
+
+If a valid input is within two standard deviations of a limit or of a seam, the call returns the full result and `warning` raises `ricemath:mie:near_limit` with the text `near_limit: <input>`. If a seam is too close for a safe result, the affected output is NaN in `value`, `std_dev` and `gradient`, and its reason is in the struct `unavailable`; the other outputs stay normal. If no output is left, the call throws `ricemath:mie:unavailable`.
+
+**Correlated inputs.** Use the gradient with your own covariance matrix `C` (the full covariance matrix, with variances on the diagonal): the variance of the result is `g' C g`.
+
+```matlab
+r = ricemath.mie.size_parameter(struct('value', 0.5, 'std_dev', 0.01), ...
+                                struct('value', 0.55, 'std_dev', 0.005), 1);
+C = [1e-4 1e-5 0; 1e-5 2.5e-5 0; 0 0 0];    % full covariance matrix
+g = r.gradient(:);
+std_dev = sqrt(g' * C * g);                  % 0.115647256986
+```
+
+**One limit.** MATLAB cannot tell a RiceMath `Uncertain` handle that is stored in a plain `double` from any other number. Pass `struct('value', ..., 'std_dev', ...)` records, not the handle, and apply your correlation matrix to the gradient.
+
+These calls cover every function that has an uncertainty form: `size_parameter`, `relative_index`, `cross_section`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`, `mass_extinction_coefficient`, `rayleigh_q_sca`, `rayleigh_q_abs`, `rayleigh_q_ext`, `rayleigh_q_back`, `rayleigh_q_ext_second_order`, `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs`, `rayleigh_phase`, `henyey_greenstein_phase`, `henyey_greenstein_sample` and `rayleigh_phase_sample`. Other functions throw `ricemath:mie:invalid_input` for a struct.
 
 ## Release notes
 
