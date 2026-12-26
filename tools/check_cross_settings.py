@@ -7,10 +7,14 @@ Usage: check_cross_settings.py [--self-test] [workflow] [config]
 """
 import re
 import sys
+from pathlib import Path
 
 WORKFLOW = ".github/workflows/release-ci.yml"
 CONFIG = ".github/cross.toml"
 NATIVE = ("s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu")
+ENV_LINE = re.compile(r"^      CROSS_CONFIG:\s*\$\{\{\s*github\.workspace\s*\}\}/\.github/cross\.toml\s*$")
+TABLE = re.compile(r"^\[target\.([^\]]+)\]\s*$")
+RUNNER = re.compile(r'^\s*runner\s*=\s*"([^"]*)"')
 
 
 def job_lines(text, job):
@@ -54,11 +58,10 @@ def matrix_targets(lines):
     return targets
 
 
-def check(workflow_text, config_text):
+def step_errors(lines):
+    """Settings and QEMU-order errors for the steps of the job."""
     errors = []
-    lines = job_lines(workflow_text, "emulated")
-    job_env = any(re.match(r"^      CROSS_CONFIG:\s*\$\{\{\s*github\.workspace\s*\}\}/\.github/cross\.toml\s*$", l)
-                  for l in lines)
+    job_env = any(ENV_LINE.match(line) for line in lines)
     qemu_index = None
     first_cross = None
     for n, step in enumerate(steps(lines)):
@@ -68,28 +71,45 @@ def check(workflow_text, config_text):
         if re.search(r"\bcross test\b", text):
             if first_cross is None:
                 first_cross = n
-            step_env = "CROSS_CONFIG:" in text
-            if not job_env and not step_env:
+            if not job_env and "CROSS_CONFIG:" not in text:
                 errors.append(f"cross test step {n} has no CROSS_CONFIG")
     if first_cross is not None and (qemu_index is None or qemu_index > first_cross):
         errors.append("the QEMU handler step (tonistiigi/binfmt) does not come before the first cross test")
-    targets = matrix_targets(lines)
-    if not targets:
-        errors.append("no matrix targets found in job emulated")
+    return errors
+
+
+def config_tables(config_text):
+    """Map each [target.X] table name to its runner value (or None)."""
     tables = {}
     current = None
     for line in config_text.splitlines():
-        m = re.match(r"^\[target\.([^\]]+)\]\s*$", line)
-        if m:
-            current = m.group(1)
+        table = TABLE.match(line)
+        runner = RUNNER.match(line)
+        if table:
+            current = table.group(1)
             tables[current] = None
-        elif current is not None and re.match(r"^\s*runner\s*=", line):
-            tables[current] = re.search(r'"([^"]*)"', line).group(1)
+        elif current is not None and runner:
+            tables[current] = runner.group(1)
+    return tables
+
+
+def runner_errors(targets, tables):
+    errors = []
     for t in targets:
         if t not in tables:
             errors.append(f"target {t} has no table in {CONFIG}")
         elif t in NATIVE and tables[t] != "native":
             errors.append(f"target {t} has no native runner in {CONFIG}")
+    return errors
+
+
+def check(workflow_text, config_text):
+    lines = job_lines(workflow_text, "emulated")
+    targets = matrix_targets(lines)
+    errors = step_errors(lines)
+    if not targets:
+        errors.append("no matrix targets found in job emulated")
+    errors += runner_errors(targets, config_tables(config_text))
     return errors
 
 
@@ -133,11 +153,7 @@ def main(argv):
     args = [a for a in argv if not a.startswith("--")]
     wf = args[0] if args else WORKFLOW
     cfg = args[1] if len(args) > 1 else CONFIG
-    with open(wf, encoding="utf-8") as f:
-        wtext = f.read()
-    with open(cfg, encoding="utf-8") as f:
-        ctext = f.read()
-    errors = check(wtext, ctext)
+    errors = check(Path(wf).read_text(encoding="utf-8"), Path(cfg).read_text(encoding="utf-8"))
     for e in errors:
         print(f"check_cross_settings: {e}", file=sys.stderr)
     if errors:
