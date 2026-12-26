@@ -372,6 +372,8 @@ done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+step "README examples with a target folder that is not named target"
+CARGO_TARGET_DIR=target/examples-alt-folder cargo test --offline --locked $J --test doc_examples readme_examples_print_the_shown_result
 
 step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json

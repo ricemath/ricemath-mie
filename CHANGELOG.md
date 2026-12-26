@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests: the README examples test skips with a printed `skipped:` line when `rustc -vV` names another processor or system than this program (the gate turns a skip into a failure), finds the library in the profile folder above the test program before `CARGO_TARGET_DIR`, and fails with the searched folders instead of unwrapping. No result changed.
 - Tests: the gate and the platform runs (`release-ci.yml`) run the tests of the crate package in an empty folder with only build tools on the PATH; 17 tests that read repository files or start python3 stay out of the package (`Cargo.toml` `include`) and run in the repository.
 - Tests: the wasm test `names_and_version` compares the text of the C string `kind_name(100)` with `CStr::from_ptr`, not its address (two equal C strings do not always share an address). No result changed.
 - Gate: the Ada coding rules check (gnatcheck) runs when its folder `$HOME/.local/opt/gnatcheck/gate-bin` exists, and any finding or unknown rule makes the gate red. A missing AUnit is an error when gprbuild is found. The rules file uses the four rules in the exact form, with the complexity limit at 20.
