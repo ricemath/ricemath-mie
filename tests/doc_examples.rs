@@ -240,8 +240,16 @@ fn foreign_rustc_host_skips_the_examples() {
         "aarch64",
         "linux"
     ));
-    assert!(host_runs_program("aarch64-apple-darwin", "aarch64", "macos"));
-    assert!(!host_runs_program("aarch64-apple-darwin", "x86_64", "linux"));
+    assert!(host_runs_program(
+        "aarch64-apple-darwin",
+        "aarch64",
+        "macos"
+    ));
+    assert!(!host_runs_program(
+        "aarch64-apple-darwin",
+        "x86_64",
+        "linux"
+    ));
 }
 
 #[test]
