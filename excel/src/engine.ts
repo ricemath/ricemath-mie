@@ -31,3 +31,7 @@ export function call<T>(fn: () => T): T {
     );
   }
 }
+/** An error value that a cell can hold, for a result row that is unavailable. */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}

@@ -4,6 +4,7 @@
 
 - Ada: `mean_q_ext`, `mean_q_abs` (`Ricemath_Mie.Efficiency.Mean_Q_Ext`, `Mean_Q_Abs`) and `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs` (`Ricemath_Mie.Anomalous_Diffraction.Q_Ext`, `Q_Abs`) were already in Ada; the Ada page no longer lists them as missing, and `tests/ada_coverage.rs` maps their names.
 - Excel XLL: 18 new functions with the ending `_U` (`MIE.SIZE_PARAMETER_U`, `MIE.RAYLEIGH_Q_EXT_U` and 16 more) give value, std_dev and note from inputs with a standard deviation; the harness checks them against the C functions and the page lists them.
+- Excel: the add-in and the XLL have 18 functions with the suffix `_U` (for example `MIE.SIZE_PARAMETER_U`). They take the inputs of the plain function, then one standard deviation for each input, and return a row of value, std_dev and note. The plain functions do not change.
 - MATLAB: the 18 uncertainty-scope functions accept scalar `struct('value', ..., 'std_dev', ...)` inputs and return `value`, `std_dev`, `gradient` and `unavailable`; the warning id is `ricemath:mie:near_limit`; plain calls are unchanged.
 - Ada: `Ricemath_Mie.Physical` adds `Size_Parameter`, `Efficiency_From_Cross_Section` and `Mass_Extinction_Coefficient`; `tests/ada_coverage.rs` compares the Rust function list with the Ada list and names a reason for each function that Ada does not have yet.
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded CPython 3.14t as `extra-` artifacts; they are not published.

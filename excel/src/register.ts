@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/mie.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -53,6 +54,24 @@ export const associations = {
   RAYLEIGH_Q_EXT: functions.rayleigh_q_ext,
   RAYLEIGH_Q_BACK: functions.rayleigh_q_back,
   RAYLEIGH_Q_EXT_SECOND_ORDER: functions.rayleigh_q_ext_second_order,
+  ANOMALOUS_DIFFRACTION_Q_EXT_U: uncertain.anomalous_diffraction_q_ext_u,
+  ANOMALOUS_DIFFRACTION_Q_ABS_U: uncertain.anomalous_diffraction_q_abs_u,
+  HENYEY_GREENSTEIN_PHASE_U: uncertain.henyey_greenstein_phase_u,
+  HENYEY_GREENSTEIN_SAMPLE_U: uncertain.henyey_greenstein_sample_u,
+  RAYLEIGH_PHASE_U: uncertain.rayleigh_phase_u,
+  RAYLEIGH_PHASE_SAMPLE_U: uncertain.rayleigh_phase_sample_u,
+  SIZE_PARAMETER_U: uncertain.size_parameter_u,
+  RELATIVE_INDEX_U: uncertain.relative_index_u,
+  CROSS_SECTION_U: uncertain.cross_section_u,
+  RADIUS_FROM_SIZE_PARAMETER_U: uncertain.radius_from_size_parameter_u,
+  WAVELENGTH_FROM_SIZE_PARAMETER_U: uncertain.wavelength_from_size_parameter_u,
+  EFFICIENCY_FROM_CROSS_SECTION_U: uncertain.efficiency_from_cross_section_u,
+  MASS_EXTINCTION_COEFFICIENT_U: uncertain.mass_extinction_coefficient_u,
+  RAYLEIGH_Q_SCA_U: uncertain.rayleigh_q_sca_u,
+  RAYLEIGH_Q_ABS_U: uncertain.rayleigh_q_abs_u,
+  RAYLEIGH_Q_EXT_U: uncertain.rayleigh_q_ext_u,
+  RAYLEIGH_Q_BACK_U: uncertain.rayleigh_q_back_u,
+  RAYLEIGH_Q_EXT_SECOND_ORDER_U: uncertain.rayleigh_q_ext_second_order_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_mie_wasm.wasm", import.meta.url));

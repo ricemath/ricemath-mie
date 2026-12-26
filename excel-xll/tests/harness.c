@@ -20,6 +20,9 @@ static const unsigned char udf_marks[] = {
 #define UDF(func, id, shape, help) 1,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(func, id, shape, help) 1,
+#include "udf_list_u.h"
+#undef UDFU
 };
 #define UDF_COUNT (sizeof(udf_marks) / sizeof(udf_marks[0]))
 static unsigned registered[UDF_COUNT];
@@ -35,6 +38,9 @@ static void registration(XLOPER12 **args) {
 #define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(func, id, shape, help) {"xll_" #func "_u", TYPE_##shape, "MIE." #id "_U", ARGS_##shape, help},
+#include "udf_list_u.h"
+#undef UDFU
     };
     unsigned matches = 0;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
@@ -60,7 +66,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
         *out = *args[0]; return xlretSuccess;
     }
     if (fn == xlfRegister && count == 10) { registration(args); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; }
-    ++failures; return 1;
+    fprintf(stderr, "callback fn %d count %d\n", fn, count); ++failures; return 1;
 }
 static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC proc = GetProcAddress(module, name); check(proc != NULL); return proc;
@@ -105,9 +111,11 @@ static int replay(HMODULE module, const char *path);
 static void scoped_coverage(HMODULE module);
 static void range_edges(HMODULE module);
 static int docs_check(HMODULE module);
+static void uncertain_reference(HMODULE module);
 #else
 #include "replay.c"
 #include "docs.c"
+#include "uncertain.c"
 #endif
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
@@ -123,6 +131,7 @@ int main(int argc, char **argv) {
     test_coeff(module, "xll_internal_coefficients", rm_mie_internal_coefficients);
     scoped_coverage(module); range_edges(module);
     failures += replay(module, argv[2]);
+    uncertain_reference(module);
     failures += docs_check(module);
     check(FreeLibrary(module) != 0); printf("XLL harness: %d failures\n", failures); return failures != 0;
 }

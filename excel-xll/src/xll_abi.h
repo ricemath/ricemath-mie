@@ -24,7 +24,8 @@ struct XLOPER12 {
 _Static_assert(sizeof(void *) == 8 && sizeof(XCHAR) == 2, "Windows x64 ABI");
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 tag offset");
-enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
+enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64, xltypeMissing = 128, xltypeNil = 256,
+       xlerrNA = 42,
        xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xltypeMask = 0x0fff, xlSpecial = 0x4000, xlFree = xlSpecial, xlGetName = xlSpecial | 9,
        xlCoerce = xlSpecial | 2, xlfRegister = 149 };

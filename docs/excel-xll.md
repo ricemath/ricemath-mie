@@ -94,38 +94,6 @@ The XLL supplies work buffers and output pointers; these are not Excel arguments
 | `MIE.RAYLEIGH_Q_BACK` | `x > 0, m` | Backscattering efficiency | `rm_mie_rayleigh_q_back` |
 | `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER` | `x > 0, m` | Second order extinction efficiency | `rm_mie_rayleigh_q_ext_second_order` |
 
-### Forms with an uncertainty
-
-The functions that end in `_U` give a value with its uncertainty. Each real input is
-followed by its standard deviation (a number, 0 or more). The result is a row of three
-cells: value, std_dev and note. `MIE.RELATIVE_INDEX_U` gives two rows, one for the real
-part and one for the imaginary part. The note is 0 when there is nothing to report;
-otherwise it is the C note number (1 near a limit, 2 unavailable, plus 256 times the
-input position). The inputs are independent. A bad standard deviation (negative,
-infinite or NaN) returns `#VALUE!`; the other errors are the same as for the plain
-functions. No function of the C header with an uncertainty is left out of this list.
-
-| Function | Arguments | Result | C function |
-|---|---|---|---|
-| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Efficiency with uncertainty | `rm_mie_anomalous_diffraction_q_ext_u` |
-| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Efficiency with uncertainty | `rm_mie_anomalous_diffraction_q_abs_u` |
-| `MIE.HENYEY_GREENSTEIN_PHASE_U` | `g, g_sd, mu, mu_sd` | Density per steradian with uncertainty | `rm_mie_henyey_greenstein_phase_u` |
-| `MIE.HENYEY_GREENSTEIN_SAMPLE_U` | `g, g_sd, u, u_sd` | Cosine with uncertainty | `rm_mie_henyey_greenstein_sample_u` |
-| `MIE.RAYLEIGH_PHASE_U` | `mu, mu_sd` | Density per steradian with uncertainty | `rm_mie_rayleigh_phase_u` |
-| `MIE.RAYLEIGH_PHASE_SAMPLE_U` | `u, u_sd` | Cosine with uncertainty | `rm_mie_rayleigh_phase_sample_u` |
-| `MIE.SIZE_PARAMETER_U` | `radius, radius_sd, wavelength, wavelength_sd, n_medium, n_medium_sd` | Size parameter with uncertainty | `rm_mie_size_parameter_u` |
-| `MIE.RELATIVE_INDEX_U` | `m_re, m_re_sd, m_im, m_im_sd, n_medium, n_medium_sd` | Two rows (real, imaginary) with uncertainty | `rm_mie_relative_index_u` |
-| `MIE.CROSS_SECTION_U` | `q, q_sd, radius, radius_sd` | Squared length with uncertainty | `rm_mie_cross_section_u` |
-| `MIE.RADIUS_FROM_SIZE_PARAMETER_U` | `x, x_sd, wavelength, wavelength_sd, n_medium, n_medium_sd` | Length with uncertainty | `rm_mie_radius_from_size_parameter_u` |
-| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER_U` | `x, x_sd, radius, radius_sd, n_medium, n_medium_sd` | Length with uncertainty | `rm_mie_wavelength_from_size_parameter_u` |
-| `MIE.EFFICIENCY_FROM_CROSS_SECTION_U` | `c, c_sd, radius, radius_sd` | Efficiency with uncertainty | `rm_mie_efficiency_from_cross_section_u` |
-| `MIE.MASS_EXTINCTION_COEFFICIENT_U` | `q_ext, q_ext_sd, radius, radius_sd, density, density_sd` | Squared length per mass with uncertainty | `rm_mie_mass_extinction_coefficient_u` |
-| `MIE.RAYLEIGH_Q_SCA_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Scattering efficiency with uncertainty | `rm_mie_rayleigh_q_sca_u` |
-| `MIE.RAYLEIGH_Q_ABS_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Absorption efficiency with uncertainty | `rm_mie_rayleigh_q_abs_u` |
-| `MIE.RAYLEIGH_Q_EXT_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Extinction efficiency with uncertainty | `rm_mie_rayleigh_q_ext_u` |
-| `MIE.RAYLEIGH_Q_BACK_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Backscattering efficiency with uncertainty | `rm_mie_rayleigh_q_back_u` |
-| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER_U` | `x, x_sd, m_re, m_re_sd, m_im, m_im_sd` | Second order extinction efficiency with uncertainty | `rm_mie_rayleigh_q_ext_second_order_u` |
-
 Rayleigh approximations require both `x` and `|m| x` much smaller than 1 for
 physical use, even though larger positive inputs are accepted. The anomalous
 diffraction adapters describe the large soft sphere approximation.
@@ -153,6 +121,41 @@ For example, `=MIE.Q_EXT(-1,{1.5,0.1})` returns `#NUM!`.
 Excel itself may reject an argument before it reaches the XLL. The XLL does not
 return the C detail struct as a cell message. Leave clear cells for array results;
 older Excel versions may require array entry rather than dynamic spilling.
+
+## Uncertainty
+
+Existing formulas do not change. This section is for a reader who has measured values with a standard deviation.
+
+A cell holds one number, so the plain name cannot also take a standard deviation. Each function that the library supports with an uncertainty has a second name with `_U` at the end. It takes the inputs in the order of the plain function, then one standard deviation for each input in the same order. A row `m` has a row of standard deviations `[u_re, u_im]`. An empty standard deviation cell counts as 0. The standard deviation has the unit of its input.
+
+The result is a row of three cells: the value, the standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it holds the `near_limit` warning as text. When an output is unavailable, its first two cells are `#N/A` and the note gives the reason. `MIE.RELATIVE_INDEX_U` gives two rows, one for the real and one for the imaginary part.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=MIE.SIZE_PARAMETER(0.5,0.55,1)` | `=MIE.SIZE_PARAMETER_U(0.5,0.55,1,0.01,0.01,0)` |
+
+The plain formula gives `5.71198664289`. The uncertain formula gives a row with `5.71198664289`, `0.154390520213` and an empty note. A negative, infinite or NaN standard deviation gives an error, as an input that is not allowed does. The XLL cannot carry the reason text in an error cell.
+
+| Function | Inputs | Result | C function |
+|---|---|---|---|
+| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_anomalous_diffraction_q_ext_propagate` |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_anomalous_diffraction_q_abs_propagate` |
+| `MIE.RAYLEIGH_Q_SCA_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_sca_propagate` |
+| `MIE.RAYLEIGH_Q_ABS_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_abs_propagate` |
+| `MIE.RAYLEIGH_Q_EXT_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_ext_propagate` |
+| `MIE.RAYLEIGH_Q_BACK_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_back_propagate` |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER_U` | `x, m`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_q_ext_second_order_propagate` |
+| `MIE.HENYEY_GREENSTEIN_PHASE_U` | `g, mu`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_henyey_greenstein_phase_propagate` |
+| `MIE.HENYEY_GREENSTEIN_SAMPLE_U` | `g, u`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_henyey_greenstein_sample_propagate` |
+| `MIE.CROSS_SECTION_U` | `q, radius`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_cross_section_propagate` |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION_U` | `c, radius`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_efficiency_from_cross_section_propagate` |
+| `MIE.RAYLEIGH_PHASE_U` | `mu`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_phase_propagate` |
+| `MIE.RAYLEIGH_PHASE_SAMPLE_U` | `u`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_rayleigh_phase_sample_propagate` |
+| `MIE.SIZE_PARAMETER_U` | `radius, wavelength, n_medium`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_size_parameter_propagate` |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER_U` | `x, wavelength, n_medium`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_radius_from_size_parameter_propagate` |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER_U` | `x, radius, n_medium`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_wavelength_from_size_parameter_propagate` |
+| `MIE.MASS_EXTINCTION_COEFFICIENT_U` | `q_ext, radius, density`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_mass_extinction_coefficient_propagate` |
+| `MIE.RELATIVE_INDEX_U` | `m, n_medium`, then one standard deviation for each | 2 rows (re, im) of value, std_dev, note | `rm_mie_relative_index_propagate` |
 
 ## Build
 

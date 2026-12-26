@@ -168,6 +168,24 @@ Internal coefficients use `[c.re, c.im, d.re, d.im]`. Leave space for spilled re
 | `MIE.WAVELENGTH_FROM_SIZE_PARAMETER` | [WAVELENGTH_FROM_SIZE_PARAMETER](#wavelength_from_size_parameter) | `x, radius, n_medium` | Length |
 | `MIE.EFFICIENCY_FROM_CROSS_SECTION` | [EFFICIENCY_FROM_CROSS_SECTION](#efficiency_from_cross_section) | `c, radius` | Efficiency |
 | `MIE.MASS_EXTINCTION_COEFFICIENT` | [MASS_EXTINCTION_COEFFICIENT](#mass_extinction_coefficient) | `q_ext, radius, density` | Squared length per mass |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.HENYEY_GREENSTEIN_PHASE_U` | [Uncertainty](#uncertainty) | `g, mu, u_g, u_mu` | Row: value, std_dev, note |
+| `MIE.HENYEY_GREENSTEIN_SAMPLE_U` | [Uncertainty](#uncertainty) | `g, u, u_g, u_u` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_PHASE_U` | [Uncertainty](#uncertainty) | `mu, u_mu` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_PHASE_SAMPLE_U` | [Uncertainty](#uncertainty) | `u, u_u` | Row: value, std_dev, note |
+| `MIE.SIZE_PARAMETER_U` | [Uncertainty](#uncertainty) | `radius, wavelength, n_medium, u_radius, u_wavelength, u_n_medium` | Row: value, std_dev, note |
+| `MIE.RELATIVE_INDEX_U` | [Uncertainty](#uncertainty) | `m, n_medium, u_m, u_n_medium` | Row: value, std_dev, note |
+| `MIE.CROSS_SECTION_U` | [Uncertainty](#uncertainty) | `q, radius, u_q, u_radius` | Row: value, std_dev, note |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER_U` | [Uncertainty](#uncertainty) | `x, wavelength, n_medium, u_x, u_wavelength, u_n_medium` | Row: value, std_dev, note |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER_U` | [Uncertainty](#uncertainty) | `x, radius, n_medium, u_x, u_radius, u_n_medium` | Row: value, std_dev, note |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION_U` | [Uncertainty](#uncertainty) | `c, radius, u_c, u_radius` | Row: value, std_dev, note |
+| `MIE.MASS_EXTINCTION_COEFFICIENT_U` | [Uncertainty](#uncertainty) | `q_ext, radius, density, u_q_ext, u_radius, u_density` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_SCA_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_ABS_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_EXT_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_BACK_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
 
 ### TERMS
 
@@ -1606,6 +1624,32 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 Hover over the cell error to read the detail. For example, an invalid `x` says `x: must be finite and between 2^-20 and 1e4`. No error gives `#N/A`. Ordinary JavaScript exceptions and wasm traps pass through unchanged.
 
+## Uncertainty
+
+Existing formulas do not change. This section is for a reader who has measured values with a standard deviation.
+
+A cell holds one number, so the plain name cannot also take a standard deviation. Each function that the library supports with an uncertainty has a second name with `_U` at the end, in the add-in and in the XLL. It takes the inputs in the order of the plain function, then one standard deviation for each input in the same order. A row `m` has a row of standard deviations `[u_re, u_im]`. An empty standard deviation cell counts as 0. The standard deviation has the unit of its input; for a temperature it would be a difference.
+
+The result is a row of three cells: the value, the standard deviation and a note. The value has the same bits as the plain function. The note is empty, or it holds the `near_limit` warning as text, for example `near_limit: radius`. The warning means that the input plus or minus two standard deviations leaves its range. When an output is unavailable, its first two cells are `#N/A` and the note gives the reason. `MIE.RELATIVE_INDEX_U` gives two rows: the real part and the imaginary part. A standard deviation that is negative, infinite or not a number gives an error.
+
+Plain formula, then uncertain formula:
+
+```excel
+=MIE.SIZE_PARAMETER(0.5,0.55,1)
+=MIE.SIZE_PARAMETER_U(0.5,0.55,1,0.01,0.01,0)
+```
+
+Cells show:
+
+```text
+5.71198664289
+5.71198664289 | 0.154390520213 |
+```
+
+The functions with a `_U` name are `ANOMALOUS_DIFFRACTION_Q_EXT`, `ANOMALOUS_DIFFRACTION_Q_ABS`, `RAYLEIGH_Q_SCA`, `RAYLEIGH_Q_ABS`, `RAYLEIGH_Q_EXT`, `RAYLEIGH_Q_BACK`, `RAYLEIGH_Q_EXT_SECOND_ORDER`, `HENYEY_GREENSTEIN_PHASE`, `HENYEY_GREENSTEIN_SAMPLE`, `CROSS_SECTION`, `EFFICIENCY_FROM_CROSS_SECTION`, `RAYLEIGH_PHASE`, `RAYLEIGH_PHASE_SAMPLE`, `SIZE_PARAMETER`, `RADIUS_FROM_SIZE_PARAMETER`, `WAVELENGTH_FROM_SIZE_PARAMETER`, `MASS_EXTINCTION_COEFFICIENT` and `RELATIVE_INDEX`.
+
+Functions that Excel does not have today are not in scope: there is no `_U` form of a function that takes arrays of samples or of coefficients (`COEFFICIENTS`, `MEAN_Q_EXT`, and similar), and the functions that need no input range have no uncertainty. The other Excel functions (amplitudes, Mueller elements, `Q_EXT`, `Q_SCA` and `Q_ABS`) are outside the uncertainty scope in `docs/uncertainty-scope.md`.
+
 ## Number types
 
 - A cell holds a double-precision number. Text, empty cells and booleans where a number is needed give `#VALUE!` or `#NUM!`.
@@ -1627,7 +1671,7 @@ Newest first. This list holds only what a user of this language can see. The ful
 ### Unreleased
 
 - The Excel Office add-in and the XLL can be built from a checkout. See [the XLL page](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel-xll.md) and [the install steps](#install).
-- Both add-ins register 44 functions with the names `MIE.<NAME>`.
+- Both add-ins register 44 functions with the names `MIE.<NAME>`. They also register 18 functions with the suffix `_U` that take standard deviations. See [Uncertainty](#uncertainty).
 
 ### Release 0.1.1 (2026-12-08, Rust core)
 

@@ -1077,6 +1077,660 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "ANOMALOUS_DIFFRACTION_Q_EXT_U",
+      "name": "ANOMALOUS_DIFFRACTION_Q_EXT_U",
+      "description": "Anomalous diffraction extinction efficiency, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANOMALOUS_DIFFRACTION_Q_ABS_U",
+      "name": "ANOMALOUS_DIFFRACTION_Q_ABS_U",
+      "description": "Anomalous diffraction absorption efficiency, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HENYEY_GREENSTEIN_PHASE_U",
+      "name": "HENYEY_GREENSTEIN_PHASE_U",
+      "description": "Henyey-Greenstein phase function, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless asymmetry parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Cosine of the scattering angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_g",
+          "description": "Standard deviation of g, in the unit of g; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_mu",
+          "description": "Standard deviation of mu, in the unit of mu; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HENYEY_GREENSTEIN_SAMPLE_U",
+      "name": "HENYEY_GREENSTEIN_SAMPLE_U",
+      "description": "Henyey-Greenstein sampled cosine, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Dimensionless asymmetry parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Uniform deviate in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_g",
+          "description": "Standard deviation of g, in the unit of g; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u",
+          "description": "Standard deviation of u, in the unit of u; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_PHASE_U",
+      "name": "RAYLEIGH_PHASE_U",
+      "description": "Rayleigh phase function, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Cosine of the scattering angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_mu",
+          "description": "Standard deviation of mu, in the unit of mu; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_PHASE_SAMPLE_U",
+      "name": "RAYLEIGH_PHASE_SAMPLE_U",
+      "description": "Rayleigh sampled cosine, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "u",
+          "description": "Uniform deviate in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_u",
+          "description": "Standard deviation of u, in the unit of u; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIZE_PARAMETER_U",
+      "name": "SIZE_PARAMETER_U",
+      "description": "Size parameter, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Vacuum wavelength in the length units of radius.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_radius",
+          "description": "Standard deviation of radius, in the unit of radius; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wavelength",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n_medium",
+          "description": "Standard deviation of n_medium, in the unit of n_medium; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELATIVE_INDEX_U",
+      "name": "RELATIVE_INDEX_U",
+      "description": "Relative index, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_n_medium",
+          "description": "Standard deviation of n_medium, in the unit of n_medium; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CROSS_SECTION_U",
+      "name": "CROSS_SECTION_U",
+      "description": "Cross section, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Dimensionless efficiency.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_q",
+          "description": "Standard deviation of q, in the unit of q; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_radius",
+          "description": "Standard deviation of radius, in the unit of radius; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RADIUS_FROM_SIZE_PARAMETER_U",
+      "name": "RADIUS_FROM_SIZE_PARAMETER_U",
+      "description": "Radius from a size parameter, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Vacuum wavelength in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_wavelength",
+          "description": "Standard deviation of wavelength, in the unit of wavelength; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n_medium",
+          "description": "Standard deviation of n_medium, in the unit of n_medium; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVELENGTH_FROM_SIZE_PARAMETER_U",
+      "name": "WAVELENGTH_FROM_SIZE_PARAMETER_U",
+      "description": "Wavelength from a size parameter, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_medium",
+          "description": "Dimensionless real index of the medium.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_radius",
+          "description": "Standard deviation of radius, in the unit of radius; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n_medium",
+          "description": "Standard deviation of n_medium, in the unit of n_medium; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EFFICIENCY_FROM_CROSS_SECTION_U",
+      "name": "EFFICIENCY_FROM_CROSS_SECTION_U",
+      "description": "Efficiency from a cross section, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cross section in squared length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_c",
+          "description": "Standard deviation of c, in the unit of c; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_radius",
+          "description": "Standard deviation of radius, in the unit of radius; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MASS_EXTINCTION_COEFFICIENT_U",
+      "name": "MASS_EXTINCTION_COEFFICIENT_U",
+      "description": "Mass extinction coefficient, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "q_ext",
+          "description": "Dimensionless extinction efficiency.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Particle density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_q_ext",
+          "description": "Standard deviation of q_ext, in the unit of q_ext; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_radius",
+          "description": "Standard deviation of radius, in the unit of radius; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_density",
+          "description": "Standard deviation of density, in the unit of density; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_SCA_U",
+      "name": "RAYLEIGH_Q_SCA_U",
+      "description": "Rayleigh scattering efficiency, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_ABS_U",
+      "name": "RAYLEIGH_Q_ABS_U",
+      "description": "Rayleigh absorption efficiency, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_EXT_U",
+      "name": "RAYLEIGH_Q_EXT_U",
+      "description": "Rayleigh extinction efficiency, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_BACK_U",
+      "name": "RAYLEIGH_Q_BACK_U",
+      "description": "Rayleigh backscatter efficiency, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_Q_EXT_SECOND_ORDER_U",
+      "name": "RAYLEIGH_Q_EXT_SECOND_ORDER_U",
+      "description": "Rayleigh extinction efficiency with the second order term, with standard deviations: rows [value, std_dev, note].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Dimensionless size parameter.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Dimensionless index row [re, im].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard deviation of x, in the unit of x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, row [re, im], in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

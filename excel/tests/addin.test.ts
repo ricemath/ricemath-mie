@@ -14,15 +14,15 @@ function sandbox(): string {
   cpSync(new URL("excel/", root), join(dir, "excel"), { recursive: true });
   return dir;
 }
-await test("Given generated metadata, when checked, then all 44 functions agree", (): void => {
+await test("Given generated metadata, when checked, then all 62 functions agree", (): void => {
   const result = run(root.pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(read("excel/generated/functions.json")) as {
     functions: { id: string; parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(metadata.functions.length, 44);
+  assert.equal(metadata.functions.length, 62);
   const register = read("excel/src/register.ts");
-  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map(
+  const ids = [...register.matchAll(/^  ([A-Z_0-9]+): (?:functions|uncertain)\./gm)].map(
     (m): string => m[1] ?? "",
   );
   assert.deepEqual(ids.sort(), metadata.functions.map((f): string => f.id).sort());

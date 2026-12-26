@@ -40,6 +40,9 @@ static int docs_functions(const char *document) {
 #define UDF(func, id, shape, help) "| `MIE." #id "` |",
 #include "udf_list.h"
 #undef UDF
+#define UDFU(func, id, shape, help) "| `MIE." #id "_U` |",
+#include "udf_list_u.h"
+#undef UDFU
     };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         const char *found = strstr(document, names[i]);

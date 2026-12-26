@@ -166,60 +166,80 @@ static XLOPER12 *result_MEAN(XLOPER12 *xs, XLOPER12 *weights, XLOPER12 *input, C
     XLOPER12 *xll_##func(double x) { return count_result(x, rm_mie_##func); }
 #define COEFF(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, XLOPER12 *m); \
     XLOPER12 *xll_##func(double x, XLOPER12 *m) { return coefficient_result(x, m, rm_mie_##func); }
-/* Uncertain forms: every real input is a value and a standard deviation (two doubles); a complex
- * input is re, re_sd, im, im_sd. The result is one row {value, std_dev, note}; a complex result is
- * two rows (re, im). The note is the C note number; 0 means nothing to report. */
-static void measured_row(size_t row, rm_measured_out v) {
-    cells[3 * row].xltype = xltypeNum; cells[3 * row].val.num = v.value;
-    cells[3 * row + 1].xltype = xltypeNum; cells[3 * row + 1].val.num = v.std_dev;
-    cells[3 * row + 2].xltype = xltypeNum; cells[3 * row + 2].val.num = (double)v.note;
-}
-static XLOPER12 *measured_result(int32_t code, size_t rows) {
-    if (code != 0) { return failure(code); }
-    result.xltype = xltypeMulti; result.val.array.lparray = cells;
-    result.val.array.rows = (int32_t)rows; result.val.array.columns = 3; return &result;
-}
-static rm_measured_complex measured_complex(double re, double re_sd, double im, double im_sd) {
-    return (rm_measured_complex){{re, re_sd}, {im, im_sd}};
-}
-typedef int32_t (*Core_UONE)(rm_measured, rm_measured_out *, rm_mie_error_detail *);
-static XLOPER12 *result_UONE(double a, double sa, Core_UONE core) {
-    rm_measured_out out = {0}; int32_t code = core((rm_measured){a, sa}, &out, NULL);
-    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
-}
-#define UONE(func) __declspec(dllexport) XLOPER12 *xll_##func(double a, double sa); \
-    XLOPER12 *xll_##func(double a, double sa) { return result_UONE(a, sa, rm_mie_##func); }
-typedef int32_t (*Core_UTWO)(rm_measured, rm_measured, rm_measured_out *, rm_mie_error_detail *);
-static XLOPER12 *result_UTWO(double a, double sa, double b, double sb, Core_UTWO core) {
-    rm_measured_out out = {0}; int32_t code = core((rm_measured){a, sa}, (rm_measured){b, sb}, &out, NULL);
-    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
-}
-#define UTWO(func) __declspec(dllexport) XLOPER12 *xll_##func(double a, double sa, double b, double sb); \
-    XLOPER12 *xll_##func(double a, double sa, double b, double sb) { return result_UTWO(a, sa, b, sb, rm_mie_##func); }
-typedef int32_t (*Core_UTHREE)(rm_measured, rm_measured, rm_measured, rm_measured_out *, rm_mie_error_detail *);
-static XLOPER12 *result_UTHREE(double a, double sa, double b, double sb, double c, double sc, Core_UTHREE core) {
-    rm_measured_out out = {0}; int32_t code = core((rm_measured){a, sa}, (rm_measured){b, sb}, (rm_measured){c, sc}, &out, NULL);
-    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
-}
-#define UTHREE(func) __declspec(dllexport) XLOPER12 *xll_##func(double a, double sa, double b, double sb, double c, double sc); \
-    XLOPER12 *xll_##func(double a, double sa, double b, double sb, double c, double sc) { return result_UTHREE(a, sa, b, sb, c, sc, rm_mie_##func); }
-typedef int32_t (*Core_UXM)(rm_measured, rm_measured_complex, rm_measured_out *, rm_mie_error_detail *);
-static XLOPER12 *result_UXM(double x, double sx, rm_measured_complex m, Core_UXM core) {
-    rm_measured_out out = {0}; int32_t code = core((rm_measured){x, sx}, m, &out, NULL);
-    if (code == 0) { measured_row(0, out); } return measured_result(code, 1);
-}
-#define UXM(func) __declspec(dllexport) XLOPER12 *xll_##func(double x, double sx, double re, double sre, double im, double sim); \
-    XLOPER12 *xll_##func(double x, double sx, double re, double sre, double im, double sim) { return result_UXM(x, sx, measured_complex(re, sre, im, sim), rm_mie_##func); }
-typedef int32_t (*Core_UREL)(rm_measured_complex, rm_measured, rm_measured_complex_out *, rm_mie_error_detail *);
-static XLOPER12 *result_UREL(rm_measured_complex m, double n, double sn, Core_UREL core) {
-    rm_measured_complex_out out = {0}; int32_t code = core(m, (rm_measured){n, sn}, &out, NULL);
-    if (code == 0) { measured_row(0, out.re); measured_row(1, out.im); } return measured_result(code, 2);
-}
-#define UREL(func) __declspec(dllexport) XLOPER12 *xll_##func(double re, double sre, double im, double sim, double n, double sn); \
-    XLOPER12 *xll_##func(double re, double sre, double im, double sim, double n, double sn) { return result_UREL(measured_complex(re, sre, im, sim), n, sn, rm_mie_##func); }
 #define UDF(func, id, shape, help) shape(func)
 #include "udf_list.h"
 #undef UDF
+/* Functions with a standard deviation for each input. The result is rows of value, std_dev, note. */
+typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_mie_error_detail *);
+enum { NOTE_CHARS = 64 };
+static _Thread_local XCHAR note_cells[2][NOTE_CHARS];
+static void note_string(XLOPER12 *cell, XCHAR *buffer, const char *source) {
+    size_t n = source == NULL ? 0 : strlen(source);
+    if (n > NOTE_CHARS - 1) { n = NOTE_CHARS - 1; }
+    buffer[0] = (XCHAR)n;
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)source[i]; }
+    cell->xltype = xltypeStr; cell->val.str = buffer;
+}
+static XLOPER12 *uncertain_rows(int32_t code, size_t rows, const double *value, const double *spread, const int32_t *note) {
+    if (code != 0) { return failure(code); }
+    for (size_t r = 0; r < rows; ++r) {
+        const int unavailable = (note[r] & 255) == RM_MIE_NOTE_UNAVAILABLE;
+        for (size_t j = 0; j < 2; ++j) {
+            XLOPER12 *cell = &cells[3 * r + j];
+            if (unavailable) { cell->xltype = xltypeErr; cell->val.err = xlerrNA; }
+            else { cell->xltype = xltypeNum; cell->val.num = j == 0 ? value[r] : spread[r]; }
+        }
+        note_string(&cells[3 * r + 2], note_cells[r], note[r] == 0 ? NULL : rm_mie_note_text(note[r]));
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)rows; result.val.array.columns = 3; return &result;
+}
+static XLOPER12 *run_uncertain(Propagate core, size_t rows, const double *value, const double *spread) {
+    double out_value[2] = {0}; double out_spread[2] = {0}; int32_t out_note[2] = {0};
+    int32_t code = core(value, spread, NULL, out_value, out_spread, out_note, NULL, NULL);
+    return uncertain_rows(code, rows, out_value, out_spread, out_note);
+}
+/* A row of one or two standard deviations; an empty cell counts as 0. */
+static int32_t spread_input(XLOPER12 *input, double *out) {
+    if (input == NULL || excel == NULL) { return RM_MIE_NULL_POINTER; }
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.num = xltypeMulti, .xltype = xltypeNum};
+    XLOPER12 *args[] = {input, &type};
+    if (excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return RM_MIE_INVALID_INPUT; }
+    int32_t code = RM_MIE_INVALID_INPUT;
+    if ((multi.xltype & xltypeMask) == xltypeMulti && multi.val.array.rows == 1 && multi.val.array.columns >= 1 && multi.val.array.columns <= 2 && multi.val.array.lparray != NULL) {
+        code = 0; out[0] = 0; out[1] = 0;
+        for (int32_t i = 0; i < multi.val.array.columns; ++i) {
+            const uint32_t kind = multi.val.array.lparray[i].xltype & xltypeMask;
+            if (kind == xltypeNum) { out[i] = multi.val.array.lparray[i].val.num; }
+            else if (kind != xltypeNil && kind != xltypeMissing) { code = RM_MIE_INVALID_INPUT; }
+        }
+    }
+    XLOPER12 *free_args[] = {&multi}; (void)excel(xlFree, 1, free_args, NULL); return code;
+}
+#define UXM(func) __declspec(dllexport) XLOPER12 *xll_##func##_u(double x, XLOPER12 *input, double ux, XLOPER12 *spread_row); \
+    XLOPER12 *xll_##func##_u(double x, XLOPER12 *input, double ux, XLOPER12 *spread_row) { \
+        rm_mie_complex m = {0}; double us[2] = {0}; int32_t code = index_input(input, &m); \
+        if (code == 0) { code = spread_input(spread_row, us); } if (code != 0) { return failure(code); } \
+        const double v[3] = {x, m.re, m.im}; const double s[3] = {ux, us[0], us[1]}; \
+        return run_uncertain(rm_mie_##func##_propagate, 1, v, s); }
+#define UREL(func) __declspec(dllexport) XLOPER12 *xll_##func##_u(XLOPER12 *input, double n, XLOPER12 *spread_row, double un); \
+    XLOPER12 *xll_##func##_u(XLOPER12 *input, double n, XLOPER12 *spread_row, double un) { \
+        rm_mie_complex m = {0}; double us[2] = {0}; int32_t code = index_input(input, &m); \
+        if (code == 0) { code = spread_input(spread_row, us); } if (code != 0) { return failure(code); } \
+        const double v[3] = {m.re, m.im, n}; const double s[3] = {us[0], us[1], un}; \
+        return run_uncertain(rm_mie_##func##_propagate, 2, v, s); }
+#define U1(func) __declspec(dllexport) XLOPER12 *xll_##func##_u(double a, double ua); \
+    XLOPER12 *xll_##func##_u(double a, double ua) { \
+        const double v[1] = {a}; const double s[1] = {ua}; return run_uncertain(rm_mie_##func##_propagate, 1, v, s); }
+#define U2(func) __declspec(dllexport) XLOPER12 *xll_##func##_u(double a, double b, double ua, double ub); \
+    XLOPER12 *xll_##func##_u(double a, double b, double ua, double ub) { \
+        const double v[2] = {a, b}; const double s[2] = {ua, ub}; return run_uncertain(rm_mie_##func##_propagate, 1, v, s); }
+#define U3(func) __declspec(dllexport) XLOPER12 *xll_##func##_u(double a, double b, double c, double ua, double ub, double uc); \
+    XLOPER12 *xll_##func##_u(double a, double b, double c, double ua, double ub, double uc) { \
+        const double v[3] = {a, b, c}; const double s[3] = {ua, ub, uc}; return run_uncertain(rm_mie_##func##_propagate, 1, v, s); }
+#define UDFU(func, id, shape, help) shape(func)
+#include "udf_list_u.h"
+#undef UDFU
 static void text(XLOPER12 *out, XCHAR *buffer, const char *source) {
     size_t n = strlen(source);
     if (n > 255) { n = 255; }
@@ -246,6 +266,9 @@ int WINAPI xlAutoOpen(void) {
 #define UDF(func, id, shape, help) {"xll_" #func, TYPE_##shape, "MIE." #id, ARGS_##shape, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(func, id, shape, help) {"xll_" #func "_u", TYPE_##shape, "MIE." #id "_U", ARGS_##shape, help},
+#include "udf_list_u.h"
+#undef UDFU
     };
     int ok = 1;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
