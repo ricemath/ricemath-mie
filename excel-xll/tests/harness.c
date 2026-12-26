@@ -63,7 +63,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
         *out = *args[0]; return xlretSuccess;
     }
     if (fn == xlfRegister && count == 10) { registration(args); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess; }
-    ++failures; return 1;
+    fprintf(stderr, "callback fn %d count %d\n", fn, count); ++failures; return 1;
 }
 static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC proc = GetProcAddress(module, name); check(proc != NULL); return proc;
