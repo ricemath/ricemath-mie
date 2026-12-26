@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes csharp/src/Uncertain.Generated.cs from the table below. Run: python3 -I tools/gen_csharp_uncertain.py.
 The table follows capi/include/ricemath_mie_uncertain.h; `--check` compares the file with the table."""
 import sys
