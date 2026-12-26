@@ -168,6 +168,24 @@ Internal coefficients use `[c.re, c.im, d.re, d.im]`. Leave space for spilled re
 | `MIE.WAVELENGTH_FROM_SIZE_PARAMETER` | [WAVELENGTH_FROM_SIZE_PARAMETER](#wavelength_from_size_parameter) | `x, radius, n_medium` | Length |
 | `MIE.EFFICIENCY_FROM_CROSS_SECTION` | [EFFICIENCY_FROM_CROSS_SECTION](#efficiency_from_cross_section) | `c, radius` | Efficiency |
 | `MIE.MASS_EXTINCTION_COEFFICIENT` | [MASS_EXTINCTION_COEFFICIENT](#mass_extinction_coefficient) | `q_ext, radius, density` | Squared length per mass |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_EXT_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.ANOMALOUS_DIFFRACTION_Q_ABS_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.HENYEY_GREENSTEIN_PHASE_U` | [Uncertainty](#uncertainty) | `g, mu, u_g, u_mu` | Row: value, std_dev, note |
+| `MIE.HENYEY_GREENSTEIN_SAMPLE_U` | [Uncertainty](#uncertainty) | `g, u, u_g, u_u` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_PHASE_U` | [Uncertainty](#uncertainty) | `mu, u_mu` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_PHASE_SAMPLE_U` | [Uncertainty](#uncertainty) | `u, u_u` | Row: value, std_dev, note |
+| `MIE.SIZE_PARAMETER_U` | [Uncertainty](#uncertainty) | `radius, wavelength, n_medium, u_radius, u_wavelength, u_n_medium` | Row: value, std_dev, note |
+| `MIE.RELATIVE_INDEX_U` | [Uncertainty](#uncertainty) | `m, n_medium, u_m, u_n_medium` | Row: value, std_dev, note |
+| `MIE.CROSS_SECTION_U` | [Uncertainty](#uncertainty) | `q, radius, u_q, u_radius` | Row: value, std_dev, note |
+| `MIE.RADIUS_FROM_SIZE_PARAMETER_U` | [Uncertainty](#uncertainty) | `x, wavelength, n_medium, u_x, u_wavelength, u_n_medium` | Row: value, std_dev, note |
+| `MIE.WAVELENGTH_FROM_SIZE_PARAMETER_U` | [Uncertainty](#uncertainty) | `x, radius, n_medium, u_x, u_radius, u_n_medium` | Row: value, std_dev, note |
+| `MIE.EFFICIENCY_FROM_CROSS_SECTION_U` | [Uncertainty](#uncertainty) | `c, radius, u_c, u_radius` | Row: value, std_dev, note |
+| `MIE.MASS_EXTINCTION_COEFFICIENT_U` | [Uncertainty](#uncertainty) | `q_ext, radius, density, u_q_ext, u_radius, u_density` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_SCA_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_ABS_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_EXT_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_BACK_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
+| `MIE.RAYLEIGH_Q_EXT_SECOND_ORDER_U` | [Uncertainty](#uncertainty) | `x, m, u_x, u_m` | Row: value, std_dev, note |
 
 ### TERMS
 
