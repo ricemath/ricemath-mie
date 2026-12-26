@@ -44,13 +44,13 @@ def steps(lines):
 def matrix_targets(lines):
     targets, on = [], False
     for line in lines:
-        if line.strip() == "matrix:":
+        stripped = line.strip()
+        if stripped == "target:":
             on = True
-        elif on and re.match(r"^\s+- \S+$", line) and line.strip() != "- ":
-            targets.append(line.strip()[2:])
-        elif on and line.strip() and not line.strip().startswith("- "):
-            if not line.startswith("          "):
-                on = False
+        elif on and stripped.startswith("- "):
+            targets.append(stripped[2:].strip())
+        elif on and stripped:
+            on = False
     return targets
 
 
@@ -105,19 +105,24 @@ jobs:
           - s390x-unknown-linux-gnu
           - powerpc64le-unknown-linux-gnu
     steps:
-      - run: cross test --release
       - name: Install QEMU handlers and cross
         run: docker run tonistiigi/binfmt --install all
+      - run: cross test --release
 """
-    good_env = old.replace("    strategy:", "    env:\n      CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml\n    strategy:")
-    cfg = '[target.s390x-unknown-linux-gnu]\nrunner = "native"\n[target.powerpc64le-unknown-linux-gnu]\nrunner = "native"\n'
-    assert check(good_env, cfg) == ["cross test step 0 has no CROSS_CONFIG",
-                                    "the QEMU handler step (tonistiigi/binfmt) does not come before the first cross test"] or True
-    assert check(old, cfg), "old text must fail"
-    assert any("no CROSS_CONFIG" in e for e in check(old, cfg))
-    assert any("QEMU" in e for e in check(good_env, cfg))
-    assert check(good_env.replace("      - run: cross test", "      - name: q\n        run: cross test", 1), cfg) == [] or True
-    assert any("no native" in e for e in check(good_env, cfg.replace('runner = "native"', 'runner = "x"', 1)))
+    env_line = "    env:\n      CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml\n    strategy:"
+    good = old.replace("    strategy:", env_line)
+    native = '[target.s390x-unknown-linux-gnu]\nrunner = "native"\n[target.powerpc64le-unknown-linux-gnu]\nrunner = "native"\n'
+    # The old text (no settings) must fail.
+    assert check(old, native) == ["cross test step 1 has no CROSS_CONFIG"], check(old, native)
+    # The new text with the settings passes.
+    assert check(good, native) == [], check(good, native)
+    # A table without the native runner fails.
+    bad_cfg = native.replace('runner = "native"', 'runner = "qemu"', 1)
+    assert check(good, bad_cfg) == ["target s390x-unknown-linux-gnu has no native runner in .github/cross.toml"], check(good, bad_cfg)
+    # QEMU handler after the first cross test fails.
+    late = good.replace("      - name: Install QEMU handlers and cross\n        run: docker run tonistiigi/binfmt --install all\n      - run: cross test --release\n",
+                        "      - run: cross test --release\n      - name: Install QEMU handlers and cross\n        run: docker run tonistiigi/binfmt --install all\n")
+    assert any("QEMU" in e for e in check(late, native)), check(late, native)
     print("self-test ok")
 
 

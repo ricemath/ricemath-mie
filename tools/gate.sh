@@ -73,6 +73,10 @@ step "npm.yml: tag npm-v* publish with environment npm, manual run is a dry run 
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "release-ci.yml: each cross test step of job emulated has the settings file, native runner for s390x and powerpc64le (standard-library check)"
+python3 -I tools/check_cross_settings.py --self-test
+python3 -I tools/check_cross_settings.py .github/workflows/release-ci.yml .github/cross.toml
+
 step "user pages: shared plain words and page structure"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
