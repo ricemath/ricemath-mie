@@ -13,6 +13,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-mie = { path = "../.." }
+# Listed so that the source package holds the checked copy of the shared number crate (a patched
+# crate is not packed otherwise). The library uses it through ricemath-mie.
+ricemath-core = { path = "../../vendor/generated/num-core" }
 ricemath-mie-capi = { path = "../../capi" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
