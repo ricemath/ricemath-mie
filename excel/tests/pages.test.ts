@@ -68,7 +68,10 @@ const pairs = [
 ];
 
 await test("Given the page, when read, then every function has an example", (): void => {
-  const ids = [...document.matchAll(/^\| `MIE\.([A-Z_0-9]+)` \|/gm)].length;
+  // The _U functions are replayed against the reference table in uncertain.test.ts.
+  const ids = [...document.matchAll(/^\| `MIE\.([A-Z_0-9]+)` \|/gm)].filter(
+    (match): boolean => !(match[1] ?? "").endsWith("_U"),
+  ).length;
   assert.ok(pairs.length >= ids + 2, "each function and the quick start need an example");
 });
 
