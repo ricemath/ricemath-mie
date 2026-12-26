@@ -53,6 +53,8 @@ fn every_lock_file_states_the_crate_version_for_own_packages() {
             .split("[[package]]")
             .skip(1)
             .filter(|entry| !entry.contains("\nsource = "))
+            // The shared number crate has its own version, from the checked copy in vendor/.
+            .filter(|entry| !entry.contains("\nname = \"ricemath-core\"\n"))
             .collect();
         assert!(!own.is_empty(), "{path}");
         for entry in own {

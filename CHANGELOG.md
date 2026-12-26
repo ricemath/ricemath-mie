@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `ricemath_mie::uncertain::Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of `ricemath_core::measured` (dependency alias `num_core`, the checked copy in `vendor/generated/num-core/` until version 0.1.3 is published), exported again at the same paths, with `Fraction`. `Measured::new` now gives the shared `num_core::measured::UncertainError`; `UncertainError` of this library has `From` for it with the same texts. `WarningKind` has one more variant, `OutsideCalibration`. Results, warnings, error texts and the C, wasm and Python interfaces are unchanged.
+
 - CI: the gate workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches no longer start it on each push, and a newer run cancels an older one except for tags and release branches.
 
 - C#: the 18 uncertainty-scope methods have an overload with the same name that takes `Measured(value, stdDev)` inputs and returns a `MeasuredResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`); methods with the ending `Propagate` take spans and a correlation matrix. `MieErrorKind` has `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls are unchanged.
