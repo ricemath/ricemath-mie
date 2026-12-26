@@ -1296,6 +1296,41 @@ It remains a small-size approximation rather than an error estimate, and its val
 
 **Method:** Applies the second-order Rayleigh extinction expression.
 
+## Numbers with an uncertainty
+
+Each method of the table below has a second form with the same name. Plain calls do not change: they keep their signature, their result bits and their error messages. To go from the plain call to the uncertain call, give each input as `Measured(value, stdDev)`, in the order of the plain method. `Measured.Exact(x)` is an exact input, a complex input is a `MeasuredComplex` of two `Measured`, and the result is a `MeasuredResult`.
+
+```csharp
+double plain = Scattering.SizeParameter(0.5, 1.0, 1.0);
+MeasuredResult measured = Scattering.SizeParameter(new Measured(0.5, 0.01), Measured.Exact(1.0), Measured.Exact(1.0));
+Console.WriteLine($"plain x = {plain:F4}");
+Console.WriteLine($"uncertain x = {measured.Value:F4} +/- {measured.StdDev:F4}");
+```
+
+<!-- output of the uncertain example -->
+```text
+plain x = 3.1416
+uncertain x = 3.1416 +/- 0.0628
+```
+
+`Value` has the same bits as the plain result. `StdDev` is the square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j]: g the partial derivatives, u the standard deviations, r the correlation matrix (the identity for the overloads). `Gradient` holds g. Methods with the ending `Propagate` take spans of values and standard deviations and an optional row-major correlation matrix. A `StdDev` of 0 is an exact input.
+
+A warning is not a failure. When an input plus or minus 2 standard deviations leaves its range, the result is complete and `Warnings` names the input. `ToString` shows the warnings.
+
+```csharp
+MeasuredResult result = Scattering.HenyeyGreensteinPhase(new Measured(0.99, 0.01), Measured.Exact(0.2));
+Console.WriteLine($"phase = {result.Value:F6} +/- {result.StdDev:F6}");
+Console.WriteLine("warning: " + string.Join("; ", result.Warnings));
+```
+
+<!-- output of the warning example -->
+```text
+phase = 0.000794 +/- 0.000802
+warning: near_limit: input g
+```
+
+An output with no usable standard deviation (a jump of the formula near the inputs) has `IsAvailable` false, and reading `Value` throws `MieException` with `Kind` `Unavailable` and the reason. A `StdDev` that is negative, infinite or NaN throws `MieException` with `Kind` `BadStdDev` and `Field` `std_dev`; a bad correlation matrix gives `BadCorrelation`. The methods are `SizeParameter`, `RelativeIndex`, `CrossSection`, `RadiusFromSizeParameter`, `WavelengthFromSizeParameter`, `EfficiencyFromCrossSection`, `MassExtinctionCoefficient`, `RayleighQSca`, `RayleighQAbs`, `RayleighQExt`, `RayleighQBack`, `RayleighQExtSecondOrder`, `AnomalousDiffractionQExt`, `AnomalousDiffractionQAbs`, `HenyeyGreensteinPhase`, `HenyeyGreensteinSample`, `RayleighPhase` and `RayleighPhaseSample`. They take `double` values; plain calls with `float` do not change.
+
 ## Release notes
 
 Version 0.1.2 provides C# methods for all C functions that return values, in both precisions, with structured exceptions and safe concurrent calls.
