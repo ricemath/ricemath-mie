@@ -13,17 +13,34 @@ readme = "README.md"
 keywords = ["mie", "scattering", "optics", "light", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-mie"
-# Files of the crates.io package. A path outside the release files is here only when a test reads it.
+# Files of the crates.io package. A user who runs `cargo test` in the package sees green tests: a test that reads
+# a file outside the package or starts another program (python3, node, git, a compiler other than rustc) is
+# left out here with its support files; the gate runs it in the repository.
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/docs/metadata.toml", "/docs/validation-report.json", "/docs/guide/**",
     "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
-    "/tools/lint/check_fn_docs.py", "/PLAN.md", "/spec/**", "/docs/c-api.md", "/docs/excel.md",
-    "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md", "/docs/python.md",
-    "/docs/wasm.md", "/tools/oracle/gen_fixtures.py",
     "/docs/uncertainty-scope.md", "/capi/include/ricemath_mie.h",
+    "!/tests/ada_coverage.rs",
+    "!/tests/ada_uncertainty_coverage.rs",
+    "!/tests/ada_uncertainty_gate.rs",
+    "!/tests/bibliography.rs",
+    "!/tests/cobol_uncertainty_docs.rs",
+    "!/tests/docs_functions.rs",
+    "!/tests/docs_overview.rs",
+    "!/tests/doc_uncertainty_page.rs",
+    "!/tests/fortran_uncertainty_docs.rs",
+    "!/tests/lint_fn_docs.rs",
+    "!/tests/oracle_density.rs",
+    "!/tests/perl_uncertain_docs.rs",
+    "!/tests/matlab_uncertain_docs.rs",
+    "!/tests/r_uncertainty_docs.rs",
+    "!/tests/validation_report_coverage.rs",
+    "!/tests/version_tree.rs",
+    "!/tests/xll_uncertain_coverage.rs",
+    "!/tests/bibliography/**",
 ]
 
 [lib]
