@@ -215,7 +215,6 @@ step "crates.io package: unpack it in an empty folder and run its tests with a P
 # The core crate is not on crates.io yet: cargo takes it from the checked copy through --config, and the copy
 # in the unpacked folder exists only for this test.
 PKG_CONFIG="patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
-rm -f target/package/ricemath-mie-*.crate
 cargo package --no-verify --allow-dirty --offline --config "$PKG_CONFIG"
 set -- target/package/ricemath-mie-*.crate
 test "$#" -eq 1 && test -f "$1" || fail "expected exactly one ricemath-mie .crate file in target/package"
