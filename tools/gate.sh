@@ -646,7 +646,8 @@ fi
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
   # Findings go to gnatcheck.out in the object folder: print them when the tool fails.
-  if ! gnatcheck -P ada/ricemath_mie.gpr -rules -from=ada/gnatcheck.rules; then
+  # -from is relative to the project folder (ada/), so the rules file is named without "ada/".
+  if ! gnatcheck -P ada/ricemath_mie.gpr -rules -from=gnatcheck.rules; then
     if [ -f "$ADA_OBJ/lib/gnatcheck.out" ]; then cat "$ADA_OBJ/lib/gnatcheck.out"; fi
     fail "gnatcheck reports findings or an unknown rule"
   fi
