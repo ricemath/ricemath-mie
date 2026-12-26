@@ -216,7 +216,7 @@ internal static class Test
     private static void Page()
     {
         string page = File.ReadAllText("csharp/README.md");
-        foreach ((string mark, string actual) in new[] { ("complete", Example.Complete()), ("error", Example.Error()) })
+        foreach ((string mark, string actual) in new[] { ("complete", Example.Complete()), ("error", Example.Error()), ("uncertain", Example.Uncertain()), ("warning", Example.Warning()) })
         {
             var match = Regex.Match(page, "<!-- output of the " + mark + " example -->\n```text\n(.*?)```", RegexOptions.Singleline);
             Check(match.Success, "page misses the output of the " + mark + " example");
@@ -264,7 +264,7 @@ internal static class Test
             if (args.Length == 1 && args[0] == "example")
             {
                 Environment.SetEnvironmentVariable("RICEMATH_MIE_LIB", Path.GetFullPath("target/release/libricemath_mie_capi.so"));
-                Console.Write(Example.Complete() + "--\n" + Example.Error());
+                Console.Write(Example.Complete() + "--\n" + Example.Error() + "--\n" + Example.Uncertain() + "--\n" + Example.Warning());
                 return 0;
             }
 
@@ -282,6 +282,7 @@ internal static class Test
 
             Check(Replayed.Count == 44, "every numerical function must be replayed: " + Replayed.Count);
             Errors();
+            UncertainTests.Run();
             Page();
             Threads();
             Check(clock.Elapsed.TotalSeconds < 60, "tests took more than one minute");

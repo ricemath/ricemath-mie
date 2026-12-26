@@ -143,6 +143,14 @@ fprintf('%.12g +- %.12g\n', r.value, r.std_dev);    % 5.71198664289 +- 0.1142397
 Each method that has an uncertain form takes the same arguments as a measured number and has the same
 name. See the [Java page](../../java/README.md).
 
+### C# and .NET
+
+| Plain call | Uncertain call |
+|---|---|
+| `Scattering.SizeParameter(0.5, 0.55, 1.0)` returns a `double` | `Scattering.SizeParameter(new Measured(0.5, 0.01), Measured.Exact(0.55), Measured.Exact(1.0))` returns a `MeasuredResult` with `Value`, `StdDev`, `Gradient`, `Warnings` and `IsAvailable` |
+
+See the [C# page](../../csharp/README.md).
+
 ### Other languages
 
 R, Ada, Fortran, COBOL and Excel have the same rule. See their pages in the list of languages below.

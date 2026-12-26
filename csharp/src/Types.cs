@@ -31,6 +31,15 @@ public enum MieErrorKind
 
     /// <summary>An error that this version does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 6,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>An output is unavailable: no standard deviation can be given for it.</summary>
+    Unavailable = 8,
 }
 
 [StructLayout(LayoutKind.Sequential)]

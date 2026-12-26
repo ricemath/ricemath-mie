@@ -54,12 +54,15 @@ public sealed class MieException : Exception
     internal static unsafe MieException From(int code, Detail* detail)
     {
         int number = code & 255;
-        var kind = number >= 1 && number <= 5 ? (MieErrorKind)number : MieErrorKind.UnknownError;
+        var kind = number >= 1 && number <= 8 ? (MieErrorKind)number : MieErrorKind.UnknownError;
         string field = Text(detail->Field, 32);
         string reason = Text(detail->Reason, 128);
         return new MieException(kind, (code >> 8) - 1, detail->Set, detail->Expected, detail->Found, detail->Index,
             detail->ExpectedValue, detail->FoundValue, field, reason);
     }
+
+    internal static MieException Create(MieErrorKind kind, string field, string reason) =>
+        new(kind, -1, 0, 0, 0, 0, 0, 0, field, reason);
 
     private static unsafe string Text(byte* bytes, int size)
     {

@@ -857,6 +857,7 @@ WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="m
 echo "XLL steps: $((SECONDS - XLL_START)) s"
 step "C#: .NET binding, format, replay, loader and user page"
 command -v dotnet >/dev/null || { echo "dotnet is not installed: the C# steps cannot run" >&2; exit 1; }
+python3 -I tools/gen_csharp_uncertain.py --check
 dotnet build csharp/tests/RiceMath.Mie.Tests.csproj --nologo -v quiet -warnaserror
 dotnet format csharp/src/RiceMath.Mie.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/RiceMath.Mie.Tests.csproj --verify-no-changes --no-restore
