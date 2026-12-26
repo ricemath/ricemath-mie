@@ -1,6 +1,6 @@
 # Sources of the public functions
 
-53 of 96 public functions of the checked modules show a complete source or derivation. 43 are in the gap list (docs/missing-citations.txt); a gap stays visible until it is closed.
+49 of 92 public functions of the checked modules show a complete source or derivation. 43 are in the gap list (docs/missing-citations.txt); a gap stays visible until it is closed.
 
 Each work below has its publication data and the way it was checked. A check of the publication data proves that the work exists; it does not prove that the work was read.
 

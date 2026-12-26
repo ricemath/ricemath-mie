@@ -112,6 +112,8 @@ fn readme_examples_print_the_shown_result() {
     let (mut crates, mut libm) = (Vec::new(), Vec::new());
     find_rlibs(&target, "libricemath_mie-", &mut crates);
     find_rlibs(&target, "liblibm-", &mut libm);
+    // The shared number crate is a dependency of the library: its folder is a search path too.
+    find_rlibs(&target, "libricemath_core-", &mut libm);
     crates.sort_by_key(|path| std::fs::metadata(path).and_then(|m| m.modified()).ok());
     let library = crates.last().unwrap();
 

@@ -33,16 +33,6 @@ kind = "definition"
 method = "docs/methods/complex.md#complexscale"
 refs = []
 
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-
 ["amplitude_s1"]
 kind = "textbook"
 method = "docs/methods/amplitude.md#amplitude_s1"
