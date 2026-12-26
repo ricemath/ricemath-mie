@@ -170,10 +170,10 @@ fn rustc_builds_for_this_program(rustc: &str) -> bool {
         std::process::Command::new(rustc)
             .arg("-vV")
             .output()
-            .expect("rustc -vV runs")
+            .unwrap_or_else(|error| panic!("rustc -vV does not run: {error}"))
             .stdout,
     )
-    .expect("rustc -vV prints UTF-8");
+    .unwrap_or_else(|error| panic!("rustc -vV prints no UTF-8: {error}"));
     let host = rustc_host(&version).unwrap_or_else(|message| panic!("{message}"));
     if host_runs_program(host, std::env::consts::ARCH, std::env::consts::OS) {
         return true;
@@ -194,7 +194,7 @@ fn rustc_builds_for_this_program(rustc: &str) -> bool {
 /// The folders searched for the library: the profile folder above this test program (the one
 /// that holds `deps` or `build`), then `CARGO_TARGET_DIR` when it is set.
 fn library_folders() -> Vec<std::path::PathBuf> {
-    let exe = std::env::current_exe().expect("test program path");
+    let exe = std::env::current_exe().unwrap_or_else(|error| panic!("test program path: {error}"));
     let mut folders = Vec::new();
     if let Some(profile) = exe
         .ancestors()
