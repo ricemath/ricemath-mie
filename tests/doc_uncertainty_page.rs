@@ -135,11 +135,14 @@ fn page_order_and_links() {
     // for a plain call, and README, index and functions link to it.
     let headings: Vec<_> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(headings[1], "## Without uncertainty nothing changes");
-    for file in ["docs/guide/index.md", "README.md", "docs/pages/functions.md"] {
-        let text = std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(file),
-        )
-        .unwrap();
+    for file in [
+        "docs/guide/index.md",
+        "README.md",
+        "docs/pages/functions.md",
+    ] {
+        let text =
+            std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(file))
+                .unwrap();
         assert!(text.contains("numbers-with-an-uncertainty.md"), "{file}");
     }
     // The README has the plain call before the uncertain section.
