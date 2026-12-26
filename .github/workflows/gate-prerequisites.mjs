@@ -144,7 +144,7 @@ test('release check job is a light check: pinned actions, tests and package, no 
 test('ci workflow runs setup, the prerequisite test and the gate on push and pull request', () => {
   const workflow = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   const setup = workflow.indexOf('- run: bash .github/workflows/gate-setup.sh');
   const tests = workflow.indexOf('- run: node --test .github/workflows/gate-prerequisites.mjs');
