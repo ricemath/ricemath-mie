@@ -6,7 +6,7 @@ use std::fs;
 fn section() -> String {
     let p = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/matlab.md")).unwrap();
     let start = p.find("## Measured inputs and uncertainty").unwrap();
-    let end = p.find("\n## Functions").unwrap();
+    let end = start + p[start..].find("\n## Release notes").unwrap();
     p[start..end].to_string()
 }
 
