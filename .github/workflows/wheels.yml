@@ -126,7 +126,6 @@ jobs:
         shell: bash
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           MATURIN="python -m maturin" bash tools/python/build_sdist.sh sdist-out
       - name: Install the source package and run the replay on it
         shell: bash
