@@ -1,0 +1,6 @@
+MIE-PERL-LICENCE-FILE-HAS-THE-APACHE-TEXT: fix perlcritic findings in perl/t/23-licence.t
+
+Use croak instead of die and add /xms to the MIT regex, as perlcritic requires.
+Layout follows perltidy. The licence test still checks both licence texts.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
