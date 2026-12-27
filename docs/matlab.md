@@ -56,7 +56,7 @@ The light arrives as a flat wave in a surrounding material that does not take in
 
 This binding is in this repository only. It is in no package registry, not in MATLAB File Exchange and not in Octave Forge. Build it from a checkout. The release facts of the other languages are in their own pages.
 
-- **Supported versions:** Octave 8 or later. MATLAB with the separate complex API (`-R2017b`, release R2017b or later). The MATLAB build is an owner step: the test run has no MATLAB licence.
+- **Supported versions:** Octave 8 or later. MATLAB with the separate complex API (`-R2017b`, release R2017b or later). The MATLAB build is not tested here: no MATLAB licence was available.
 - **Supported platforms:** the build commands below are for Linux. The package holds native code for the Octave version and platform where it was built. Build it again on another host.
 - **You need:** Rust, Python 3, and Octave with `mkoctfile` (or MATLAB with a C compiler for `mex`).
 - **Import line:** Octave: `pkg load ricemath-mie`. Both: call with the full name, for example `ricemath.mie.q_ext(x, m)`.
@@ -72,7 +72,7 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
   -ldl -lpthread -lm -o target/matlab/ricemath_mie_mex.mex
 ```
 
-These are the Linux build commands used by the gate. In Octave, from the same root:
+These are the Linux build commands. In Octave, from the same root:
 
 ```matlab
 root = pwd();
@@ -104,7 +104,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-The gateway uses the separate complex API (`-R2017b`). The MATLAB `mex` build and `checkcode` are owner steps (D54), not run by the gate: no
+The gateway uses the separate complex API (`-R2017b`). The MATLAB `mex` build and `checkcode` are not run here: no
 MATLAB licence is available. The Octave tarball is not a MATLAB installer; use MATLAB's own compiled MEX file.
 
 
@@ -113,7 +113,7 @@ MATLAB licence is available. The Octave tarball is not a MATLAB installer; use M
 
 - Octave installs a package (`pkg install -local`). MATLAB uses `addpath` on the checkout folders and the compiled MEX file.
 - The gateway uses the separate complex API (`-R2017b`) in both. The Octave package is not a MATLAB installer.
-- The tests run in Octave only. The MATLAB `mex` build and `checkcode` are owner steps.
+- The tests run in Octave only. The MATLAB `mex` build and `checkcode` are not run here.
 
 ## Quick start
 

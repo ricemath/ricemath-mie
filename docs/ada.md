@@ -1082,7 +1082,7 @@ too. The plain calls do not change.
 ### Functions with an uncertainty form
 
 Each function that has an uncertainty form in the C header (`_u` or `_propagate`) has a `Measured`
-overload in Ada. `tools/ada_uncertainty_coverage.py --check` runs in `tools/gate.sh` and fails when one is missing.
+overload in Ada.
 
 - `Ricemath_Mie.Rayleigh`: `Q_Ext`, `Q_Sca`, `Q_Abs`, `Q_Back`, `Q_Ext_Second_Order`.
 - `Ricemath_Mie.Anomalous_Diffraction`: `Q_Ext`, `Q_Abs` (the C names `anomalous_diffraction_q_ext` and `anomalous_diffraction_q_abs`).
@@ -1119,6 +1119,10 @@ with uncertainty = 5.96831036594608E-02 +/- 2.17988626880959E-03
 ## Licence
 
 MIT or Apache-2.0, at your option.
+
+## Technical notes
+
+`tools/ada_uncertainty_coverage.py --check` runs in `tools/gate.sh` and fails when a `Measured` overload is missing.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

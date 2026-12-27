@@ -63,7 +63,7 @@ Excel has two ways to use the library. Both register the same names, `MIE.<NAME>
 
 **Install the Office add-in:**
 
-1. Install Rust with the `wasm32-unknown-unknown` target, Node and the JavaScript tools. Build the wasm module with `tools/gate.sh` (it writes `target/wasm/ricemath_mie_wasm.wasm`).
+1. Install Rust with the `wasm32-unknown-unknown` target, Node and the JavaScript tools. Build the wasm module (it writes `target/wasm/ricemath_mie_wasm.wasm`; the build steps are in the Technical notes below).
 2. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
 3. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a certificate that Excel trusts.
 4. In Excel use **Insert > Add-ins > Upload My Add-in** and select `target/excel/dist/excel/manifest.xml`.
