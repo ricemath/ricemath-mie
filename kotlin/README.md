@@ -114,43 +114,43 @@ For `coefficients` and `internalCoefficients`, pass two output arrays of at leas
 
 | Function | Forms | Inputs and units | Result and unit |
 |---|---|---|---|
-| `version` | no input | see the section | see the section |
-| `errorKind` | `Float` | see the section | see the section |
-| `errorKindName` | `Float` | see the section | see the section |
-| `terms` | `Double`, `Float` | `x` (dimensionless size parameter) | A `usize` element count |
-| `workLen` | `Double`, `Float` | `x` (dimensionless size parameter) | A `usize` count of complex elements, twice `terms(x)` |
-| `coefficients` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `a`, `b` (writable slices of dimensionless complex output values) | The number of values written to each slice; order 1 starts at index 0. Extra elements stay unchanged |
+| `version` | no input | none | The version of the C library, text |
+| `errorKind` | `Int` | `code` (error code, whole number) | The error kind, an enum |
+| `errorKindName` | `Int` | `code` (error code, whole number) | The name of the error kind, text |
+| `terms` | `Double`, `Float` | `x` (dimensionless size parameter) | A `Long` element count |
+| `workLen` | `Double`, `Float` | `x` (dimensionless size parameter) | A `Long` count of complex elements, twice `terms(x)` |
+| `coefficients` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `a`, `b` (writable arrays of dimensionless complex output values) | The number of values written to each array; order 1 starts at index 0. Extra elements stay unchanged |
 | `sizeParameter` | `Double`, `Float`, `Measured` | `radius` (particle radius in your chosen length unit), `wavelength` (vacuum wavelength in the same length unit as radius), `n_medium` (dimensionless real index of the surrounding medium) | Dimensionless size parameter; the result is not restricted to the Mie input range |
-| `relativeIndex` | `Float`, `Measured` | `m_particle` (dimensionless particle complex index), `n_medium` (dimensionless real index of the surrounding medium) | Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call |
+| `relativeIndex` | `Double`, `Float`, `Measured` | `m_particle` (dimensionless particle complex index), `n_medium` (dimensionless real index of the surrounding medium) | Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call |
 | `crossSection` | `Double`, `Float`, `Measured` | `q` (dimensionless efficiency), `radius` (particle radius in your chosen length unit) | Effective area in your length unit squared |
 | `rayleighQSca` | `Double`, `Float`, `Measured` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index) | Dimensionless scattering efficiency |
 | `rayleighQAbs` | `Double`, `Float`, `Measured` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index) | Dimensionless absorption efficiency |
 | `rayleighQExt` | `Double`, `Float`, `Measured` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index) | Dimensionless extinction efficiency |
-| `qExt` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless extinction efficiency |
-| `qSca` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless scattering efficiency |
-| `qAbs` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere |
-| `asymmetry` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless mean cosine of the scattering angle |
-| `qPr` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless radiation pressure efficiency |
-| `qBack` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area |
-| `amplitudeS1` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | A dimensionless complex amplitude |
-| `amplitudeS2` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | A dimensionless complex amplitude |
-| `muellerS11` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | Dimensionless S11 intensity element |
-| `muellerS12` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention |
-| `muellerS33` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | Dimensionless S33 element |
-| `muellerS34` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption |
-| `phaseFunction` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light |
-| `linearPolarization` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable slice of complex temporary values) | Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane |
-| `internalCoefficients` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `c`, `d` (writable slices of dimensionless complex output values) | The number of values written to each slice, starting with order 1 at index 0. Extra elements stay unchanged |
-| `forwardAmplitude` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction |
-| `backAmplitude` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless complex S1 amplitude; backward S2 has the opposite sign |
-| `qExtOpticalTheorem` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless extinction efficiency |
-| `lidarRatio` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Extinction cross section divided by the backward cross section per steradian, in sr |
-| `singleScatteringAlbedo` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable slice of complex temporary values) | Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding |
+| `qExt` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless extinction efficiency |
+| `qSca` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless scattering efficiency |
+| `qAbs` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere |
+| `asymmetry` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless mean cosine of the scattering angle |
+| `qPr` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless radiation pressure efficiency |
+| `qBack` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless backscattering efficiency: four pi times the backward cross section per steradian, divided by the circular outline area |
+| `amplitudeS1` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | A dimensionless complex amplitude |
+| `amplitudeS2` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | A dimensionless complex amplitude |
+| `muellerS11` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | Dimensionless S11 intensity element |
+| `muellerS12` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | Dimensionless S12 element, with the S2 intensity minus the S1 intensity convention |
+| `muellerS33` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | Dimensionless S33 element |
+| `muellerS34` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption |
+| `phaseFunction` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light |
+| `linearPolarization` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `mu` (dimensionless cosine of the scattering angle), `work` (writable array of complex temporary values) | Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane |
+| `internalCoefficients` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `c`, `d` (writable arrays of dimensionless complex output values) | The number of values written to each array, starting with order 1 at index 0. Extra elements stay unchanged |
+| `forwardAmplitude` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction |
+| `backAmplitude` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless complex S1 amplitude; backward S2 has the opposite sign |
+| `qExtOpticalTheorem` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless extinction efficiency |
+| `lidarRatio` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Extinction cross section divided by the backward cross section per steradian, in sr |
+| `singleScatteringAlbedo` | `Double`, `Float` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index), `work` (writable array of complex temporary values) | Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding |
 | `anomalousDiffractionQExt` | `Double`, `Float`, `Measured` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index) | Dimensionless efficiency |
 | `anomalousDiffractionQAbs` | `Double`, `Float`, `Measured` | `x` (dimensionless size parameter), `m` (dimensionless relative complex index) | Dimensionless efficiency |
-| `meanQExt` | `Double`, `Float` | `xs` (nonempty slice of dimensionless size parameters), `weights` (slice with the same length as `xs`), `m` (dimensionless relative complex index), `work` (writable complex temporary values) | Dimensionless efficiency weighted by both the supplied weights and particle outline areas |
-| `meanQSca` | `Double`, `Float` | `xs` (nonempty slice of dimensionless size parameters), `weights` (slice with the same length as `xs`), `m` (dimensionless relative complex index), `work` (writable complex temporary values) | Dimensionless efficiency weighted by both the supplied weights and particle outline areas |
-| `meanQAbs` | `Double`, `Float` | `xs` (nonempty slice of dimensionless size parameters), `weights` (slice with the same length as `xs`), `m` (dimensionless relative complex index), `work` (writable complex temporary values) | Dimensionless efficiency weighted by both the supplied weights and particle outline areas |
+| `meanQExt` | `Double`, `Float` | `xs` (nonempty array of dimensionless size parameters), `weights` (array with the same length as `xs`), `m` (dimensionless relative complex index), `work` (writable complex temporary values) | Dimensionless efficiency weighted by both the supplied weights and particle outline areas |
+| `meanQSca` | `Double`, `Float` | `xs` (nonempty array of dimensionless size parameters), `weights` (array with the same length as `xs`), `m` (dimensionless relative complex index), `work` (writable complex temporary values) | Dimensionless efficiency weighted by both the supplied weights and particle outline areas |
+| `meanQAbs` | `Double`, `Float` | `xs` (nonempty array of dimensionless size parameters), `weights` (array with the same length as `xs`), `m` (dimensionless relative complex index), `work` (writable complex temporary values) | Dimensionless efficiency weighted by both the supplied weights and particle outline areas |
 | `henyeyGreensteinPhase` | `Double`, `Float`, `Measured` | `g` (dimensionless forward bias), `mu` (dimensionless cosine of the scattering angle) | Phase function in sr^-1, with integral 1 over all directions |
 | `henyeyGreensteinSample` | `Double`, `Float`, `Measured` | `g` (dimensionless forward bias), `u` (dimensionless uniform sample) | Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction |
 | `rayleighPhase` | `Double`, `Float`, `Measured` | `mu` (dimensionless cosine of the scattering angle) | Phase function in sr^-1, with integral 1 over all directions |
@@ -190,13 +190,13 @@ For `coefficients` and `internalCoefficients`, pass two output arrays of at leas
 
 **In plain words:** Decode a C error code, for interoperability with existing C callers.
 
-**Forms:** `Float`. **C function:** `rm_mie_error_kind`.
+**Forms:** `Int`. **C function:** `rm_mie_error_kind`.
 
 ### errorKindName
 
 **In plain words:** Get the native name for a C error kind.
 
-**Forms:** `Float`. **C function:** `rm_mie_error_kind_name`.
+**Forms:** `Int`. **C function:** `rm_mie_error_kind_name`.
 
 ### terms
 
@@ -226,7 +226,7 @@ For `coefficients` and `internalCoefficients`, pass two output arrays of at leas
 
 **In plain words:** Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices.
 
-**Forms:** `Float`, `Measured`. **C function:** `rm_mie_relative_index`, `rm_mie_relative_index_f32`.
+**Forms:** `Double`, `Float`, `Measured`. **C function:** `rm_mie_relative_index`, `rm_mie_relative_index_f32`.
 
 ### crossSection
 

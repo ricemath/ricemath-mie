@@ -14,10 +14,10 @@ typealias ComplexF32 = Mie.ComplexF32
 /** A value with its standard deviation: fields `value` and `stdDev`. */
 typealias Measured = com.ricemath.mie.Measured
 
-/** A complex input with a standard deviation for each part: fields `re` and `im`. */
+/** A complex input with a standard deviation for each part. */
 typealias MeasuredComplex = com.ricemath.mie.MeasuredComplex
 
-/** The result of a call with measured inputs: value, standard deviation, gradient. */
+/** The result of a call with measured inputs. */
 typealias MeasuredResult = com.ricemath.mie.MeasuredResult
 
 /** The error of a failed call: fields `kind`, `field` and `reason`. */

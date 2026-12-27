@@ -1,4 +1,4 @@
-"""Write the Kotlin wrapper files and the function table of the Kotlin page from the Java sources."""
+"""Write the Kotlin wrapper files and the function table of the Kotlin page."""
 
 import re
 import sys
@@ -128,11 +128,11 @@ def kdoc(func: Function) -> str:
     return "\n".join([*lines, " */"])
 
 
-def parameter(java: str, name: str, with_default: bool) -> str:
+def parameter(java: str, name: str) -> str:
     """Write one Kotlin parameter, with a default value where the name asks for one."""
     kotlin = kotlin_type(java)
     text = f"{name}: {kotlin}"
-    if name == "nMedium" and with_default:
+    if name == "nMedium":
         text += f" = {DEFAULTS[kotlin]}"
     if name == "correlation":
         text += " = null"
@@ -141,7 +141,7 @@ def parameter(java: str, name: str, with_default: bool) -> str:
 
 def wrapper(func: Function) -> str:
     """Write the Kotlin function that calls one Java method."""
-    params = ", ".join(parameter(j, n, with_default=True) for j, n in func.params)
+    params = ", ".join(parameter(j, n) for j, n in func.params)
     call = ", ".join(n for _, n in func.params)
     return (f"{kdoc(func)}\nfun {func.name}({params}): {kotlin_type(func.ret)} =\n"
             f"    Mie.{func.name}({call})\n")
@@ -164,9 +164,9 @@ def types_file() -> str:
             "typealias ComplexF32 = Mie.ComplexF32\n\n"
             "/** A value with its standard deviation: fields `value` and `stdDev`. */\n"
             "typealias Measured = com.ricemath.mie.Measured\n\n"
-            "/** A complex input with a standard deviation for each part: fields `re` and `im`. */\n"
+            "/** A complex input with a standard deviation for each part. */\n"
             "typealias MeasuredComplex = com.ricemath.mie.MeasuredComplex\n\n"
-            "/** The result of a call with measured inputs: value, standard deviation, gradient. */\n"
+            "/** The result of a call with measured inputs. */\n"
             "typealias MeasuredResult = com.ricemath.mie.MeasuredResult\n\n"
             "/** The error of a failed call: fields `kind`, `field` and `reason`. */\n"
             "typealias MieException = com.ricemath.mie.MieException\n\n"
@@ -243,7 +243,9 @@ def forms_of(group: list[Function]) -> str:
     forms = []
     for func in group:
         first = func.params[0][0] if func.params else ""
-        label = "`Double`" if first in ("double", "double[]") else "`Float`"
+        label = "`Double`" if first in ("double", "double[]", "Complex") else "`Float`"
+        if first == "int":
+            label = "`Int`"
         if first.startswith("Measured"):
             label = "`Measured`"
         if func.name.endswith("Propagate"):
@@ -254,9 +256,18 @@ def forms_of(group: list[Function]) -> str:
     return ", ".join(dict.fromkeys(forms))
 
 
-def snake(name: str) -> str:
-    """Return the snake_case spelling of a camelCase name."""
-    return re.sub(r"([A-Z])", lambda m: "_" + m[1].lower(), name)
+def kotlin_words(text: str) -> str:
+    """Change the Rust words of a reference text to the Kotlin words."""
+    for old, new in (("`usize`", "`Long`"), ("slices", "arrays"), ("slice", "array")):
+        text = text.replace(old, new)
+    return text
+
+
+SPECIAL = {
+    "version": ("none", "The version of the C library, text"),
+    "errorKind": ("`code` (error code, whole number)", "The error kind, an enum"),
+    "errorKindName": ("`code` (error code, whole number)", "The name of the error kind, text"),
+}
 
 
 def table_and_sections(funcs: list[Function], reference: dict[str, str]) -> str:
@@ -270,9 +281,9 @@ def table_and_sections(funcs: list[Function], reference: dict[str, str]) -> str:
     for name, group in groups.items():
         body = by_key.get(camel_key(name)) or by_key.get(camel_key(name.removesuffix("Propagate")))
         words = plain_words(body) if body else group[0].doc.split("\n")[0]
-        rows.append(f"| `{name}` | {forms_of(group)} | "
-                    f"{inputs_text(body) if body else 'see the section'} | "
-                    f"{result_text(body) if body else 'see the section'} |")
+        text_in, text_out = SPECIAL.get(name) or (inputs_text(body), result_text(body))
+        rows.append(f"| `{name}` | {forms_of(group)} | {kotlin_words(text_in)} | "
+                    f"{kotlin_words(text_out)} |")
         c_list = ", ".join(f"`{c}`" for c in sorted({c for f in group for c in f.c_names}))
         blocks.append(f"### {name}\n\n**In plain words:** {words}\n\n"
                       f"**Forms:** {forms_of(group)}. **C function:** {c_list}.\n")
@@ -313,9 +324,9 @@ def main() -> int:
     """Write the files, or with `--check` compare them and report a difference."""
     files = outputs()
     if sys.argv[1:] == ["--check"]:
-        bad = [p for p, t in files.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+        bad = [p for p, t in files.items() if not p.exists() or p.read_text("utf-8") != t]
         for path in bad:
-            sys.stderr.write(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py\n")
+            sys.stderr.write(f"gen_kotlin: {path.relative_to(ROOT)} differs\n")
         return int(bool(bad))
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
