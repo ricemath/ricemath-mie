@@ -1,10 +1,33 @@
 # Excel XLL
 
-## Status
+## Install
 
 This native add-in supports **64-bit Excel for Windows only**. It is not signed
 and not published. It calls the Rust core through the f64 C static library;
 there is no single precision Excel mode. No web server is needed.
+
+### Build
+
+Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust `x86_64-pc-windows-gnu` target, and wine installed. The output is `target/xll/ricemath_mie.xll`. The build commands are in the Technical notes below.
+
+### Unblock and load
+
+The add-in is **never code-signed**. There is no signing step
+or certificate placeholder in the build. Windows SmartScreen or Excel may warn
+about an unsigned add-in. Review the file's origin before choosing to load it;
+follow your organization's security policy. An administrator may prohibit it.
+
+1. Copy `ricemath_mie.xll` to a trusted folder on the Windows computer.
+2. Before adding a downloaded file, right-click the XLL, select **Properties**,
+   tick **Unblock**, then select **Apply** and **OK**. If Unblock is absent, the
+   file may already be unblocked. Do not turn off security checks globally.
+3. In Excel, select **File > Options > Add-ins**. Select **Excel Add-ins** in
+   the Manage list and click **Go**, then **Browse** to the XLL and enable it.
+4. Enter the example formulas below. Keep the Office.js add-in unloaded to avoid
+   duplicate `MIE` names. Keep the XLL in its chosen folder for later Excel starts.
+
+Do these steps by hand on your computer. The add-in is not installed into Excel by the build, and no check shows that your organization's security policy allows it.
 
 ## Which route
 
@@ -159,10 +182,44 @@ The plain formula gives `5.71198664289`. The uncertain formula gives a row with 
 | `MIE.MASS_EXTINCTION_COEFFICIENT_U` | `q_ext, radius, density`, then one standard deviation for each | 1 row of value, std_dev, note | `rm_mie_mass_extinction_coefficient_propagate` |
 | `MIE.RELATIVE_INDEX_U` | `m, n_medium`, then one standard deviation for each | 2 rows (re, im) of value, std_dev, note | `rm_mie_relative_index_propagate` |
 
-## Build
+## The declarations
 
-Run from the repository root with mingw-w64 (`x86_64-w64-mingw32-gcc`),
-the Rust `x86_64-pc-windows-gnu` target, and wine installed:
+`excel-xll/src/xll_abi.h` contains our own declarations written from the public
+Excel C API reference for interoperability. There is no Microsoft SDK file in the tree, and no Microsoft SDK file is fetched by the build. No SDK code was
+copied. These declarations are project code under **MIT OR Apache-2.0**, like
+the rest of the repository; they do not import an SDK licence.
+
+Compile-time size checks pin the layout: 8-byte pointers, 2-byte `XCHAR`,
+32-byte `XLOPER12`, and its type tag at byte offset 24. The union reserves
+24 bytes for the largest member. These checks support the Windows x64 ABI only.
+The harness supplies `MdCallBack12`, checks registration and coercion, and loads
+exports through the Windows loader. A real Excel host is still needed to check
+interactive installation and worksheet behavior.
+
+## Example
+
+The harness calls the exported `MIE.Q_EXT`, `MIE.ASYMMETRY`, and
+`MIE.SIZE_PARAMETER` adapters (efficiency, asymmetry and physical modules), then
+calls `MIE.Q_EXT` with an invalid size parameter. These worksheet formulas use
+radius 0.5 and vacuum wavelength 0.55 in the same length unit, and real medium
+index 1. Values below use 12 significant digits (`%.12g`). The harness prints
+and checks this block; its fixture replay and final failure count print separately.
+
+<!-- expected output of the XLL harness example -->
+```text
+MIE.Q_EXT(2,{1.5,0.1}) = 1.94147843371
+MIE.ASYMMETRY(2,{1.5,0.1}) = 0.657083024707
+MIE.SIZE_PARAMETER(0.5,0.55,1) = 5.71198664289
+MIE.Q_EXT(-1,{1.5,0.1}) = #NUM!
+```
+
+## Technical notes
+
+This part is for maintainers.
+
+### Build with the gate
+
+
 
 ```sh
 nice -n 10 tools/gate.sh
@@ -199,40 +256,10 @@ nice -n 10 x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc \
   excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 ```
 
-## Install and unblock (owner steps)
-
-The add-in is **never signed** (owner decision D55). There is no signing step
-or certificate placeholder in the build. Windows SmartScreen or Excel may warn
-about an unsigned add-in. Review the file's origin before choosing to load it;
-follow your organization's security policy. An administrator may prohibit it.
-
-1. Copy `ricemath_mie.xll` to a trusted folder on the Windows computer.
-2. Before adding a downloaded file, right-click the XLL, select **Properties**,
-   tick **Unblock**, then select **Apply** and **OK**. If Unblock is absent, the
-   file may already be unblocked. Do not turn off security checks globally.
-3. In Excel, select **File > Options > Add-ins**. Select **Excel Add-ins** in
-   the Manage list and click **Go**, then **Browse** to the XLL and enable it.
-4. Enter the example formulas below. Keep the Office.js add-in unloaded to avoid
-   duplicate `MIE` names. Keep the XLL in its chosen folder for later Excel starts.
-
 These are manual owner steps. The gate runs a console harness and does not
 install into Excel or demonstrate approval under an organization's security policy.
 
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains our own declarations written from the public
-Excel C API reference for interoperability. There is no Microsoft SDK file in the tree, and no Microsoft SDK file is fetched by the build. No SDK code was
-copied. These declarations are project code under **MIT OR Apache-2.0**, like
-the rest of the repository; they do not import an SDK licence.
-
-Compile-time size checks pin the layout: 8-byte pointers, 2-byte `XCHAR`,
-32-byte `XLOPER12`, and its type tag at byte offset 24. The union reserves
-24 bytes for the largest member. These checks support the Windows x64 ABI only.
-The harness supplies `MdCallBack12`, checks registration and coercion, and loads
-exports through the Windows loader. A real Excel host is still needed to check
-interactive installation and worksheet behavior.
-
-## Lint and tests
+### Lint and tests
 
 GCC uses every flag in the Build block, including `-fanalyzer` and `-Werror`.
 The gate also runs:
@@ -269,20 +296,3 @@ when the harness runs, then it fails and prints the first differing line with
 both versions. Given this guide, the harness also checks required installation,
 unsigned status and declaration wording, and rejects unfinished placeholder text.
 Given the README diff, only the Excel XLL bullet is added by this row.
-
-## Example
-
-The harness calls the exported `MIE.Q_EXT`, `MIE.ASYMMETRY`, and
-`MIE.SIZE_PARAMETER` adapters (efficiency, asymmetry and physical modules), then
-calls `MIE.Q_EXT` with an invalid size parameter. These worksheet formulas use
-radius 0.5 and vacuum wavelength 0.55 in the same length unit, and real medium
-index 1. Values below use 12 significant digits (`%.12g`). The harness prints
-and checks this block; its fixture replay and final failure count print separately.
-
-<!-- expected output of the XLL harness example -->
-```text
-MIE.Q_EXT(2,{1.5,0.1}) = 1.94147843371
-MIE.ASYMMETRY(2,{1.5,0.1}) = 0.657083024707
-MIE.SIZE_PARAMETER(0.5,0.55,1) = 5.71198664289
-MIE.Q_EXT(-1,{1.5,0.1}) = #NUM!
-```

@@ -54,7 +54,7 @@ static int docs_functions(const char *document) {
 }
 static int docs_policy(const char *document) {
     static const char *const required[] = {
-        "64-bit Excel for Windows", "never signed", "D55", "owner steps",
+        "64-bit Excel for Windows", "never code-signed", "by hand",
         "Properties", "Unblock", "SmartScreen", "unsigned add-in",
         "no Microsoft SDK", "size checks", "MIT OR Apache-2.0"
     };
