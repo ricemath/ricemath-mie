@@ -2,3 +2,5 @@
 - Plan: link static lib in r/src/Makevars (not shared/-rpath).
 - Plan: add r/tests/testthat test that runs README examples in order in new env.
 - Plan: run only the R test and the gate steps touching changed files.
+- Done: Makevars links static .a. Next: README LD_LIBRARY_PATH bullet, R test file.
+- Wrote r/tests/testthat/test-readme-examples.R. Trying cargo build capi (bg, log /tmp/capi.log) to install R pkg.
