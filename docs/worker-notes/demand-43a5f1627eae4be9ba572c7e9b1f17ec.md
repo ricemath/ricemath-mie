@@ -4,3 +4,4 @@
 - Plan: run only the R test and the gate steps touching changed files.
 - Done: Makevars links static .a. Next: README LD_LIBRARY_PATH bullet, R test file.
 - Wrote r/tests/testthat/test-readme-examples.R. Trying cargo build capi (bg, log /tmp/capi.log) to install R pkg.
+- 2026-12-27T21:07:58Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-43a5f1627eae4be9ba572c7e9b1f17ec.md, r/README.md, r/src/Makevars, r/tests/testthat/test-readme-examples.R.
