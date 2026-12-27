@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release: the source package job in `wheels.yml` no longer copies `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/`; `tools/python/build_sdist.sh` moves the copies out while `maturin sdist` runs and puts them back on exit. The gate checks that each file is in the archive once and that no workflow runs `maturin sdist` directly.
+
 - Licences: `NOTICE` ends with the licence texts of each crate that a compiled package contains (`tools/third_party_notices.py --write`; the gate runs `--check`). The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`, each equal to the root file. `libm` is MIT only.
 - CI: every `cross test` step of the job `emulated` in `release-ci.yml` gets `CROSS_CONFIG` (the job `env`), so the native runner of `.github/cross.toml` is used for s390x and powerpc64le. The gate checks this with `tools/check_cross_settings.py`. The QEMU handler step already runs before the first `cross test`. This run did not start the workflow (no network); the platform run is the proof.
 - Tests: the README examples test skips with a printed `skipped:` line when `rustc -vV` names another processor or system than this program (the gate turns a skip into a failure), finds the library in the profile folder above the test program before `CARGO_TARGET_DIR`, and fails with the searched folders instead of unwrapping. No result changed.
