@@ -615,7 +615,7 @@ mkdir -p target/wheel-run
 )
 step "Python: source package holds the Rust sources and no built library; installs without _lib/ and replays"
 rm -rf target/sdist-gate
-(cd python && maturin sdist --out ../target/sdist-gate)
+bash tools/python/build_sdist.sh target/sdist-gate
 python3 -I - target/sdist-gate <<'PY'
 import sys
 import tarfile
