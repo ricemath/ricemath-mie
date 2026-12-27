@@ -21,7 +21,7 @@ fun version(): String =
  * @param code encoded C error
  * @return the error kind
  */
-fun errorKind(code: Int): MieException.Kind =
+fun errorKind(code: Int): com.ricemath.mie.MieException.Kind =
     Mie.errorKind(code)
 
 /**

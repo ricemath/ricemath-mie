@@ -3,7 +3,7 @@ import com.ricemath.mie.kotlin.ComplexF32
 import com.ricemath.mie.kotlin.Measured
 import com.ricemath.mie.kotlin.MeasuredComplex
 import com.ricemath.mie.kotlin.MeasuredResult
-import com.ricemath.mie.kotlin.MieException
+import com.ricemath.mie.MieException
 import com.ricemath.mie.kotlin.coefficients
 import com.ricemath.mie.kotlin.errorKind
 import com.ricemath.mie.kotlin.errorKindName
