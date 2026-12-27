@@ -14,14 +14,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md")))
 FOOTER = (
     "---\n"
@@ -35,7 +35,9 @@ FOOTER = (
 LANGUAGE_PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
     "fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 )
+PREPARATION = "<!-- package: in preparation -->"
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
           "fixture", "route O", "route X", "not yet published", "names no overlap")
 
@@ -106,7 +108,7 @@ def page_errors(path: str, text: str, canonical: dict[str, str],
     if re.search(r"^## ", tail, re.MULTILINE):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in public.lower())
-    if exempt:
+    if exempt or PREPARATION in text.splitlines():
         return errors
     go = path in {"go/README.md", "docs/go.md"}
     documented = {key(h, go=go): paragraph(b) for h, b in sections(public)}
@@ -168,6 +170,12 @@ def self_test() -> None:
     cobol = good.replace(body, body.replace("### QExt", "### q_ext"))
     assert not page_errors("cobol/README.md", cobol, canonical)
     assert page_errors("cobol/README.md", good.replace(body, "### other\n\n"), canonical)
+    prep = good.replace(body, PREPARATION + "\n\nThe Kotlin package is in preparation.\n\n")
+    assert not page_errors("kotlin/README.md", prep, canonical)
+    for lang in ("kotlin", "php", "swift", "vb"):
+        assert f"{lang}/README.md" in LANGUAGE_PAGES
+        assert page_errors(f"{lang}/README.md", prep.replace(PREPARATION, ""), canonical)
+        assert page_errors(f"{lang}/README.md", prep.replace("## Release", "## Old"), canonical)
     print("check_pages self-test: OK")
 
 

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - R: `r/src/Makevars` links the static library `libricemath_mie_capi.a` (then `-ldl -lpthread -lm`) in place of the shared library with an rpath, so the installed package loads after the build folder is gone. The README no longer asks for `LD_LIBRARY_PATH`. `r/tests/testthat/test-readme-examples.R` runs the R examples of `r/README.md` in order.
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation, and the Languages line links to it.
 
 - C library: the shared library no longer names a folder of the build machine. On Linux it has the name `libricemath_mie_capi.so`, and on macOS its install name is `@rpath/libricemath_mie_capi.dylib`, so a program that is linked with it starts on another machine that has the library in the same place.
 
