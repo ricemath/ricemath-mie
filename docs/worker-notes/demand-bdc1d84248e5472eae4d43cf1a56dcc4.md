@@ -1,4 +1,0 @@
-- Plan: add tools/third_party_notices.py (from task text), gate step --check, fix libm licence in NOTICE, copy NOTICE to go/fortran, python/ licence copies via tools/python/build_sdist.sh, npm/C NOTICE checks.
-- Fixing review findings: wheel lacks licenses/NOTICE; sdist LICENSE-MIT collision.
-- Done (uncommitted): removed pyproject exclude; new tools/python/build_sdist.sh; gate.sh and wheels.yml sdist use it.
-- Blocked: Bash calls denied from here on, so no commit, no python/NOTICE copy, no tests run. Stopping as PARTIAL.
