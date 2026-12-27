@@ -18,14 +18,10 @@ my @lines = <$fh>;
 close $fh or croak "Cannot close $licence: $!";
 chomp @lines;
 
-ok(
-    ( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
-    'LICENSE has the Apache licence text'
-);
-ok(
-    ( grep { /^Permission\ is\ hereby\ granted,\ free\ of\ charge/xms } @lines ),
-    'LICENSE has the MIT licence text'
-);
+ok( ( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
+    'LICENSE has the Apache licence text' );
+ok( ( grep {/^Permission\ is\ hereby\ granted,\ free\ of\ charge/xms} @lines ),
+    'LICENSE has the MIT licence text' );
 
 done_testing();
 
