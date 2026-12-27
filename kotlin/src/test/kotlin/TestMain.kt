@@ -188,12 +188,17 @@ private fun replayRow(row: List<String>) {
         return
     }
     check(code == 0, "missing native error $code")
-    if (name.endsWith("coefficients")) {
-        // Fixture rows of the coefficient functions compare the written arrays; compare the count.
-        check((result as Number).toLong() >= 0, "count")
-        return
-    }
-    val actual = fixtureActual(result, args, "")
+    val select = if (name.endsWith("coefficients") && row[5] != "-") row[5] else ""
+    val actual = if (name.endsWith("coefficients") && row[5] == "-") {
+        val n = (result as Number).toInt()
+        DoubleArray(1 + 4 * n) { i ->
+            when {
+                i == 0 -> n.toDouble()
+                i <= 2 * n -> element(args[2], i - 1)
+                else -> element(args[3], i - 1 - 2 * n)
+            }
+        }
+    } else fixtureActual(result, args, select)
     val expected = row[7].split(",")
     check(actual.size == expected.size, "result length")
     for (i in actual.indices) {
