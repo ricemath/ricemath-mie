@@ -198,14 +198,13 @@ echo "replay: {$rows} uncertainty rows agree through the U forms and the propaga
 // A function that no stream replays is named with its reason; it is not a failure.
 $unreplayed = [];
 foreach (header_functions() as $cname) {
-    $base = preg_replace('/^rm_mie_|(_f32)?(_u|_propagate)?$/', '', $cname);
     $base = (string) preg_replace('/_f32$/', '', preg_replace('/_(u|propagate)$/', '', substr($cname, 7)));
     if (!isset($functions[$base]) && !str_ends_with($cname, '_u') && !str_ends_with($cname, '_propagate')) {
         $unreplayed[$base] = true;
     }
 }
 foreach (array_keys($unreplayed) as $base) {
-    echo "not replayed: {$base}: the replay data has no row for it\n";
+    echo "not replayed: {$base}: the replay data has no row for it (it has no number to replay; errors.php tests it)\n";
 }
 $seconds = microtime(true) - $start;
 check($seconds < 60, 'tests exceeded one minute');
