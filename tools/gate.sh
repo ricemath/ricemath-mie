@@ -85,6 +85,28 @@ step "Python package version equals the crate version (standard-library check)"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "third-party notices: NOTICE holds the licence text of each compiled crate (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'PY'
+import json, pathlib
+root = pathlib.Path(".")
+# The npm package, the C archive and the wheel carry NOTICE with the licence files.
+checks = {
+    "wasm/build-npm.sh": "NOTICE" in (root / "wasm/build-npm.sh").read_text(),
+    "wasm/js/package.json": "NOTICE" in json.loads((root / "wasm/js/package.json").read_text())["files"],
+    ".github/workflows/c-release.yml": "NOTICE" in (root / ".github/workflows/c-release.yml").read_text(),
+    ".github/workflows/wheels.yml": "NOTICE" in (root / ".github/workflows/wheels.yml").read_text(),
+    "python/pyproject.toml": "NOTICE" in (root / "python/pyproject.toml").read_text(),
+}
+bad = [name for name, ok in checks.items() if not ok]
+if bad:
+    raise SystemExit("NOTICE is missing from: " + ", ".join(bad))
+for name in ("go/NOTICE",):
+    if (root / name).read_bytes() != (root / "NOTICE").read_bytes():
+        raise SystemExit(name + " differs from NOTICE")
+print("NOTICE copies and packaging references: OK")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
