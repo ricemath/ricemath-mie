@@ -24,7 +24,6 @@ RICEMATH_MIE_LIBDIR=$PWD/target/release RICEMATH_MIE_INCLUDE=$PWD/capi/include \
   R CMD INSTALL r
 ```
 
-- Set `LD_LIBRARY_PATH` to the folder `target/release` before you start R (on macOS, `DYLD_LIBRARY_PATH`).
 - Load the package with `library(ricemath)`.
 
 ## Quick start
