@@ -3,6 +3,7 @@
 import re
 import sys
 from dataclasses import dataclass, field
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,10 +69,10 @@ def kotlin_type(java: str) -> str:
 def clean_doc(text: str) -> str:
     """Remove comment stars and turn Javadoc inline tags into Markdown."""
     lines = [re.sub(r"^\s*\*? ?", "", line) for line in text.strip().splitlines()]
-    joined = "\n".join(lines)
-    joined = re.sub(r"\{@code ([^}]*)\}", r"`\1`", joined)
-    joined = re.sub(r"\{@link #?([^}()]*)(?:\(\))?\}", r"`\1`", joined)
-    return joined.replace("`MeasuredResult#", "`")
+    coded = re.sub(r"\{@code ([^}]*)\}", r"`\1`", "\n".join(lines))
+    return re.sub(r"\{@link #?([^}()]*)(?:\(\))?\}", r"`\1`", coded).replace(
+        "`MeasuredResult#", "`"
+    )
 
 
 def parse_params(args: str) -> list[tuple[str, str]]:
@@ -142,7 +143,7 @@ def parameter(java: str, name: str) -> str:
 
 def wrapper(func: Function) -> str:
     """Write the Kotlin function that calls one Java method."""
-    params = ", ".join(parameter(j, n) for j, n in func.params)
+    params = ", ".join(starmap(parameter, func.params))
     call = ", ".join(n for _, n in func.params)
     return (f"{kdoc(func)}\nfun {func.name}({params}): {kotlin_type(func.ret)} =\n"
             f"    Mie.{func.name}({call})\n")
@@ -282,7 +283,8 @@ def table_and_sections(funcs: list[Function], reference: dict[str, str]) -> str:
     for name, group in groups.items():
         body = by_key.get(camel_key(name)) or by_key.get(camel_key(name.removesuffix("Propagate")))
         words = plain_words(body) if body else group[0].doc.split("\n")[0]
-        text_in, text_out = SPECIAL.get(name) or (inputs_text(body), result_text(body))
+        text_in, text_out = SPECIAL.get(name) or (
+            inputs_text(body or ""), result_text(body or ""))
         rows.append(f"| `{name}` | {forms_of(group)} | {kotlin_words(text_in)} | "
                     f"{kotlin_words(text_out)} |")
         c_list = ", ".join(f"`{c}`" for c in sorted({c for f in group for c in f.c_names}))
