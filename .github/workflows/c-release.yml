@@ -229,6 +229,33 @@ jobs:
             grep -q "lib/" listing.txt
             rm -f listing.txt
           done
+          python - <<'PY'
+          from pathlib import Path
+          import tarfile
+          import zipfile
+
+          expected = {name: Path(name).read_bytes() for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")}
+          archives = [*Path("dist").glob("*.tar.gz"), *Path("dist").glob("*.zip")]
+          for path in archives:
+              if path.suffix == ".zip":
+                  with zipfile.ZipFile(path) as archive:
+                      names = archive.namelist()
+                      contents = {name: archive.read(name) for name in names}
+              else:
+                  with tarfile.open(path, "r:gz") as archive:
+                      names = archive.getnames()
+                      contents = {}
+                      for member in archive.getmembers():
+                          if member.isfile():
+                              stream = archive.extractfile(member)
+                              assert stream is not None
+                              contents[member.name] = stream.read()
+              for name, content in expected.items():
+                  matches = [entry for entry in names if entry.endswith("/" + name)]
+                  assert len(matches) == 1, f"{path}: expected one {name}, got {matches}"
+                  assert contents[matches[0]] == content, f"{path}: {name} differs from repository root"
+          assert archives, "no C archives were produced"
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}

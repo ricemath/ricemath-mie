@@ -85,6 +85,10 @@ step "Python package version equals the crate version (standard-library check)"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "third-party notices: NOTICE holds the licence text of each compiled crate (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -572,11 +576,27 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (th
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
 rm -rf target/wheels target/wheel-venv target/wheel-run
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --offline --locked --interpreter python3 \
   --target-dir ../target/pyo3-build --out ../target/wheels)
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
 WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.2-cp311-abi3-*.whl')"
 test -n "$WHEEL"
+# The wheel carries the licence files and NOTICE, each equal to the root file (standard-library check).
+python3 -I - "$WHEEL" <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        hits = [n for n in names if n.endswith(".dist-info/licenses/" + name)]
+        if len(hits) != 1:
+            sys.exit(f"gate: ERROR: wheel lacks one licenses/{name}: {hits}")
+        if wheel.read(hits[0]) != Path(name).read_bytes():
+            sys.exit(f"gate: ERROR: wheel {name} differs from the root {name}")
+PY
 # Capture the listing first: "zipfile -l | grep -q" lets grep exit early, so zipfile can write into a
 # closed pipe (BrokenPipeError in printdir), and pipefail then fails the step.
 WHEEL_LISTING="$(python3 -m zipfile -l "$WHEEL")"
@@ -595,7 +615,7 @@ mkdir -p target/wheel-run
 )
 step "Python: source package holds the Rust sources and no built library; installs without _lib/ and replays"
 rm -rf target/sdist-gate
-(cd python && maturin sdist --out ../target/sdist-gate)
+bash tools/python/build_sdist.sh target/sdist-gate
 python3 -I - target/sdist-gate <<'PY'
 import sys
 import tarfile

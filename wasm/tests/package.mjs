@@ -86,6 +86,18 @@ test('package.json is publishable', () => {
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
 });
 
+test('the npm package carries the root licence files byte for byte', () => {
+  for (const name of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    const expected = readFileSync(join(root, name));
+    assert.deepEqual(readFileSync(join(packageDir, name)), expected, `staged ${name} differs from root`);
+    assert.deepEqual(
+      readFileSync(join(work, 'install/node_modules/@ricemath/mie', name)),
+      expected,
+      `packed ${name} differs from root`,
+    );
+  }
+});
+
 // Repository fields must name the current repository (decision D60) and match the root Cargo.toml.
 test('package.json repository, homepage, bugs and version match Cargo.toml', () => {
   const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
