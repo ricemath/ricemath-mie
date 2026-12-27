@@ -616,6 +616,12 @@ mkdir -p target/wheel-run
 step "Python: source package holds the Rust sources and no built library; installs without _lib/ and replays"
 rm -rf target/sdist-gate
 bash tools/python/build_sdist.sh target/sdist-gate
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  [ -f "python/$name" ] || fail "build_sdist.sh did not put back python/$name"
+done
+if grep -n 'maturin sdist' .github/workflows/*.yml; then
+  fail "a workflow runs maturin sdist directly; use tools/python/build_sdist.sh"
+fi
 python3 -I - target/sdist-gate <<'PY'
 import sys
 import tarfile
@@ -630,6 +636,8 @@ needed = ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo
           "LICENSE-MIT", "LICENSE-APACHE")
 missing = [n for n in needed if n not in names]
 assert not missing, f"source package lacks {missing}"
+twice = [n for n in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE") if names.count(n) != 1]
+assert not twice, f"source package does not hold each licence file once at its root: {twice}"
 built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 assert not built, f"source package holds built files: {built}"
 PY
