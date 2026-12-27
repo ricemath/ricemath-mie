@@ -51,3 +51,4 @@ python-packages = ["pyrmathmie"]
 # pyo3 is built with abi3-py311: one wheel per platform serves CPython 3.11 and later.
 features = ["abi3"]
 include = [{ path = "pyrmathmie/py.typed", format = "wheel" }]
+exclude = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
