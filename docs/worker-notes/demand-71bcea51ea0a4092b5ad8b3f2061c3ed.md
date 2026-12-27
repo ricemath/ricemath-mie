@@ -2,3 +2,4 @@
 - Reason: review failed on wheel missing licenses/NOTICE and source dist duplicate LICENSE-MIT.
 - Tried: maturin exclude of licence files -> wheel lost them; reverted. Wheel with license-files now has LICENSE-MIT, LICENSE-APACHE, NOTICE.
 - Blocker: maturin sdist fails: root LICENSE-MIT (via path dep ricemath-mie = ../..) collides with python/LICENSE-MIT. Needs owner decision.
+- Last: pyproject restored to HEAD (exclude present; wheel lacks licences). NEEDS_OWNER.json written for sdist/wheel conflict. Stopping.
