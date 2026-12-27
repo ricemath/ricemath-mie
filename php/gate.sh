@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The PHP gate: generated files, syntax, tests and the page examples.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 echo "== PHP package"
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
