@@ -64,8 +64,8 @@ fn program_linked_by_full_path_needs_short_name_only() {
     // The program uses no symbol of the library, so the linker must keep the link with it.
     run(Command::new("cc")
         .arg(&src)
-        .arg(&lib)
         .arg("-Wl,--no-as-needed")
+        .arg(&lib)
         .arg("-o")
         .arg(&exe));
     let names = needed(&dynamic_section(&exe));
