@@ -151,7 +151,7 @@ test('ci workflow runs setup, the prerequisite test and the gate on push and pul
   const gateRun = workflow.indexOf('- run: nice -n 10 tools/gate.sh');
   assert.ok(setup >= 0 && setup < tests && tests < gateRun);
   const uses = workflow.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line));
-  assert.equal(uses.length, 4);
+  assert.equal(uses.length, 1);
   for (const line of uses) {
     assert.match(line, /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
   }
@@ -250,50 +250,32 @@ test('release workflow check fails on a stored token, id-token in check, or no e
   }
 });
 
-// The setup must install or fetch everything that tools/gate.sh uses.
+// The tools come from the shared gate image. The setup only fetches this repository's crates.
+const IMAGE_DIGEST = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
 const setupSource = readFileSync(resolve('.github/workflows/gate-setup.sh'), 'utf8');
-const gateSource = readFileSync(gate, 'utf8');
-// Each gate tool maps to the setup text that provides it. null: part of the runner image.
-const provider = {
-  'c++': 'build-essential', cargo: null, cc: 'build-essential', 'clang-tidy': 'clang-tidy',
-  cppcheck: 'cppcheck', 'g++': 'build-essential', gcc: 'build-essential', go: null,
-  gofumpt: 'gofumpt@v', goimports: 'goimports@v', 'golangci-lint': 'golangci-lint@v',
-  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-  mkoctfile: 'octave-dev', node: null, octave: 'octave', perl: null,
-  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prove: null, python3: null,
-  R: 'r-base', Rscript: 'r-base',
-  ruff: 'ruff==', rustup: null, staticcheck: 'staticcheck@v', tsc: 'typescript@5.9.3',
-  wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
-};
-const toolNames = [...gateSource.match(/for tool in ([^;]*?); do/s)[1].split(/\s+/)
-  .filter((word) => word !== '' && word !== '\\'), 'maturin'];
-function missingFromSetup(source, tool) {
-  assert.ok(tool in provider, `tool ${tool} has no entry in the setup map`);
-  return provider[tool] !== null && !source.includes(provider[tool]);
-}
-for (const tool of toolNames) {
-  test(`setup provides tool ${tool}`, () => {
-    assert.ok(!missingFromSetup(setupSource, tool), `setup does not install tool ${tool}`);
-  });
-}
-test('a tool removed from the setup is detected by name', () => {
-  const stripped = setupSource.replace('maturin==', '');
-  assert.ok(missingFromSetup(stripped, 'maturin'), 'setup does not install tool maturin');
+const ciSource = readFileSync(resolve('.github/workflows/ci.yml'), 'utf8');
+test('gate-setup.sh installs no tool', () => {
+  assert.doesNotMatch(setupSource,
+    /\b(sudo|apt-get|apt|rustup|npm|pip|go install|cargo install|docker|brew|snap)\b/);
 });
-for (const [name, text] of [['Perl FFI::Platypus', 'libffi-platypus-perl'],
-  ['Perl Test2::V0', 'libtest2-suite-perl'], ['Python pytest', 'pytest==']]) {
-  test(`setup provides module ${name}`, () => assert.ok(setupSource.includes(text), name));
-}
-for (const target of targets) {
-  test(`setup adds target ${target}`, () => assert.ok(setupSource.includes(target), target));
-}
-test('setup fetches every Cargo.lock', () => {
-  const locks = spawnSync('git', ['ls-files', '--', 'Cargo.lock', '**/Cargo.lock'],
-    { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+test('gate-setup.sh fetches every tracked Cargo.lock', () => {
+  assert.match(setupSource, /for lock in \$\(git ls-files '\*Cargo\.lock'\); do/);
+  assert.match(setupSource, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  const locks = spawnSync('git', ['ls-files', '--', '*Cargo.lock'], { encoding: 'utf8' })
+    .stdout.split('\n').filter(Boolean);
   assert.ok(locks.length >= 2, locks.join(','));
-  for (const lock of locks) {
-    const dir = lock.slice(0, -'Cargo.lock'.length);
-    const wanted = dir === '' ? 'cargo fetch --locked\n' : `--manifest-path ${dir}Cargo.toml`;
-    assert.ok(setupSource.includes(wanted), `setup does not fetch ${lock}`);
-  }
+});
+test('gate job uses the shared image by its sha256 digest', () => {
+  assert.match(ciSource, /^ {4}container:\n {6}image: /m);
+  assert.ok(ciSource.includes(`image: ${IMAGE_DIGEST}\n`), 'gate job image is not the pinned digest');
+});
+test('gate checkout has fetch-depth 0', () => {
+  assert.match(ciSource, /uses: actions\/checkout@[0-9a-f]{40} # \S+\n {8}with:\n {10}fetch-depth: 0\n/);
+});
+test('gate job adds the safe.directory line', () => {
+  assert.ok(ciSource.includes('- run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n'));
+});
+test('a missing safe.directory line is detected', () => {
+  const stripped = ciSource.replace('- run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n', '');
+  assert.ok(!stripped.includes('safe.directory'));
 });
