@@ -8,3 +8,4 @@
 - CHANGELOG entry added. Waiting on capi build then R CMD INSTALL + testthat.
 - 2026-12-27T21:09:59Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-43a5f1627eae4be9ba572c7e9b1f17ec.md, r/README.md, r/src/Makevars, r/tests/testthat/test-readme-examples.R.
 - R pkg installs; no rpath/NEEDED capi. rm of r/src/*.o/.so denied: report to owner, do not commit them.
+- Committed 4d6b867a (glue.o untracked). Done; final report.
