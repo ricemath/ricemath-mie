@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation, and the Languages line links to it.
+
 - C library: the shared library no longer names a folder of the build machine. On Linux it has the name `libricemath_mie_capi.so`, and on macOS its install name is `@rpath/libricemath_mie_capi.dylib`, so a program that is linked with it starts on another machine that has the library in the same place.
 
 - Perl: `perl/LICENSE` has the full text of the Apache License, Version 2.0 (`LICENSE-APACHE`) in place of the pointer to it, and `perl/t/23-licence.t` checks that the file has both licence texts.

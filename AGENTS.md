@@ -123,3 +123,7 @@ No error state is stored between calls; each call in progress uses its own struc
     `docs/pages/under-construction.md`). They may add at most 30 files. Use confined
     call-local Arenas, plain Java main tests, `javac --release 22 -Xlint:all -Werror`,
     and warning-free `javadoc -Xdoclint:all`; enable native access for test execution.
+
+13. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have the package, its tests, its page and its own
+    `gate.sh`. A task of one language changes only its folder and its generator in `tools/`. `tools/gate.sh`
+    runs each `gate.sh` when it exists.
