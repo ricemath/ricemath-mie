@@ -100,21 +100,21 @@ def parse_functions(source: str) -> list[Function]:
 
 def doc_parts(doc: str) -> tuple[str, dict[str, str], list[str]]:
     """Split a documentation text into the description, the parameters and the tag lines."""
-    description, params, tags = [], {}, []
-    current = description
+    blocks: list[list[str]] = [[]]
     for line in doc.splitlines():
-        tag = re.match(r"@(param|return|throws)\s*(\S*)\s*(.*)", line)
-        if tag and tag[1] == "param":
-            params[tag[2]] = tag[3]
-            current = [tag[3]]
-            params[tag[2]] = current
-        elif tag:
-            current = [f"@{tag[1]} {tag[2]} {tag[3]}".replace("@return  ", "@return ")]
-            tags.append(current)
+        if line.startswith("@"):
+            blocks.append([])
+        blocks[-1].append(line.strip())
+    params: dict[str, str] = {}
+    tags = []
+    for block in blocks[1:]:
+        text = " ".join(block)
+        match = re.match(r"@param (\S+) (.*)", text)
+        if match:
+            params[match[1]] = match[2]
         else:
-            current.append(line)
-    flat = {k: " ".join(v).strip() if isinstance(v, list) else v for k, v in params.items()}
-    return " ".join(description).strip(), flat, [" ".join(t).strip() for t in tags]
+            tags.append(text)
+    return " ".join(blocks[0]).strip(), params, tags
 
 
 def kdoc(func: Function) -> str:
@@ -124,7 +124,7 @@ def kdoc(func: Function) -> str:
     lines += [" *", " * Calls the C function " + ", ".join(f"`{c}`" for c in func.c_names) + "."]
     lines += [f" * @param {k} {v}" for k, v in params.items()]
     for tag in tags:
-        lines.append(" * " + tag.replace("@throws MieException", "@throws MieException").strip())
+        lines.append(f" * {tag}")
     return "\n".join([*lines, " */"])
 
 
