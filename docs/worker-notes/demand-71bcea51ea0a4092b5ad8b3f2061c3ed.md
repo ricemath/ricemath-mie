@@ -1,0 +1,2 @@
+- Plan: add tools/third_party_notices.py, NOTICE last section, gate step --check, fix libm licence, copy NOTICE to python/ and go/fortran, wheel license-files.
+- Reason: review failed on wheel missing licenses/NOTICE and source dist duplicate LICENSE-MIT.
