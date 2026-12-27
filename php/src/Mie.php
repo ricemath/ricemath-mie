@@ -11,7 +11,7 @@ final class Mie
     /** The kind of a code (`code & 255`). */
     public static function errorKind(int $code): ErrorKind
     {
-        return ErrorKind::fromCode($code);
+        return ErrorKind::fromCode(Library::ffi()->rm_mie_error_kind($code));
     }
 
     /** The name of the kind of a code, as a static C string. */

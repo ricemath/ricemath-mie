@@ -40,6 +40,10 @@ UNITS = {
     "density": "mass density",
     "xs": "list of size parameters (no unit)",
     "weights": "list of weights (no unit)",
+    "code": "status code of the C library (no unit)",
+    "note": "note of a result (no unit)",
+    "values": "list of input values (units of the function)",
+    "std_devs": "list of standard deviations (units of the inputs)",
 }
 RESULT_UNITS = {
     "cross_section": "cross section (area, the length unit squared)",
@@ -47,6 +51,11 @@ RESULT_UNITS = {
     "radius_from_size_parameter": "length (same unit as the wavelength)",
     "wavelength_from_size_parameter": "length (same unit as the radius)",
     "mass_extinction_coefficient": "area per mass",
+    "error_kind": "kind of the error (`ErrorKind`)",
+    "error_kind_name": "name of the kind (text)",
+    "version": "version of the library (text)",
+    "note_text": "text of the note (text)",
+    "relative_index": "relative refractive index (no unit)",
     "terms": "count (no unit)",
     "work_len": "count (no unit)",
 }
@@ -351,7 +360,8 @@ def special_method(func: Func) -> str | None:
     """Write the methods that have no error detail."""
     name = method_name(func)
     templates = {
-        "errorKind": ("int $code", "ErrorKind", "return ErrorKind::fromCode($code);"),
+        "errorKind": ("int $code", "ErrorKind",
+                      "return ErrorKind::fromCode(Library::ffi()->rm_mie_error_kind($code));"),
         "errorKindName": ("int $code", "string",
                           "return Support::text(Library::ffi()->rm_mie_error_kind_name($code));"),
         "version": ("", "string", "return Support::text(Library::ffi()->rm_mie_version());"),
