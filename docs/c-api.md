@@ -46,6 +46,7 @@ Use `#include "ricemath_mie.h"` to import the declarations.
 
 Prebuilt archives are on the release page: `https://github.com/ricemath/ricemath-mie/releases`.
 Each archive has the C99 header, the shared library, the static library, and the license files.
+The shared library does not name a folder of the build machine: a program finds it through the folder it was linked from (an rpath) or through a standard library folder, so copy it next to your program or set the rpath when you link.
 The archive name is `ricemath-mie-capi-<version>-<target>.tar.gz`.
 On Windows, the archive name ends in `.zip`.
 

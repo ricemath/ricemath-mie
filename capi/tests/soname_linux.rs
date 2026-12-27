@@ -10,20 +10,25 @@ const LIB: &str = "libricemath_mie_capi.so";
 fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(d) => PathBuf::from(d),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        None => Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     }
 }
 
 fn run(cmd: &mut Command) -> String {
     let out = cmd.output().expect("program starts");
-    assert!(out.status.success(), "{cmd:?} failed: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{cmd:?} failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
 fn build_library() -> PathBuf {
     // The test builds the library itself: an old file in target/ may predate the change.
-    run(Command::new(env!("CARGO"))
-        .args(["build", "--offline", "-p", CRATE]));
+    run(Command::new(env!("CARGO")).args(["build", "--offline", "-p", CRATE]));
     let lib = target_dir().join("debug").join(LIB);
     assert!(lib.is_file(), "missing {}", lib.display());
     lib
