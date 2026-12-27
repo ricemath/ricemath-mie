@@ -1,23 +1,29 @@
 """Check that the npm package, the C archive and the wheel carry NOTICE with the licence files.
 
-Run from the repository root: python3 -I tools/check_notice_copies.py
+Run from any folder: python3 -I tools/check_notice_copies.py
 """
 
 import json
 import pathlib
 import sys
 
-ROOT = pathlib.Path(".")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def read(name: str) -> str:
+    """Return the text of a file in the repository."""
+    return (ROOT / name).read_text(encoding="utf-8")
 
 
 def main() -> int:
     """Return 0 when every packaging reference and copy holds, 1 otherwise."""
+    files = json.loads(read("wasm/js/package.json"))["files"]
     checks = {
-        "wasm/build-npm.sh": "NOTICE" in (ROOT / "wasm/build-npm.sh").read_text(),
-        "wasm/js/package.json": "NOTICE" in json.loads((ROOT / "wasm/js/package.json").read_text())["files"],
-        ".github/workflows/c-release.yml": "NOTICE" in (ROOT / ".github/workflows/c-release.yml").read_text(),
-        ".github/workflows/wheels.yml": "NOTICE" in (ROOT / ".github/workflows/wheels.yml").read_text(),
-        "python/pyproject.toml": "NOTICE" in (ROOT / "python/pyproject.toml").read_text(),
+        "wasm/build-npm.sh": "NOTICE" in read("wasm/build-npm.sh"),
+        "wasm/js/package.json": "NOTICE" in files,
+        ".github/workflows/c-release.yml": "NOTICE" in read(".github/workflows/c-release.yml"),
+        ".github/workflows/wheels.yml": "NOTICE" in read(".github/workflows/wheels.yml"),
+        "python/pyproject.toml": "NOTICE" in read("python/pyproject.toml"),
     }
     bad = [name for name, ok in checks.items() if not ok]
     if bad:
