@@ -43,7 +43,7 @@ private fun wrapperText(): String =
     }.joinToString("\n")
 
 private fun functionNames(): List<String> =
-    Regex("(?m)^fun (\\w+)\\(").findAll(wrapperText()).map { it.groupValues[1] }.distinct().toList()
+    Regex("(?m)^fun (\\w+)\\(").findAll(Files.readString(WRAPPER_DIR.resolve("Functions.kt"))).map { it.groupValues[1] }.distinct().toList()
 
 private fun coverage() {
     val names = headerNames()
