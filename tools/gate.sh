@@ -581,6 +581,21 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
 WHEEL="$(find target/wheels -name 'pyrmathmie-0.1.2-cp311-abi3-*.whl')"
 test -n "$WHEEL"
+# The wheel carries the licence files and NOTICE, each equal to the root file (standard-library check).
+python3 -I - "$WHEEL" <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        hits = [n for n in names if n.endswith(".dist-info/licenses/" + name)]
+        if len(hits) != 1:
+            sys.exit(f"gate: ERROR: wheel lacks one licenses/{name}: {hits}")
+        if wheel.read(hits[0]) != Path(name).read_bytes():
+            sys.exit(f"gate: ERROR: wheel {name} differs from the root {name}")
+PY
 # Capture the listing first: "zipfile -l | grep -q" lets grep exit early, so zipfile can write into a
 # closed pipe (BrokenPipeError in printdir), and pipefail then fails the step.
 WHEEL_LISTING="$(python3 -m zipfile -l "$WHEEL")"
