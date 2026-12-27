@@ -23,7 +23,8 @@ TYPES = {
     "double[]": "DoubleArray", "float[]": "FloatArray", "double[][]": "Array<DoubleArray>?",
     "Complex": "Complex", "ComplexF32": "ComplexF32", "Measured": "Measured",
     "MeasuredComplex": "MeasuredComplex", "MeasuredResult": "MeasuredResult",
-    "MeasuredResult[]": "Array<MeasuredResult>", "MieException.Kind": "com.ricemath.mie.MieException.Kind",
+    "MeasuredResult[]": "Array<MeasuredResult>",
+    "MieException.Kind": "com.ricemath.mie.MieException.Kind",
 }
 FIXED_C = {
     "version": "rm_mie_version", "errorKind": "rm_mie_error_kind",

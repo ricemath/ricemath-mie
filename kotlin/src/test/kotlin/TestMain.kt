@@ -183,7 +183,7 @@ private fun replayRow(row: List<String>) {
     } catch (failure: InvocationTargetException) {
         val error = failure.cause as? MieException ?: throw failure
         check(code != 0, "unexpected native error $error")
-        check(error.kind == MieException.kindOf(code), "error kind")
+        check(error.kind == errorKind(code), "error kind")
         check(error.field == (if (row[8] == "-") "" else row[8]), "error field ${error.field}")
         return
     }
