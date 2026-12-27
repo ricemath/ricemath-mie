@@ -576,6 +576,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (th
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
 rm -rf target/wheels target/wheel-venv target/wheel-run
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --offline --locked --interpreter python3 \
   --target-dir ../target/pyo3-build --out ../target/wheels)
 test "$(find target/wheels -name '*.whl' | wc -l)" -eq 1
