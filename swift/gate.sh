@@ -33,7 +33,8 @@ python3 -I - <<'PY'
 import re
 from pathlib import Path
 
-text = Path("swift/README.md").read_text(encoding="utf-8")
+text = Path("swift/README.md").read_text(encoding="utf-8").split("\n## Quick start\n", 1)[-1]
+text = text.split("\n## ", 1)[0]
 code = re.search(r"```swift\n(.*?)```", text, re.DOTALL)
 out = re.search(r"\nOutput:\n\n```text\n(.*?)```", text, re.DOTALL)
 if not code or not out:

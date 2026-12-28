@@ -674,7 +674,6 @@ These names are generic Rust helpers or Rust batch calls. The C library has no f
 
 <!-- swift-functions:end -->
 
-
 ## Release notes
 
 No release yet.
