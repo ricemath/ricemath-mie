@@ -3323,7 +3323,7 @@ The text and code of these works were not read. No page or section locator is re
 - The Rayleigh dipole limit: no source text was read.
 
 The reference values come from mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 (all BSD-3-Clause). Their source code was not read.
-`libm` is the only library dependency (MIT OR Apache-2.0).
+The crate has two dependencies: `libm`, for the elementary functions (MIT OR Apache-2.0), and `ricemath-core`, which supplies the shared `Measured`, `Uncertain`, `Warning` and `Fraction` types for the uncertainty functions (alias `num_core` in Cargo.toml).
 For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/blob/main/PROVENANCE.md) and [NOTICE](https://github.com/ricemath/ricemath-mie/blob/main/NOTICE).
 
 ## Numbers with an uncertainty
