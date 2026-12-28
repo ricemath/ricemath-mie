@@ -82,7 +82,7 @@ Call the shared methods of `Scattering`. Each calculation has a `Double` overloa
 | [`Terms`](#terms) | Tells you how many wave contributions the calculation needs. Use it to size the two output slices for coefficients. |
 | [`WorkLen`](#worklen) | Tells you how much temporary memory a full scattering calculation needs. Use it before you create a work slice. |
 | [`Coefficients`](#coefficients) | Gives the separate wave contributions outside the particle. Use them when you need to build your own scattering calculation. |
-| [`SizeParameter`](#sizeparameter) | Compares the particle size with the light wavelength in its surroundings. Use it to turn withSd lengths into the input for scattering functions. |
+| [`SizeParameter`](#sizeparameter) | Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions. |
 | [`RelativeIndex`](#relativeindex) | Compares the optical material of the particle with its surroundings. Use it before a scattering call when you have the particle and medium indices. |
 | [`CrossSection`](#crosssection) | Turns an efficiency into an effective area. Use it to calculate how strongly one particle affects the light beam. |
 | [`RayleighQSca`](#rayleighqsca) | Estimates how much light a very small sphere redirects. Use it when the sphere is much smaller than the wavelength. |
@@ -165,7 +165,7 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 
 ### SizeParameter
 
-**In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn withSd lengths into the input for scattering functions.
+**In plain words:** Compares the particle size with the light wavelength in its surroundings. Use it to turn measured lengths into the input for scattering functions.
 
 **Inputs and result:** see `SizeParameter` in the [C# page](../csharp/README.md#sizeparameter); the names and types are the same in Visual Basic, and `Double` and `Single` choose the precision.
 

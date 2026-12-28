@@ -64,9 +64,9 @@ Module Program
         End Select
     End Function
 
-    Private Function Replay(file As String, seen As HashSet(Of String)) As Integer
+    Private Function Replay(path As String, seen As HashSet(Of String)) As Integer
         Dim count As Integer = 0
-        For Each line As String In File.ReadLines(file)
+        For Each line As String In File.ReadLines(path)
             Dim row As String() = line.Split(ControlChars.Tab)
             If row.Length <> 9 OrElse row(0) <> "R" Then Continue For
             Dim isSingle As Boolean = row(1) = "f32"
