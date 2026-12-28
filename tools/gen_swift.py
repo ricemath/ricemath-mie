@@ -93,8 +93,11 @@ def parse_headers() -> list[Func]:
             items = [] if raw == "void" else raw.split(", ")
             params = []
             for item in items:
-                kind, name = re.match(r"^(.*?[\s*])(\w+)$", item.strip()).groups()
-                params.append((norm_type(kind), name))
+                parts = re.match(r"^(.*?[\s*])(\w+)$", item.strip())
+                if parts is None:
+                    message = f"cannot parse parameter: {item!r}"
+                    raise ValueError(message)
+                params.append((norm_type(parts[1]), parts[2]))
             doc = ""
             before = lines[number - 1].strip() if number else ""
             if before.startswith("/*") and before.endswith("*/"):
