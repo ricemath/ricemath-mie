@@ -170,7 +170,8 @@ def emit_call(fn: Func) -> Func:
         expr = (f"{kind}(a: a.prefix(out).map {{ {elem}($0) }}, "
                 f"b: b.prefix(out).map {{ {elem}($0) }})")
         out_type = "size_t *"
-    init = "Int()" if out_type == "size_t *" else f"{out_type.removesuffix(' *')}()"
+    init = f"{result}()" if result in ("Int", "Double", "Float") else (
+        f"{out_type.removesuffix(' *')}()")
     head = f"public func {fn.swift}({', '.join(sig)}) throws -> {result}"
     body = ["    var detail = rm_mie_error_detail()", *(f"    {p}" for p in pre),
             f"    var out = {init}",
@@ -190,7 +191,7 @@ def emit_propagate(fn: Func, counts: tuple[int, int]) -> Func:
     head = (f"public func {fn.swift}(_ values: [Double], _ stdDevs: [Double], "
             "correlation: [Double]? = nil) throws -> PropagateResult")
     fn.signature = head.removeprefix("public func ")
-    call = [f"let code = {fn.name}(values, stdDevs, {{}}, &outValues, &outStdDevs,",
+    call = [f"code = {fn.name}(values, stdDevs, {{}}, &outValues, &outStdDevs,",
             "    &outNotes, &gradient, &detail)"]
     lines = [f"/// {fn.doc}", head + " {",
              f"    try checkPropagate(values, stdDevs, correlation, inputs: {inputs})",

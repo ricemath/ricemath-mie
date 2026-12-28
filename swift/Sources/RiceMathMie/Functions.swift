@@ -44,7 +44,7 @@ public func coefficients(_ x: Double, _ m: Complex) throws -> Coefficients {
     let termCount = try terms(x)
     var a = [rm_mie_complex](repeating: rm_mie_complex(), count: termCount)
     var b = [rm_mie_complex](repeating: rm_mie_complex(), count: termCount)
-    var out = Int()
+    var out = size_t()
     let code = rm_mie_coefficients(x, m.c, &a, a.count, &b, b.count, &out, &detail)
     try check(code, detail)
     return Coefficients(a: a.prefix(out).map { Complex($0) }, b: b.prefix(out).map { Complex($0) })
@@ -56,7 +56,7 @@ public func coefficients(_ x: Float, _ m: ComplexF32) throws -> CoefficientsF32 
     let termCount = try terms(x)
     var a = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: termCount)
     var b = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: termCount)
-    var out = Int()
+    var out = size_t()
     let code = rm_mie_coefficients_f32(x, m.c, &a, a.count, &b, b.count, &out, &detail)
     try check(code, detail)
     return CoefficientsF32(a: a.prefix(out).map { ComplexF32($0) }, b: b.prefix(out).map { ComplexF32($0) })
@@ -65,7 +65,7 @@ public func coefficients(_ x: Float, _ m: ComplexF32) throws -> CoefficientsF32 
 /// Size parameter from radius, wavelength and medium index.
 public func sizeParameter(_ radius: Double, _ wavelength: Double, _ nMedium: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_size_parameter(radius, wavelength, nMedium, &out, &detail)
     try check(code, detail)
     return out
@@ -74,7 +74,7 @@ public func sizeParameter(_ radius: Double, _ wavelength: Double, _ nMedium: Dou
 /// Size parameter from radius, wavelength and medium index.
 public func sizeParameter(_ radius: Float, _ wavelength: Float, _ nMedium: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_size_parameter_f32(radius, wavelength, nMedium, &out, &detail)
     try check(code, detail)
     return out
@@ -101,7 +101,7 @@ public func relativeIndex(_ m: ComplexF32, _ nMedium: Float) throws -> ComplexF3
 /// Cross section from an efficiency and a radius.
 public func crossSection(_ q: Double, _ radius: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_cross_section(q, radius, &out, &detail)
     try check(code, detail)
     return out
@@ -110,7 +110,7 @@ public func crossSection(_ q: Double, _ radius: Double) throws -> Double {
 /// Cross section from an efficiency and a radius.
 public func crossSection(_ q: Float, _ radius: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_cross_section_f32(q, radius, &out, &detail)
     try check(code, detail)
     return out
@@ -119,7 +119,7 @@ public func crossSection(_ q: Float, _ radius: Float) throws -> Float {
 /// Rayleigh scattering efficiency.
 public func rayleighQSca(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_q_sca(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -128,7 +128,7 @@ public func rayleighQSca(_ x: Double, _ m: Complex) throws -> Double {
 /// Rayleigh scattering efficiency.
 public func rayleighQSca(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_q_sca_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -137,7 +137,7 @@ public func rayleighQSca(_ x: Float, _ m: ComplexF32) throws -> Float {
 /// Rayleigh absorption efficiency.
 public func rayleighQAbs(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_q_abs(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -146,7 +146,7 @@ public func rayleighQAbs(_ x: Double, _ m: Complex) throws -> Double {
 /// Rayleigh absorption efficiency.
 public func rayleighQAbs(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_q_abs_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -155,7 +155,7 @@ public func rayleighQAbs(_ x: Float, _ m: ComplexF32) throws -> Float {
 /// Rayleigh extinction efficiency.
 public func rayleighQExt(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_q_ext(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -164,7 +164,7 @@ public func rayleighQExt(_ x: Double, _ m: Complex) throws -> Double {
 /// Rayleigh extinction efficiency.
 public func rayleighQExt(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_q_ext_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -175,7 +175,7 @@ public func qExt(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_q_ext(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -186,7 +186,7 @@ public func qExt(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_q_ext_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -197,7 +197,7 @@ public func qSca(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_q_sca(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -208,7 +208,7 @@ public func qSca(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_q_sca_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -219,7 +219,7 @@ public func qAbs(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_q_abs(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -230,7 +230,7 @@ public func qAbs(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_q_abs_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -241,7 +241,7 @@ public func asymmetry(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_asymmetry(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -252,7 +252,7 @@ public func asymmetry(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_asymmetry_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -263,7 +263,7 @@ public func qPr(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_q_pr(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -274,7 +274,7 @@ public func qPr(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_q_pr_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -285,7 +285,7 @@ public func qBack(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_q_back(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -296,7 +296,7 @@ public func qBack(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_q_back_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -351,7 +351,7 @@ public func muellerS11(_ x: Double, _ m: Complex, _ mu: Double) throws -> Double
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mueller_s11(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -362,7 +362,7 @@ public func muellerS11(_ x: Float, _ m: ComplexF32, _ mu: Float) throws -> Float
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mueller_s11_f32(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -373,7 +373,7 @@ public func muellerS12(_ x: Double, _ m: Complex, _ mu: Double) throws -> Double
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mueller_s12(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -384,7 +384,7 @@ public func muellerS12(_ x: Float, _ m: ComplexF32, _ mu: Float) throws -> Float
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mueller_s12_f32(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -395,7 +395,7 @@ public func muellerS33(_ x: Double, _ m: Complex, _ mu: Double) throws -> Double
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mueller_s33(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -406,7 +406,7 @@ public func muellerS33(_ x: Float, _ m: ComplexF32, _ mu: Float) throws -> Float
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mueller_s33_f32(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -417,7 +417,7 @@ public func muellerS34(_ x: Double, _ m: Complex, _ mu: Double) throws -> Double
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mueller_s34(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -428,7 +428,7 @@ public func muellerS34(_ x: Float, _ m: ComplexF32, _ mu: Float) throws -> Float
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mueller_s34_f32(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -439,7 +439,7 @@ public func phaseFunction(_ x: Double, _ m: Complex, _ mu: Double) throws -> Dou
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_phase_function(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -450,7 +450,7 @@ public func phaseFunction(_ x: Float, _ m: ComplexF32, _ mu: Float) throws -> Fl
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_phase_function_f32(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -461,7 +461,7 @@ public func linearPolarization(_ x: Double, _ m: Complex, _ mu: Double) throws -
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_linear_polarization(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -472,7 +472,7 @@ public func linearPolarization(_ x: Float, _ m: ComplexF32, _ mu: Float) throws 
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_linear_polarization_f32(x, m.c, mu, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -484,7 +484,7 @@ public func internalCoefficients(_ x: Double, _ m: Complex) throws -> Coefficien
     let termCount = try terms(x)
     var a = [rm_mie_complex](repeating: rm_mie_complex(), count: termCount)
     var b = [rm_mie_complex](repeating: rm_mie_complex(), count: termCount)
-    var out = Int()
+    var out = size_t()
     let code = rm_mie_internal_coefficients(x, m.c, &a, a.count, &b, b.count, &out, &detail)
     try check(code, detail)
     return Coefficients(a: a.prefix(out).map { Complex($0) }, b: b.prefix(out).map { Complex($0) })
@@ -496,7 +496,7 @@ public func internalCoefficients(_ x: Float, _ m: ComplexF32) throws -> Coeffici
     let termCount = try terms(x)
     var a = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: termCount)
     var b = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: termCount)
-    var out = Int()
+    var out = size_t()
     let code = rm_mie_internal_coefficients_f32(x, m.c, &a, a.count, &b, b.count, &out, &detail)
     try check(code, detail)
     return CoefficientsF32(a: a.prefix(out).map { ComplexF32($0) }, b: b.prefix(out).map { ComplexF32($0) })
@@ -551,7 +551,7 @@ public func qExtOpticalTheorem(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_q_ext_optical_theorem(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -562,7 +562,7 @@ public func qExtOpticalTheorem(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_q_ext_optical_theorem_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -573,7 +573,7 @@ public func lidarRatio(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_lidar_ratio(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -584,7 +584,7 @@ public func lidarRatio(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_lidar_ratio_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -595,7 +595,7 @@ public func singleScatteringAlbedo(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_single_scattering_albedo(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -606,7 +606,7 @@ public func singleScatteringAlbedo(_ x: Float, _ m: ComplexF32) throws -> Float 
     var detail = rm_mie_error_detail()
     let workCount = try workLen(x)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_single_scattering_albedo_f32(x, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -615,7 +615,7 @@ public func singleScatteringAlbedo(_ x: Float, _ m: ComplexF32) throws -> Float 
 /// Extinction efficiency in the anomalous diffraction approximation.
 public func anomalousDiffractionQExt(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_anomalous_diffraction_q_ext(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -624,7 +624,7 @@ public func anomalousDiffractionQExt(_ x: Double, _ m: Complex) throws -> Double
 /// Extinction efficiency in the anomalous diffraction approximation.
 public func anomalousDiffractionQExt(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_anomalous_diffraction_q_ext_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -633,7 +633,7 @@ public func anomalousDiffractionQExt(_ x: Float, _ m: ComplexF32) throws -> Floa
 /// Absorption efficiency in the anomalous diffraction approximation.
 public func anomalousDiffractionQAbs(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_anomalous_diffraction_q_abs(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -642,7 +642,7 @@ public func anomalousDiffractionQAbs(_ x: Double, _ m: Complex) throws -> Double
 /// Absorption efficiency in the anomalous diffraction approximation.
 public func anomalousDiffractionQAbs(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_anomalous_diffraction_q_abs_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -653,7 +653,7 @@ public func meanQExt(_ xs: [Double], _ weights: [Double], _ m: Complex) throws -
     var detail = rm_mie_error_detail()
     let workCount = try workLen(xs.max() ?? 1)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mean_q_ext(xs, xs.count, weights, weights.count, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -664,7 +664,7 @@ public func meanQExt(_ xs: [Float], _ weights: [Float], _ m: ComplexF32) throws 
     var detail = rm_mie_error_detail()
     let workCount = try workLen(xs.max() ?? 1)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mean_q_ext_f32(xs, xs.count, weights, weights.count, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -675,7 +675,7 @@ public func meanQSca(_ xs: [Double], _ weights: [Double], _ m: Complex) throws -
     var detail = rm_mie_error_detail()
     let workCount = try workLen(xs.max() ?? 1)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mean_q_sca(xs, xs.count, weights, weights.count, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -686,7 +686,7 @@ public func meanQSca(_ xs: [Float], _ weights: [Float], _ m: ComplexF32) throws 
     var detail = rm_mie_error_detail()
     let workCount = try workLen(xs.max() ?? 1)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mean_q_sca_f32(xs, xs.count, weights, weights.count, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -697,7 +697,7 @@ public func meanQAbs(_ xs: [Double], _ weights: [Double], _ m: Complex) throws -
     var detail = rm_mie_error_detail()
     let workCount = try workLen(xs.max() ?? 1)
     var work = [rm_mie_complex](repeating: rm_mie_complex(), count: workCount)
-    var out = double()
+    var out = Double()
     let code = rm_mie_mean_q_abs(xs, xs.count, weights, weights.count, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -708,7 +708,7 @@ public func meanQAbs(_ xs: [Float], _ weights: [Float], _ m: ComplexF32) throws 
     var detail = rm_mie_error_detail()
     let workCount = try workLen(xs.max() ?? 1)
     var work = [rm_mie_complex_f32](repeating: rm_mie_complex_f32(), count: workCount)
-    var out = float()
+    var out = Float()
     let code = rm_mie_mean_q_abs_f32(xs, xs.count, weights, weights.count, m.c, &work, work.count, &out, &detail)
     try check(code, detail)
     return out
@@ -717,7 +717,7 @@ public func meanQAbs(_ xs: [Float], _ weights: [Float], _ m: ComplexF32) throws 
 /// Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`.
 public func henyeyGreensteinPhase(_ g: Double, _ mu: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_henyey_greenstein_phase(g, mu, &out, &detail)
     try check(code, detail)
     return out
@@ -726,7 +726,7 @@ public func henyeyGreensteinPhase(_ g: Double, _ mu: Double) throws -> Double {
 /// Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`.
 public func henyeyGreensteinPhase(_ g: Float, _ mu: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_henyey_greenstein_phase_f32(g, mu, &out, &detail)
     try check(code, detail)
     return out
@@ -735,7 +735,7 @@ public func henyeyGreensteinPhase(_ g: Float, _ mu: Float) throws -> Float {
 /// Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`.
 public func henyeyGreensteinSample(_ g: Double, _ u: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_henyey_greenstein_sample(g, u, &out, &detail)
     try check(code, detail)
     return out
@@ -744,7 +744,7 @@ public func henyeyGreensteinSample(_ g: Double, _ u: Double) throws -> Double {
 /// Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`.
 public func henyeyGreensteinSample(_ g: Float, _ u: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_henyey_greenstein_sample_f32(g, u, &out, &detail)
     try check(code, detail)
     return out
@@ -753,7 +753,7 @@ public func henyeyGreensteinSample(_ g: Float, _ u: Float) throws -> Float {
 /// Rayleigh phase function at cosine `mu`.
 public func rayleighPhase(_ mu: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_phase(mu, &out, &detail)
     try check(code, detail)
     return out
@@ -762,7 +762,7 @@ public func rayleighPhase(_ mu: Double) throws -> Double {
 /// Rayleigh phase function at cosine `mu`.
 public func rayleighPhase(_ mu: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_phase_f32(mu, &out, &detail)
     try check(code, detail)
     return out
@@ -771,7 +771,7 @@ public func rayleighPhase(_ mu: Float) throws -> Float {
 /// Rayleigh scattering cosine sampled from `u`.
 public func rayleighPhaseSample(_ u: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_phase_sample(u, &out, &detail)
     try check(code, detail)
     return out
@@ -780,7 +780,7 @@ public func rayleighPhaseSample(_ u: Double) throws -> Double {
 /// Rayleigh scattering cosine sampled from `u`.
 public func rayleighPhaseSample(_ u: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_phase_sample_f32(u, &out, &detail)
     try check(code, detail)
     return out
@@ -789,7 +789,7 @@ public func rayleighPhaseSample(_ u: Float) throws -> Float {
 /// Radius from size parameter, wavelength and medium index.
 public func radiusFromSizeParameter(_ x: Double, _ wavelength: Double, _ nMedium: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_radius_from_size_parameter(x, wavelength, nMedium, &out, &detail)
     try check(code, detail)
     return out
@@ -798,7 +798,7 @@ public func radiusFromSizeParameter(_ x: Double, _ wavelength: Double, _ nMedium
 /// Radius from size parameter, wavelength and medium index.
 public func radiusFromSizeParameter(_ x: Float, _ wavelength: Float, _ nMedium: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_radius_from_size_parameter_f32(x, wavelength, nMedium, &out, &detail)
     try check(code, detail)
     return out
@@ -807,7 +807,7 @@ public func radiusFromSizeParameter(_ x: Float, _ wavelength: Float, _ nMedium: 
 /// Wavelength from size parameter, radius and medium index.
 public func wavelengthFromSizeParameter(_ x: Double, _ radius: Double, _ nMedium: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_wavelength_from_size_parameter(x, radius, nMedium, &out, &detail)
     try check(code, detail)
     return out
@@ -816,7 +816,7 @@ public func wavelengthFromSizeParameter(_ x: Double, _ radius: Double, _ nMedium
 /// Wavelength from size parameter, radius and medium index.
 public func wavelengthFromSizeParameter(_ x: Float, _ radius: Float, _ nMedium: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_wavelength_from_size_parameter_f32(x, radius, nMedium, &out, &detail)
     try check(code, detail)
     return out
@@ -825,7 +825,7 @@ public func wavelengthFromSizeParameter(_ x: Float, _ radius: Float, _ nMedium: 
 /// Efficiency from a cross section and a radius.
 public func efficiencyFromCrossSection(_ c: Double, _ radius: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_efficiency_from_cross_section(c, radius, &out, &detail)
     try check(code, detail)
     return out
@@ -834,7 +834,7 @@ public func efficiencyFromCrossSection(_ c: Double, _ radius: Double) throws -> 
 /// Efficiency from a cross section and a radius.
 public func efficiencyFromCrossSection(_ c: Float, _ radius: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_efficiency_from_cross_section_f32(c, radius, &out, &detail)
     try check(code, detail)
     return out
@@ -843,7 +843,7 @@ public func efficiencyFromCrossSection(_ c: Float, _ radius: Float) throws -> Fl
 /// Mass extinction coefficient from efficiency, radius and density.
 public func massExtinctionCoefficient(_ qExt: Double, _ radius: Double, _ density: Double) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_mass_extinction_coefficient(qExt, radius, density, &out, &detail)
     try check(code, detail)
     return out
@@ -852,7 +852,7 @@ public func massExtinctionCoefficient(_ qExt: Double, _ radius: Double, _ densit
 /// Mass extinction coefficient from efficiency, radius and density.
 public func massExtinctionCoefficient(_ qExt: Float, _ radius: Float, _ density: Float) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_mass_extinction_coefficient_f32(qExt, radius, density, &out, &detail)
     try check(code, detail)
     return out
@@ -861,7 +861,7 @@ public func massExtinctionCoefficient(_ qExt: Float, _ radius: Float, _ density:
 /// Rayleigh backscattering efficiency.
 public func rayleighQBack(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_q_back(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -870,7 +870,7 @@ public func rayleighQBack(_ x: Double, _ m: Complex) throws -> Double {
 /// Rayleigh backscattering efficiency.
 public func rayleighQBack(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_q_back_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -879,7 +879,7 @@ public func rayleighQBack(_ x: Float, _ m: ComplexF32) throws -> Float {
 /// Rayleigh extinction efficiency with the second-order term.
 public func rayleighQExtSecondOrder(_ x: Double, _ m: Complex) throws -> Double {
     var detail = rm_mie_error_detail()
-    var out = double()
+    var out = Double()
     let code = rm_mie_rayleigh_q_ext_second_order(x, m.c, &out, &detail)
     try check(code, detail)
     return out
@@ -888,7 +888,7 @@ public func rayleighQExtSecondOrder(_ x: Double, _ m: Complex) throws -> Double 
 /// Rayleigh extinction efficiency with the second-order term.
 public func rayleighQExtSecondOrder(_ x: Float, _ m: ComplexF32) throws -> Float {
     var detail = rm_mie_error_detail()
-    var out = float()
+    var out = Float()
     let code = rm_mie_rayleigh_q_ext_second_order_f32(x, m.c, &out, &detail)
     try check(code, detail)
     return out

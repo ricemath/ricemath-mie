@@ -12,10 +12,10 @@ public func anomalousDiffractionQExtPropagate(_ values: [Double], _ stdDevs: [Do
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_anomalous_diffraction_q_ext_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_anomalous_diffraction_q_ext_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_anomalous_diffraction_q_ext_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_anomalous_diffraction_q_ext_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -33,10 +33,10 @@ public func anomalousDiffractionQAbsPropagate(_ values: [Double], _ stdDevs: [Do
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_anomalous_diffraction_q_abs_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_anomalous_diffraction_q_abs_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_anomalous_diffraction_q_abs_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_anomalous_diffraction_q_abs_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -54,10 +54,10 @@ public func rayleighPhasePropagate(_ values: [Double], _ stdDevs: [Double], corr
     var gradient = [Double](repeating: 0, count: 1)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_phase_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_phase_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_phase_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_phase_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -75,10 +75,10 @@ public func henyeyGreensteinPhasePropagate(_ values: [Double], _ stdDevs: [Doubl
     var gradient = [Double](repeating: 0, count: 2)
     let code: Int32
     if let correlation {
-        let code = rm_mie_henyey_greenstein_phase_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_henyey_greenstein_phase_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_henyey_greenstein_phase_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_henyey_greenstein_phase_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -96,10 +96,10 @@ public func henyeyGreensteinSamplePropagate(_ values: [Double], _ stdDevs: [Doub
     var gradient = [Double](repeating: 0, count: 2)
     let code: Int32
     if let correlation {
-        let code = rm_mie_henyey_greenstein_sample_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_henyey_greenstein_sample_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_henyey_greenstein_sample_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_henyey_greenstein_sample_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -117,10 +117,10 @@ public func rayleighPhaseSamplePropagate(_ values: [Double], _ stdDevs: [Double]
     var gradient = [Double](repeating: 0, count: 1)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_phase_sample_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_phase_sample_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_phase_sample_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_phase_sample_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -138,10 +138,10 @@ public func sizeParameterPropagate(_ values: [Double], _ stdDevs: [Double], corr
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_size_parameter_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_size_parameter_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_size_parameter_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_size_parameter_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -159,10 +159,10 @@ public func relativeIndexPropagate(_ values: [Double], _ stdDevs: [Double], corr
     var gradient = [Double](repeating: 0, count: 6)
     let code: Int32
     if let correlation {
-        let code = rm_mie_relative_index_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_relative_index_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_relative_index_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_relative_index_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -180,10 +180,10 @@ public func crossSectionPropagate(_ values: [Double], _ stdDevs: [Double], corre
     var gradient = [Double](repeating: 0, count: 2)
     let code: Int32
     if let correlation {
-        let code = rm_mie_cross_section_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_cross_section_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_cross_section_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_cross_section_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -201,10 +201,10 @@ public func radiusFromSizeParameterPropagate(_ values: [Double], _ stdDevs: [Dou
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_radius_from_size_parameter_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_radius_from_size_parameter_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_radius_from_size_parameter_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_radius_from_size_parameter_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -222,10 +222,10 @@ public func wavelengthFromSizeParameterPropagate(_ values: [Double], _ stdDevs: 
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_wavelength_from_size_parameter_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_wavelength_from_size_parameter_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_wavelength_from_size_parameter_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_wavelength_from_size_parameter_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -243,10 +243,10 @@ public func efficiencyFromCrossSectionPropagate(_ values: [Double], _ stdDevs: [
     var gradient = [Double](repeating: 0, count: 2)
     let code: Int32
     if let correlation {
-        let code = rm_mie_efficiency_from_cross_section_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_efficiency_from_cross_section_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_efficiency_from_cross_section_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_efficiency_from_cross_section_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -264,10 +264,10 @@ public func massExtinctionCoefficientPropagate(_ values: [Double], _ stdDevs: [D
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_mass_extinction_coefficient_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_mass_extinction_coefficient_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_mass_extinction_coefficient_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_mass_extinction_coefficient_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -285,10 +285,10 @@ public func rayleighQScaPropagate(_ values: [Double], _ stdDevs: [Double], corre
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_q_sca_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_sca_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_q_sca_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_sca_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -306,10 +306,10 @@ public func rayleighQAbsPropagate(_ values: [Double], _ stdDevs: [Double], corre
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_q_abs_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_abs_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_q_abs_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_abs_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -327,10 +327,10 @@ public func rayleighQExtPropagate(_ values: [Double], _ stdDevs: [Double], corre
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_q_ext_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_ext_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_q_ext_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_ext_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -348,10 +348,10 @@ public func rayleighQBackPropagate(_ values: [Double], _ stdDevs: [Double], corr
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_q_back_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_back_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_q_back_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_back_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
@@ -369,10 +369,10 @@ public func rayleighQExtSecondOrderPropagate(_ values: [Double], _ stdDevs: [Dou
     var gradient = [Double](repeating: 0, count: 3)
     let code: Int32
     if let correlation {
-        let code = rm_mie_rayleigh_q_ext_second_order_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_ext_second_order_propagate(values, stdDevs, correlation, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     } else {
-        let code = rm_mie_rayleigh_q_ext_second_order_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
+        code = rm_mie_rayleigh_q_ext_second_order_propagate(values, stdDevs, nil, &outValues, &outStdDevs,
         &outNotes, &gradient, &detail)
     }
     try check(code, detail)
