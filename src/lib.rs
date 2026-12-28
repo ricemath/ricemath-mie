@@ -16,7 +16,9 @@
 //! and helpers for physical quantities.
 //!
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
-//! through `libm`, so results are the same bits on every platform.
+//! through `libm`, so results are the same bits on every platform. The other dependency,
+//! `ricemath-core` (alias `num_core`), supplies the shared uncertainty types `Measured`,
+//! `Uncertain`, `Warning` and `Fraction`.
 //!
 //! ```
 //! use ricemath_mie::{
