@@ -52,10 +52,17 @@ Module Program
                 End If
                 Return {Scattering.QExt(i(0), New Complex(i(1), i(2)))}
             Case "relative_index"
+                If isSingle Then
+                    Dim cf As ComplexF32 = Scattering.RelativeIndex(New ComplexF32(CSng(i(0)), CSng(i(1))), CSng(i(2)))
+                    Return {CDbl(cf.Re), CDbl(cf.Im)}
+                End If
                 Dim c As Complex = Scattering.RelativeIndex(New Complex(i(0), i(1)), i(2))
                 Return {c.Re, c.Im}
             Case "mean_q_ext"
                 Dim n As Integer = CInt(i(2))
+                If isSingle Then
+                    Return {CDbl(Scattering.MeanQExt(ToSingles(Slice(i, 3, n)), ToSingles(Slice(i, 3 + n, i.Length - 3 - n)), New ComplexF32(CSng(i(0)), CSng(i(1)))))}
+                End If
                 Dim xs As Double() = Slice(i, 3, n)
                 Dim ws As Double() = Slice(i, 3 + n, i.Length - 3 - n)
                 Return {Scattering.MeanQExt(xs, ws, New Complex(i(0), i(1)))}
