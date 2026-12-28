@@ -49,7 +49,8 @@ EXTRA_ROWS = (
 )
 RESULT_OVERRIDES = {
     "coefficients": "A `Coefficients` value: the arrays `a` and `b`, from order 1.",
-    "internal_coefficients": "A `Coefficients` value: `a` holds `c_n` and `b` holds `d_n`, from order 1.",
+    "internal_coefficients": "A `Coefficients` value: the arrays `a` and `b` of the internal "
+    "field, from order 1.",
 }
 FUNCTION = re.compile(r"^(?:const char \*|int32_t )(rm_mie_\w+)\((.*)\);$")
 SECTION = re.compile(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
@@ -316,7 +317,8 @@ def page_block(funcs: list[Func]) -> str:
         names += ["Measured (`U`)"] if "u" in forms else []
         names += ["Propagate"] if "propagate" in forms else []
         cells = input_cells(body, forms["plain"].names)
-        table.append(f"| `{camel(base)}` | {', '.join(names)} | {cells} | {result_cell(body, base)} |")
+        result = result_cell(body, base)
+        table.append(f"| `{camel(base)}` | {', '.join(names)} | {cells} | {result} |")
         for form, suffix in (("plain", ""), ("u", "_u"), ("propagate", "_propagate")):
             if form in forms:
                 used.add(base + suffix)

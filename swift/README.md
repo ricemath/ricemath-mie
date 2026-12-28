@@ -2,6 +2,142 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-mie/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-mie/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-mie/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-mie/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-mie/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-mie/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-mie/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-mie/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-mie/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-mie/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-mie/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-mie/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-mie/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-mie/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-mie/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-mie/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-mie/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-mie/blob/main/cobol/README.md)
 
+This library calculates what happens when light meets a round particle.
+It tells you how much light changes direction and how much the particle takes in.
+The particle is a sphere of one material in a medium that does not absorb light.
+
+This page is for Swift 6 on Linux. The package calls the C library of this project.
+The parts for iPhone and Mac are not in this release.
+
+## Install
+
+You need Swift 6 or later and Rust with `cargo`. The package is not in a package index.
+Build it from the source. Run these steps from a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-mie-capi
+```
+
+This makes the C library `target/release/libricemath_mie_capi.so`.
+Then use the `swift/` folder as a path dependency in the `Package.swift` of your program.
+The package name of a path dependency is the name of its folder, `swift`:
+
+```swift
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "App",
+    dependencies: [.package(path: "../ricemath-mie/swift")],
+    targets: [
+        .executableTarget(
+            name: "App",
+            dependencies: [.product(name: "RiceMathMie", package: "swift")]
+        ),
+    ]
+)
+```
+
+Build and run with the folder of the C library on the linker path and in the run path.
+Replace `LIB` with the full path of `target/release`:
+
+```sh
+LIB=/path/to/ricemath-mie/target/release
+swift build -Xlinker -L -Xlinker $LIB -Xlinker -rpath -Xlinker $LIB
+swift run -Xlinker -L -Xlinker $LIB -Xlinker -rpath -Xlinker $LIB App
+```
+
+The package has no other dependency. The Swift 6 language mode is on, and all result types are `Sendable`.
+
+## Quick start
+
+Save this complete program as `Sources/App/main.swift`. Radius and wavelength use micrometres.
+It makes one calculation, shows one error, and shows one result with a standard deviation.
+
+```swift
+import Foundation
+import RiceMathMie
+
+// Radius and wavelength use micrometres.
+let x = try sizeParameter(0.5, 0.55, 1.0)
+let q = try qExt(x, Complex(1.33, 0.0))
+print(String(format: "x = %.6f", x))
+print(String(format: "q_ext = %.6f", q))
+print(String(format: "cross_section = %.6f um^2", try crossSection(q, 0.5)))
+
+do {
+    _ = try qExt(0.0, Complex(1.33, 0.0))
+} catch let error as MieError {
+    print("\(error.kind) \(error.field)")
+    print(error.reason)
+}
+
+let measured = try sizeParameterU(Measured(0.5, stdDev: 0.01), Measured(0.55), Measured(1.0))
+print(String(format: "x = %.6f +- %.6f", measured.value, measured.stdDev))
+print("note = \(measured.noteText ?? "none")")
+```
+
+Output:
+
+```text
+x = 5.711987
+q_ext = 3.926392
+cross_section = 3.083781 um^2
+invalidInput x
+must be finite and between 2^-20 and 1e4
+x = 5.711987 +- 0.114240
+note = none
+```
+
+## Errors
+
+Every calculation that can fail has `throws`. No calculation returns a status code.
+The error is a `MieError`. Its `kind` is the enum `MieErrorKind`: `invalidInput`, `noValue`,
+`nullPointer`, `panic`, `unknownError`, `badStdDev`, `badCorrelation` or `unavailable`.
+`kindName` is the name that the C library uses, for example `invalid_input`.
+`field` names the argument and `reason` says what is wrong. `position` is the zero-based position
+of the argument, or -1 when the error names none. The values `set`, `expected`, `found`, `index`,
+`expectedValue` and `foundValue` keep all details of the C error. Bits 1, 2, 4, 8 and 16 of `set`
+tell which of these five values are present, in that order.
+A call does not change its result when it fails.
+
+```swift
+do {
+    _ = try qExt(0.0, Complex(1.33, 0.0))
+} catch let error as MieError {
+    print(error.kind, error.field, error.reason)
+}
+```
+
+## Results with a standard deviation
+
+The `...U` calls take numbers with a standard deviation. A `Measured` holds a value and a standard
+deviation: `Measured(0.5, stdDev: 0.01)`. A complex input is a `MeasuredComplex` of two `Measured` values.
+The result is a `MeasuredResult` with `value`, `stdDev` and `note`. A complex result has `re` and `im`,
+each a `MeasuredResult`. The inputs are independent.
+
+Always read `note`, also when the call succeeds. A warning keeps a valid result.
+`note` is 0 when there is nothing to report. `noteText` gives the text of the note, or `nil`.
+Note kind 1 means that an input is near a limit. Note kind 2 means that the result is unavailable:
+`value` and `stdDev` are not numbers, and `isUnavailable` is true.
+A negative or not finite standard deviation throws `MieError` with the kind `badStdDev`.
+
+The `...Propagate` calls take arrays of values and standard deviations, and an optional
+correlation matrix (`n` times `n` numbers, row by row). They return a `PropagateResult`:
+`values`, `stdDevs`, `notes` and the `gradient`, one row for each result and one column for each input.
+The `Double` forms and the `Float` forms of the `U` calls use `Measured` and `MeasuredF32`.
+
+## Functions
+
+Each calculation has a `Double` form and a `Float` form. Use `Complex` with `Double` and `ComplexF32`
+with `Float`. Counts are `Int`. The temporary work arrays are made for you.
+Means take `(xs, weights, m)`. `coefficients` and `internalCoefficients` return a `Coefficients`
+value with two arrays, from order 1. Calls on different threads can run at the same time.
+The Swift functions cover every function of the C header. No C function is left out.
+The table has one line for each function. The `Float` form, the `U` form and the `Propagate` form
+share the line of their function. Inputs show their units. Radius, wavelength and similar
+lengths use one length unit that you choose.
+
 <!-- swift-functions:begin -->
 | Function | Forms | Inputs | Result |
 |---|---|---|---|
@@ -28,7 +164,7 @@
 | `muellerS34` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index; `mu`: dimensionless cosine of the scattering angle | Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption. |
 | `phaseFunction` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index; `mu`: dimensionless cosine of the scattering angle | Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. |
 | `linearPolarization` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index; `mu`: dimensionless cosine of the scattering angle | Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. |
-| `internalCoefficients` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | A `Coefficients` value: `a` holds `cN` and `b` holds `dN`, from order 1. |
+| `internalCoefficients` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | A `Coefficients` value: the arrays `a` and `b` of the internal field, from order 1. |
 | `forwardAmplitude` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. |
 | `backAmplitude` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless complex S1 amplitude; backward S2 has the opposite sign. |
 | `qExtOpticalTheorem` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless extinction efficiency. |
@@ -537,6 +673,7 @@ These names are generic Rust helpers or Rust batch calls. The C library has no f
 **Swift:** `rayleighQExtSecondOrderPropagate(_ values: [Double], _ stdDevs: [Double], correlation: [Double]? = nil) throws -> PropagateResult`
 
 <!-- swift-functions:end -->
+
 
 ## Release notes
 
