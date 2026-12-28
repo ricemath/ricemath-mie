@@ -1,3 +1,0 @@
-- Plan: replace each ghcr.io/ricemath/ricemath-gate digest under .github/workflows/ with the fixed digest; change nothing else.
-- Why: task text asks exactly that; scope is .github/workflows/ only.
-- Done: both digests replaced (ci.yml:19, gate-prerequisites.mjs:254). node --test gate-prerequisites.mjs: 60 pass.
