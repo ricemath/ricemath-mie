@@ -5,15 +5,15 @@
 <!-- swift-functions:begin -->
 | Function | Forms | Inputs | Result |
 |---|---|---|---|
-| `terms` | Double, Float | `x`: dimensionless size parameter | A `usize` element count. |
-| `workLen` | Double, Float | `x`: dimensionless size parameter | A `usize` count of complex elements, twice `terms(x)`. |
-| `coefficients` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | The number of values written to each slice; order 1 starts at index 0. Extra elements stay unchanged. On failure, the used elements can hold partial results. |
+| `terms` | Double, Float | `x`: dimensionless size parameter | An `Int` element count. |
+| `workLen` | Double, Float | `x`: dimensionless size parameter | An `Int` count of complex elements, twice `terms(x)`. |
+| `coefficients` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | A `Coefficients` value: the arrays `a` and `b`, from order 1. |
 | `sizeParameter` | Double, Float, Measured (`U`), Propagate | `radius`: particle radius in your chosen length unit; `wavelength`: vacuum wavelength in the same length unit as radius; `nMedium`: dimensionless real index of the surrounding medium | Dimensionless size parameter; the result is not restricted to the Mie input range. |
-| `relativeIndex` | Double, Float, Measured (`U`), Propagate | `mParticle`: dimensionless particle complex index; `nMedium`: dimensionless real index of the surrounding medium | Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. |
+| `relativeIndex` | Double, Float, Measured (`U`), Propagate | `m`: dimensionless particle complex index; `nMedium`: dimensionless real index of the surrounding medium | Dimensionless complex relative index; its modulus is not capped, so check its range before a Mie call. |
 | `crossSection` | Double, Float, Measured (`U`), Propagate | `q`: dimensionless efficiency; `radius`: particle radius in your chosen length unit | Effective area in your length unit squared. |
-| `rayleighQSca` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless scattering efficiency. Small-size validity is not checked. No work slice is needed. |
-| `rayleighQAbs` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless absorption efficiency. Small-size validity is not checked. No work slice is needed. |
-| `rayleighQExt` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless extinction efficiency. Small-size validity is not checked. No work slice is needed. |
+| `rayleighQSca` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless scattering efficiency. Small-size validity is not checked. |
+| `rayleighQAbs` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless absorption efficiency. Small-size validity is not checked. |
+| `rayleighQExt` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless extinction efficiency. Small-size validity is not checked. |
 | `qExt` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless extinction efficiency. |
 | `qSca` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless scattering efficiency. |
 | `qAbs` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless absorption efficiency; rounding can give a small negative value for a nonabsorbing sphere. |
@@ -28,7 +28,7 @@
 | `muellerS34` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index; `mu`: dimensionless cosine of the scattering angle | Dimensionless S34 element, for time factor `exp(-i omega t)` and positive imaginary index for absorption. |
 | `phaseFunction` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index; `mu`: dimensionless cosine of the scattering angle | Phase function in sr^-1, with integral 1 over all directions for unpolarized incident light. |
 | `linearPolarization` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index; `mu`: dimensionless cosine of the scattering angle | Dimensionless degree of linear polarization; positive values prefer the direction perpendicular to the scattering plane. |
-| `internalCoefficients` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | The number of values written to each slice, starting with order 1 at index 0. Extra elements stay unchanged. Used elements can hold partial results on failure. |
+| `internalCoefficients` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | A `Coefficients` value: `a` holds `cN` and `b` holds `dN`, from order 1. |
 | `forwardAmplitude` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless complex amplitude, equal to both S1 and S2 in the forward direction. |
 | `backAmplitude` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless complex S1 amplitude; backward S2 has the opposite sign. |
 | `qExtOpticalTheorem` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless extinction efficiency. |
@@ -36,9 +36,9 @@
 | `singleScatteringAlbedo` | Double, Float | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless scattering-to-extinction ratio, limited to [0, 1] after rounding. |
 | `anomalousDiffractionQExt` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. |
 | `anomalousDiffractionQAbs` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless efficiency. The approximation needs x much greater than 1 and an index close to 1; these conditions are not checked. |
-| `meanQExt` | Double, Float | `xs`: nonempty slice of dimensionless size parameters; `weights`: slice with the same length as `xs`; `m`: dimensionless relative complex index | Dimensionless efficiency weighted by both the supplied weights and particle outline areas. |
-| `meanQSca` | Double, Float | `xs`: nonempty slice of dimensionless size parameters; `weights`: slice with the same length as `xs`; `m`: dimensionless relative complex index | Dimensionless efficiency weighted by both the supplied weights and particle outline areas. |
-| `meanQAbs` | Double, Float | `xs`: nonempty slice of dimensionless size parameters; `weights`: slice with the same length as `xs`; `m`: dimensionless relative complex index | Dimensionless efficiency weighted by both the supplied weights and particle outline areas. |
+| `meanQExt` | Double, Float | `xs`: nonempty array of dimensionless size parameters; `weights`: array with the same length as `xs`; `m`: dimensionless relative complex index | Dimensionless efficiency weighted by both the supplied weights and particle outline areas. |
+| `meanQSca` | Double, Float | `xs`: nonempty array of dimensionless size parameters; `weights`: array with the same length as `xs`; `m`: dimensionless relative complex index | Dimensionless efficiency weighted by both the supplied weights and particle outline areas. |
+| `meanQAbs` | Double, Float | `xs`: nonempty array of dimensionless size parameters; `weights`: array with the same length as `xs`; `m`: dimensionless relative complex index | Dimensionless efficiency weighted by both the supplied weights and particle outline areas. |
 | `henyeyGreensteinPhase` | Double, Float, Measured (`U`), Propagate | `g`: dimensionless forward bias; `mu`: dimensionless cosine of the scattering angle | Phase function in sr^-1, with integral 1 over all directions. |
 | `henyeyGreensteinSample` | Double, Float, Measured (`U`), Propagate | `g`: dimensionless forward bias; `u`: dimensionless uniform sample | Dimensionless scattering-angle cosine; sample a separate uniform azimuth to obtain a full direction. |
 | `rayleighPhase` | Double, Float, Measured (`U`), Propagate | `mu`: dimensionless cosine of the scattering angle | Phase function in sr^-1, with integral 1 over all directions. |
@@ -47,8 +47,8 @@
 | `wavelengthFromSizeParameter` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `radius`: particle radius in your chosen length unit; `nMedium`: dimensionless real index of the surrounding medium | Vacuum wavelength in the radius length unit; no Mie size-range check is applied. |
 | `efficiencyFromCrossSection` | Double, Float, Measured (`U`), Propagate | `c`: cross section in the radius length unit squared; `radius`: particle radius in your chosen length unit | Dimensionless efficiency. |
 | `massExtinctionCoefficient` | Double, Float, Measured (`U`), Propagate | `qExt`: dimensionless extinction efficiency; `radius`: particle radius in your chosen length unit; `density`: particle material mass per volume in units consistent with radius | Area per mass; metres and kg/m^3 give m^2/kg. |
-| `rayleighQBack` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless backscattering efficiency with the same convention as q_back. Small-size validity is not checked. No work slice is needed. |
-| `rayleighQExtSecondOrder` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless corrected extinction efficiency. Small-size validity is not checked. No work slice is needed. |
+| `rayleighQBack` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless backscattering efficiency with the same convention as qBack. Small-size validity is not checked. |
+| `rayleighQExtSecondOrder` | Double, Float, Measured (`U`), Propagate | `x`: dimensionless size parameter; `m`: dimensionless relative complex index | Dimensionless corrected extinction efficiency. Small-size validity is not checked. |
 | `version` | Function | none | A string with the library version. |
 | `noteText` | Function | `note`: the note code | The text of the note, or nil for 0. |
 

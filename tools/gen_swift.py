@@ -47,6 +47,10 @@ EXTRA_ROWS = (
     ("version", "Function", "none", "A string with the library version."),
     ("noteText", "Function", "`note`: the note code", "The text of the note, or nil for 0."),
 )
+RESULT_OVERRIDES = {
+    "coefficients": "A `Coefficients` value: the arrays `a` and `b`, from order 1.",
+    "internal_coefficients": "A `Coefficients` value: `a` holds `c_n` and `b` holds `d_n`, from order 1.",
+}
 FUNCTION = re.compile(r"^(?:const char \*|int32_t )(rm_mie_\w+)\((.*)\);$")
 SECTION = re.compile(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
 COUNTS = re.compile(r": (\d+) inputs?, (\d+) outputs?")
@@ -61,6 +65,7 @@ class Func:
     doc: str
     swift: str = field(default="")
     signature: str = field(default="")
+    names: list[str] = field(default_factory=list)
 
 
 def camel(snake: str) -> str:
@@ -179,6 +184,7 @@ def emit_call(fn: Func) -> Func:
             "    try check(code, detail)",
             f"    return {expr}"]
     fn.signature = head.removeprefix("public func ")
+    fn.names = [item.split(":")[0].removeprefix("_ ") for item in sig]
     doc = f"/// {fn.doc}\n" if fn.doc else ""
     fn.doc = doc + head + " {\n" + "\n".join(body) + "\n}\n"
     return fn
@@ -238,21 +244,33 @@ def plain_words(body: str) -> str:
     return match[1].strip() if match else ""
 
 
-def input_cells(body: str) -> str:
-    """Return the inputs of a section as one table cell, without the work buffer."""
+def input_cells(body: str, names: list[str]) -> str:
+    """Return the inputs of a section as one table cell, with the Swift argument names."""
     part = body.split("**Inputs:**", 1)[-1].split("**Result:**", 1)[0]
-    items = []
+    texts = []
     for line in part.splitlines():
         match = re.match(r"- `(\w+)`: ([^;.]*)", line)
         if match and match[1] != "work":
-            items.append(f"`{camel(match[1])}`: {match[2].strip()}")
-    return "; ".join(items) if items else "none"
+            texts.append(match[2].strip())
+    items = [f"`{name}`: {text}" for name, text in zip(names, texts, strict=False)]
+    return rust_words("; ".join(items)) if items else "none"
 
 
-def result_cell(body: str) -> str:
+def rust_words(text: str) -> str:
+    """Replace the names of Rust types with the Swift types."""
+    pairs = (("A `usize`", "An `Int`"), ("`usize`", "`Int`"), ("`f64`", "`Double`"),
+             ("`f32`", "`Float`"), (" No work slice is needed.", ""), ("slices", "arrays"),
+             ("slice", "array"))
+    for rust, swift in pairs:
+        text = text.replace(rust, swift)
+    return re.sub(r"\b([a-z]+(?:_[a-z0-9]+)+)\b", lambda m: camel(m[1]), text)
+
+
+def result_cell(body: str, base: str) -> str:
     """Return the result of a section as one table cell."""
     part = body.split("**Result:**", 1)[-1].strip().split("\n\n", 1)[0]
-    return " ".join(part.split()).replace("|", "/")
+    cell = RESULT_OVERRIDES.get(base, " ".join(part.split()).replace("|", "/"))
+    return rust_words(cell)
 
 
 def build_functions() -> list[Func]:
@@ -297,8 +315,8 @@ def page_block(funcs: list[Func]) -> str:
         names = ["Double", "Float"] if "f32" in forms else ["Double"]
         names += ["Measured (`U`)"] if "u" in forms else []
         names += ["Propagate"] if "propagate" in forms else []
-        table.append(f"| `{camel(base)}` | {', '.join(names)} | {input_cells(body)} "
-                     f"| {result_cell(body)} |")
+        cells = input_cells(body, forms["plain"].names)
+        table.append(f"| `{camel(base)}` | {', '.join(names)} | {cells} | {result_cell(body, base)} |")
         for form, suffix in (("plain", ""), ("u", "_u"), ("propagate", "_propagate")):
             if form in forms:
                 used.add(base + suffix)
