@@ -26,9 +26,9 @@ Module Program
 
     Private Sub Uncertain()
         Dim plain As Double = Scattering.SizeParameter(0.5, 1.0, 1.0)
-        Dim measured As MeasuredResult = Scattering.SizeParameter(New Measured(0.5, 0.01), Measured.Exact(1.0), Measured.Exact(1.0))
+        Dim withSd As MeasuredResult = Scattering.SizeParameter(New Measured(0.5, 0.01), Measured.Exact(1.0), Measured.Exact(1.0))
         Console.WriteLine("plain x = " & F(plain, "F4"))
-        Console.WriteLine("uncertain x = " & F(measured.Value, "F4") & " +/- " & F(measured.StdDev, "F4"))
+        Console.WriteLine("uncertain x = " & F(withSd.Value, "F4") & " +/- " & F(withSd.StdDev, "F4"))
     End Sub
 
     Private Sub Warning()
