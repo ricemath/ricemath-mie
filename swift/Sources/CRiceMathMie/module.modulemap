@@ -1,0 +1,6 @@
+module CRiceMathMie [system] {
+    header "../../../capi/include/ricemath_mie.h"
+    header "../../../capi/include/ricemath_mie_uncertain.h"
+    link "ricemath_mie_capi"
+    export *
+}
