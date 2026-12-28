@@ -44,8 +44,8 @@ OUT_TYPES = {
     ),
 }
 EXTRA_ROWS = (
-    ("version", "none", "A string with the library version."),
-    ("noteText", "note", "The text of a note, or nil when the note is 0."),
+    ("version", "Function", "none", "A string with the library version."),
+    ("noteText", "Function", "`note`: the note code", "The text of the note, or nil for 0."),
 )
 FUNCTION = re.compile(r"^(?:const char \*|int32_t )(rm_mie_\w+)\((.*)\);$")
 SECTION = re.compile(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", re.MULTILINE | re.DOTALL)
@@ -83,12 +83,12 @@ def parse_headers() -> list[Func]:
             match = FUNCTION.match(line)
             if not match:
                 continue
-            params = []
             raw = match[2]
-            for item in ([] if raw == "void" else raw.split(", ")):
-                kind, _, name = item.strip().rpartition(" ")
-                params.append((norm_type(kind + (" *" if name.startswith("*") else "")), name))
-            params = [(t, n.lstrip("*")) for t, n in params]
+            items = [] if raw == "void" else raw.split(", ")
+            params = []
+            for item in items:
+                kind, name = re.match(r"^(.*?[\s*])(\w+)$", item.strip()).groups()
+                params.append((norm_type(kind), name))
             doc = ""
             before = lines[number - 1].strip() if number else ""
             if before.startswith("/*") and before.endswith("*/"):
@@ -304,7 +304,7 @@ def page_block(funcs: list[Func]) -> str:
                 sections.append(f"### {swift_name(base, form)}\n\n**In plain words:** "
                                 f"{plain_words(ref[base + suffix])}\n\n"
                                 f"**Swift:** `{forms[form].signature}`\n")
-    table += [f"| `{n}` | {i} | {o} | {o} |" for n, i, o in EXTRA_ROWS]
+    table += [f"| `{n}` | {f} | {i} | {o} |" for n, f, i, o in EXTRA_ROWS]
     omitted = [name for name in ref if name not in used]
     missing = ("Not in this language: " + ", ".join(omitted)
                + "\n\nThese names are generic Rust helpers or Rust batch calls. "
