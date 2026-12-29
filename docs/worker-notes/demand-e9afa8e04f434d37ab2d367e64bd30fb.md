@@ -1,3 +1,0 @@
-- Plan: make tools/gate.sh fail (not SKIPPED) when gprbuild is missing for the Ada build/tests; update gate-prerequisites.mjs for gprbuild only; add a test running that part with PATH lacking gprbuild; changelog line.
-- Gate Ada steps already fail without gprbuild on the branch; added CHANGELOG line; running gate-prerequisites.mjs
-- Focused test: 61/61 pass. Committing.
