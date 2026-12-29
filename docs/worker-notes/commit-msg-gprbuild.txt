@@ -1,0 +1,7 @@
+MIE-ADA-TESTS-FAIL-WHEN-GPRBUILD-IS-MISSING: restore base CHANGELOG.md, record worker notes
+
+The gate already fails the Ada build and AUnit steps when gprbuild is missing.
+CHANGELOG.md is outside the packet's allowed paths, so it is back at its base
+text; the changelog line is waiting on an owner decision (NEEDS_OWNER.json).
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
