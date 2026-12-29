@@ -702,7 +702,7 @@ step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/ricemath_mie.gpr -p -q
 else
-  echo "SKIPPED: gprbuild"
+  fail "required tool gprbuild is not installed; install gprbuild for the Ada package"
 fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
@@ -741,7 +741,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/tests/ricemath_mie_tests.gpr -p -q
   "$ADA_OBJ/tests/run_tests"
 else
-  echo "SKIPPED: AUnit"
+  fail "required tool gprbuild is not installed; install gprbuild for the Ada package tests"
 fi
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
