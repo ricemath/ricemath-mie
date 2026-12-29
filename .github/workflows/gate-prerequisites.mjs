@@ -8,7 +8,7 @@ import test from 'node:test';
 const realPython = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], {
   encoding: 'utf8',
 }).stdout.trim();
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gprbuild',
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove', 'R', 'Rscript',
   'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
@@ -136,7 +136,7 @@ test('Ada gate build and test steps fail when gprbuild is missing', () => {
   assert.ok(buildStart >= 0 && formatStart > buildStart && testsStart > formatStart && perlStart > testsStart);
   for (const block of [source.slice(buildStart, formatStart), source.slice(testsStart, perlStart)]) {
     const script = `set -euo pipefail\nstep() { :; }\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${block}`;
-    const result = spawnSync('/bin/bash', ['-c', script], { env: { PATH: '/usr/bin:/bin' }, encoding: 'utf8' });
+    const result = spawnSync('/bin/bash', ['-c', script], { env: { PATH: '/nonexistent' }, encoding: 'utf8' });
     assert.notEqual(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stderr, /gprbuild/);
     assert.match(result.stderr, /install gprbuild for the Ada package/);
