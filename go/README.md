@@ -1871,7 +1871,7 @@ The batch functions are available in the Rust library only.
 
 - **Released:** the Go package v0.1.2 has all 44 numerical functions of the Rust library, in `float32` and `float64`. Install it with `go get ricemath.com/mie@v0.1.2`, or build it from a checkout, as the Install section shows.
 - Version v0 makes no promise that the interface stays the same.
-- For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+- For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

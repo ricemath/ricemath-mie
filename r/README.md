@@ -787,7 +787,7 @@ Side by side, with an uncertain radius `radius` (an object of class `uncertain`)
 
 - **Unreleased:** the R package has the numerical functions of the C library. It is not on CRAN: build it from a checkout, as the Install section shows.
 - Version 0 makes no promise that the interface stays the same.
-- For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+- For the Rust, Python and JavaScript releases, see the full [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

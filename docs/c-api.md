@@ -2536,7 +2536,7 @@ Unreleased C interface: Build static and shared libraries from this checkout.
 The interface provides single and double precision functions and caller-owned error detail.
 Complex structs store the real part before the imaginary part.
 
-See the [full release notes](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+See the [full release notes](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

@@ -1,0 +1,31 @@
+"""The import of the package does not turn the global lock on or off."""
+
+import subprocess
+import sys
+import sysconfig
+from pathlib import Path
+
+from gil_probe import compare
+
+PROBE = Path(__file__).with_name("gil_probe.py")
+FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
+
+
+def test_import_keeps_the_lock_state() -> None:
+    """In a fresh process the lock is the same before and after the import."""
+    done = subprocess.run(
+        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
+    )
+    before, after = (word == "True" for word in done.stdout.split())
+    assert compare(before, after, FREE_THREADED)
+
+
+def test_compare_finds_a_wrong_pair() -> None:
+    """A change of the state, or a lock on a free-threaded Python, is a fault."""
+    assert compare(True, True, False)
+    assert compare(False, False, False)
+    assert not compare(False, True, False)
+    assert not compare(True, False, False)
+    assert compare(False, False, True)
+    assert not compare(True, True, True)
+    assert not compare(False, True, True)

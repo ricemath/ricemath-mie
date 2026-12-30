@@ -1668,7 +1668,7 @@ The batch functions are available in the Rust library only.
 
 ## Release notes
 
-Newest first. This list holds only what a user of this language can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+Newest first. This list holds only what a user of this language can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ### Unreleased
 

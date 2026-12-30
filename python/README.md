@@ -1002,7 +1002,7 @@ The batch functions are available in the Rust library only.
 - It gives the sphere-scattering calculations of this page, in double and single precision.
 - It returns the same result bits as the Rust core.
 
-The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+The full list of changes is in the [CHANGELOG](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
