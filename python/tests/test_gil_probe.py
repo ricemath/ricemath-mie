@@ -16,7 +16,7 @@ FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 def test_import_keeps_the_lock_state() -> None:
     """In a fresh process the lock is the same before and after the import."""
     folder = str(Path(pyrmathmie.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([folder, str(PROBE.parent)])}
+    env = os.environ | {"PYTHONPATH": os.pathsep.join([folder, str(PROBE.parent)])}
     done = subprocess.run(
         [sys.executable, "-c", "import gil_probe; gil_probe.main()"],
         cwd=PROBE.parent,
