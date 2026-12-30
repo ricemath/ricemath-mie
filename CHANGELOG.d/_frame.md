@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - Gate: when `gprbuild` is not installed, the Ada build and the Ada AUnit tests fail with an error that names `gprbuild` and says to install it, in place of a skipped step. gnatformat, gnatcheck and gnatprove still skip when they are missing.
 - R: `r/src/Makevars` links the static library `libricemath_mie_capi.a` (then `-ldl -lpthread -lm`) in place of the shared library with an rpath, so the installed package loads after the build folder is gone. The README no longer asks for `LD_LIBRARY_PATH`. `r/tests/testthat/test-readme-examples.R` runs the R examples of `r/README.md` in order.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation, and the Languages line links to it.

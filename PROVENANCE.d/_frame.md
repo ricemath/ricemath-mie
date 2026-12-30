@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | scipy (`scipy.special.spherical_jn`, `spherical_yn`) | 1.16.3 | BSD-3-Clause | documentation | route X values; source not read |
 | Wiscombe, W. J. (1980), Improved Mie scattering algorithms | as published | see the publisher | text | named by the plan as a source; not read for the seed (`read: none`), not on the machine of the seed session |
 | miepython | not installed | MIT | documentation and code, after a row adds it here as read | named by the plan as a source; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the Mie series of a homogeneous sphere (the coefficients `a_n`, `b_n` in
 the Riccati-Bessel functions and the logarithmic derivative `D_n`), the standard recurrences of the
