@@ -6,7 +6,8 @@ Run: python3 -I tools/bibliography.py --check [--root DIR] [--modules a,b]
 Data (see docs/bibliography/README.md): works.toml, functions.toml, docs/methods/<module>.md,
 docs/missing-citations.txt (the gap list) and docs/bibliography/first-gaps.txt.
 --write makes works.bib, docs/pages/bibliography.md, the `# References` part of each function's
-rustdoc, a Sources line in docs/pages/functions.md and one README line.
+rustdoc and a Sources line in docs/pages/functions.md. --check writes works.bib and
+docs/pages/bibliography.md and does not compare them: they are not in git (see tools/parts.py).
 --check fails, one line for each fault, when the data and the written files disagree.
 """
 
@@ -22,8 +23,7 @@ KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constan
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
-PAGE_URL = "https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md"
-README_START, README_END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:(?:const|async|unsafe)\s+)*fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*(?:where\b.*)?\{?\s*$")
 
@@ -211,7 +211,10 @@ def check(root: pathlib.Path, modules: list[str]) -> list[str]:
     errors += spec_errors(root, data)
     for rel, text in sorted(render(root, data, modules, public).items()):
         path = root / rel
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
+        if rel in MADE:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
             errors.append(f"{rel}: differs from what --write gives; run tools/bibliography.py --write")
     return errors
 
@@ -392,28 +395,10 @@ def page_text(data: dict, public: dict) -> str:
     return "\n".join(page)
 
 
-def readme_text(text: str, data: dict, public: dict) -> str:
-    """README text with the one Sources line."""
-    total = len(public)
-    done = sum(1 for n in public if complete(n, data))
-    line = (f"Sources: {done} of {total} public functions of the checked modules show a complete source "
-            f"or derivation; {total - done} are in the gap list. See [the bibliography page]({PAGE_URL}).")
-    block = f"{README_START}\n{line}\n{README_END}"
-    if README_START in text and README_END in text:
-        return re.sub(re.escape(README_START) + ".*?" + re.escape(README_END), lambda _: block, text,
-                      flags=re.DOTALL)
-    rule = text.find("\n---\n**[")
-    if rule < 0:
-        return text.rstrip("\n") + "\n\n" + block + "\n"
-    return text[:rule].rstrip("\n") + "\n\n" + block + "\n" + text[rule:]
-
-
 def render(root: pathlib.Path, data: dict, modules: list[str], public: dict) -> dict[str, str]:
     """Return rel path -> full text of each written file that applies."""
     out = {"docs/bibliography/works.bib": bib_text(data["works"]),
            "docs/pages/bibliography.md": page_text(data, public)}
-    if (root / "README.md").exists():
-        out["README.md"] = readme_text((root / "README.md").read_text(encoding="utf-8"), data, public)
     pages = root / "docs/pages/functions.md"
     if pages.exists():
         out["docs/pages/functions.md"] = functions_page(pages.read_text(encoding="utf-8"), data, public)
