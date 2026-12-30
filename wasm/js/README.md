@@ -1803,7 +1803,7 @@ How to check a result:
 
 0.1.1 (2026-12-11): Available from npm. Calculates sphere scattering through WebAssembly in single and double precision.
 
-See the [full release notes](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+See the [full release notes](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

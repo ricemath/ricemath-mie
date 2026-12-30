@@ -3324,7 +3324,7 @@ The text and code of these works were not read. No page or section locator is re
 
 The reference values come from mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3 (all BSD-3-Clause). Their source code was not read.
 The crate has two dependencies: `libm`, for the elementary functions (MIT OR Apache-2.0), and `ricemath-core`, which supplies the shared `Measured`, `Uncertain`, `Warning` and `Fraction` types for the uncertainty functions (alias `num_core` in Cargo.toml).
-For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/blob/main/PROVENANCE.md) and [NOTICE](https://github.com/ricemath/ricemath-mie/blob/main/NOTICE).
+For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/blob/main/PROVENANCE.d/_frame.md) and [NOTICE](https://github.com/ricemath/ricemath-mie/blob/main/NOTICE).
 
 ## Numbers with an uncertainty
 
@@ -3372,7 +3372,7 @@ Functions report invalid inputs through `Error`.
 Callers supply memory for temporary values, so the library needs no memory allocation.
 Build without the default `std` feature to use the library in a `no_std` program.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-mie/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
@@ -3396,7 +3396,7 @@ To ask a question or report a fault, open an issue on the [issues page](https://
 
 The [batch functions](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/functions.md#batch-functions) are in the Rust library only.
 
-The [bibliography](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-mie/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
