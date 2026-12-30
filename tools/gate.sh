@@ -95,6 +95,10 @@ step "user pages: shared plain words and page structure"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "Repository basics: files, one version, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "Python package version equals the crate version (standard-library check)"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -451,6 +455,19 @@ python3 -I tools/gen_keep.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
 mkdir -p target/capi
+step "C library: parts list, pkg-config file and an example built with its flags"
+SBOM_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-mie-capi "$SBOM_TMP/capi.cdx.json"
+test -s "$SBOM_TMP/capi.cdx.json"
+mkdir -p "$SBOM_TMP/pkg/include" "$SBOM_TMP/pkg/lib"
+cp capi/include/*.h "$SBOM_TMP/pkg/include/"
+cp target/release/libricemath_mie_capi.so "$SBOM_TMP/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$SBOM_TMP/pkg" ricemath_mie_capi
+PKG_CONFIG_PATH="$SBOM_TMP/pkg/lib/pkgconfig" pkg-config --exists ricemath_mie_capi
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c \
+  $(PKG_CONFIG_PATH="$SBOM_TMP/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_mie_capi) \
+  -o "$SBOM_TMP/example"
+LD_LIBRARY_PATH="$SBOM_TMP/pkg/lib" "$SBOM_TMP/example" >/dev/null
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c \
   target/release/libricemath_mie_capi.a -ldl -lpthread -lm -o target/capi/smoke

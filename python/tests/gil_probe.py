@@ -4,6 +4,7 @@ Run in a fresh process: `python gil_probe.py` prints one line, `before after`, e
 A module that says `gil_used = false` leaves the lock as it was.
 """
 
+import importlib
 import sys
 
 
@@ -13,8 +14,9 @@ def lock_state() -> bool:
     return True if check is None else bool(check())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> bool:
+def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Return True when the import left the lock as it was, and off for a free-threaded Python."""
+    before, after = pair
     if free_threaded:
         return before is False and after is False
     return before == after
@@ -23,7 +25,7 @@ def compare(before: bool, after: bool, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again."""
     before = lock_state()
-    import pyrmathmie  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathmie")
 
     print(before, lock_state())
 
