@@ -86,7 +86,16 @@ fn passes_on_the_crate() {
     if !python_available() {
         return;
     }
-    // Given the crate, when the check runs, then it succeeds.
+    // Given the crate with its joined files written, when the check runs, then it succeeds.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let parts = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/parts.py"))
+        .arg("--write")
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(parts.status.success());
     let out = Command::new("python3")
         .arg("-I")
         .arg(script())
@@ -228,14 +237,28 @@ fn fails_on_a_missing_heading() {
 }
 
 #[test]
-fn fails_when_a_written_file_differs() {
+fn check_writes_the_made_files_and_does_not_compare_them() {
     if !python_available() {
         return;
     }
-    // Given a written file that differs from what --write gives, when the check runs, then it fails.
+    // Given a stale works.bib, when the check runs, then it passes and writes the file again.
     let root = sample("differs");
     put(&root, "docs/bibliography/works.bib", "stale\n");
-    fails_with(&root, "docs/bibliography/works.bib: differs");
+    assert!(run(&root, "--check").status.success());
+    let text = std::fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(text.contains("smith2000"));
+}
+
+#[test]
+fn fails_when_a_rustdoc_differs() {
+    if !python_available() {
+        return;
+    }
+    // Given a source file that differs from what --write gives, when the check runs, then it fails.
+    let root = sample("rustdoc");
+    edit(&root, "src/m.rs", "pub fn beta", "/// extra\npub fn beta");
+    let out = run(&root, "--check");
+    assert_eq!(out.status.code(), Some(1));
 }
 
 #[test]
