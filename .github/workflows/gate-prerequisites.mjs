@@ -239,7 +239,7 @@ function checkReleaseWorkflow(workflow) {
   assert.equal(publishSteps.length, 1);
   assert.match(publishSteps[0], /^run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   const uses = workflow.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line));
-  assert.equal(uses.length, 5);
+  assert.equal(uses.length, 8);
   for (const line of uses) {
     assert.match(line, /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40} # \S/);
   }
