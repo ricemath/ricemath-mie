@@ -1,7 +1,7 @@
 Package: ricemath
 Type: Package
 Title: Mie Scattering of Light by a Sphere
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "noreply@example.invalid")
 Description: Calculates the scattering of light by a sphere with the Mie
     series. It gives efficiencies, amplitudes, the phase function and the
