@@ -42,7 +42,7 @@ The area is the particle's effective extinction area for that wavelength.
 
 ## Estimate scattering by a very small particle
 
-A particle has size parameter 0.01 and relative refractive index 1.5 + 0.01i. The Rayleigh approximation gives dimensionless efficiencies without a work buffer.
+A particle has dimensionless size parameter 0.01 and dimensionless relative refractive index 1.5 + 0.01i. The Rayleigh approximation gives dimensionless efficiencies without a work buffer.
 
 ```rust
 use ricemath_mie::{Complex, rayleigh_q_abs, rayleigh_q_ext, rayleigh_q_sca};
@@ -55,7 +55,7 @@ println!("Q_sca={scattering:.8}, Q_abs={absorption:.8}, Q_ext={extinction:.8}");
 ```
 
 ```text
-Q_sca=0.00000000, Q_abs=0.00019931, Q_ext=0.00019931
+Q_sca=4.725e-09, Q_abs=0.00019931, Q_ext=0.00019931
 ```
 
 Absorption is much larger than scattering for these inputs.
@@ -68,18 +68,18 @@ m = 1.5 + 0.01j
 scattering = mie.rayleigh_q_sca(x, m)
 absorption = mie.rayleigh_q_abs(x, m)
 extinction = mie.rayleigh_q_ext(x, m)
-print(f"Q_sca={scattering:.8f}, Q_abs={absorption:.8f}, Q_ext={extinction:.8f}")
+print(f"Q_sca={scattering:.3e}, Q_abs={absorption:.8f}, Q_ext={extinction:.8f}")
 ```
 
 ```text
-Q_sca=0.00000000, Q_abs=0.00019931, Q_ext=0.00019931
+Q_sca=4.725e-09, Q_abs=0.00019931, Q_ext=0.00019931
 ```
 
 This result helps identify which loss process dominates for a small particle.
 
 ## Check intensity at a right angle
 
-A sphere has size parameter 1.0 and relative index 1.5 + 0.01i. At a right angle, the cosine of the scattering angle is zero.
+A sphere has dimensionless size parameter 1.0 and relative index 1.5 + 0.01i. At a right angle, the cosine of the scattering angle is zero.
 
 ```rust
 use ricemath_mie::{Complex, linear_polarization, phase_function, work_len};
