@@ -121,7 +121,7 @@ test('gate keeps only repository-presence skips', () => {
   const source = readFileSync(gate, 'utf8');
   assert.doesNotMatch(source, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
   const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 8);
+  assert.equal(skips.length, 4);
   for (const line of skips) {
     assert.match(line, /SKIPPED: (gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
@@ -130,11 +130,11 @@ test('gate keeps only repository-presence skips', () => {
 test('Ada gate build and test steps fail when gprbuild is missing', () => {
   const source = readFileSync(gate, 'utf8');
   const buildStart = source.indexOf('step "Ada: build with warnings as errors (ada/)"');
-  const formatStart = source.indexOf('step "Ada: gnatformat --check"', buildStart);
+  const proveStart = source.indexOf('step "Ada: gnatprove level 2, silver, on the SPARK units"', buildStart);
   const testsStart = source.indexOf('step "Ada: AUnit tests for Float and Long_Float"');
   const perlStart = source.indexOf('mapfile -t PERL_FILES', testsStart);
-  assert.ok(buildStart >= 0 && formatStart > buildStart && testsStart > formatStart && perlStart > testsStart);
-  for (const block of [source.slice(buildStart, formatStart), source.slice(testsStart, perlStart)]) {
+  assert.ok(buildStart >= 0 && proveStart > buildStart && testsStart > proveStart && perlStart > testsStart);
+  for (const block of [source.slice(buildStart, proveStart), source.slice(testsStart, perlStart)]) {
     const script = `set -euo pipefail\nstep() { :; }\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${block}`;
     const result = spawnSync('/bin/bash', ['-c', script], { env: { PATH: '/nonexistent' }, encoding: 'utf8' });
     assert.notEqual(result.status, 0, result.stdout + result.stderr);

@@ -1,0 +1,1 @@
+- Restore the gate's explicit Excel ESLint configuration command and verify its arguments and failure handling.

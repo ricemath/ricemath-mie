@@ -1,0 +1,1 @@
+- Add one language lint runner for changed folders and the gate, with isolated selection and failure tests.
