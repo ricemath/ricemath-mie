@@ -165,7 +165,6 @@ fn readme_examples_print_the_shown_result() {
 #[test]
 fn worked_examples_print_the_shown_result() {
     // Given the worked examples page, when each Rust block runs, then it prints the shown result.
-    use core::fmt::Write as _;
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let path = root.join("docs/pages/examples.md");
     if !path.exists() {
@@ -173,15 +172,26 @@ fn worked_examples_print_the_shown_result() {
         return;
     }
     let page = std::fs::read_to_string(path).unwrap();
-    let mut blocks = Vec::new();
-    for tail in page.split("\n```rust\n").skip(1) {
-        let (code, rest) = tail.split_once("\n```\n").unwrap();
-        let rest = rest.strip_prefix("\n```text\n").unwrap();
-        let (shown, _) = rest.split_once("\n```").unwrap();
-        blocks.push((code, shown));
-    }
+    let blocks = worked_example_blocks(&page);
     assert!(blocks.len() >= 3, "{} Rust examples", blocks.len());
+    let source = worked_example_program(&blocks);
+    run_worked_example_program(source, &blocks);
+}
 
+fn worked_example_blocks(page: &str) -> Vec<(&str, &str)> {
+    page.split("\n```rust\n")
+        .skip(1)
+        .map(|tail| {
+            let (code, rest) = tail.split_once("\n```\n").unwrap();
+            let rest = rest.strip_prefix("\n```text\n").unwrap();
+            let (shown, _) = rest.split_once("\n```").unwrap();
+            (code, shown)
+        })
+        .collect()
+}
+
+fn worked_example_program(blocks: &[(&str, &str)]) -> String {
+    use core::fmt::Write as _;
     let mut source = String::new();
     let mut calls = String::new();
     for (index, (code, _)) in blocks.iter().enumerate() {
@@ -189,6 +199,10 @@ fn worked_examples_print_the_shown_result() {
         writeln!(calls, "    println!(\"@@{index}\"); e{index}::run();").unwrap();
     }
     writeln!(source, "fn main() {{\n{calls}}}").unwrap();
+    source
+}
+
+fn run_worked_example_program(source: String, blocks: &[(&str, &str)]) {
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_string());
     if !rustc_builds_for_this_program(&rustc) {
         return;
@@ -202,7 +216,9 @@ fn worked_examples_print_the_shown_result() {
         find_rlibs(folder, "libricemath_core-", &mut dependencies);
     }
     crates.sort_by_key(|path| std::fs::metadata(path).and_then(|m| m.modified()).ok());
-    let library = crates.last().expect("no ricemath_mie library found");
+    let library = crates
+        .last()
+        .unwrap_or_else(|| panic!("no ricemath_mie library found under {searched:?}"));
     let work = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("worked_examples");
     std::fs::create_dir_all(&work).unwrap();
     let file = work.join("examples.rs");
@@ -234,6 +250,14 @@ fn worked_examples_print_the_shown_result() {
     let output = std::process::Command::new(program).output().unwrap();
     assert!(output.status.success(), "worked example failed");
     let text = String::from_utf8(output.stdout).unwrap();
+    let printed = split_example_output(&text);
+    assert_eq!(printed.len(), blocks.len());
+    for (index, ((code, shown), got)) in blocks.iter().zip(&printed).enumerate() {
+        assert_eq!(shown, got, "worked example {index} differs:\n{code}");
+    }
+}
+
+fn split_example_output(text: &str) -> Vec<String> {
     let mut printed: Vec<String> = Vec::new();
     for line in text.lines() {
         if line.starts_with("@@") {
@@ -246,10 +270,7 @@ fn worked_examples_print_the_shown_result() {
             last.push_str(line);
         }
     }
-    assert_eq!(printed.len(), blocks.len());
-    for (index, ((code, shown), got)) in blocks.iter().zip(&printed).enumerate() {
-        assert_eq!(shown, got, "worked example {index} differs:\n{code}");
-    }
+    printed
 }
 
 /// Whether the examples built by `rustc` run on this program's processor and system. A skip
