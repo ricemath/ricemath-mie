@@ -79,6 +79,11 @@ macro_rules! sweeps {
     };
 }
 
+/// A batch call reports a bad element in its own slot: that slot is the error.
+fn each_ok(out: [Result<f64, Error>; 1]) -> Result<[f64; 1], Error> {
+    out[0].map(|v| [v])
+}
+
 fn work() -> Vec<C> {
     vec![C::new(0.0, 0.0); 256]
 }
@@ -196,15 +201,15 @@ fn batch_functions() {
     sweeps! {
         rayleigh_q_sca_batch(x = 0.1, re = 1.5, im = 0.01) => {
             let mut out = [Ok(0.0); 1];
-            rayleigh_q_sca_batch(&[x], &[C::new(re, im)], &mut out).map(|()| out)
+            rayleigh_q_sca_batch(&[x], &[C::new(re, im)], &mut out).map_or_else(|_| Err(Error::NoValue { reason: "batch shape" }), |()| each_ok(out))
         };
         rayleigh_q_abs_batch(x = 0.1, re = 1.5, im = 0.01) => {
             let mut out = [Ok(0.0); 1];
-            rayleigh_q_abs_batch(&[x], &[C::new(re, im)], &mut out).map(|()| out)
+            rayleigh_q_abs_batch(&[x], &[C::new(re, im)], &mut out).map_or_else(|_| Err(Error::NoValue { reason: "batch shape" }), |()| each_ok(out))
         };
         rayleigh_q_ext_batch(x = 0.1, re = 1.5, im = 0.01) => {
             let mut out = [Ok(0.0); 1];
-            rayleigh_q_ext_batch(&[x], &[C::new(re, im)], &mut out).map(|()| out)
+            rayleigh_q_ext_batch(&[x], &[C::new(re, im)], &mut out).map_or_else(|_| Err(Error::NoValue { reason: "batch shape" }), |()| each_ok(out))
         };
     }
 }
