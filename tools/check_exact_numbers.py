@@ -1,5 +1,7 @@
-# Exact decimals must be dyadic; cited marks identify measurements, exact-ok marks limits
-# or constant tables. Fractions use integer operands; mathematical constants round once.
+# Exact fractions use integer operands; unmarked decimals must be dyadic.
+# cited: / cited-begin: SOURCE identify measured, fitted or chosen values; cited-end closes.
+# exact-ok: REASON is for limits/tolerances; exact-ok-begin: FORMULA/GENERATOR is for
+# mathematical constant tables only; exact-ok-end closes. Constants round once.
 """Check scoped Rust literals without changing existing arithmetic."""
 
 import argparse
@@ -20,6 +22,7 @@ NUMBER = (
 )
 TOKEN = re.compile(rf"(?P<number>{NUMBER})|[a-zA-Z_][a-zA-Z0-9_]*|[^\s]")
 FLOAT_SUFFIX = re.compile(r"_?f(?:32|64)$")
+INTEGER_SUFFIX = re.compile(r"_?[ui](?:8|16|32|64|128|size)$")
 
 
 def quoted_end(text: str, start: int) -> int:
@@ -127,7 +130,8 @@ def is_decimal(literal: str) -> bool:
     """Distinguish float syntax from integers, including base-prefixed integers."""
     if literal.lower().startswith(("0x", "0o", "0b")):
         return False
-    return bool(FLOAT_SUFFIX.search(literal)) or any(c in literal for c in ".eE")
+    integer = INTEGER_SUFFIX.sub("", literal)
+    return bool(FLOAT_SUFFIX.search(literal)) or any(c in integer for c in ".eE")
 
 
 def is_exact(literal: str) -> bool:
@@ -183,6 +187,18 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "1usize + 2_isize + 3u128 + 4i64 + 0xDEADusize",
+        "1. + 1e+3 + 1_0.2_5f64 + 5E0 + 125e-3",
+        "1..=2; 1.foo(); pair . 0; pair.0.0; 1..2.0",
+        "// exact-ok-begin: table generator\n0.3\n0.1\n// exact-ok-end",
+        "// cited-begin: source\n// unrelated comment\n0.1\n// cited-end",
+        "// exact-ok-begin: table\n// cited-begin: source\n// cited-end\n0.1",
+        '\'x\'; b\'0\'; \'\\n\'; \'\\\'\'; \'\\u{30}\';',
+        'r###"0.1 " 0.2"###; br##"0.3"##; cr#"0.4"#;',
+        '"escaped \\" 0.1"; "0.2\\\\"; 0.5',
+        'r#"\n#[cfg(test)]\n0.1"#; 0.5',
+        "0.5 /* 0.1 /* nested */ 0.3 */ + 1.5",
+        "1.0; // cited: source\n#[cfg(test)]\n// cited-begin:",
     ]
     failing = [
         "0.3333333333333333",
@@ -198,6 +214,15 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// exact-ok-begin: table\n0.1\n// exact-ok-end\n0.3",
+        "// cited-begin: source\n0.1\n// cited-end\n0.2",
+        '"// cited: fake"; 0.1',
+        '/* // cited-begin: fake */ 0.1',
+        'r#"// cited: fake"#; 0.1',
+        '"#[cfg(test)]"; 0.1',
+        "1..0.1",
+        "1e-18; // exact-ok:   ",
     ]
     for text in passing:
         assert not check_text(text, "case.rs"), (text, check_text(text, "case.rs"))
