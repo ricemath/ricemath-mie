@@ -1,0 +1,1 @@
+- Tools: `tools/gen_number_forms.py` checks and generates f32 and exact ratio forms and their module lists; the gate runs its check.
