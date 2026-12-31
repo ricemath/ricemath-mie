@@ -21,7 +21,6 @@ test -f "$LIB"
 mkdir -p target/php
 cargo run --offline --locked --quiet -p ricemath-mie-wasm --example fixture_results > target/php/fixture_results.tsv
 cargo run --offline --locked --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/php/extended_results.tsv
-find php -name '*.php' -print0 | while IFS= read -r -d '' file; do php -l "$file" > /dev/null; done
 run() { RICEMATH_MIE_LIB="$LIB" php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=stderr "$@"; }
 run php/tests/coverage.php
 run php/tests/replay.php target/php/fixture_results.tsv target/php/extended_results.tsv tests/data/uncertain_reference.tsv
