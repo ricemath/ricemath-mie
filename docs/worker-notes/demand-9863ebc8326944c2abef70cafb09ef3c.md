@@ -27,3 +27,4 @@ Python lint and formatting passed; the native pyo3 module built and all 19 error
 The Python wheel built, installed and passed its four selected tests. The source distribution was created and is rebuilding in isolation for install/replay checks.
 Python source-distribution install/replay, free-threaded feature type-checking and all 148 package tests passed. The gate is running Go lint/tests next.
 The gate stopped at Go staticcheck because its default external cache is read-only. Retrying the same full gate with XDG_CACHE_HOME in target/gate-cache; this changes no repository source or checks.
+- 2026-12-31T06:36:23Z launcher: no commit for 60 s; 1608 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
