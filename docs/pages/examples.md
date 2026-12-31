@@ -45,8 +45,8 @@ println!("Q_abs = {q_abs:.8e}");
 ```
 
 ```text
-Q_sca = 2.40223752e-05
-Q_abs = 1.99251699e-02
+Q_sca = 2.40223752e-5
+Q_abs = 1.99251699e-2
 ```
 
 ```python
@@ -59,8 +59,8 @@ print(f"Q_abs = {q_abs:.8e}".replace("e-0", "e-").replace("e+0", "e+"))
 ```
 
 ```text
-Q_sca = 2.40223752e-05
-Q_abs = 1.99251699e-02
+Q_sca = 2.40223752e-5
+Q_abs = 1.99251699e-2
 ```
 
 The bead absorbs more light than it scatters at this size and index.
