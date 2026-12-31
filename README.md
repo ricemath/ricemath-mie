@@ -44,6 +44,8 @@ ricemath-mie = "0.1"
 - For `no_std`, add `default-features = false` to the dependency entry.
 - Import what you need at the top of your file:
 
+See [worked examples](https://github.com/ricemath/ricemath-mie/blob/main/docs/pages/examples.md) for complete Rust and Python calculations.
+
 ```rust,ignore
 use ricemath_mie::{
     Complex, cross_section, q_ext, size_parameter, work_len,

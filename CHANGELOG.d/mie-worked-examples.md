@@ -1,0 +1,1 @@
+- Added the worked examples page `docs/pages/examples.md`: Rust and Python calculations whose printed results the gate checks.

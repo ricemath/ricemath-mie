@@ -650,6 +650,9 @@ PYO3_PYTHON=python3 cargo check --offline --no-default-features --features free-
   --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-ft
 step "Python: package tests under pytest (pyo3 module and ctypes layer over the C library)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" RICEMATH_MIE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: worked examples print the shown results"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" \
+  python3 -I tools/document_examples.py docs/pages/examples.md
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 
 step "Go: build, vet, standard library only (go/)"
