@@ -2,6 +2,7 @@
 
 These examples show calculations for sphere size, total light loss, and light traveling in one direction.
 
+
 ## Find a droplet's size parameter
 
 A droplet has a radius of 0.5 micrometres in a medium with index 1.0. The vacuum wavelength is 0.55 micrometres.
