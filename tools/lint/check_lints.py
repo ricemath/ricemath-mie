@@ -523,7 +523,7 @@ def check_ruff_baseline(root: Path) -> list[str]:
     if isinstance(parsed, str):
         return [f"{rel}: {parsed}"]
     if shutil.which("ruff") is None:
-        return []
+        return ["MISSING TOOL: ruff"]
     reported = ruff_pairs(root)
     if isinstance(reported, str):
         return [f"{rel}: {reported}"]
