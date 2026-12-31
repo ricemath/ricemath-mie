@@ -1,0 +1,5 @@
+MIE-LANGUAGE-PARITY-AND-C-NAMES: check each language and the C library against the C header
+
+Add tools/check_language_functions.py with gate steps, the gap list, the coverage page and Ada Mean_Q_Sca.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
