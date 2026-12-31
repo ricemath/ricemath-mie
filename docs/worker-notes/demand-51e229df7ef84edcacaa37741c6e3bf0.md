@@ -4,3 +4,5 @@ I will add the requested focused Rust coverage if compatible with the actual tes
 I will run the number forms generator checks and focused Rust/lint checks; the full gate is outside this session's runtime budget.
 Minute update: added the batch list and completed its reason cells; generator now reports all 10 modules complete.
 Next I added the requested Rust test and user text, then will verify its API examples and run focused checks.
+Placement update: moved the existing README Number types section after Numbers with an uncertainty and updated only the two section-order checks that covered that sequence.
+The requested packaged-crate test passed; I am rerunning focused documentation and lint checks against the final order.
