@@ -4,14 +4,14 @@ set -euo pipefail
 here="${BASH_SOURCE[0]%/*}"
 [ "$here" = "${BASH_SOURCE[0]}" ] && here=.
 cd "$here/.."
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 echo "== PHP package"
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
   echo "PHP: version $(php -r 'echo PHP_VERSION;') is older than 8.2"
   exit 1
 fi
 if ! php -d ffi.enable=1 -r 'exit(extension_loaded("ffi") ? 0 : 1);'; then
-  echo "PHP: the extension ffi is not loaded"
+  echo "MISSING TOOL: PHP:ffi"
   exit 1
 fi
 python3 -I tools/gen_php.py --check

@@ -7,6 +7,81 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
+# Check all prerequisites before any step or scoped review starts. Module checks use the
+# same interpreter as the step; maturin is required only as a program.
+export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
+J="-j 2"
+
+step() { printf '\n== %s\n' "$*"; }
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tools() {
+  local tool missing=0 installed=""
+  for tool in "$@"; do
+    case "$tool" in
+      target:*)
+        if command -v rustup >/dev/null 2>&1; then
+          if [ -z "$installed" ]; then
+            installed=$(rustup target list --installed) || {
+              printf 'gate: ERROR: cannot list installed Rust targets\n' >&2
+              missing=1
+            }
+          fi
+          if [[ $'\n'"$installed"$'\n' == *$'\n'"${tool#target:}"$'\n'* ]]; then continue; fi
+        fi ;;
+      component:*)
+        if command -v cargo >/dev/null 2>&1 &&
+          cargo "${tool#component:}" --version >/dev/null 2>&1; then continue; fi ;;
+      Perl:*)
+        if command -v perl >/dev/null 2>&1 &&
+          perl "-M${tool#Perl:}" -e1 >/dev/null 2>&1; then continue; fi ;;
+      Python:*)
+        if command -v python3 >/dev/null 2>&1 &&
+          python3 -c "import ${tool#Python:}" >/dev/null 2>&1; then continue; fi ;;
+      R:*)
+        if command -v Rscript >/dev/null 2>&1 &&
+          Rscript -e "library(${tool#R:})" >/dev/null 2>&1; then continue; fi ;;
+      PHP:ffi)
+        if command -v php >/dev/null 2>&1 &&
+          php -d ffi.enable=1 -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1; then continue; fi ;;
+      Ada:AUnit)
+        if command -v gprls >/dev/null 2>&1 &&
+          gprls -P ada/tests/ricemath_mie_tests.gpr >/dev/null 2>&1; then continue; fi ;;
+      *) command -v "$tool" >/dev/null 2>&1 && continue ;;
+    esac
+    printf 'MISSING TOOL: %s\n' "$tool" >&2
+    missing=1
+  done
+  return "$missing"
+}
+require_target() {
+  require_tools "target:$1"
+}
+require_tool() {
+  require_tools "$@"
+}
+
+# Either emulator provides the ARM64 runner.
+ARM64_QEMU=qemu-aarch64
+if ! command -v "$ARM64_QEMU" >/dev/null 2>&1; then
+  ARM64_QEMU=qemu-aarch64-static
+fi
+require_tools ar as awk basename bash c++ cargo cat cc clang-tidy cmp cobc cp cppcheck \
+  cut diff dirname dotnet env eslint find fpm g++ gcc gfortran git gnatcheck gnatformat \
+  gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls grep head jar java \
+  javac javadoc kotlinc ld ln make maturin mh_lint mh_metric mh_style mkdir mkoctfile \
+  mktemp mv nm node octave perl perlcritic perltidy php pkg-config podchecker prettier \
+  prove python3 readlink rm rmdir R Rscript ruff rustc rustup sed sh sort staticcheck \
+  swift swiftc tail tar tee touch tr tsc uname wc wine x86_64-w64-mingw32-gcc \
+  "$ARM64_QEMU" aarch64-linux-gnu-gcc \
+  target:thumbv7em-none-eabihf target:wasm32-unknown-unknown \
+  target:x86_64-pc-windows-gnu target:aarch64-unknown-linux-gnu \
+  component:fmt component:clippy Perl:FFI::Platypus Perl:Test2::V0 \
+  Python:pytest Python:venv R:testthat R:codetools PHP:ffi Ada:AUnit
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -18,47 +93,12 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-export CARGO_NET_OFFLINE=true
-# A test that needs another program fails in the gate when that program is missing.
-export RICEMATH_REPO_TESTS=1
-J="-j 2"
-
-step() { printf '\n== %s\n' "$*"; }
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r target; do
-    [ "$target" != "$1" ] || return 0
-  done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
-
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
 step "shared number crate snapshot"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
-
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -257,7 +297,7 @@ PKG_DIR=$1
 mkdir -p "$PKG_DIR/vendor/generated"
 cp -R vendor/generated/num-core "$PKG_DIR/vendor/generated/num-core"
 for tool in cargo rustc cc gcc ld as ar; do
-  tool_path=$(command -v "$tool") || fail "build tool is missing: $tool"
+  tool_path=$(command -v "$tool") || { printf 'MISSING TOOL: %s\n' "$tool" >&2; exit 1; }
   ln -s "$tool_path" "$PKG_TMP/bin/$tool"
 done
 PKG_REPO=$PWD
@@ -573,7 +613,7 @@ cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/pyrmathmie/_native_p
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_errors.py
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
 # Not a skip: the gate allows only repository-presence skips, and this step must run.
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
+require_tool maturin
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/python/fixture_results.tsv
 rm -rf target/wheels target/wheel-venv target/wheel-run
@@ -698,7 +738,7 @@ step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/ricemath_mie.gpr -p -q
 else
-  fail "required tool gprbuild is not installed; install gprbuild for the Ada package"
+  require_tool gprbuild
 fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
@@ -711,16 +751,16 @@ if command -v gnatprove >/dev/null 2>&1; then
     fi
   fi
 else
-  echo "SKIPPED: gnatprove"
+  require_tool gnatprove
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1; then
   # With gprbuild installed, a missing AUnit is an error, not a skip.
-  gprls -P ada/tests/ricemath_mie_tests.gpr >/dev/null 2>&1 || fail "AUnit is missing (gprls cannot find aunit.gpr; install AUnit)"
+  gprls -P ada/tests/ricemath_mie_tests.gpr >/dev/null 2>&1 || fail "MISSING TOOL: Ada:AUnit"
   gprbuild -P ada/tests/ricemath_mie_tests.gpr -p -q
   "$ADA_OBJ/tests/run_tests"
 else
-  fail "required tool gprbuild is not installed; install gprbuild for the Ada package tests"
+  require_tool gprbuild
 fi
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -807,7 +847,7 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present"
+  echo "Excel: excel/tools/addin.mjs is not present"
 fi
 require_tool eslint
 require_tool prettier
@@ -827,7 +867,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml is not present"
+  echo "Excel: excel/manifest.xml is not present"
 fi
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_MIE_WASM="$PWD/target/wasm/ricemath_mie_wasm.wasm" \
@@ -837,7 +877,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs is not present"
+  echo "Excel: excel/tools/addin.mjs is not present"
 fi
 echo "Excel steps: $((SECONDS - E_START)) s"
 XLL_CC=x86_64-w64-mingw32-gcc
@@ -865,7 +905,7 @@ WINEPREFIX="$PWD/target/xll/windows-gnu/wine" WINEDEBUG=-all WINEDLLOVERRIDES="m
   wine target/xll/harness.exe target/xll/ricemath_mie.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps: $((SECONDS - XLL_START)) s"
 step "C#: .NET binding, format, replay, loader and user page"
-command -v dotnet >/dev/null || { echo "dotnet is not installed: the C# steps cannot run" >&2; exit 1; }
+require_tool dotnet
 python3 -I tools/gen_csharp_uncertain.py --check
 dotnet build csharp/tests/RiceMath.Mie.Tests.csproj --nologo -v quiet -warnaserror
 mkdir -p target/csharp
