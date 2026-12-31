@@ -454,6 +454,10 @@ step "pyo3 module: keep.rs lists every exported C function"
 python3 -I tools/gen_keep.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
+step "languages: each language has each function of the C header"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_mie_capi.so
 mkdir -p target/capi
 step "C library: parts list, pkg-config file and an example built with its flags"
 SBOM_TMP=$(mktemp -d)

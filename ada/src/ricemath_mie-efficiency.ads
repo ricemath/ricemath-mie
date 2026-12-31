@@ -40,7 +40,7 @@ package Ricemath_Mie.Efficiency with SPARK_Mode => Off is
       Value : out Real;
       Fault : out Error);
    type Real_Vector is array (Positive range <>) of Real;
-   --  Area-weighted mean of Q_Ext or Q_Abs over a size distribution:
+   --  Area-weighted mean of Q_Ext, Q_Sca or Q_Abs over a size distribution:
    --  sum(w x^2 Q)/sum(w x^2), with w scaled by max(w). Xs and Weights
    --  have the same nonempty length. Invalid_Input checks Xs (finite, > 0),
    --  then Weights (finite, >= 0), then M and Work (length of the largest
@@ -55,6 +55,13 @@ package Ricemath_Mie.Efficiency with SPARK_Mode => Off is
       Value   : out Real;
       Fault   : out Error);
    procedure Mean_Q_Ext
+     (Xs      : Real_Vector;
+      Weights : Real_Vector;
+      M       : Complex;
+      Work    : in out Complex_Array;
+      Value   : out Real;
+      Fault   : out Error);
+   procedure Mean_Q_Sca
      (Xs      : Real_Vector;
       Weights : Real_Vector;
       M       : Complex;
