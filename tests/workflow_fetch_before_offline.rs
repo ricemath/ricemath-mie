@@ -114,5 +114,8 @@ fn every_workflow_job_that_runs_offline_fetches_first() {
         problems.extend(workflow_problems(&name, &text));
     }
     assert!(checked > 0, "no workflow files found");
-    assert!(problems.is_empty(), "jobs without a fetch step: {problems:#?}");
+    assert!(
+        problems.is_empty(),
+        "jobs without a fetch step: {problems:#?}"
+    );
 }
