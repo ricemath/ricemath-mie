@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../tools/gate.sh', import.meta.url), 'utf8');
-const helpers = gate.slice(gate.indexOf('step()'), gate.indexOf('\nfor tool in'));
+const helpers = gate.slice(gate.indexOf('step()'), gate.indexOf('\n# Either emulator'));
 const start = gate.indexOf('step "ARM64 SIMD prerequisites"');
 const end = gate.indexOf('step "ARM64 NEON clippy and batch tests"');
 assert.ok(start > 0 && end > start);

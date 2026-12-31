@@ -8,11 +8,20 @@ import test from 'node:test';
 const realPython = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], {
   encoding: 'utf8',
 }).stdout.trim();
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove', 'R', 'Rscript',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const tools = ['ar', 'as', 'awk', 'basename', 'bash', 'c++', 'cargo', 'cat', 'cc',
+  'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet',
+  'env', 'eslint', 'find', 'fpm', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck',
+  'gnatformat', 'gnatprove', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint',
+  'gprbuild', 'gprls', 'grep', 'head', 'jar', 'java', 'javac', 'javadoc', 'kotlinc',
+  'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir',
+  'mkoctfile', 'mktemp', 'mv', 'nm', 'node', 'octave', 'perl', 'perlcritic',
+  'perltidy', 'php', 'pkg-config', 'podchecker', 'prettier', 'prove', 'python3',
+  'readlink', 'rm', 'rmdir', 'R', 'Rscript', 'ruff', 'rustc', 'rustup', 'sed', 'sh',
+  'sort', 'staticcheck', 'swift', 'swiftc', 'tail', 'tar', 'tee', 'touch', 'tr',
+  'tsc', 'uname', 'wc', 'wine', 'x86_64-w64-mingw32-gcc', 'qemu-aarch64-static',
+  'aarch64-linux-gnu-gcc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
+  'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const gate = resolve('tools/gate.sh');
 
 let repoList;
@@ -58,11 +67,12 @@ else
   echo 'unexpected cargo invocation' >&2
   exit 73
 fi`;
-      if (tool === 'perl' && module?.startsWith('Perl')) body =
+      if (tool === 'perl' && module?.startsWith('Perl:')) body =
         `[[ "$*" != '-M${module.slice(5)} -e1' ]]`;
       if (tool === 'python3') {
-        const pytestStatus = module === 'Python pytest' ? 'exit 1' : 'exit 0';
-        body = `if [[ "\${1-}" == '-c' && "$*" == *'import pytest'* ]]; then
+        const moduleName = module?.startsWith('Python:') ? module.slice(7) : '';
+        const pytestStatus = moduleName ? `[[ "$*" != '-c import ${moduleName}' ]]` : 'exit 0';
+        body = `if [[ "\${1-}" == '-c' && "$*" == *'import '* ]]; then
   ${pytestStatus}
 fi
 if [[ "\${1-}" == '-I' && "\${2-}" == '-' ]]; then
@@ -70,6 +80,10 @@ if [[ "\${1-}" == '-I' && "\${2-}" == '-' ]]; then
 fi
 exit 0`;
       }
+      if (tool === 'Rscript' && module?.startsWith('R:')) body =
+        `[[ "$*" != '-e library(${module.slice(2)})' ]]`;
+      if (tool === 'php' && module === 'PHP:ffi') body = 'exit 1';
+      if (tool === 'gprls' && module === 'Ada:AUnit') body = 'exit 1';
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
@@ -90,21 +104,22 @@ function failed(result, message) {
 
 for (const missing of tools) {
   test(`missing tool ${missing}`, () => failed(run({ missing }),
-    `required tool ${missing} is not installed`));
+    `MISSING TOOL: ${missing}`));
 }
 for (const target of targets) {
   test(`missing target ${target}`, () => failed(run({ target }),
-    `required Rust target ${target} is not installed (rustup target add ${target})`));
+    `MISSING TOOL: target:${target}`));
 }
 test('rustup list failure', () => failed(run({ rustupFails: true }),
   'cannot list installed Rust targets'));
-for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest']) {
+for (const module of ['Perl:FFI::Platypus', 'Perl:Test2::V0', 'Python:pytest', 'Python:pip',
+  'Python:venv', 'R:testthat', 'R:codetools', 'PHP:ffi', 'Ada:AUnit']) {
   test(`missing module ${module}`, () => failed(run({ module }),
-    `required ${module.split(' ')[0]} module ${module.split(' ')[1]} is missing`));
+    `MISSING TOOL: ${module}`));
 }
 for (const component of ['fmt', 'clippy']) {
   test(`missing component ${component}`, () => failed(run({ component }),
-    `required Rust component ${component === 'fmt' ? 'rustfmt' : component} is not installed`));
+    `MISSING TOOL: component:${component}`));
 }
 test('unpinned workflow action fails', () => failed(run({ workflow:
   'steps:\n  - uses: actions/checkout@v4\n' }), 'workflow action is not pinned'));
@@ -117,13 +132,11 @@ for (const workflow of [undefined,
   });
 }
 
-test('gate keeps only repository-presence skips', () => {
-  const source = readFileSync(gate, 'utf8');
-  assert.doesNotMatch(source, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
-  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 4);
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: (gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+test('gate scripts have no missing-tool skips', () => {
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh',
+    'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
+    const source = readFileSync(resolve(path), 'utf8');
+    assert.doesNotMatch(source, /echo [^\n]*SKIPPED/);
   }
 });
 
@@ -135,11 +148,11 @@ test('Ada gate build and test steps fail when gprbuild is missing', () => {
   const perlStart = source.indexOf('mapfile -t PERL_FILES', testsStart);
   assert.ok(buildStart >= 0 && proveStart > buildStart && testsStart > proveStart && perlStart > testsStart);
   for (const block of [source.slice(buildStart, proveStart), source.slice(testsStart, perlStart)]) {
-    const script = `set -euo pipefail\nstep() { :; }\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${block}`;
+    const script = `set -euo pipefail\nstep() { :; }\nrequire_tool() { echo "MISSING TOOL: $*" >&2; exit 1; }\n${block}`;
     const result = spawnSync('/bin/bash', ['-c', script], { env: { PATH: '/nonexistent' }, encoding: 'utf8' });
     assert.notEqual(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stderr, /gprbuild/);
-    assert.match(result.stderr, /install gprbuild for the Ada package/);
+    assert.match(result.stderr, /MISSING TOOL: gprbuild/);
   }
 });
 
