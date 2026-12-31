@@ -99,10 +99,6 @@ const REASONS: &[(&str, &str)] = &[
         "internal hook of the batch module for tests; not an API of a language port",
     ),
     (
-        "mean_q_sca",
-        "size-distribution means need a caller-supplied callback; not yet in Ada (open row)",
-    ),
-    (
         "anomalous_diffraction_q_ext_u",
         "uncertain form of a function that Ada lacks",
     ),
