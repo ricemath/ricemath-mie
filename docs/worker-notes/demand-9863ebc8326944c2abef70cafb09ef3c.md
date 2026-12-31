@@ -8,3 +8,4 @@ The gate has passed clippy, lint self-tests, C lint, JavaScript lint, Python lin
 - 2026-12-31T06:14:54Z launcher: no commit for 60 s; 319 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
 C exports match the header. Fortran and COBOL replay each passed 17,407 cases with zero failures; their uncertainty tests passed too. The gate has reached the main cargo test step.
 The full gate is still compiling the main Rust workspace tests; no new failure has appeared. Waiting for its result before making any further change.
+Main workspace test compilation continues without additional output or a failure; the gate remains active.
