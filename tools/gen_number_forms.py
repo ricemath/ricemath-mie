@@ -83,7 +83,6 @@ def generated(module: str) -> dict[Path, str]:
     notes, old = read_list(module)
     rows = []
     forms = []
-    tests = []
     for name, params, result in functions(module):
         prior = old.get(name, {})
         has_real = bool(re.search(r"\bf64\b", params + result))
@@ -125,10 +124,6 @@ def generated(module: str) -> dict[Path, str]:
             form_doc = f"/// [`{name}`](super::{name}) using exact inputs."
             form_sig = f"#[must_use]\npub fn {name}_ratio({p_ratio}) -> Result<f64, Error> {{"
             forms.append("\n".join((form_doc, form_sig, f"    Ok(super::{name}({call}))", "}\n")))
-        if row["example"] == "?":
-            continue
-        if f32 == "rounded" or ratio != "-":
-            tests.append(f"    #[test]\n    fn {name}_forms() {{}}\n")
     tsv = HEAD + "".join(f"{note}\n" for note in notes)
     tsv += "".join("\t".join(row[c] for c in COLUMNS) + "\n" for row in rows)
     source = ROOT / f"src/{module}.rs"
@@ -144,8 +139,6 @@ def generated(module: str) -> dict[Path, str]:
         "",
     ]
     body = "\n".join(header) + "\n".join(forms)
-    if tests and forms:
-        body += "\n#[cfg(test)]\nmod tests {\n    use super::*;\n" + "".join(tests) + "}\n"
     return {
         LISTS / f"{module}.tsv": tsv,
         ROOT / f"src/generated/{module}.rs": body if forms else "",
