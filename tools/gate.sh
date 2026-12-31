@@ -863,8 +863,6 @@ step "C#: .NET binding, format, replay, loader and user page"
 command -v dotnet >/dev/null || { echo "dotnet is not installed: the C# steps cannot run" >&2; exit 1; }
 python3 -I tools/gen_csharp_uncertain.py --check
 dotnet build csharp/tests/RiceMath.Mie.Tests.csproj --nologo -v quiet -warnaserror
-dotnet format csharp/src/RiceMath.Mie.csproj --verify-no-changes --no-restore
-dotnet format csharp/tests/RiceMath.Mie.Tests.csproj --verify-no-changes --no-restore
 mkdir -p target/csharp
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/csharp/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/csharp/extended_results.tsv

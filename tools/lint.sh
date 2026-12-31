@@ -100,8 +100,11 @@ lint_java() {
 
 lint_csharp() {
     require_tools dotnet || return 1
-    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace csharp --folder --verify-no-changes
-    # Semantic format checks need the restored build and stay in the gate.
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace csharp --folder --verify-no-changes || return 1
+    # Restore framework metadata offline; neither command builds a library.
+    dotnet restore csharp/tests/RiceMath.Mie.Tests.csproj --source "$OUT" --nologo -v quiet || return 1
+    dotnet format csharp/src/RiceMath.Mie.csproj --verify-no-changes --no-restore || return 1
+    dotnet format csharp/tests/RiceMath.Mie.Tests.csproj --verify-no-changes --no-restore
 }
 
 lint_fortran() {

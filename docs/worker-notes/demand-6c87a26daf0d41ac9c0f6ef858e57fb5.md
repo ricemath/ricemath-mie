@@ -8,3 +8,4 @@ Three regression tests pass. Clippy found one std/core import issue, now fixed. 
 Excel selected the system ESLint instead of the gate-installed JavaScript tools; corrected PATH precedence to match the gate. Packaged-crate validation next.
 Packaged-crate tests pass with repository tools absent. Focused lint, gate-scope, Ada gate tests and Clippy pass; running regression binary with empty HOME and system-only PATH.
 Empty-HOME/system-PATH regression run passed all three tests. First full lint finished with only the corrected ESLint PATH failure; second timed run is in progress.
+Preserved C# semantic formatting by moving its exact commands too; restore only offline framework metadata before no-restore formatting, with no native-library build.
