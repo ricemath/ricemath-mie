@@ -1,0 +1,1 @@
+- Add assistant descriptions and searchable questions for every plain Python function, checked examples, and the catalog as an installed package resource.
