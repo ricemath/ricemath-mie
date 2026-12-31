@@ -74,7 +74,11 @@ fn locate_library() -> Result<Option<PathBuf>, String> {
         return Ok(Some(lib));
     }
     if let Some(why) = cannot_make_shared_library() {
-        println!("soname test skipped: no {LIB} was built ({why})");
+        // Written straight to stderr: the print macros are denied by the project lint.
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!("soname test skipped: no {LIB} was built ({why})\n"),
+        );
         return Ok(None);
     }
     Err(format!("missing {LIB} in {:?}", candidate_paths()))

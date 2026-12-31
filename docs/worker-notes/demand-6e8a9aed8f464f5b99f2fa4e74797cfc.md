@@ -1,0 +1,3 @@
+- Plan: fix clippy print-stdout finding in capi/tests/soname_linux.rs (println! at line 77) without lint exception; add musl/cross skip and CI build order per task.
+- clippy/test run on soname_linux; CI already builds C lib first (release-ci.yml 49-51, 117-118)
+- final: lint fixed, tests pass, committing
