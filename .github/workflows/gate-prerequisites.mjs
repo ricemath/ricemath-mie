@@ -36,7 +36,7 @@ function repositoryList() {
 }
 
 function run({ missing, target, rustupFails, module, component, workflow, citation, zenodo,
-  packageList, cargoExit } = {}) {
+  packageList, cargoExit, localGnatcheck = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'mie-gate-'));
   try {
     const bin = join(root, 'bin');
@@ -53,7 +53,7 @@ function run({ missing, target, rustupFails, module, component, workflow, citati
       writeFileSync(join(root, '.github/workflows/check.yml'), workflow);
     }
     for (const tool of tools) {
-      if (tool === missing) continue;
+      if ([missing].flat().includes(tool)) continue;
       let body = 'exit 0';
       if (tool === 'rustup') body = rustupFails ? 'exit 9' :
         `printf '%s\\n' ${targets.filter((t) => t !== target).join(' ')}`;
@@ -74,6 +74,7 @@ fi`;
         const pytestStatus = moduleName ? `[[ "$*" != '-c import ${moduleName}' ]]` : 'exit 0';
         body = `if [[ "\${1-}" == '-c' && "$*" == *'import '* ]]; then
   ${pytestStatus}
+  exit $?
 fi
 if [[ "\${1-}" == '-I' && "\${2-}" == '-' ]]; then
   exec '${realPython}' -I -
@@ -84,7 +85,13 @@ exit 0`;
         `[[ "$*" != '-e library(${module.slice(2)})' ]]`;
       if (tool === 'php' && module === 'PHP:ffi') body = 'exit 1';
       if (tool === 'gprls' && module === 'Ada:AUnit') body = 'exit 1';
-      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      let toolPath = join(bin, tool);
+      if (localGnatcheck && tool === 'gnatcheck') {
+        const folder = join(root, '.local/opt/gnatcheck/gate-bin');
+        mkdirSync(folder, { recursive: true });
+        toolPath = join(folder, tool);
+      }
+      writeFileSync(toolPath, `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
       env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
@@ -323,3 +330,46 @@ test('preflight reports all missing tools before any step', () => {
   assert.match(result.stderr, /MISSING TOOL: absent_one/);
   assert.match(result.stderr, /MISSING TOOL: absent_two/);
 });
+
+// Given several missing programs, when the gate starts, then it reports all before steps.
+test('gate preflight reports simultaneous missing programs', () => {
+  const result = run({ missing: ['maturin', 'gnatprove', 'kotlinc'] });
+  failed(result, 'MISSING TOOL: maturin');
+  for (const tool of ['gnatprove', 'kotlinc']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`));
+  }
+  assert.doesNotMatch(result.stdout, /== /);
+});
+
+// Given the supported GNATcheck location, when preflight runs, then it finds the program.
+test('preflight finds gnatcheck in its supplied PATH location', () => {
+  const result = run({ localGnatcheck: true });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+});
+
+// Given only the maturin executable, when preflight runs, then no maturin module is needed.
+test('preflight requires no Python build or maturin module', () => {
+  const source = readFileSync(gate, 'utf8');
+  assert.doesNotMatch(source, /Python:(?:maturin|build)\b|import (?:maturin|build)\b/);
+  const result = run();
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+});
+
+// Given a standalone language gate without its compiler, when run, then it fails by name.
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'],
+  ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${language} gate fails without ${tool}`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'mie-language-gate-'));
+    try {
+      writeFileSync(join(root, 'dirname'), '#!/bin/bash\nexec /usr/bin/dirname "$@"\n',
+        { mode: 0o755 });
+      const result = spawnSync('/bin/bash', [resolve(language, 'gate.sh')], {
+        env: { PATH: root }, encoding: 'utf8', timeout: 1000,
+      });
+      failed(result, `MISSING TOOL: ${tool}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
