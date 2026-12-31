@@ -1,3 +1,5 @@
 I will reproduce the retained Ada coverage failure and inspect the existing language parity implementation.
 I will correct stale coverage reasons within the task scope without changing the task plan or core Rust code.
 I will run focused coverage checks and the declared project gate, then record the observed results.
+Reproduced no_reason_is_stale failing for mean_q_sca; its Ada declaration, body and user page already exist. Removed only the obsolete coverage exception and will rerun coverage and the full gate.
+All three Ada coverage tests now pass; parity self-test and normal check pass for 141 functions in 13 languages. A direct stale-gap regression also passes. The full gate is running through package validation.
