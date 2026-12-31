@@ -30,3 +30,4 @@ The gate stopped at Go staticcheck because its default external cache is read-on
 - 2026-12-31T06:36:23Z launcher: no commit for 60 s; 1608 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
 The full gate rerun with a writable XDG cache passed its initial prerequisite checks and is revalidating the unpacked package. The source fix remains the same four-line exception removal.
 The rerun passed package tests, clippy and lint self-tests again; C lint is finishing. Continuing the same full gate with the writable cache.
+The rerun is validating Fortran; JavaScript, Python and shell lint passed again. No source/test failure has appeared.
