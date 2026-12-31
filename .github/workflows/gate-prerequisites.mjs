@@ -8,11 +8,20 @@ import test from 'node:test';
 const realPython = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], {
   encoding: 'utf8',
 }).stdout.trim();
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
-  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove', 'R', 'Rscript',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const tools = ['ar', 'as', 'awk', 'basename', 'bash', 'c++', 'cargo', 'cat', 'cc',
+  'clang-tidy', 'cmp', 'cobc', 'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet',
+  'env', 'eslint', 'find', 'fpm', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck',
+  'gnatformat', 'gnatprove', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint',
+  'gprbuild', 'gprls', 'grep', 'head', 'jar', 'java', 'javac', 'javadoc', 'kotlinc',
+  'ld', 'ln', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkdir',
+  'mkoctfile', 'mktemp', 'mv', 'nm', 'node', 'octave', 'perl', 'perlcritic',
+  'perltidy', 'php', 'pkg-config', 'podchecker', 'prettier', 'prove', 'python3',
+  'readlink', 'rm', 'rmdir', 'R', 'Rscript', 'ruff', 'rustc', 'rustup', 'sed', 'sh',
+  'sort', 'staticcheck', 'swift', 'swiftc', 'tail', 'tar', 'tee', 'touch', 'tr',
+  'tsc', 'uname', 'wc', 'wine', 'x86_64-w64-mingw32-gcc', 'qemu-aarch64-static',
+  'aarch64-linux-gnu-gcc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown',
+  'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const gate = resolve('tools/gate.sh');
 
 let repoList;
@@ -27,7 +36,7 @@ function repositoryList() {
 }
 
 function run({ missing, target, rustupFails, module, component, workflow, citation, zenodo,
-  packageList, cargoExit } = {}) {
+  packageList, cargoExit, localGnatcheck = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'mie-gate-'));
   try {
     const bin = join(root, 'bin');
@@ -44,7 +53,7 @@ function run({ missing, target, rustupFails, module, component, workflow, citati
       writeFileSync(join(root, '.github/workflows/check.yml'), workflow);
     }
     for (const tool of tools) {
-      if (tool === missing) continue;
+      if ([missing].flat().includes(tool)) continue;
       let body = 'exit 0';
       if (tool === 'rustup') body = rustupFails ? 'exit 9' :
         `printf '%s\\n' ${targets.filter((t) => t !== target).join(' ')}`;
@@ -58,19 +67,31 @@ else
   echo 'unexpected cargo invocation' >&2
   exit 73
 fi`;
-      if (tool === 'perl' && module?.startsWith('Perl')) body =
+      if (tool === 'perl' && module?.startsWith('Perl:')) body =
         `[[ "$*" != '-M${module.slice(5)} -e1' ]]`;
       if (tool === 'python3') {
-        const pytestStatus = module === 'Python pytest' ? 'exit 1' : 'exit 0';
-        body = `if [[ "\${1-}" == '-c' && "$*" == *'import pytest'* ]]; then
+        const moduleName = module?.startsWith('Python:') ? module.slice(7) : '';
+        const pytestStatus = moduleName ? `[[ "$*" != '-c import ${moduleName}' ]]` : 'exit 0';
+        body = `if [[ "\${1-}" == '-c' && "$*" == *'import '* ]]; then
   ${pytestStatus}
+  exit $?
 fi
 if [[ "\${1-}" == '-I' && "\${2-}" == '-' ]]; then
   exec '${realPython}' -I -
 fi
 exit 0`;
       }
-      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      if (tool === 'Rscript' && module?.startsWith('R:')) body =
+        `[[ "$*" != '-e library(${module.slice(2)})' ]]`;
+      if (tool === 'php' && module === 'PHP:ffi') body = 'exit 1';
+      if (tool === 'gprls' && module === 'Ada:AUnit') body = 'exit 1';
+      let toolPath = join(bin, tool);
+      if (localGnatcheck && tool === 'gnatcheck') {
+        const folder = join(root, '.local/opt/gnatcheck/gate-bin');
+        mkdirSync(folder, { recursive: true });
+        toolPath = join(folder, tool);
+      }
+      writeFileSync(toolPath, `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     return spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
       env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
@@ -90,21 +111,21 @@ function failed(result, message) {
 
 for (const missing of tools) {
   test(`missing tool ${missing}`, () => failed(run({ missing }),
-    `required tool ${missing} is not installed`));
+    `MISSING TOOL: ${missing}`));
 }
 for (const target of targets) {
   test(`missing target ${target}`, () => failed(run({ target }),
-    `required Rust target ${target} is not installed (rustup target add ${target})`));
+    `MISSING TOOL: target:${target}`));
 }
 test('rustup list failure', () => failed(run({ rustupFails: true }),
   'cannot list installed Rust targets'));
-for (const module of ['Perl FFI::Platypus', 'Perl Test2::V0', 'Python pytest']) {
+for (const module of ['Perl:FFI::Platypus', 'Perl:Test2::V0', 'Python:pytest', 'Python:venv', 'R:testthat', 'R:codetools', 'PHP:ffi', 'Ada:AUnit']) {
   test(`missing module ${module}`, () => failed(run({ module }),
-    `required ${module.split(' ')[0]} module ${module.split(' ')[1]} is missing`));
+    `MISSING TOOL: ${module}`));
 }
 for (const component of ['fmt', 'clippy']) {
   test(`missing component ${component}`, () => failed(run({ component }),
-    `required Rust component ${component === 'fmt' ? 'rustfmt' : component} is not installed`));
+    `MISSING TOOL: component:${component}`));
 }
 test('unpinned workflow action fails', () => failed(run({ workflow:
   'steps:\n  - uses: actions/checkout@v4\n' }), 'workflow action is not pinned'));
@@ -117,13 +138,12 @@ for (const workflow of [undefined,
   });
 }
 
-test('gate keeps only repository-presence skips', () => {
-  const source = readFileSync(gate, 'utf8');
-  assert.doesNotMatch(source, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
-  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 4);
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: (gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+test('gate scripts have no missing-tool skips', () => {
+  assert.doesNotMatch(readFileSync(gate, 'utf8'), /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
+  for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh',
+    'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
+    const source = readFileSync(resolve(path), 'utf8');
+    assert.doesNotMatch(source, /echo [^\n]*SKIPPED/);
   }
 });
 
@@ -135,11 +155,11 @@ test('Ada gate build and test steps fail when gprbuild is missing', () => {
   const perlStart = source.indexOf('mapfile -t PERL_FILES', testsStart);
   assert.ok(buildStart >= 0 && proveStart > buildStart && testsStart > proveStart && perlStart > testsStart);
   for (const block of [source.slice(buildStart, proveStart), source.slice(testsStart, perlStart)]) {
-    const script = `set -euo pipefail\nstep() { :; }\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${block}`;
+    const script = `set -euo pipefail\nstep() { :; }\nrequire_tool() { echo "MISSING TOOL: $*" >&2; exit 1; }\n${block}`;
     const result = spawnSync('/bin/bash', ['-c', script], { env: { PATH: '/nonexistent' }, encoding: 'utf8' });
     assert.notEqual(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stderr, /gprbuild/);
-    assert.match(result.stderr, /install gprbuild for the Ada package/);
+    assert.match(result.stderr, /MISSING TOOL: gprbuild/);
   }
 });
 
@@ -294,4 +314,75 @@ test('gate job adds the safe.directory line', () => {
 test('a missing safe.directory line is detected', () => {
   const stripped = ciSource.replace('- run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n', '');
   assert.ok(!stripped.includes('safe.directory'));
+});
+
+// Given several absent tools, when the preflight runs, then every missing name is reported.
+test('preflight reports all missing tools before any step', () => {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('require_tools()');
+  const end = source.indexOf('\nrequire_target()', start);
+  assert.ok(start >= 0 && end > start, 'the aggregate tool check is defined first');
+  const result = spawnSync('/bin/bash', ['-c',
+    `${source.slice(start, end)}\nrequire_tools absent_one absent_two`], {
+    env: { PATH: '/nonexistent' }, encoding: 'utf8',
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /MISSING TOOL: absent_one/);
+  assert.match(result.stderr, /MISSING TOOL: absent_two/);
+});
+
+// Given several missing programs, when the gate starts, then it reports all before steps.
+test('gate preflight reports simultaneous missing programs', () => {
+  const result = run({ missing: ['maturin', 'gnatprove', 'kotlinc'] });
+  failed(result, 'MISSING TOOL: maturin');
+  for (const tool of ['gnatprove', 'kotlinc']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`));
+  }
+  assert.doesNotMatch(result.stdout, /== /);
+});
+
+// Given the supported GNATcheck location, when preflight runs, then it finds the program.
+test('preflight finds gnatcheck in its supplied PATH location', () => {
+  const result = run({ localGnatcheck: true });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+});
+
+// Given only the maturin executable, when preflight runs, then no maturin module is needed.
+test('preflight requires no Python build or maturin module', () => {
+  const source = readFileSync(gate, 'utf8');
+  assert.doesNotMatch(source, /Python:(?:maturin|build)\b|import (?:maturin|build)\b/);
+  const result = run();
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+});
+
+// Given a standalone language gate without its compiler, when run, then it fails by name.
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'],
+  ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${language} gate fails without ${tool}`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'mie-language-gate-'));
+    try {
+      writeFileSync(join(root, 'dirname'), '#!/bin/bash\nexec /usr/bin/dirname "$@"\n',
+        { mode: 0o755 });
+      const result = spawnSync('/bin/bash', [resolve(language, 'gate.sh')], {
+        env: { PATH: root }, encoding: 'utf8', timeout: 1000,
+      });
+      failed(result, `MISSING TOOL: ${tool}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+// Given no ruff executable, when the baseline checker runs, then it reports the prerequisite.
+test('lint baseline checker fails without ruff', () => {
+  const result = spawnSync(realPython, ['-I', '-c', `
+import runpy
+import shutil
+from pathlib import Path
+module = runpy.run_path('tools/lint/check_lints.py')
+shutil.which = lambda name: None
+assert module['check_ruff_baseline'](Path.cwd()) == ['MISSING TOOL: ruff']
+`], { encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });

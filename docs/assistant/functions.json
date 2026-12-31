@@ -1,0 +1,1284 @@
+{
+ "library": "pyrmathmie",
+ "groups": [
+  {
+   "id": "physical",
+   "title": "Physical quantities"
+  },
+  {
+   "id": "series",
+   "title": "Series and memory"
+  },
+  {
+   "id": "efficiencies",
+   "title": "Light loss, scattering and force"
+  },
+  {
+   "id": "angular",
+   "title": "Scattering directions and waves"
+  },
+  {
+   "id": "polarization",
+   "title": "Intensity and polarization"
+  },
+  {
+   "id": "small-sphere",
+   "title": "Small sphere approximations"
+  }
+ ],
+ "functions": [
+  {
+   "function": "amplitude_s1",
+   "summary": "Perpendicular scattered wave strength and timing at a chosen angle",
+   "other_names": [
+    "perpendicular amplitude",
+    "S1",
+    "MIE.AMPLITUDE_S1"
+   ],
+   "group": "angular",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "amplitude_s1",
+     "unit": "1",
+     "meaning": "Complex amplitude S1."
+    }
+   ],
+   "forms": [
+    "amplitude_s1_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": {
+     "real": -2.9148966926858417,
+     "imag": 0.018023811861951757
+    }
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "amplitude_s2",
+   "summary": "Parallel scattered wave strength and timing at a chosen angle",
+   "other_names": [
+    "parallel amplitude",
+    "S2",
+    "MIE.AMPLITUDE_S2"
+   ],
+   "group": "angular",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "amplitude_s2",
+     "unit": "1",
+     "meaning": "Complex amplitude S2."
+    }
+   ],
+   "forms": [
+    "amplitude_s2_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": {
+     "real": -3.2490640092976975,
+     "imag": -0.8204117572438494
+    }
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "asymmetry",
+   "summary": "Forward or backward bias of scattered light, as the mean cosine of its angle",
+   "other_names": [
+    "direction bias",
+    "mean scattering cosine",
+    "g factor",
+    "MIE.ASYMMETRY"
+   ],
+   "group": "angular",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "asymmetry",
+     "unit": "1",
+     "meaning": "Mean cosine of the scattering angle."
+    }
+   ],
+   "forms": [
+    "asymmetry_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": 0.8555691425809819
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "coefficients",
+   "summary": "Separate electric and magnetic wave contributions outside a sphere",
+   "other_names": [
+    "Mie coefficients",
+    "multipole coefficients",
+    "electric and magnetic coefficients",
+    "MIE.COEFFICIENTS"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "Electric Mie coefficients, with order 1 at index 0."
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "Magnetic Mie coefficients, with order 1 at index 0."
+    }
+   ],
+   "forms": [
+    "coefficients_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": [
+     [
+      {
+       "real": 0.9467795034297828,
+       "imag": 0.22447288325104384
+      },
+      {
+       "real": 0.9799524282245367,
+       "imag": 0.140163000258167
+      },
+      {
+       "real": 0.9853057960653686,
+       "imag": 0.12032574248829223
+      },
+      {
+       "real": 0.9565616711396159,
+       "imag": -0.20384170438406685
+      },
+      {
+       "real": 0.6245285630971291,
+       "imag": -0.4842443979778851
+      },
+      {
+       "real": 0.06762137138131621,
+       "imag": -0.2510950447815056
+      },
+      {
+       "real": 0.0020378829379337497,
+       "imag": -0.045096895359492635
+      },
+      {
+       "real": 3.956443384672141e-05,
+       "imag": -0.0062899021059389945
+      },
+      {
+       "real": 5.024210030035278e-07,
+       "imag": -0.000708816443500476
+      },
+      {
+       "real": 4.161013883418018e-09,
+       "imag": -6.450592117088152e-05
+      },
+      {
+       "real": 2.303351455139038e-11,
+       "imag": -4.799324384833748e-06
+      },
+      {
+       "real": 8.796042704825989e-14,
+       "imag": -2.9658123178692907e-07
+      },
+      {
+       "real": 2.388145082741699e-16,
+       "imag": -1.5453624438110623e-08
+      },
+      {
+       "real": 4.734205117114449e-19,
+       "imag": -6.880556021946518e-10
+      },
+      {
+       "real": 7.013003067887237e-22,
+       "imag": -2.6482075197928198e-11
+      },
+      {
+       "real": 7.92091038102656e-25,
+       "imag": -8.899949652119702e-13
+      },
+      {
+       "real": 6.942227974937787e-28,
+       "imag": -2.6348108043914248e-14
+      },
+      {
+       "real": 4.7950340410256315e-31,
+       "imag": -6.924618430661455e-16
+      },
+      {
+       "real": 2.6460530453837217e-34,
+       "imag": -1.6266693103958535e-17
+      },
+      {
+       "real": 1.180906589139465e-37,
+       "imag": -3.436432145611877e-19
+      },
+      {
+       "real": 4.3091261687824935e-41,
+       "imag": -6.564393474482234e-21
+      },
+      {
+       "real": 1.2983660133174935e-44,
+       "imag": -1.1394586492354575e-22
+      },
+      {
+       "real": 3.259222439651364e-48,
+       "imag": -1.8053316702621056e-24
+      }
+     ],
+     [
+      {
+       "real": 0.9103902296770934,
+       "imag": 0.28562188183957915
+      },
+      {
+       "real": 0.9487142311821889,
+       "imag": 0.2205800052919055
+      },
+      {
+       "real": 0.988461856372203,
+       "imag": -0.1067942642159275
+      },
+      {
+       "real": 0.9997318687275372,
+       "imag": 0.016372518990170018
+      },
+      {
+       "real": 0.8386425127704724,
+       "imag": -0.36786036555261076
+      },
+      {
+       "real": 0.031040328162008295,
+       "imag": -0.17342671705825238
+      },
+      {
+       "real": 0.0004085498681279892,
+       "imag": -0.02020848720546003
+      },
+      {
+       "real": 4.462116152642949e-06,
+       "imag": -0.0021123674496077594
+      },
+      {
+       "real": 3.455211662310036e-08,
+       "imag": -0.00018588199328942973
+      },
+      {
+       "real": 1.845332149030338e-10,
+       "imag": -1.3584300308406807e-05
+      },
+      {
+       "real": 6.896474830040033e-13,
+       "imag": -8.304501688864467e-07
+      },
+      {
+       "real": 1.8463610052985362e-15,
+       "imag": -4.296930305809641e-08
+      },
+      {
+       "real": 3.625483844822441e-18,
+       "imag": -1.9040703361017e-09
+      },
+      {
+       "real": 5.334840014252324e-21,
+       "imag": -7.303998914466187e-11
+      },
+      {
+       "real": 5.996729321288143e-24,
+       "imag": -2.448822027279268e-12
+      },
+      {
+       "real": 5.237566473494052e-27,
+       "imag": -7.237103338694324e-14
+      },
+      {
+       "real": 3.60843286845292e-30,
+       "imag": -1.8995875521946653e-15
+      },
+      {
+       "real": 1.9875417479917712e-33,
+       "imag": -4.458185447008425e-17
+      },
+      {
+       "real": 8.858132259404855e-37,
+       "imag": -9.411765115749997e-19
+      },
+      {
+       "real": 3.2291533125688172e-40,
+       "imag": -1.7969845053780562e-20
+      },
+      {
+       "real": 9.722862390727354e-44,
+       "imag": -3.1181504759596437e-22
+      },
+      {
+       "real": 2.439519776094407e-47,
+       "imag": -4.939149497731778e-24
+      },
+      {
+       "real": 5.141901348332172e-51,
+       "imag": -7.17070522914739e-26
+      }
+     ]
+    ]
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "cross_section",
+   "summary": "Effective area of a particle from its efficiency and radius",
+   "other_names": [
+    "optical cross section",
+    "effective scattering area",
+    "MIE.CROSS_SECTION"
+   ],
+   "group": "physical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "An efficiency, for example from `q_ext`."
+    },
+    {
+     "name": "radius",
+     "unit": "your length unit",
+     "meaning": "Radius of the sphere."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cross_section",
+     "unit": "your length unit squared",
+     "meaning": "The effective area."
+    }
+   ],
+   "forms": [
+    "cross_section_f32"
+   ],
+   "example": {
+    "arguments": {
+     "q": 3.926392,
+     "radius": 0.5
+    },
+    "result": 3.0837810655784335
+   },
+   "source": "definition"
+  },
+  {
+   "function": "linear_polarization",
+   "summary": "Degree of linear polarization of scattered light that was initially unpolarized",
+   "other_names": [
+    "polarization fraction",
+    "DOLP",
+    "MIE.LINEAR_POLARIZATION"
+   ],
+   "group": "polarization",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "linear_polarization",
+     "unit": "1",
+     "meaning": "Degree of linear polarization. A positive value means a preference for the direction perpendicular to the scattering plane."
+    }
+   ],
+   "forms": [
+    "linear_polarization_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": -0.1385219433718718
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "mueller_s11",
+   "summary": "Scattered intensity factor for light with no preferred polarization",
+   "other_names": [
+    "unpolarized brightness",
+    "Mueller intensity",
+    "S11",
+    "MIE.MUELLER_S11"
+   ],
+   "group": "polarization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mueller_s11",
+     "unit": "1",
+     "meaning": "Mueller element S11 (intensity)."
+    }
+   ],
+   "forms": [
+    "mueller_s11_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": 9.863219987381232
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "mueller_s12",
+   "summary": "Intensity difference between two perpendicular linear polarizations",
+   "other_names": [
+    "linear intensity difference",
+    "S12",
+    "MIE.MUELLER_S12"
+   ],
+   "group": "polarization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mueller_s12",
+     "unit": "1",
+     "meaning": "Mueller element S12. It is half of the S2 intensity minus the S1 intensity."
+    }
+   ],
+   "forms": [
+    "mueller_s12_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": 1.366272400556337
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "mueller_s33",
+   "summary": "Real correlation between the parallel and perpendicular scattered waves",
+   "other_names": [
+    "polarization correlation",
+    "S33",
+    "MIE.MUELLER_S33"
+   ],
+   "group": "polarization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mueller_s33",
+     "unit": "1",
+     "meaning": "Mueller element S33."
+    }
+   ],
+   "forms": [
+    "mueller_s33_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": 9.455898987864563
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "mueller_s34",
+   "summary": "Transfer between tilted linear and circular polarization during scattering",
+   "other_names": [
+    "circular polarization transfer",
+    "S34",
+    "MIE.MUELLER_S34"
+   ],
+   "group": "polarization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mueller_s34",
+     "unit": "1",
+     "meaning": "Mueller element S34, for time factor `exp(-i omega t)` and a positive imaginary index for absorption."
+    }
+   ],
+   "forms": [
+    "mueller_s34_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": 2.4499760362616967
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "phase_function",
+   "summary": "Probability density per solid angle for the direction of scattered light",
+   "other_names": [
+    "angular probability density",
+    "normalized scattering pattern",
+    "MIE.PHASE_FUNCTION"
+   ],
+   "group": "angular",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    },
+    {
+     "name": "mu",
+     "unit": "1",
+     "meaning": "Cosine of the scattering angle: 1 is forward, 0 is sideways, -1 is backward."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "phase_function",
+     "unit": "sr^-1",
+     "meaning": "Phase function. Its integral over all directions is 1 for unpolarized light."
+    }
+   ],
+   "forms": [
+    "phase_function_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     },
+     "mu": 0.5
+    },
+    "result": 0.024507598218139286
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "q_abs",
+   "summary": "Light energy taken in by a sphere, expressed as an absorption efficiency",
+   "other_names": [
+    "absorbed light",
+    "particle heating",
+    "absorption efficiency",
+    "MIE.Q_ABS"
+   ],
+   "group": "efficiencies",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_abs",
+     "unit": "1",
+     "meaning": "Absorption efficiency. Rounding can give a very small negative value for a sphere that does not absorb."
+    }
+   ],
+   "forms": [
+    "q_abs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": 0.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "q_back",
+   "summary": "Light returned toward its source, expressed as a backscattering efficiency",
+   "other_names": [
+    "backscatter efficiency",
+    "laser return",
+    "backward scattering",
+    "MIE.Q_BACK"
+   ],
+   "group": "efficiencies",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_back",
+     "unit": "1",
+     "meaning": "Backscattering efficiency: four pi times the backward cross section per steradian, divided by the area of the circular outline."
+    }
+   ],
+   "forms": [
+    "q_back_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": 0.5051991355047252
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "q_ext",
+   "summary": "Light removed from the original beam, expressed as an extinction efficiency",
+   "other_names": [
+    "beam attenuation",
+    "extinction efficiency",
+    "total light loss",
+    "MIE.Q_EXT"
+   ],
+   "group": "efficiencies",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_ext",
+     "unit": "1",
+     "meaning": "Extinction efficiency."
+    }
+   ],
+   "forms": [
+    "q_ext_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": 3.926392165101818
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "q_pr",
+   "summary": "Push of light along the incoming beam, expressed as a radiation pressure efficiency",
+   "other_names": [
+    "radiation pressure",
+    "optical force efficiency",
+    "light pushing particle",
+    "MIE.Q_PR"
+   ],
+   "group": "efficiencies",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_pr",
+     "unit": "1",
+     "meaning": "Radiation pressure efficiency."
+    }
+   ],
+   "forms": [
+    "q_pr_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": 0.5670921869689705
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "q_sca",
+   "summary": "Light sent into other directions by a sphere, expressed as a scattering efficiency",
+   "other_names": [
+    "redirected light",
+    "scattering efficiency",
+    "MIE.Q_SCA"
+   ],
+   "group": "efficiencies",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_sca",
+     "unit": "1",
+     "meaning": "Scattering efficiency."
+    }
+   ],
+   "forms": [
+    "q_sca_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987,
+     "m": {
+      "real": 1.33,
+      "imag": 0.0
+     }
+    },
+    "result": 3.926392165101818
+   },
+   "source": "bohren1998"
+  },
+  {
+   "function": "rayleigh_q_abs",
+   "summary": "Light absorbed by a very small sphere, as a dipole approximation efficiency",
+   "other_names": [
+    "small particle absorption",
+    "dipole absorption",
+    "MIE.RAYLEIGH_Q_ABS"
+   ],
+   "group": "small-sphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter of the sphere."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rayleigh_q_abs",
+     "unit": "1",
+     "meaning": "Absorption efficiency. The function does not check that the sphere is small."
+    }
+   ],
+   "forms": [
+    "rayleigh_q_abs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 0.1,
+     "m": {
+      "real": 1.5,
+      "imag": 0.01
+     }
+    },
+    "result": 0.0019930740665116088
+   },
+   "source": "rayleigh_q_abs"
+  },
+  {
+   "function": "rayleigh_q_ext",
+   "summary": "Light removed from a beam by a very small sphere, as a dipole approximation efficiency",
+   "other_names": [
+    "small particle extinction",
+    "dipole extinction",
+    "MIE.RAYLEIGH_Q_EXT"
+   ],
+   "group": "small-sphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter of the sphere."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rayleigh_q_ext",
+     "unit": "1",
+     "meaning": "Extinction efficiency. The function does not check that the sphere is small."
+    }
+   ],
+   "forms": [
+    "rayleigh_q_ext_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 0.1,
+     "m": {
+      "real": 1.5,
+      "imag": 0.01
+     }
+    },
+    "result": 0.0020161516498227077
+   },
+   "source": "rayleigh_q_ext"
+  },
+  {
+   "function": "rayleigh_q_sca",
+   "summary": "Light redirected by a very small sphere, as a dipole approximation efficiency",
+   "other_names": [
+    "small particle scattering",
+    "dipole scattering",
+    "MIE.RAYLEIGH_Q_SCA"
+   ],
+   "group": "small-sphere",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter of the sphere."
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Relative refractive index: the sphere index divided by the medium index. The imaginary part describes absorption."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rayleigh_q_sca",
+     "unit": "1",
+     "meaning": "Scattering efficiency. The function does not check that the sphere is small."
+    }
+   ],
+   "forms": [
+    "rayleigh_q_sca_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 0.1,
+     "m": {
+      "real": 1.5,
+      "imag": 0.01
+     }
+    },
+    "result": 2.3077583311098973e-05
+   },
+   "source": "rayleigh_q_sca"
+  },
+  {
+   "function": "relative_index",
+   "summary": "Particle refractive index compared with the surrounding medium",
+   "other_names": [
+    "relative refractive index",
+    "index contrast",
+    "MIE.RELATIVE_INDEX"
+   ],
+   "group": "physical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Refractive index of the sphere."
+    },
+    {
+     "name": "n_medium",
+     "unit": "1",
+     "meaning": "Real refractive index of the surrounding medium."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "relative_index",
+     "unit": "1",
+     "meaning": "The relative index. Its size is not capped, so check it before a Mie call."
+    }
+   ],
+   "forms": [
+    "relative_index_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": {
+      "real": 1.5,
+      "imag": 0.01
+     },
+     "n_medium": 1.33
+    },
+    "result": {
+     "real": 1.1278195488721805,
+     "imag": 0.007518796992481203
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "size_parameter",
+   "summary": "Particle size compared with the wavelength of light in its surrounding medium",
+   "other_names": [
+    "optical size",
+    "dimensionless sphere size",
+    "MIE.SIZE_PARAMETER"
+   ],
+   "group": "physical",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "radius",
+     "unit": "your length unit",
+     "meaning": "Radius of the sphere."
+    },
+    {
+     "name": "wavelength",
+     "unit": "same length unit as radius",
+     "meaning": "Wavelength in vacuum."
+    },
+    {
+     "name": "n_medium",
+     "unit": "1",
+     "meaning": "Real refractive index of the surrounding medium."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "size_parameter",
+     "unit": "1",
+     "meaning": "The size parameter. It has no Mie range limit."
+    }
+   ],
+   "forms": [
+    "size_parameter_f32"
+   ],
+   "example": {
+    "arguments": {
+     "radius": 0.5,
+     "wavelength": 0.55,
+     "n_medium": 1.0
+    },
+    "result": 5.711986642890532
+   },
+   "source": "definition"
+  },
+  {
+   "function": "terms",
+   "summary": "Number of wave contributions needed in the sphere scattering series",
+   "other_names": [
+    "series term count",
+    "multipole count",
+    "MIE.TERMS"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "terms",
+     "unit": "count",
+     "meaning": "How many wave contributions (terms) the series needs for this `x`."
+    }
+   ],
+   "forms": [
+    "terms_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987
+    },
+    "result": 23
+   },
+   "source": "wiscombe1980"
+  },
+  {
+   "function": "work_len",
+   "summary": "Number of complex values needed for temporary scattering memory",
+   "other_names": [
+    "work buffer length",
+    "scratch space",
+    "temporary memory count",
+    "MIE.WORK_LEN"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Size parameter: a number that compares the sphere radius with the wavelength in the medium."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "work_len",
+     "unit": "count of complex values",
+     "meaning": "How many temporary values a full calculation needs. It is twice `terms(x)`."
+    }
+   ],
+   "forms": [
+    "work_len_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 5.711987
+    },
+    "result": 46
+   },
+   "source": "definition"
+  }
+ ]
+}

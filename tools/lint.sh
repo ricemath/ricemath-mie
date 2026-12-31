@@ -30,7 +30,7 @@ files() { # files FOLDER PATTERN...: tracked and new sources below the folder
 
 require_tools() {
     for tool in "$@"; do
-        command -v "$tool" >/dev/null 2>&1 || { echo "required tool $tool is not installed" >&2; return 1; }
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; return 1; }
     done
 }
 

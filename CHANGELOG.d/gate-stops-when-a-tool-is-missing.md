@@ -1,0 +1,1 @@
+- Check every gate prerequisite before the first step, report all missing programs, modules, Rust targets and components as `MISSING TOOL`, and fail missing-tool checks in the language scripts.
