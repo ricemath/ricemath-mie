@@ -726,7 +726,7 @@ Not in this language: henyey_greenstein_phase, henyey_greenstein_sample, rayleig
 
 ### mean_q_sca
 
-**In plain words:** Tells you the mean efficiency for light scattered by particles of different sizes. Use it when you have chosen sizes and their weights.
+**In plain words:** Tells you the mean efficiency for light redirected by particles of different sizes. Use it when you have chosen sizes and their weights.
 
 **Ada call:** `Eff.Mean_Q_Sca (Xs, Ws, M, Work, Y, F);` with the same package as `mean_q_ext`.
 
