@@ -14,7 +14,10 @@ fn workflows_dir() -> Option<PathBuf> {
         return None;
     }
     let dir = root.join(".github/workflows");
-    assert!(dir.is_dir(), ".github/ exists but .github/workflows is absent");
+    assert!(
+        dir.is_dir(),
+        ".github/ exists but .github/workflows is absent"
+    );
     Some(dir)
 }
 
@@ -34,7 +37,8 @@ fn jobs(text: &str) -> Vec<(String, String)> {
             in_jobs = false;
             continue;
         }
-        let is_key = line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
+        let is_key =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_key {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
         } else if let Some(last) = out.last_mut() {
@@ -52,10 +56,13 @@ fn lib_names(text: &str) -> Vec<String> {
     while let Some(p) = text[i..].find("LIB_") {
         let start = i + p;
         let mut end = start + 4;
-        while end < b.len() && (b[end].is_ascii_uppercase() || b[end].is_ascii_digit() || b[end] == b'_') {
+        while end < b.len()
+            && (b[end].is_ascii_uppercase() || b[end].is_ascii_digit() || b[end] == b'_')
+        {
             end += 1;
         }
-        let before_ok = start == 0 || !(b[start - 1].is_ascii_alphanumeric() || b[start - 1] == b'_');
+        let before_ok =
+            start == 0 || !(b[start - 1].is_ascii_alphanumeric() || b[start - 1] == b'_');
         if before_ok && end > start + 4 {
             names.push(text[start..end].to_string());
         }
@@ -66,14 +73,19 @@ fn lib_names(text: &str) -> Vec<String> {
 
 fn is_run_line(line: &str, word: &str) -> bool {
     let t = line.trim_start();
-    !t.starts_with('#') && !t.starts_with("- name") && !t.contains("pip install") && t.split_whitespace().any(|w| w == word)
+    !t.starts_with('#')
+        && !t.starts_with("- name")
+        && !t.contains("pip install")
+        && t.split_whitespace().any(|w| w == word)
 }
 
 /// Problems of one workflow text; each problem is one line that names the fault.
 fn problems(file: &str, text: &str) -> Vec<String> {
     let mut found = Vec::new();
     for name in lib_names(text) {
-        let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")));
+        let defined = text
+            .lines()
+            .any(|l| l.trim_start().starts_with(&format!("{name}:")));
         let msg = format!("{file}: {name} is used and not defined");
         if !defined && !found.contains(&msg) {
             found.push(msg);
@@ -85,21 +97,31 @@ fn problems(file: &str, text: &str) -> Vec<String> {
         if let Some(at) = first("cpanm") {
             let before = lines[..at].join("\n");
             if !before.contains("install -y cpanminus") {
-                found.push(format!("{file}: job {job} calls cpanm and no earlier step installs it"));
+                found.push(format!(
+                    "{file}: job {job} calls cpanm and no earlier step installs it"
+                ));
             }
             if !before.contains("PERL5LIB=") || !before.contains("GITHUB_ENV") {
-                found.push(format!("{file}: job {job} calls cpanm and no earlier step sets PERL5LIB in GITHUB_ENV"));
+                found.push(format!(
+                    "{file}: job {job} calls cpanm and no earlier step sets PERL5LIB in GITHUB_ENV"
+                ));
             }
         }
         if let Some(at) = first("pytest") {
-            let before = lines[..at].iter().any(|l| l.contains("pip install") && l.contains("pytest"));
+            let before = lines[..at]
+                .iter()
+                .any(|l| l.contains("pip install") && l.contains("pytest"));
             if !before {
-                found.push(format!("{file}: job {job} calls pytest and no earlier step installs it"));
+                found.push(format!(
+                    "{file}: job {job} calls pytest and no earlier step installs it"
+                ));
             }
         }
         let uses_java = ["javac", "java", "mvn"].iter().any(|w| first(w).is_some());
         if uses_java && !body.contains("actions/setup-java@") {
-            found.push(format!("{file}: job {job} calls java and has no setup-java step"));
+            found.push(format!(
+                "{file}: job {job} calls java and has no setup-java step"
+            ));
         }
     }
     found
@@ -113,7 +135,10 @@ fn workflows_have_no_missing_program_or_name() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = fs::read_to_string(&path).unwrap();
-            all.extend(problems(&path.file_name().unwrap().to_string_lossy(), &text));
+            all.extend(problems(
+                &path.file_name().unwrap().to_string_lossy(),
+                &text,
+            ));
         }
     }
     assert!(all.is_empty(), "workflow faults:\n{}", all.join("\n"));
@@ -121,9 +146,13 @@ fn workflows_have_no_missing_program_or_name() {
 
 #[test]
 fn undefined_lib_name_fails_and_is_named() {
-    let text = "env:\n  LIB_A: x\njobs:\n  t:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let text =
+        "env:\n  LIB_A: x\njobs:\n  t:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     let p = problems("x.yml", text);
-    assert_eq!(p, vec!["x.yml: LIB_MISSING is used and not defined".to_string()]);
+    assert_eq!(
+        p,
+        vec!["x.yml: LIB_MISSING is used and not defined".to_string()]
+    );
 }
 
 #[test]
@@ -143,7 +172,7 @@ fn java_without_setup_fails() {
 fn step_run(text: &str, name: &str) -> String {
     let mut lines = text.lines();
     let key = format!("- name: {name}");
-    lines.find(|l| l.trim() == key).expect("step is in the workflow");
+    assert!(lines.any(|l| l.trim() == key), "step is in the workflow");
     let mut out = String::new();
     let mut in_run = false;
     for l in lines {
@@ -164,7 +193,11 @@ fn step_run(text: &str, name: &str) -> String {
 }
 
 fn run_tag_step(script: &str, tag: &str) -> bool {
-    let dir = std::env::temp_dir().join(format!("wf-tag-{}-{}", std::process::id(), tag.replace('/', "_")));
+    let dir = std::env::temp_dir().join(format!(
+        "wf-tag-{}-{}",
+        std::process::id(),
+        tag.replace('/', "_")
+    ));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("dist")).unwrap();
     fs::write(dir.join("dist/Math-RiceMath-Mie-v0.2.0.tar.gz"), "").unwrap();
@@ -177,10 +210,10 @@ fn run_tag_step(script: &str, tag: &str) -> bool {
         .current_dir(&dir)
         .output();
     let _ = fs::remove_dir_all(&dir);
-    match status {
-        Ok(o) => o.status.success(),
-        Err(_) => panic!("bash is needed for this test"),
-    }
+    status
+        .unwrap_or_else(|e| panic!("bash is needed for this test: {e}"))
+        .status
+        .success()
 }
 
 #[test]
@@ -188,7 +221,10 @@ fn cpan_tag_step_accepts_matching_tags_only() {
     let Some(dir) = workflows_dir() else { return };
     let text = fs::read_to_string(dir.join("cpan.yml")).unwrap();
     let script = step_run(&text, "Verify tag version and check MetaCPAN");
-    assert!(script.contains("basename"), "the step must take the name with basename");
+    assert!(
+        script.contains("basename"),
+        "the step must take the name with basename"
+    );
     assert!(run_tag_step(&script, "v0.2.0"));
     assert!(run_tag_step(&script, "perl-v0.2.0"));
     assert!(!run_tag_step(&script, "v0.2.1"));
