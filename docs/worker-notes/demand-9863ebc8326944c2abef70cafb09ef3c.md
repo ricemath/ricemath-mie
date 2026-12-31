@@ -6,3 +6,4 @@ All three Ada coverage tests now pass; parity self-test and normal check pass fo
 The gate has passed package replay (358 tests), fixture integrity, specs, bibliography and formatting; it is checking clippy. No further source changes are indicated.
 The gate has passed clippy, lint self-tests, C lint, JavaScript lint, Python lint and shell lint; it is running the Fortran checks. The diagnostic messages from lint mutation self-tests are expected and those tests passed.
 - 2026-12-31T06:14:54Z launcher: no commit for 60 s; 319 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
+C exports match the header. Fortran and COBOL replay each passed 17,407 cases with zero failures; their uncertainty tests passed too. The gate has reached the main cargo test step.
