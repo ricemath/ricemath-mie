@@ -112,6 +112,8 @@ package body Mean_Tests with SPARK_Mode => Off is
                   begin
                      if Name = "mean_q_ext" then
                         E.Mean_Q_Ext (Xs, Ws, M, Work, Y, F);
+                     elsif Name = "mean_q_sca" then
+                        E.Mean_Q_Sca (Xs, Ws, M, Work, Y, F);
                      elsif Name = "mean_q_abs" then
                         E.Mean_Q_Abs (Xs, Ws, M, Work, Y, F);
                      else
@@ -137,7 +139,7 @@ package body Mean_Tests with SPARK_Mode => Off is
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Rows = 78, "mean rows were used");
+         Assert (Rows = 117, "mean rows were used");
       end Reference;
 
       procedure Invalid (T : in out Fixture) is

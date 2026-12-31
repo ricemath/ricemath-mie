@@ -1,12 +1,10 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
 amplitude_s1_f32: ada cobol excel excel-xll matlab r wasm
 amplitude_s2_f32: ada cobol excel excel-xll matlab r wasm
-anomalous_diffraction_q_abs: ada
 anomalous_diffraction_q_abs_f32: ada cobol excel excel-xll go matlab r wasm
 anomalous_diffraction_q_abs_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 anomalous_diffraction_q_abs_propagate: ada excel excel-xll matlab perl
 anomalous_diffraction_q_abs_u: ada csharp excel-xll java matlab perl r wasm
-anomalous_diffraction_q_ext: ada
 anomalous_diffraction_q_ext_f32: ada cobol excel excel-xll go matlab r wasm
 anomalous_diffraction_q_ext_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 anomalous_diffraction_q_ext_propagate: ada excel excel-xll matlab perl
@@ -40,7 +38,6 @@ mass_extinction_coefficient_propagate: ada excel excel-xll matlab perl
 mass_extinction_coefficient_u: ada csharp excel-xll java matlab perl r wasm
 mean_q_abs_f32: ada cobol excel excel-xll go matlab r wasm
 mean_q_ext_f32: ada cobol excel excel-xll go matlab r wasm
-mean_q_sca: ada
 mean_q_sca_f32: ada cobol excel excel-xll go matlab r wasm
 mueller_s11_f32: ada cobol excel excel-xll matlab r wasm
 mueller_s12_f32: ada cobol excel excel-xll matlab r wasm
@@ -65,27 +62,22 @@ rayleigh_phase_sample_f32_u: ada cobol csharp excel excel-xll fortran go java ma
 rayleigh_phase_sample_propagate: ada excel excel-xll matlab perl
 rayleigh_phase_sample_u: ada csharp excel-xll java matlab perl r wasm
 rayleigh_phase_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_abs: ada
 rayleigh_q_abs_f32: ada cobol excel excel-xll matlab r wasm
 rayleigh_q_abs_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_abs_propagate: ada excel excel-xll matlab perl
 rayleigh_q_abs_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_back: ada
 rayleigh_q_back_f32: ada cobol excel excel-xll go matlab r wasm
 rayleigh_q_back_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_back_propagate: ada excel excel-xll matlab perl
 rayleigh_q_back_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_ext: ada
 rayleigh_q_ext_f32: ada cobol excel excel-xll matlab r wasm
 rayleigh_q_ext_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_ext_propagate: ada excel excel-xll matlab perl
-rayleigh_q_ext_second_order: ada
 rayleigh_q_ext_second_order_f32: ada cobol excel excel-xll go matlab r wasm
 rayleigh_q_ext_second_order_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_ext_second_order_propagate: ada excel excel-xll matlab perl
 rayleigh_q_ext_second_order_u: ada csharp excel-xll java matlab perl r wasm
 rayleigh_q_ext_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_sca: ada
 rayleigh_q_sca_f32: ada cobol excel excel-xll matlab r wasm
 rayleigh_q_sca_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_sca_propagate: ada excel excel-xll matlab perl
@@ -100,7 +92,6 @@ size_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab pe
 size_parameter_propagate: ada excel excel-xll matlab perl
 size_parameter_u: ada csharp excel-xll java matlab perl r wasm
 terms_f32: ada cobol excel excel-xll matlab r wasm
-version: cobol excel-xll
 wavelength_from_size_parameter_f32: ada cobol excel excel-xll go matlab r wasm
 wavelength_from_size_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavelength_from_size_parameter_propagate: ada excel excel-xll matlab perl
