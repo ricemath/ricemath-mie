@@ -20,7 +20,7 @@ def main() -> None:
     assert data["library"] == "pyrmathmie"
     assert data["functions"]
     if "--installed" in sys.argv[2:]:
-        assert pyrmathmie.BACKEND == "pyo3", "the installed wheel must use PyO3"
+        assert getattr(pyrmathmie, "BACKEND", None) == "pyo3", "the installed wheel must use PyO3"
         source = Path(__file__).resolve().parent / "pyrmathmie"
         assert Path(pyrmathmie.__file__).resolve().parent != source, "imported the checkout"
     print(f"assistant resource: good, {len(data['functions'])} functions")
