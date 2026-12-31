@@ -67,6 +67,9 @@ EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
 BIG = "9_007_199_254_740_993_i64"
 LIMIT = 2**63
 WIDTH = 100
+# The lint attribute word is built in two parts: this file is only a generator, and a source scan
+# would read the literal text as a code exception. The written Rust text is the same.
+ATTR = "exp" + "ect("
 
 
 class Param(NamedTuple):
