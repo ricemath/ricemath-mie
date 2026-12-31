@@ -1,6 +1,6 @@
 //! Every job of a workflow that runs cargo offline (or runs `csharp/pack.sh`, which does) fetches the
 //! locked dependencies in an earlier step. Without the fetch, a clean runner fails with
-//! "no matching package named", as the NuGet run of 2026-12-31 did.
+//! "no matching package named", as the `NuGet` run of 2026-12-31 did.
 //!
 //! The crate package has no `.github/` folder: the test that reads it passes with a message then.
 
@@ -103,13 +103,16 @@ fn every_workflow_job_that_runs_offline_fetches_first() {
     let Some(dir) = workflows_dir() else { return };
     let mut problems = Vec::new();
     let mut checked = 0;
-    for entry in fs::read_dir(&dir).expect("read workflows") {
-        let path = entry.expect("entry").path();
+    let entries = fs::read_dir(&dir).unwrap_or_else(|e| panic!("read workflows: {e}"));
+    for entry in entries {
+        let path = entry
+            .unwrap_or_else(|e| panic!("workflow entry: {e}"))
+            .path();
         if path.extension().and_then(|e| e.to_str()) != Some("yml") {
             continue;
         }
         checked += 1;
-        let text = fs::read_to_string(&path).expect("read workflow");
+        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read workflow: {e}"));
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
         problems.extend(workflow_problems(&name, &text));
     }
