@@ -74,42 +74,42 @@ mod tests {
 
     #[test]
     fn phase_function_forms() {
-        assert_eq!(phase_function_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::phase_function(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
+        assert_eq!(phase_function_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::phase_function(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
         let big = phase_function_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn linear_polarization_forms() {
-        assert_eq!(linear_polarization_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::linear_polarization(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
+        assert_eq!(linear_polarization_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::linear_polarization(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
         let big = linear_polarization_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn henyey_greenstein_phase_forms() {
-        assert_eq!(henyey_greenstein_phase_ratio(0_i64, (3, 10)), super::super::henyey_greenstein_phase(0.0, 0.3));
+        assert_eq!(henyey_greenstein_phase_ratio(0_i64, (3, 10)), Ok(super::super::henyey_greenstein_phase(0.0, 0.3)));
         let big = henyey_greenstein_phase_ratio(9_007_199_254_740_993_i64, (3, 10));
         assert_eq!(big.err(), Some(number::refused("g")));
     }
 
     #[test]
     fn henyey_greenstein_sample_forms() {
-        assert_eq!(henyey_greenstein_sample_ratio(0_i64, (3, 4)), super::super::henyey_greenstein_sample(0.0, 0.75));
+        assert_eq!(henyey_greenstein_sample_ratio(0_i64, (3, 4)), Ok(super::super::henyey_greenstein_sample(0.0, 0.75)));
         let big = henyey_greenstein_sample_ratio(9_007_199_254_740_993_i64, (3, 4));
         assert_eq!(big.err(), Some(number::refused("g")));
     }
 
     #[test]
     fn rayleigh_phase_forms() {
-        assert_eq!(rayleigh_phase_ratio(0_i64), super::super::rayleigh_phase(0.0));
+        assert_eq!(rayleigh_phase_ratio(0_i64), Ok(super::super::rayleigh_phase(0.0)));
         let big = rayleigh_phase_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("mu")));
     }
 
     #[test]
     fn rayleigh_phase_sample_forms() {
-        assert_eq!(rayleigh_phase_sample_ratio((1, 2)), super::super::rayleigh_phase_sample(0.5));
+        assert_eq!(rayleigh_phase_sample_ratio((1, 2)), Ok(super::super::rayleigh_phase_sample(0.5)));
         let big = rayleigh_phase_sample_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("u")));
     }

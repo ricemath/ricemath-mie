@@ -52,28 +52,28 @@ mod tests {
 
     #[test]
     fn terms_forms() {
-        assert_eq!(terms_ratio(1_i64), super::super::terms(1.0));
+        assert_eq!(terms_ratio(1_i64), Ok(super::super::terms(1.0)));
         let big = terms_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn work_len_forms() {
-        assert_eq!(work_len_ratio(2_i64), super::super::work_len(2.0));
+        assert_eq!(work_len_ratio(2_i64), Ok(super::super::work_len(2.0)));
         let big = work_len_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn coefficients_forms() {
-        assert_eq!(coefficients_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]), super::super::coefficients(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]));
+        assert_eq!(coefficients_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]), Ok(super::super::coefficients(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16])));
         let big = coefficients_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn internal_coefficients_forms() {
-        assert_eq!(internal_coefficients_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]), super::super::internal_coefficients(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]));
+        assert_eq!(internal_coefficients_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]), Ok(super::super::internal_coefficients(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16])));
         let big = internal_coefficients_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }

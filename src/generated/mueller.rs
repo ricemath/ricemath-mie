@@ -62,28 +62,28 @@ mod tests {
 
     #[test]
     fn mueller_s11_forms() {
-        assert_eq!(mueller_s11_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::mueller_s11(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
+        assert_eq!(mueller_s11_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::mueller_s11(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
         let big = mueller_s11_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn mueller_s12_forms() {
-        assert_eq!(mueller_s12_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::mueller_s12(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
+        assert_eq!(mueller_s12_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::mueller_s12(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
         let big = mueller_s12_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn mueller_s33_forms() {
-        assert_eq!(mueller_s33_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::mueller_s33(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
+        assert_eq!(mueller_s33_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::mueller_s33(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
         let big = mueller_s33_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn mueller_s34_forms() {
-        assert_eq!(mueller_s34_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::mueller_s34(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
+        assert_eq!(mueller_s34_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::mueller_s34(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
         let big = mueller_s34_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }

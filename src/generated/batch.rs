@@ -55,16 +55,16 @@ mod tests {
 
     #[test]
     fn rayleigh_q_sca_batch_forms() {
-        assert_eq!(rayleigh_q_sca_batch_ratio(&[(1, 100)], &[Complex::real(1.5)], &mut [Ok(0.0_f64)], &mut [0.0; 64]), super::super::rayleigh_q_sca_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]));
+        assert_eq!(rayleigh_q_sca_batch_ratio(&[(1, 100)], &[Complex::real(1.5)], &mut [Ok(0.0_f64)], &mut [0.0; 64]), Ok(super::super::rayleigh_q_sca_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)])));
     }
 
     #[test]
     fn rayleigh_q_abs_batch_forms() {
-        assert_eq!(rayleigh_q_abs_batch_ratio(&[(1, 100)], &[Complex::real(1.5)], &mut [Ok(0.0_f64)], &mut [0.0; 64]), super::super::rayleigh_q_abs_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]));
+        assert_eq!(rayleigh_q_abs_batch_ratio(&[(1, 100)], &[Complex::real(1.5)], &mut [Ok(0.0_f64)], &mut [0.0; 64]), Ok(super::super::rayleigh_q_abs_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)])));
     }
 
     #[test]
     fn rayleigh_q_ext_batch_forms() {
-        assert_eq!(rayleigh_q_ext_batch_ratio(&[(1, 100)], &[Complex::real(1.5)], &mut [Ok(0.0_f64)], &mut [0.0; 64]), super::super::rayleigh_q_ext_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]));
+        assert_eq!(rayleigh_q_ext_batch_ratio(&[(1, 100)], &[Complex::real(1.5)], &mut [Ok(0.0_f64)], &mut [0.0; 64]), Ok(super::super::rayleigh_q_ext_batch(&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)])));
     }
 }

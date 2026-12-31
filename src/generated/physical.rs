@@ -102,42 +102,42 @@ mod tests {
 
     #[test]
     fn size_parameter_forms() {
-        assert_eq!(size_parameter_ratio((1, 2), (1, 2), (133, 100)), super::super::size_parameter(0.5, 0.5, 1.33));
+        assert_eq!(size_parameter_ratio((1, 2), (1, 2), (133, 100)), Ok(super::super::size_parameter(0.5, 0.5, 1.33)));
         let big = size_parameter_ratio(9_007_199_254_740_993_i64, (1, 2), (133, 100));
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 
     #[test]
     fn relative_index_forms() {
-        assert_eq!(relative_index_ratio(Complex::new(1.5_f64, 0.0), (133, 100)), super::super::relative_index(Complex::new(1.5_f64, 0.0), 1.33));
+        assert_eq!(relative_index_ratio(Complex::new(1.5_f64, 0.0), (133, 100)), Ok(super::super::relative_index(Complex::new(1.5_f64, 0.0), 1.33)));
         let big = relative_index_ratio(Complex::new(1.5_f64, 0.0), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("n_medium")));
     }
 
     #[test]
     fn cross_section_forms() {
-        assert_eq!(cross_section_ratio(2_i64, (1, 2)), super::super::cross_section(2.0, 0.5));
+        assert_eq!(cross_section_ratio(2_i64, (1, 2)), Ok(super::super::cross_section(2.0, 0.5)));
         let big = cross_section_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("q")));
     }
 
     #[test]
     fn radius_from_size_parameter_forms() {
-        assert_eq!(radius_from_size_parameter_ratio(2_i64, (1, 2), (133, 100)), super::super::radius_from_size_parameter(2.0, 0.5, 1.33));
+        assert_eq!(radius_from_size_parameter_ratio(2_i64, (1, 2), (133, 100)), Ok(super::super::radius_from_size_parameter(2.0, 0.5, 1.33)));
         let big = radius_from_size_parameter_ratio(9_007_199_254_740_993_i64, (1, 2), (133, 100));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn wavelength_from_size_parameter_forms() {
-        assert_eq!(wavelength_from_size_parameter_ratio(2_i64, (1, 2), (133, 100)), super::super::wavelength_from_size_parameter(2.0, 0.5, 1.33));
+        assert_eq!(wavelength_from_size_parameter_ratio(2_i64, (1, 2), (133, 100)), Ok(super::super::wavelength_from_size_parameter(2.0, 0.5, 1.33)));
         let big = wavelength_from_size_parameter_ratio(9_007_199_254_740_993_i64, (1, 2), (133, 100));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn efficiency_from_cross_section_forms() {
-        assert_eq!(efficiency_from_cross_section_ratio(2_i64, (1, 2)), super::super::efficiency_from_cross_section(2.0, 0.5));
+        assert_eq!(efficiency_from_cross_section_ratio(2_i64, (1, 2)), Ok(super::super::efficiency_from_cross_section(2.0, 0.5)));
         let big = efficiency_from_cross_section_ratio(9_007_199_254_740_993_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("c")));
     }

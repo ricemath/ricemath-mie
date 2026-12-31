@@ -34,14 +34,14 @@ mod tests {
 
     #[test]
     fn asymmetry_forms() {
-        assert_eq!(asymmetry_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::asymmetry(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
+        assert_eq!(asymmetry_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::asymmetry(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
         let big = asymmetry_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn q_pr_forms() {
-        assert_eq!(q_pr_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::q_pr(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
+        assert_eq!(q_pr_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::q_pr(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
         let big = q_pr_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
