@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-mie-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: |
           cpanm --notest FFI::Platypus Test2::V0
@@ -55,9 +60,10 @@ jobs:
           tag="${tag#v}"
           archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-Mie-*.tar.gz' -print -quit)
           test -n "$archive"
+          archive=$(basename "$archive")
           archive_version=${archive##*Math-RiceMath-Mie-}
           archive_version=${archive_version%.tar.gz}
-          if [ "$archive_version" != "$tag" ]; then
+          if [ "${archive_version#v}" != "$tag" ]; then
             echo "tag version $tag does not match distribution version $archive_version" >&2
             exit 1
           fi
@@ -78,6 +84,12 @@ jobs:
               if error.code != 404:
                   raise
           PY
+      - name: Install cpanm
+        if: steps.metacpan.outputs.exists != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.metacpan.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader
