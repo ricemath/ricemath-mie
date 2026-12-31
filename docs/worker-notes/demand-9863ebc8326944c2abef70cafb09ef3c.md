@@ -35,3 +35,4 @@ The rerun is validating Fortran; JavaScript, Python and shell lint passed again.
 The rerun remains in Fortran validation without new output. The first run already passed Fortran; waiting for this full rerun to reach and verify Go with the writable cache.
 Fortran passed again (17,407 replay cases, coverage, uncertainty and example). COBOL replay also passed again with zero failures; continuing full validation.
 About five minutes remain. The retained Ada failure is fixed and all focused checks pass. The first full gate reached Go but stopped on a read-only external staticcheck cache; the cache-relocated rerun passed Fortran/COBOL again and is recompiling workspace tests. Full GATE GREEN is not yet observed.
+The gate rerun is still compiling the workspace. git diff --check passes. Focused Ada coverage (3/3), parity self-test, normal parity check, stale-gap regression and export/header comparison all passed; full gate completion remains pending.
