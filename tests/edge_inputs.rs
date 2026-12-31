@@ -3,10 +3,6 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_mie::physical::{
-    efficiency_from_cross_section, mass_extinction_coefficient, radius_from_size_parameter,
-    wavelength_from_size_parameter,
-};
 use ricemath_mie::amplitude::{back_amplitude, forward_amplitude, q_ext_optical_theorem};
 use ricemath_mie::backscatter::lidar_ratio;
 use ricemath_mie::coefficients::internal_coefficients;
@@ -16,6 +12,10 @@ use ricemath_mie::efficiency::{
 };
 use ricemath_mie::phase::{
     henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase, rayleigh_phase_sample,
+};
+use ricemath_mie::physical::{
+    efficiency_from_cross_section, mass_extinction_coefficient, radius_from_size_parameter,
+    wavelength_from_size_parameter,
 };
 use ricemath_mie::rayleigh::{rayleigh_q_back, rayleigh_q_ext_second_order};
 use ricemath_mie::*;
@@ -220,12 +220,20 @@ fn empty_and_wrong_length_lists() {
     let mut none: [C; 0] = [];
     run("q_ext", &[], || q_ext(1.0, m, &mut none));
     run("q_ext", &[], || q_ext(1.0, m, &mut work()[..1]));
-    run("coefficients", &[], || coefficients(1.0, m, &mut none, &mut []));
+    run("coefficients", &[], || {
+        coefficients(1.0, m, &mut none, &mut [])
+    });
     run("amplitude_s1", &[], || amplitude_s1(1.0, m, 0.5, &mut none));
     run("mean_q_ext", &[], || mean_q_ext(&[], &[], m, &mut work()));
-    run("mean_q_ext", &[], || mean_q_ext(&[1.0], &[], m, &mut work()));
-    run("mean_q_sca", &[], || mean_q_sca(&[1.0, 2.0], &[1.0], m, &mut work()));
-    run("mean_q_abs", &[], || mean_q_abs(&[1.0], &[1.0, 2.0], m, &mut work()));
+    run("mean_q_ext", &[], || {
+        mean_q_ext(&[1.0], &[], m, &mut work())
+    });
+    run("mean_q_sca", &[], || {
+        mean_q_sca(&[1.0, 2.0], &[1.0], m, &mut work())
+    });
+    run("mean_q_abs", &[], || {
+        mean_q_abs(&[1.0], &[1.0, 2.0], m, &mut work())
+    });
     let mut out = [Ok(0.0); 2];
     run("rayleigh_q_sca_batch", &[], || {
         rayleigh_q_sca_batch(&[0.1], &[m], &mut out).map(|()| out)

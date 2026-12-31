@@ -408,3 +408,16 @@ fn emit_plain_baseline() -> Check {
 // not here: error_kind_name: C boundary function, gives a text
 // not here: note_text: C boundary function, gives a text
 // not here: version: C boundary function, gives a text
+
+/// All ricemath libraries use one `libm` version; another one makes two libraries unusable together.
+#[test]
+fn libm_version_is_exact() -> Check {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))?;
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .ok_or("no libm line")?;
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!line.contains("force-soft-floats"), "force-soft-floats set");
+    Ok(())
+}

@@ -3,8 +3,8 @@
 use ricemath_mie::amplitude::q_ext_optical_theorem;
 use ricemath_mie::backscatter::lidar_ratio;
 use ricemath_mie::efficiency::mean_q_ext;
-use ricemath_mie::physical::{efficiency_from_cross_section, radius_from_size_parameter};
 use ricemath_mie::phase::{henyey_greenstein_phase, henyey_greenstein_sample, rayleigh_phase};
+use ricemath_mie::physical::{efficiency_from_cross_section, radius_from_size_parameter};
 use ricemath_mie::*;
 
 const CASES: u32 = 2000;
@@ -62,7 +62,12 @@ fn optical_theorem_gives_the_extinction() {
     law(2, MIE_LIMITS, |[x, re, im]| {
         let (m, mut w) = (Complex::new(re, im), work(x));
         let ext = q_ext(x, m, &mut w).unwrap();
-        close("optical theorem", q_ext_optical_theorem(x, m, &mut w).unwrap(), ext, MIE);
+        close(
+            "optical theorem",
+            q_ext_optical_theorem(x, m, &mut w).unwrap(),
+            ext,
+            MIE,
+        );
     });
 }
 
@@ -74,7 +79,10 @@ fn radiation_pressure_identity_and_asymmetry_bound() {
         assert!(g.abs() <= 1.0 + 1e-12, "asymmetry {g}");
         let want = q_ext(x, m, &mut w).unwrap() - g * q_sca(x, m, &mut w).unwrap();
         let got = q_pr(x, m, &mut w).unwrap();
-        assert!((got - want).abs() <= MIE * want.abs().max(1.0), "q_pr {got:e}, not {want:e}");
+        assert!(
+            (got - want).abs() <= MIE * want.abs().max(1.0),
+            "q_pr {got:e}, not {want:e}"
+        );
     });
 }
 
@@ -99,20 +107,24 @@ fn terms_do_not_decrease_with_size() {
 
 #[test]
 fn scattering_functions_are_bounded() {
-    law(6, [(0.1, 8.0), (1.05, 2.0), (0.0, 0.5), (-1.0, 1.0)], |[x, re, im, mu]| {
-        let (m, mut w) = (Complex::new(re, im), work(x));
-        let s11 = mueller_s11(x, m, mu, &mut w).unwrap();
-        let s12 = mueller_s12(x, m, mu, &mut w).unwrap();
-        let s33 = mueller_s33(x, m, mu, &mut w).unwrap();
-        let s34 = mueller_s34(x, m, mu, &mut w).unwrap();
-        assert!(s11 >= 0.0, "s11 {s11}");
-        let slack = 1e-9 * s11.max(1.0);
-        assert!(s12.abs() <= s11 + slack, "|s12| {s12} above s11 {s11}");
-        assert!(s33.hypot(s34) <= s11 + slack, "s33, s34 above s11");
-        let p = linear_polarization(x, m, mu, &mut w).unwrap();
-        assert!(p.abs() <= 1.0 + 1e-9, "polarization {p}");
-        assert!(phase_function(x, m, mu, &mut w).unwrap() >= 0.0);
-    });
+    law(
+        6,
+        [(0.1, 8.0), (1.05, 2.0), (0.0, 0.5), (-1.0, 1.0)],
+        |[x, re, im, mu]| {
+            let (m, mut w) = (Complex::new(re, im), work(x));
+            let s11 = mueller_s11(x, m, mu, &mut w).unwrap();
+            let s12 = mueller_s12(x, m, mu, &mut w).unwrap();
+            let s33 = mueller_s33(x, m, mu, &mut w).unwrap();
+            let s34 = mueller_s34(x, m, mu, &mut w).unwrap();
+            assert!(s11 >= 0.0, "s11 {s11}");
+            let slack = 1e-9 * s11.max(1.0);
+            assert!(s12.abs() <= s11 + slack, "|s12| {s12} above s11 {s11}");
+            assert!(s33.hypot(s34) <= s11 + slack, "s33, s34 above s11");
+            let p = linear_polarization(x, m, mu, &mut w).unwrap();
+            assert!(p.abs() <= 1.0 + 1e-9, "polarization {p}");
+            assert!(phase_function(x, m, mu, &mut w).unwrap() >= 0.0);
+        },
+    );
 }
 
 /// At the poles `pi_n` and `tau_n` are equal (forward) or opposite (back), so S1 = S2 and S1 = -S2.
@@ -126,8 +138,14 @@ fn amplitudes_are_equal_forward_and_opposite_backward() {
                 amplitude_s2(x, m, mu, &mut w).unwrap(),
             );
             let scale = s1.abs().max(1.0);
-            assert!((s1.re - sign * s2.re).abs() <= MIE * scale, "S1 and S2 differ at mu {mu}");
-            assert!((s1.im - sign * s2.im).abs() <= MIE * scale, "S1 and S2 differ at mu {mu}");
+            assert!(
+                (s1.re - sign * s2.re).abs() <= MIE * scale,
+                "S1 and S2 differ at mu {mu}"
+            );
+            assert!(
+                (s1.im - sign * s2.im).abs() <= MIE * scale,
+                "S1 and S2 differ at mu {mu}"
+            );
         }
     });
 }
@@ -144,30 +162,49 @@ fn one_size_mean_is_the_efficiency() {
 
 #[test]
 fn rayleigh_extinction_sum_and_fourth_power_scale_law() {
-    law(9, [(0.001, 0.05), (1.05, 2.0), (0.0, 0.5)], |[x, re, im]| {
-        let m = Complex::new(re, im);
-        let sum = rayleigh_q_sca(x, m).unwrap() + rayleigh_q_abs(x, m).unwrap();
-        close("rayleigh ext", sum, rayleigh_q_ext(x, m).unwrap(), 1e-12);
-        let (small, big) = (rayleigh_q_sca(x, m).unwrap(), rayleigh_q_sca(2.0 * x, m).unwrap());
-        close("x^4 law", big, 16.0 * small, 1e-12);
-    });
+    law(
+        9,
+        [(0.001, 0.05), (1.05, 2.0), (0.0, 0.5)],
+        |[x, re, im]| {
+            let m = Complex::new(re, im);
+            let sum = rayleigh_q_sca(x, m).unwrap() + rayleigh_q_abs(x, m).unwrap();
+            close("rayleigh ext", sum, rayleigh_q_ext(x, m).unwrap(), 1e-12);
+            let (small, big) = (
+                rayleigh_q_sca(x, m).unwrap(),
+                rayleigh_q_sca(2.0 * x, m).unwrap(),
+            );
+            close("x^4 law", big, 16.0 * small, 1e-12);
+        },
+    );
 }
 
 #[test]
 fn batch_equals_the_scalar_function() {
-    law(10, [(0.001, 0.1), (1.05, 2.0), (0.0, 0.5)], |[x, re, im]| {
-        let m = Complex::new(re, im);
-        let mut out = [Ok(0.0)];
-        rayleigh_q_sca_batch(&[x], &[m], &mut out).unwrap();
-        assert_eq!(out[0].unwrap().to_bits(), rayleigh_q_sca(x, m).unwrap().to_bits());
-    });
+    law(
+        10,
+        [(0.001, 0.1), (1.05, 2.0), (0.0, 0.5)],
+        |[x, re, im]| {
+            let m = Complex::new(re, im);
+            let mut out = [Ok(0.0)];
+            rayleigh_q_sca_batch(&[x], &[m], &mut out).unwrap();
+            assert_eq!(
+                out[0].unwrap().to_bits(),
+                rayleigh_q_sca(x, m).unwrap().to_bits()
+            );
+        },
+    );
 }
 
 #[test]
 fn size_parameter_and_radius_are_inverse_functions() {
     law(11, [(0.01, 100.0), (0.2, 2.0), (1.0, 1.5)], |[r, w, n]| {
         let x = size_parameter(r, w, n).unwrap();
-        close("radius", radius_from_size_parameter(x, w, n).unwrap(), r, 1e-14);
+        close(
+            "radius",
+            radius_from_size_parameter(x, w, n).unwrap(),
+            r,
+            1e-14,
+        );
     });
 }
 
@@ -175,7 +212,12 @@ fn size_parameter_and_radius_are_inverse_functions() {
 fn cross_section_and_efficiency_are_inverse_functions() {
     law(12, [(0.1, 5.0), (0.01, 100.0)], |[q, r]| {
         let c = cross_section(q, r).unwrap();
-        close("efficiency", efficiency_from_cross_section(c, r).unwrap(), q, 1e-14);
+        close(
+            "efficiency",
+            efficiency_from_cross_section(c, r).unwrap(),
+            q,
+            1e-14,
+        );
     });
 }
 
@@ -204,6 +246,11 @@ fn henyey_greenstein_symmetry_and_order() {
 #[test]
 fn rayleigh_phase_is_even() {
     law(15, [(-1.0, 1.0)], |[mu]| {
-        close("even", rayleigh_phase(mu).unwrap(), rayleigh_phase(-mu).unwrap(), 1e-14);
+        close(
+            "even",
+            rayleigh_phase(mu).unwrap(),
+            rayleigh_phase(-mu).unwrap(),
+            1e-14,
+        );
     });
 }
