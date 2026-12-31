@@ -808,6 +808,8 @@ else
 fi
 require_tool eslint
 require_tool prettier
+step "Excel: ESLint"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 step "Excel: lint exception reasons"
 # Check that each lint exception names its rule and reason.
 while IFS= read -r -d '' f; do

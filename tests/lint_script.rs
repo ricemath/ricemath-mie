@@ -155,6 +155,40 @@ fn finding_names_language_and_returns_one() {
 }
 
 #[test]
+fn gate_keeps_excel_eslint_config_and_propagates_findings() {
+    let Some(repo) = Repository::new() else {
+        return;
+    };
+    // Given the Excel config, when the gate lints Excel, then it uses that config and fails on findings.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert!(root.join("excel/eslint.config.mjs").is_file());
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
+    let command = "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests";
+    assert!(
+        gate.lines().any(|line| line.trim() == command),
+        "gate must retain the explicit Excel ESLint configuration command"
+    );
+    symlink(repo.0.join("bin/node"), repo.0.join("bin/eslint")).unwrap();
+    for (finding, expected) in [("0", 0), ("1", 1)] {
+        let output = Command::new("/bin/sh")
+            .args(["-ec", command])
+            .current_dir(&repo.0)
+            .env("PATH", repo.0.join("bin"))
+            .env("LINT_TEST_RECORD", repo.0.join("home/invocations"))
+            .env("LINT_TEST_EXIT", finding)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(expected), "{output:?}");
+    }
+    let invoked = fs::read_to_string(repo.0.join("home/invocations")).unwrap();
+    assert!(
+        invoked.lines().all(|line| line
+            == "fake-linter --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+        "{invoked}"
+    );
+}
+
+#[test]
 fn absent_tool_fails_and_all_and_list_cover_present_folders() {
     let Some(repo) = Repository::new() else {
         return;
