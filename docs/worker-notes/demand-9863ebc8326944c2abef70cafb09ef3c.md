@@ -24,3 +24,4 @@ Java coverage (91 C functions), replay (17,407 rows), threading, loaders, uncert
 WebAssembly types, uncertainty checks, documentation examples and 16,075 bit-identical fixture rows passed. The gate has reached Python lint and tests.
 Python lint and formatting passed; the native pyo3 module built and all 19 error tests passed. Wheel installation/replay validation is running.
 - 2026-12-31T06:33:34Z launcher: no commit for 66 s; 1439 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
+The Python wheel built, installed and passed its four selected tests. The source distribution was created and is rebuilding in isolation for install/replay checks.
