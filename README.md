@@ -3282,6 +3282,10 @@ The method is the propagation of uncertainty.
 
 ## Number types
 
+`name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured values; and `name_ratio` takes integers or exact ratios. When a function has an exact rational formula, its ratio form returns an exact `Fraction`; other ratio forms round each ratio once and return the plain `f64` result. A 64-bit integer that `f64` cannot represent exactly is an error. The full list is in `docs/number-forms.tsv`.
+
+For example, `rayleigh_phase(0.0)` gives `0.75`, and `rayleigh_phase_f32(0.0_f32)` gives `0.75`. `rayleigh_phase_u(Measured::exact(0.0))` gives value `0.75` with standard deviation `0.0`. `mass_extinction_coefficient_ratio(2, 1, 3)` gives the exact ratio `1/2`.
+
 All numerical functions support `f32` and `f64` through the sealed `Float` trait.
 To select single precision, use an input suffix such as `1.0_f32`.
 The crate allocates nothing. Callers can supply fixed arrays instead of the buffer in the examples.
