@@ -86,6 +86,7 @@ def generated(module: str) -> dict[Path, str]:
     for name, params, result in functions(module):
         prior = old.get(name, {})
         has_real = bool(re.search(r"\bf64\b", params + result))
+        has_whole = any(re.search(rf"\b{type_name}\b", params) for type_name in WHOLE)
         generic = bool(re.search(r"<[^>]*:\s*(?:Float|Real|Scalar)", params))
         f32 = "native" if generic else "rounded" if has_real else "-"
         ratio = "rounded" if has_real else "-"
@@ -95,7 +96,7 @@ def generated(module: str) -> dict[Path, str]:
             f64="yes" if has_real else "-",
             f32=f32,
             ratio=ratio,
-            integer="yes" if ratio != "-" else "-",
+            integer="yes" if ratio != "-" and has_whole else "-",
             uncertain="yes"
             if re.search(rf"\b{re.escape(name)}_u\b", (ROOT / "src").read_text(encoding="utf-8"))
             else "-",
