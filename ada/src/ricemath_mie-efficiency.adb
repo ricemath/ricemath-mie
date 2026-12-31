@@ -126,17 +126,6 @@ is
       Mean_Efficiency (Absorption, Xs, Weights, M, Work, Value, Fault);
    end Mean_Q_Abs;
 
-   procedure Mean_Q_Sca
-     (Xs      : Real_Vector;
-      Weights : Real_Vector;
-      M       : Complex;
-      Work    : in out Complex_Array;
-      Value   : out Real;
-      Fault   : out Error) is
-   begin
-      Mean_Efficiency (Scattering, Xs, Weights, M, Work, Value, Fault);
-   end Mean_Q_Sca;
-
    procedure Mean_Q_Ext
      (Xs      : Real_Vector;
       Weights : Real_Vector;
@@ -147,6 +136,17 @@ is
    begin
       Mean_Efficiency (Extinction, Xs, Weights, M, Work, Value, Fault);
    end Mean_Q_Ext;
+
+   procedure Mean_Q_Sca
+     (Xs      : Real_Vector;
+      Weights : Real_Vector;
+      M       : Complex;
+      Work    : in out Complex_Array;
+      Value   : out Real;
+      Fault   : out Error) is
+   begin
+      Mean_Efficiency (Scattering, Xs, Weights, M, Work, Value, Fault);
+   end Mean_Q_Sca;
 
    procedure Q_Abs
      (X     : Real;
