@@ -14,3 +14,4 @@ No new gate output this minute; its tool session is still running. Focused Ada t
 Workspace compilation finished in 5m39s. The full gate passed all three Ada coverage tests, including no_reason_is_stale, and all Ada uncertainty coverage/gate tests. Rust suites continue passing.
 The main cargo test step passed, followed by the batch benchmark document checks. The gate is now compiling/running SIMD feature tests.
 Native SIMD and ARM64 NEON batch tests passed, including fixture bit parity. The gate continues through remaining build configurations.
+Both ARM64 SIMD configurations passed. The gate reached cargo test --no-default-features and is compiling the no_std host tests.
