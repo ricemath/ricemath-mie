@@ -1,102 +1,94 @@
 # Worked examples
 
-These examples show calculations for sphere size, total light loss, and light traveling in one direction.
+These examples use light wavelength and sphere radius to calculate quantities that help size sensors and compare particles.
 
+## Find the size parameter of a sphere in water
 
-## Find a droplet's size parameter
-
-A droplet has a radius of 0.5 micrometres in a medium with index 1.0. The vacuum wavelength is 0.55 micrometres.
+A bead has a radius of 0.5 micrometres. The vacuum wavelength is 0.5 micrometres, and water has refractive index 1.33. The size parameter has no unit.
 
 ```rust
-use ricemath_mie::size_parameter;
+use ricemath_mie::physical::size_parameter;
 
-    let x = size_parameter(0.5_f64, 0.55, 1.0).unwrap();
-    println!("x = {x:.6}");
+let x = size_parameter(0.5_f64, 0.5, 1.33).unwrap();
+println!("x = {x:.6}");
 ```
 
 ```text
-x = 5.711987
+x = 8.356636
 ```
 
 ```python
-import pyrmathmie as mie
+from pyrmathmie import size_parameter
 
-x = mie.size_parameter(0.5, 0.55, 1.0)
+x = size_parameter(0.5, 0.5, 1.33)
 print(f"x = {x:.6f}")
 ```
 
 ```text
-x = 5.711987
+x = 8.356636
 ```
 
-The size parameter lets you compare the sphere radius with the wavelength in its medium.
+This value gives the relative particle size that a Mie calculation needs.
 
-## Estimate a droplet's extinction area
+## Estimate scattering and absorption by a small bead
 
-A droplet has a radius of 0.5 micrometres. Its relative refractive index is 1.33, and the vacuum wavelength is 0.55 micrometres.
+A bead has size parameter 0.1 and relative refractive index 1.5 + 0.1i. The Rayleigh approximation gives dimensionless efficiencies.
 
 ```rust
-use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
+use ricemath_mie::{Complex, rayleigh_q_abs, rayleigh_q_sca};
 
-    let radius = 0.5_f64;
-    let x = size_parameter(radius, 0.55, 1.0).unwrap();
-    let mut work = vec![Complex::default(); work_len(x).unwrap()];
-    let q = q_ext(x, Complex::new(1.33, 0.0), &mut work).unwrap();
-    let area = cross_section(q, radius).unwrap();
-    println!("q_ext = {q:.6}");
-    println!("cross_section = {area:.6} um^2");
+let m = Complex::new(1.5_f64, 0.1);
+let q_sca = rayleigh_q_sca(0.1, m).unwrap();
+let q_abs = rayleigh_q_abs(0.1, m).unwrap();
+println!("Q_sca = {q_sca:.8e}");
+println!("Q_abs = {q_abs:.8e}");
 ```
 
 ```text
-q_ext = 3.926392
-cross_section = 3.083781 um^2
+Q_sca = 2.40223752e-05
+Q_abs = 1.99251699e-02
 ```
 
 ```python
-import pyrmathmie as mie
+from pyrmathmie import rayleigh_q_abs, rayleigh_q_sca
 
-radius = 0.5
-x = mie.size_parameter(radius, 0.55, 1.0)
-q = mie.q_ext(x, 1.33 + 0j)
-area = mie.cross_section(q, radius)
-print(f"q_ext = {q:.6f}")
-print(f"cross_section = {area:.6f} um^2")
+q_sca = rayleigh_q_sca(0.1, 1.5 + 0.1j)
+q_abs = rayleigh_q_abs(0.1, 1.5 + 0.1j)
+print(f"Q_sca = {q_sca:.8e}")
+print(f"Q_abs = {q_abs:.8e}")
 ```
 
 ```text
-q_ext = 3.926392
-cross_section = 3.083781 um^2
+Q_sca = 2.40223752e-05
+Q_abs = 1.99251699e-02
 ```
 
-The cross section is the effective area that describes how much incident light the droplet removes.
+The bead absorbs more light than it scatters at this size and index.
 
-## Measure scattering straight ahead
+## Convert an efficiency to an area
 
-For the same droplet, the forward direction has angle zero, so its cosine is 1. The amplitude is complex and has no length unit.
+A particle has radius 0.25 micrometres and efficiency 2. Cross section is the effective area for removing light from the beam.
 
 ```rust
-use ricemath_mie::{Complex, amplitude_s1, size_parameter, work_len};
+use ricemath_mie::physical::cross_section;
 
-    let x = size_parameter(0.5_f64, 0.55, 1.0).unwrap();
-    let mut work = vec![Complex::default(); work_len(x).unwrap()];
-    let s = amplitude_s1(x, Complex::new(1.33, 0.0), 1.0, &mut work).unwrap();
-    println!("S1 = {:.6} + {:.6}i", s.re, s.im);
+let area = cross_section(2.0_f64, 0.25e-6).unwrap();
+println!("area = {area:.8e} m^2");
 ```
 
 ```text
-S1 = 32.026394 + -7.145820i
+area = 3.92699082e-13 m^2
 ```
 
 ```python
-import pyrmathmie as mie
+from pyrmathmie import cross_section
 
-x = mie.size_parameter(0.5, 0.55, 1.0)
-s = mie.amplitude_s1(x, 1.33 + 0j, 1.0)
-print(f"S1 = {s.real:.6f} + {s.imag:.6f}i")
+area = cross_section(2.0, 0.25e-6)
+print(f"area = {area:.8e} m^2")
 ```
 
 ```text
-S1 = 32.026394 + -7.145820i
+area = 3.92699082e-13 m^2
 ```
 
-The forward amplitude describes the wave scattered along the incoming beam.
+This area lets a sensor model estimate how much incident light the particle removes.
