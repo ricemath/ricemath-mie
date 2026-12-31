@@ -1,0 +1,1 @@
+- CI: the CPAN workflow installs cpanm with PERL5LIB, and its tag check strips v from the tag and the tarball name; a test checks every workflow for missing programs and undefined `LIB_` names.
