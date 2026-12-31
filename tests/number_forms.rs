@@ -9,6 +9,10 @@ use std::process::Command;
 
 #[test]
 fn an_integer_that_f64_cannot_hold_is_refused() {
+    assert_eq!(
+        ricemath_mie::physical::mass_extinction_coefficient_ratio(2_i64, 1_i64, 3_i64).unwrap(),
+        Fraction::new(1, 2).unwrap()
+    );
     let limit = 9_007_199_254_740_992_i64; // 2^53
     assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
     assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
