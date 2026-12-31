@@ -721,13 +721,12 @@ else
 fi
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
-step "Perl: perl -c and podchecker (perl/)"
+step "Perl: perl -c (perl/)"
 for f in "${PERL_FILES[@]}"; do
   perl -Iperl/lib -c "$f"
-
 done
 
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+step "Perl: lint exception reasons"
 while IFS= read -r -d '' f; do
   perl -ne '
     if (/\#\#\s*no\s+critic\b/xms
@@ -778,7 +777,7 @@ rm -rf "$rtmp"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+step "MATLAB: lint exception reasons"
 if grep -rnP --include='*.m' 'mh:ignore_style(?!.* -- \S)' matlab; then
   echo "mh:ignore_style needs ' -- <reason>'"
   exit 1
@@ -809,7 +808,7 @@ else
 fi
 require_tool eslint
 require_tool prettier
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
+step "Excel: lint exception reasons"
 # Check that each lint exception names its rule and reason.
 while IFS= read -r -d '' f; do
   perl -ne '

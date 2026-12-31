@@ -4,3 +4,4 @@ Run focused tests, packaged-crate checks, and the complete language lint command
 Repository has no lint runner; CodeGraph has zero indexed files, so inspect gate commands directly. No changes to the task plan.
 Regression tests failed as expected before lint.sh existed. Added the runner and moved independent checks; gate.d is absent, so added the command before GATE GREEN.
 First focused run exposed a Python-dependent grep wrapper in the test PATH; use /usr/bin utilities. All-language lint passed C and Wasm and continues.
+Three regression tests pass. Clippy found one std/core import issue, now fixed. Language lint has passed through Perl without source findings.

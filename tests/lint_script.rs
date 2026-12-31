@@ -1,11 +1,11 @@
 //! Isolated checks for language selection and lint failure reporting.
 #![cfg(unix)]
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -14,7 +14,7 @@ struct Repository(PathBuf);
 impl Repository {
     fn new() -> Option<Self> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        if !root.join("tools/parts.py").exists() {
+        if !root.join("tools").is_dir() {
             eprintln!("lint script: repository tools are absent from the package");
             return None;
         }
@@ -43,7 +43,7 @@ impl Repository {
             let path = dir.join("bin").join(tool);
             fs::write(
                 &path,
-                "#!/bin/sh\necho fake-linter \"$@\"\nexit \"${LINT_TEST_EXIT:-0}\"\n",
+                "#!/bin/sh\necho fake-linter \"$@\" >> \"$LINT_TEST_RECORD\"\nexit \"${LINT_TEST_EXIT:-0}\"\n",
             )
             .unwrap();
             fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
@@ -87,6 +87,7 @@ impl Repository {
             .current_dir(&self.0)
             .env("HOME", self.0.join("home"))
             .env("PATH", self.0.join("bin"))
+            .env("LINT_TEST_RECORD", self.0.join("home/invocations"))
             .env("LINT_TEST_EXIT", if failure { "1" } else { "0" })
             .output()
             .unwrap()
@@ -115,6 +116,8 @@ fn clean_untracked_and_committed_language_selection() {
     let text = String::from_utf8(changed.stdout).unwrap();
     assert!(text.contains("lint: wasm is done"), "{text}");
     assert!(!text.contains("java"), "{text}");
+    let invoked = fs::read_to_string(repo.0.join("home/invocations")).unwrap();
+    assert!(invoked.contains("wasm/new.js"), "{invoked}");
     repo.git(&["add", "wasm/new.js"]);
     repo.git(&[
         "-c",
