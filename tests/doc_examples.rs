@@ -217,10 +217,20 @@ fn worked_examples_print_the_shown_result() {
         let dir = path.parent().unwrap();
         if !seen.contains(&dir) {
             seen.push(dir);
-            command.arg("-L").arg(format!("dependency={}", dir.display()));
+            command
+                .arg("-L")
+                .arg(format!("dependency={}", dir.display()));
         }
     }
-    assert!(command.arg("-o").arg(&program).arg(&file).status().unwrap().success());
+    assert!(
+        command
+            .arg("-o")
+            .arg(&program)
+            .arg(&file)
+            .status()
+            .unwrap()
+            .success()
+    );
     let output = std::process::Command::new(program).output().unwrap();
     assert!(output.status.success(), "worked example failed");
     let text = String::from_utf8(output.stdout).unwrap();
@@ -230,7 +240,9 @@ fn worked_examples_print_the_shown_result() {
             printed.push(String::new());
         } else {
             let last = printed.last_mut().unwrap();
-            if !last.is_empty() { last.push('\n'); }
+            if !last.is_empty() {
+                last.push('\n');
+            }
             last.push_str(line);
         }
     }
