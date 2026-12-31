@@ -100,7 +100,6 @@ step "shared number crate snapshot"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 
-
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
