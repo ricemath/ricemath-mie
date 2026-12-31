@@ -14,3 +14,5 @@ A timed lint process overlapped an edit and hit the changed script tail. Syntax 
 Final validation in progress; script and gate syntax are valid. No library sources, fixtures, dependencies or task plan changed.
 - 2026-12-31T12:39:36Z launcher: no commit for 60 s; 580 s elapsed. Files changed so far: CHANGELOG.d/lint-script.md, docs/worker-notes/demand-6c87a26daf0d41ac9c0f6ef858e57fb5.md, php/gate.sh, tests/lint_script.rs, tools/gate.sh, tools/lint.sh.
 Final immutable-script lint run has passed C, Wasm, Go, Ada, R, Java, C#, Fortran, COBOL and Perl; remaining languages still running. Final empty-HOME regression run and whitespace checks pass.
+Final all-language lint completed: exit 0, elapsed 154.2 seconds.
+COMPLETE: final tools/lint.sh --all passed all 17 languages in 154.2 seconds. Three regression tests pass normally, with empty HOME/system PATH, and from the packaged crate; focused Clippy, Ada gate, gate-scope, ARM64 regression, basics, user-text and lint-standard checks pass. Full gate intentionally reserved for factory under session instructions.
