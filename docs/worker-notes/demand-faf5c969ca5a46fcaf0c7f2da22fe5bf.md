@@ -1,1 +1,2 @@
 Plan: pin libm =0.2.16, add tests/edge_inputs.rs, properties.rs, api_names.rs; fix faults found.
+step1 libm pinned; wrote tests/edge_inputs.rs; next run it
