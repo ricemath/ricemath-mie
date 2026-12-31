@@ -295,3 +295,18 @@ test('a missing safe.directory line is detected', () => {
   const stripped = ciSource.replace('- run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n', '');
   assert.ok(!stripped.includes('safe.directory'));
 });
+
+// Given several absent tools, when the preflight runs, then every missing name is reported.
+test('preflight reports all missing tools before any step', () => {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('require_tools()');
+  const end = source.indexOf('\nrequire_target()', start);
+  assert.ok(start >= 0 && end > start, 'the aggregate tool check is defined first');
+  const result = spawnSync('/bin/bash', ['-c',
+    `${source.slice(start, end)}\nrequire_tools absent_one absent_two`], {
+    env: { PATH: '/nonexistent' }, encoding: 'utf8',
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /MISSING TOOL: absent_one/);
+  assert.match(result.stderr, /MISSING TOOL: absent_two/);
+});
