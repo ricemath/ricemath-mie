@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import pathlib
+import runpy
 import sys
+import tempfile
 
 
 def _examples(page: str) -> list[tuple[str, str]]:
@@ -29,8 +32,14 @@ def _main() -> int:
         return 1
     for number, (code, shown) in enumerate(blocks, 1):
         output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            exec(compile(code, str(page_path), "exec"), {})
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".py") as source:
+            source.write(code)
+            source.flush()
+            python_path = os.environ.get("PYTHONPATH", "")
+            if python_path:
+                sys.path.extend(python_path.split(os.pathsep))
+            with contextlib.redirect_stdout(output):
+                runpy.run_path(source.name, run_name="__main__")
         result = output.getvalue().rstrip("\n")
         if result != shown:
             print(
