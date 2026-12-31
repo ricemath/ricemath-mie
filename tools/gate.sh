@@ -80,7 +80,7 @@ require_tools ar as awk basename bash c++ cargo cat cc clang-tidy cmp cobc cp cp
   target:thumbv7em-none-eabihf target:wasm32-unknown-unknown \
   target:x86_64-pc-windows-gnu target:aarch64-unknown-linux-gnu \
   component:fmt component:clippy Perl:FFI::Platypus Perl:Test2::V0 \
-  Python:pytest Python:pip Python:venv R:testthat R:codetools PHP:ffi Ada:AUnit
+  Python:pytest Python:venv R:testthat R:codetools PHP:ffi Ada:AUnit
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.

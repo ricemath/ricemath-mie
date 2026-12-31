@@ -119,8 +119,7 @@ for (const target of targets) {
 }
 test('rustup list failure', () => failed(run({ rustupFails: true }),
   'cannot list installed Rust targets'));
-for (const module of ['Perl:FFI::Platypus', 'Perl:Test2::V0', 'Python:pytest', 'Python:pip',
-  'Python:venv', 'R:testthat', 'R:codetools', 'PHP:ffi', 'Ada:AUnit']) {
+for (const module of ['Perl:FFI::Platypus', 'Perl:Test2::V0', 'Python:pytest', 'Python:venv', 'R:testthat', 'R:codetools', 'PHP:ffi', 'Ada:AUnit']) {
   test(`missing module ${module}`, () => failed(run({ module }),
     `MISSING TOOL: ${module}`));
 }
@@ -140,6 +139,7 @@ for (const workflow of [undefined,
 }
 
 test('gate scripts have no missing-tool skips', () => {
+  assert.doesNotMatch(readFileSync(gate, 'utf8'), /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
   for (const path of ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh',
     'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
     const source = readFileSync(resolve(path), 'utf8');
@@ -373,3 +373,16 @@ for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'],
     }
   });
 }
+
+// Given no ruff executable, when the baseline checker runs, then it reports the prerequisite.
+test('lint baseline checker fails without ruff', () => {
+  const result = spawnSync(realPython, ['-I', '-c', `
+import runpy
+import shutil
+from pathlib import Path
+module = runpy.run_path('tools/lint/check_lints.py')
+shutil.which = lambda name: None
+assert module['check_ruff_baseline'](Path.cwd()) == ['MISSING TOOL: ruff']
+`], { encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
