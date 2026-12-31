@@ -131,63 +131,63 @@ mod tests {
 
     #[test]
     fn q_ext_forms() {
-        assert_eq!(q_ext_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::q_ext(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(q_ext_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::q_ext(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = q_ext_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn q_sca_forms() {
-        assert_eq!(q_sca_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::q_sca(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(q_sca_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::q_sca(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = q_sca_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn q_abs_forms() {
-        assert_eq!(q_abs_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::q_abs(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(q_abs_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::q_abs(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = q_abs_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn single_scattering_albedo_forms() {
-        assert_eq!(single_scattering_albedo_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::single_scattering_albedo(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(single_scattering_albedo_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::single_scattering_albedo(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = single_scattering_albedo_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn mean_q_ext_forms() {
-        assert_eq!(mean_q_ext_ratio(&[1_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]), Ok(super::super::mean_q_ext(&[1.0, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(mean_q_ext_ratio(&[1_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]), super::super::mean_q_ext(&[1.0, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = mean_q_ext_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("xs")));
     }
 
     #[test]
     fn mean_q_sca_forms() {
-        assert_eq!(mean_q_sca_ratio(&[1_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]), Ok(super::super::mean_q_sca(&[1.0, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(mean_q_sca_ratio(&[1_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]), super::super::mean_q_sca(&[1.0, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = mean_q_sca_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("xs")));
     }
 
     #[test]
     fn mean_q_abs_forms() {
-        assert_eq!(mean_q_abs_ratio(&[1_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]), Ok(super::super::mean_q_abs(&[1.0, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(mean_q_abs_ratio(&[1_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]), super::super::mean_q_abs(&[1.0, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = mean_q_abs_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 2), (1, 2)], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("xs")));
     }
 
     #[test]
     fn anomalous_diffraction_q_ext_forms() {
-        assert_eq!(anomalous_diffraction_q_ext_ratio(10_000_i64, Complex::new(1.05, 0.01)), Ok(super::super::anomalous_diffraction_q_ext(10_000.0, Complex::new(1.05, 0.01))));
+        assert_eq!(anomalous_diffraction_q_ext_ratio(10_000_i64, Complex::new(1.05, 0.01)), super::super::anomalous_diffraction_q_ext(10_000.0, Complex::new(1.05, 0.01)));
         let big = anomalous_diffraction_q_ext_ratio(9_007_199_254_740_993_i64, Complex::new(1.05, 0.01));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn anomalous_diffraction_q_abs_forms() {
-        assert_eq!(anomalous_diffraction_q_abs_ratio(100_i64, Complex::real(1.05)), Ok(super::super::anomalous_diffraction_q_abs(100.0, Complex::real(1.05))));
+        assert_eq!(anomalous_diffraction_q_abs_ratio(100_i64, Complex::real(1.05)), super::super::anomalous_diffraction_q_abs(100.0, Complex::real(1.05)));
         let big = anomalous_diffraction_q_abs_ratio(9_007_199_254_740_993_i64, Complex::real(1.05));
         assert_eq!(big.err(), Some(number::refused("x")));
     }

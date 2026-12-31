@@ -72,35 +72,35 @@ mod tests {
 
     #[test]
     fn forward_amplitude_forms() {
-        assert_eq!(forward_amplitude_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::forward_amplitude(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(forward_amplitude_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::forward_amplitude(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = forward_amplitude_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn back_amplitude_forms() {
-        assert_eq!(back_amplitude_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::back_amplitude(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(back_amplitude_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::back_amplitude(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = back_amplitude_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn q_ext_optical_theorem_forms() {
-        assert_eq!(q_ext_optical_theorem_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::q_ext_optical_theorem(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(q_ext_optical_theorem_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::q_ext_optical_theorem(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = q_ext_optical_theorem_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn amplitude_s1_forms() {
-        assert_eq!(amplitude_s1_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::amplitude_s1(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
+        assert_eq!(amplitude_s1_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::amplitude_s1(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
         let big = amplitude_s1_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn amplitude_s2_forms() {
-        assert_eq!(amplitude_s2_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), Ok(super::super::amplitude_s2(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64])));
+        assert_eq!(amplitude_s2_ratio(2_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]), super::super::amplitude_s2(2.0, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]));
         let big = amplitude_s2_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), (1, 2), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }

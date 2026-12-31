@@ -34,14 +34,14 @@ mod tests {
 
     #[test]
     fn q_back_forms() {
-        assert_eq!(q_back_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::q_back(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(q_back_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::q_back(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = q_back_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn lidar_ratio_forms() {
-        assert_eq!(lidar_ratio_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), Ok(super::super::lidar_ratio(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64])));
+        assert_eq!(lidar_ratio_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]), super::super::lidar_ratio(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]));
         let big = lidar_ratio_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
