@@ -40,6 +40,10 @@ LANGUAGE_PAGES = (
 PREPARATION = "<!-- package: in preparation -->"
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard",
           "fixture", "route O", "route X", "not yet published", "names no overlap")
+REGISTRY_ABSENCE_RE = re.compile(
+    r"\bnot (?:yet )?(?:on|in)\b[^\n]*\b(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 
 
 def public_names(root: Path) -> list[str]:
@@ -108,6 +112,9 @@ def page_errors(path: str, text: str, canonical: dict[str, str],
     if re.search(r"^## ", tail, re.MULTILINE):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {word}" for word in BANNED if word.lower() in public.lower())
+    if any(REGISTRY_ABSENCE_RE.search(line) for line in public.splitlines()
+           if not line.lstrip().startswith("|")):
+        errors.append("banned text: registry absence")
     if exempt or PREPARATION in text.splitlines():
         return errors
     go = path in {"go/README.md", "docs/go.md"}
@@ -153,6 +160,8 @@ def self_test() -> None:
         assert any("banned text" in e for e in faults)
         technical = good.removesuffix(FOOTER + "\n") + "## Technical notes\n" + word + "\n" + FOOTER
         assert not page_errors("README.md", technical, canonical)
+    faults = page_errors("README.md", "The package is not on NuGet yet.\n" + good, canonical)
+    assert any("registry absence" in e for e in faults)
     omitted = good.replace(body, "Not in this language: q_ext\n")
     assert not page_errors("README.md", omitted, canonical)
     assert not page_errors("go/README.md", good.replace(body, ""), canonical, {"q_ext"})

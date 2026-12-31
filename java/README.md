@@ -8,23 +8,7 @@ The particle is a sphere of one material in a medium that does not absorb light.
 
 ## Install
 
-You need Java 22 or later. The package is not on Maven Central yet.
-
-Until then, build it from the source. Run these steps from a copy of this repository:
-
-```sh
-cargo build --release -p ricemath-mie-capi
-mkdir classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/mie/*.java
-jar --create --file ricemath-mie.jar -C classes .
-```
-
-Put `ricemath-mie.jar` on your class path. Name the C library with the system property
-`-Dricemath.mie.lib=<full path of the file in target/release/>`. You can use the environment variable
-`RICEMATH_MIE_LIB` instead.
-
-When the package is on Maven Central, this command installs it. The jar from Maven Central holds the C library
-for each platform, so there is no C library to install and no third-party Java package.
+You need Java 22 or later.
 
 Maven:
 
@@ -41,6 +25,21 @@ Gradle:
 ```groovy
 implementation 'com.ricemath:ricemath-mie:0.1.2'
 ```
+
+The jar from Maven Central holds the C library for each platform, so there is no C library to install and no third-party Java package.
+
+If the registry does not have this version, build it from the source:
+
+```sh
+cargo build --release -p ricemath-mie-capi
+mkdir classes
+javac --release 22 -d classes java/src/main/java/com/ricemath/mie/*.java
+jar --create --file ricemath-mie.jar -C classes .
+```
+
+Put `ricemath-mie.jar` on your class path. Name the C library with the system property
+`-Dricemath.mie.lib=<full path of the file in target/release/>`. You can use the environment variable
+`RICEMATH_MIE_LIB` instead.
 
 Platforms in the jar (`native/<os>-<arch>/<file>`):
 
