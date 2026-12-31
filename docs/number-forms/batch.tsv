@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
-rayleigh_q_sca_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	?
-rayleigh_q_abs_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	?
-rayleigh_q_ext_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	?
+rayleigh_q_sca_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	ratio: each lane applies the Rayleigh formula to a complex index and returns a floating-point result
+rayleigh_q_abs_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	ratio: each lane applies the Rayleigh formula to a complex index and returns a floating-point result
+rayleigh_q_ext_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	ratio: each lane applies the Rayleigh formula to a complex index and returns a floating-point result
