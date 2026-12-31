@@ -15,6 +15,8 @@
 //! efficiencies, amplitudes, Mueller elements, phase and polarization, the Rayleigh limit,
 //! and helpers for physical quantities.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
 //! through `libm`, so results are the same bits on every platform. The other dependency,
 //! `ricemath-core` (alias `num_core`), supplies the shared uncertainty types `Measured`,
@@ -45,6 +47,7 @@ mod bessel;
 mod complex;
 mod error;
 mod float;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -70,6 +73,7 @@ pub mod uncertain;
 pub use complex::Complex;
 pub use error::{Error, MAX_INDEX_MODULUS, MAX_SIZE_PARAMETER, MIN_SIZE_PARAMETER};
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the public functions.
 pub use amplitude::{amplitude_s1, amplitude_s2};
