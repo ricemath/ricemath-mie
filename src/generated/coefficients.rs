@@ -73,8 +73,8 @@ mod tests {
 
     #[test]
     fn internal_coefficients_forms() {
-        assert_eq!(internal_coefficients_ratio(1_i64, Complex::real(1.0), &mut c, &mut d), super::super::internal_coefficients(1.0, Complex::real(1.0), &mut c, &mut d));
-        let big = internal_coefficients_ratio(9_007_199_254_740_993_i64, Complex::real(1.0), &mut c, &mut d);
+        assert_eq!(internal_coefficients_ratio(2_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]), super::super::internal_coefficients(2.0, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]));
+        let big = internal_coefficients_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }
