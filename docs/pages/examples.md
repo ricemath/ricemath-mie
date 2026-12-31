@@ -51,11 +51,11 @@ let m = Complex::new(1.5, 0.01);
 let scattering = rayleigh_q_sca(x, m).unwrap();
 let absorption = rayleigh_q_abs(x, m).unwrap();
 let extinction = rayleigh_q_ext(x, m).unwrap();
-println!("Q_sca={scattering:.8}, Q_abs={absorption:.8}, Q_ext={extinction:.8}");
+println!("Q_sca={scattering:.3e}, Q_abs={absorption:.8}, Q_ext={extinction:.8}");
 ```
 
 ```text
-Q_sca=4.725e-09, Q_abs=0.00019931, Q_ext=0.00019931
+Q_sca=2.308e-9, Q_abs=0.00019931, Q_ext=0.00019931
 ```
 
 Absorption is much larger than scattering for these inputs.
@@ -68,11 +68,12 @@ m = 1.5 + 0.01j
 scattering = mie.rayleigh_q_sca(x, m)
 absorption = mie.rayleigh_q_abs(x, m)
 extinction = mie.rayleigh_q_ext(x, m)
-print(f"Q_sca={scattering:.3e}, Q_abs={absorption:.8f}, Q_ext={extinction:.8f}")
+scattering_text = f"{scattering:.3e}".replace("e-0", "e-")
+print(f"Q_sca={scattering_text}, Q_abs={absorption:.8f}, Q_ext={extinction:.8f}")
 ```
 
 ```text
-Q_sca=4.725e-09, Q_abs=0.00019931, Q_ext=0.00019931
+Q_sca=2.308e-9, Q_abs=0.00019931, Q_ext=0.00019931
 ```
 
 This result helps identify which loss process dominates for a small particle.
