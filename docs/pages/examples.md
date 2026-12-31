@@ -10,10 +10,8 @@ A droplet has a radius of 0.5 micrometres in a medium with index 1.0. The vacuum
 ```rust
 use ricemath_mie::size_parameter;
 
-fn main() {
     let x = size_parameter(0.5_f64, 0.55, 1.0).unwrap();
     println!("x = {x:.6}");
-}
 ```
 
 ```text
@@ -40,7 +38,6 @@ A droplet has a radius of 0.5 micrometres. Its relative refractive index is 1.33
 ```rust
 use ricemath_mie::{Complex, cross_section, q_ext, size_parameter, work_len};
 
-fn main() {
     let radius = 0.5_f64;
     let x = size_parameter(radius, 0.55, 1.0).unwrap();
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
@@ -48,7 +45,6 @@ fn main() {
     let area = cross_section(q, radius).unwrap();
     println!("q_ext = {q:.6}");
     println!("cross_section = {area:.6} um^2");
-}
 ```
 
 ```text
@@ -81,12 +77,10 @@ For the same droplet, the forward direction has angle zero, so its cosine is 1. 
 ```rust
 use ricemath_mie::{Complex, amplitude_s1, size_parameter, work_len};
 
-fn main() {
     let x = size_parameter(0.5_f64, 0.55, 1.0).unwrap();
     let mut work = vec![Complex::default(); work_len(x).unwrap()];
     let s = amplitude_s1(x, Complex::new(1.33, 0.0), 1.0, &mut work).unwrap();
     println!("S1 = {:.6} + {:.6}i", s.re, s.im);
-}
 ```
 
 ```text
