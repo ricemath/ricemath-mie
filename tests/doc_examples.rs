@@ -185,7 +185,7 @@ fn worked_examples_print_the_shown_result() {
     let mut source = String::new();
     let mut calls = String::new();
     for (index, (code, _)) in blocks.iter().enumerate() {
-        writeln!(source, "mod e{index} {{\nfn run() {{\n{code}\n}}\n}}").unwrap();
+        writeln!(source, "mod e{index} {{\npub fn run() {{\n{code}\n}}\n}}").unwrap();
         writeln!(calls, "    println!(\"@@{index}\"); e{index}::run();").unwrap();
     }
     writeln!(source, "fn main() {{\n{calls}}}").unwrap();
