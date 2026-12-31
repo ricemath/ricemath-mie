@@ -32,3 +32,4 @@ The full gate rerun with a writable XDG cache passed its initial prerequisite ch
 The rerun passed package tests, clippy and lint self-tests again; C lint is finishing. Continuing the same full gate with the writable cache.
 The rerun is validating Fortran; JavaScript, Python and shell lint passed again. No source/test failure has appeared.
 - 2026-12-31T06:40:45Z launcher: no commit for 79 s; 1870 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
+The rerun remains in Fortran validation without new output. The first run already passed Fortran; waiting for this full rerun to reach and verify Go with the writable cache.
