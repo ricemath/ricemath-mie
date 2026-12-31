@@ -6,3 +6,4 @@ Regression tests failed as expected before lint.sh existed. Added the runner and
 First focused run exposed a Python-dependent grep wrapper in the test PATH; use /usr/bin utilities. All-language lint passed C and Wasm and continues.
 Three regression tests pass. Clippy found one std/core import issue, now fixed. Language lint has passed through Perl without source findings.
 Excel selected the system ESLint instead of the gate-installed JavaScript tools; corrected PATH precedence to match the gate. Packaged-crate validation next.
+Packaged-crate tests pass with repository tools absent. Focused lint, gate-scope, Ada gate tests and Clippy pass; running regression binary with empty HOME and system-only PATH.
