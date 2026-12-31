@@ -54,8 +54,8 @@ from pyrmathmie import rayleigh_q_abs, rayleigh_q_sca
 
 q_sca = rayleigh_q_sca(0.1, 1.5 + 0.1j)
 q_abs = rayleigh_q_abs(0.1, 1.5 + 0.1j)
-print(f"Q_sca = {q_sca:.8e}")
-print(f"Q_abs = {q_abs:.8e}")
+print(f"Q_sca = {q_sca:.8e}".replace("e-0", "e-").replace("e+0", "e+"))
+print(f"Q_abs = {q_abs:.8e}".replace("e-0", "e-").replace("e+0", "e+"))
 ```
 
 ```text
