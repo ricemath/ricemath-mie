@@ -19,3 +19,4 @@ Both ARM64 SIMD configurations passed. The gate reached cargo test --no-default-
 The no_std host test build remains active without new output or a failure; continuing to wait for the full gate.
 The no_std build finished in 2m59s; its Ada coverage and uncertainty checks passed, as did the other suites reported so far. Full gate validation continues.
 The no_std suite, documentation and microcontroller build passed. All three language parity gate modes passed (141 functions, 13 languages), followed by C smoke, propagation and measured-call checks.
+C library static/shared examples passed. The gate is checking Java FFM bindings, replay, coverage and javadoc.
