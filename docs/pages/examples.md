@@ -93,7 +93,7 @@ println!("phase={intensity:.6} sr^-1, linear polarization={polarization:.6}");
 ```
 
 ```text
-phase=0.075013 sr^-1, linear polarization=0.999957
+phase=0.057390 sr^-1, linear polarization=0.992666
 ```
 
 The near unity polarization means the scattered light is strongly polarized at this angle.
@@ -110,5 +110,5 @@ print(f"phase={intensity:.6f} sr^-1, linear polarization={polarization:.6f}")
 ```
 
 ```text
-phase=0.075013 sr^-1, linear polarization=0.999957
+phase=0.057390 sr^-1, linear polarization=0.992666
 ```
