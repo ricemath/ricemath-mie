@@ -16,3 +16,4 @@ The main cargo test step passed, followed by the batch benchmark document checks
 Native SIMD and ARM64 NEON batch tests passed, including fixture bit parity. The gate continues through remaining build configurations.
 Both ARM64 SIMD configurations passed. The gate reached cargo test --no-default-features and is compiling the no_std host tests.
 - 2026-12-31T06:25:11Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: .github/workflows/cpan.yml, CHANGELOG.d/workflows-run-to-end.md, docs/worker-notes/demand-9863ebc8326944c2abef70cafb09ef3c.md, tests/ada_coverage.rs, tests/workflows_run_to_end.rs.
+The no_std host test build remains active without new output or a failure; continuing to wait for the full gate.
