@@ -1,0 +1,14 @@
+# function, tab, reason: a plain function that has no reference rows in docs/validation-report.json
+abs	method of Complex; exact arithmetic, checked by tests/plain_api_unchanged.rs
+batch_kernel	gives a text; checked by tests/batch.rs
+conj	method of Complex; changes a sign only
+error_kind	C boundary function; gives a code
+error_kind_name	C boundary function; gives a text
+force_scalar_kernel	sets a test switch; changes no result bits
+is_finite	method of Complex; gives a bool
+new	constructor of Complex; stores two numbers
+norm_sqr	method of Complex; exact arithmetic, checked by tests/plain_api_unchanged.rs
+note_text	C boundary function; gives a text
+real	constructor of Complex; stores one number
+scale	method of Complex; exact product
+version	C boundary function; gives a text

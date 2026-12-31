@@ -403,3 +403,8 @@ fn emit_plain_baseline() -> Check {
     }
     Ok(())
 }
+
+// not here: error_kind: C boundary function, gives a code; checked by the C tests
+// not here: error_kind_name: C boundary function, gives a text
+// not here: note_text: C boundary function, gives a text
+// not here: version: C boundary function, gives a text

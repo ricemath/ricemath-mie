@@ -247,3 +247,7 @@ fn empty_and_wrong_length_lists() {
 // not here: norm_sqr: method of Complex, no error type
 // not here: real: constructor of Complex, accepts any number
 // not here: scale: method of Complex, no error type
+// not here: error_kind: C boundary function, gives a code from an error value
+// not here: error_kind_name: C boundary function, gives a text
+// not here: note_text: C boundary function, gives a text
+// not here: version: C boundary function, gives a text
