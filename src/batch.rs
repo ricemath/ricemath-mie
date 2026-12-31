@@ -204,3 +204,8 @@ pub fn rayleigh_q_ext_batch<T: Float>(
         crate::simd::Op::Ext,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
