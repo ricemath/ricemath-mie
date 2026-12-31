@@ -10,3 +10,5 @@ Packaged-crate tests pass with repository tools absent. Focused lint, gate-scope
 Empty-HOME/system-PATH regression run passed all three tests. First full lint finished with only the corrected ESLint PATH failure; second timed run is in progress.
 Preserved C# semantic formatting by moving its exact commands too; restore only offline framework metadata before no-restore formatting, with no native-library build.
 C# full format checks pass after offline restore. Parts, repository basics, user-text checks and ARM64 gate regression tests pass. Waiting for timed lint completion before final validation.
+A timed lint process overlapped an edit and hit the changed script tail. Syntax checks and focused tests pass on the final file; rerunning all languages without editing the runner.
+Final validation in progress; script and gate syntax are valid. No library sources, fixtures, dependencies or task plan changed.
