@@ -828,3 +828,8 @@ pub fn anomalous_diffraction_q_abs_propagate<T: Float>(
     let grad = [8.0 * im * k.re, 0.0, 8.0 * x * k.re];
     make(q, grad, &std_devs, &r, ada_near(x, re, im, &u))
 }
+
+#[rustfmt::skip]
+#[path = "generated/efficiency.rs"]
+mod forms;
+pub use forms::*;

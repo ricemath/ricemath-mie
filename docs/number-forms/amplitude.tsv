@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+forward_amplitude	yes	native	-	rounded	yes		?	?
+back_amplitude	yes	native	-	rounded	yes		?	?
+q_ext_optical_theorem	yes	native	-	rounded	yes		?	?
+amplitude_s1	yes	native	-	rounded	yes		?	?
+amplitude_s2	yes	native	-	rounded	yes		?	?

@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+phase_function	yes	native	-	rounded	yes		?	?
+linear_polarization	yes	native	-	rounded	yes		?	?
+henyey_greenstein_phase	yes	native	yes	rounded	yes		0.0_f64, 0.3	
+henyey_greenstein_sample	yes	native	yes	rounded	yes		0.0_f64, 0.75	
+rayleigh_phase	yes	native	yes	rounded	yes		0.0_f64	
+rayleigh_phase_sample	yes	native	yes	rounded	yes		0.5_f64	

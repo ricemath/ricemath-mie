@@ -969,3 +969,8 @@ pub fn rayleigh_q_ext_second_order_propagate<T: Float>(
     let grad = rayleigh_gradient(4, f[0], f[1], f[2]);
     make(v, grad, &std_devs, &r, rayleigh_near(&f, &u))
 }
+
+#[rustfmt::skip]
+#[path = "generated/rayleigh.rs"]
+mod forms;
+pub use forms::*;

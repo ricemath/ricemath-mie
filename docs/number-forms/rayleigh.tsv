@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rayleigh_q_sca	yes	native	yes	rounded	yes		?	
+rayleigh_q_abs	yes	native	yes	rounded	yes		0.01, Complex::real(1.5_f64)	
+rayleigh_q_ext	yes	native	yes	rounded	yes		?	
+rayleigh_q_back	yes	native	yes	rounded	yes		?	
+rayleigh_q_ext_second_order	yes	native	yes	rounded	yes		?	

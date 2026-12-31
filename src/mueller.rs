@@ -297,3 +297,8 @@ pub fn mueller_s34<T: Float>(
     let (s1, s2) = crate::amplitude::amplitudes(x, m, mu, work)?;
     value(s2.im * s1.re - s2.re * s1.im)
 }
+
+#[rustfmt::skip]
+#[path = "generated/mueller.rs"]
+mod forms;
+pub use forms::*;

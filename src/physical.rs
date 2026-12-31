@@ -1207,3 +1207,8 @@ pub fn mass_extinction_coefficient_propagate<T: Float>(
     );
     make(v, grad, &std_devs, &r, warning)
 }
+
+#[rustfmt::skip]
+#[path = "generated/physical.rs"]
+mod forms;
+pub use forms::*;
