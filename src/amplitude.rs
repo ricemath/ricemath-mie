@@ -392,3 +392,8 @@ pub(crate) fn amplitudes<T: Float>(
     }
     Ok((complex_value(s1)?, complex_value(s2)?))
 }
+
+#[rustfmt::skip]
+#[path = "generated/amplitude.rs"]
+mod forms;
+pub use forms::*;

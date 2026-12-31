@@ -76,18 +76,31 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the public functions.
-pub use amplitude::{amplitude_s1, amplitude_s2};
-pub use asymmetry::{asymmetry, q_pr};
-pub use backscatter::q_back;
+pub use amplitude::{amplitude_s1, amplitude_s1_ratio, amplitude_s2, amplitude_s2_ratio};
+pub use asymmetry::{asymmetry, asymmetry_ratio, q_pr, q_pr_ratio};
+pub use backscatter::{q_back, q_back_ratio};
 pub use batch::{
     BatchError, batch_kernel, rayleigh_q_abs_batch, rayleigh_q_ext_batch, rayleigh_q_sca_batch,
 };
-pub use coefficients::{coefficients, terms, work_len};
-pub use efficiency::{q_abs, q_ext, q_sca};
-pub use mueller::{mueller_s11, mueller_s12, mueller_s33, mueller_s34};
-pub use phase::{linear_polarization, phase_function};
-pub use physical::{cross_section, relative_index, size_parameter};
-pub use rayleigh::{rayleigh_q_abs, rayleigh_q_ext, rayleigh_q_sca};
+pub use coefficients::{
+    coefficients, coefficients_ratio, terms, terms_ratio, work_len, work_len_ratio,
+};
+pub use efficiency::{q_abs, q_abs_ratio, q_ext, q_ext_ratio, q_sca, q_sca_ratio};
+pub use mueller::{
+    mueller_s11, mueller_s11_ratio, mueller_s12, mueller_s12_ratio, mueller_s33, mueller_s33_ratio,
+    mueller_s34, mueller_s34_ratio,
+};
+pub use phase::{
+    linear_polarization, linear_polarization_ratio, phase_function, phase_function_ratio,
+};
+pub use physical::{
+    cross_section, cross_section_ratio, relative_index, relative_index_ratio, size_parameter,
+    size_parameter_ratio,
+};
+pub use rayleigh::{
+    rayleigh_q_abs, rayleigh_q_abs_ratio, rayleigh_q_ext, rayleigh_q_ext_ratio, rayleigh_q_sca,
+    rayleigh_q_sca_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

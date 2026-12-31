@@ -71,6 +71,8 @@ def check(root: pathlib.Path) -> tuple[int, list[str]]:
     count = 0
     errors = []
     for path in sorted((root / "src").rglob("*.rs")):
+        if path.parent.name == "generated":
+            continue  # the tool writes the documentation of these forms from the plain function
         lines = path.read_text(encoding="utf-8").splitlines()
         for index, line in enumerate(lines):
             match = PUB_FN.match(line)

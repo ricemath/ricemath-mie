@@ -168,3 +168,8 @@ pub fn lidar_ratio<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Re
     }
     crate::error::value(T::from_f64(8.0) * T::PI * s_ext / back.norm_sqr())
 }
+
+#[rustfmt::skip]
+#[path = "generated/backscatter.rs"]
+mod forms;
+pub use forms::*;

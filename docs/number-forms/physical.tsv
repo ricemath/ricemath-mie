@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+size_parameter	yes	native	yes	rounded	yes		0.5_f64, 0.5, 1.33	
+relative_index	yes	native	yes	rounded	yes		Complex::new(1.5_f64, 0.0), 1.33	
+cross_section	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+radius_from_size_parameter	yes	native	yes	rounded	yes		2.0_f64, 0.5, 1.33	
+wavelength_from_size_parameter	yes	native	yes	rounded	yes		2.0_f64, 0.5, 1.33	
+efficiency_from_cross_section	yes	native	yes	rounded	yes		2.0_f64, 0.5	
+mass_extinction_coefficient	yes	native	yes	exact	yes	3 * q_ext / (4 * density * radius)	2.0_f64, 1.0e-6, 1500.0	

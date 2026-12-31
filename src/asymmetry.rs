@@ -193,3 +193,8 @@ fn sums<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<(T, T,
     }
     Ok((s_ext, s_sca, g))
 }
+
+#[rustfmt::skip]
+#[path = "generated/asymmetry.rs"]
+mod forms;
+pub use forms::*;

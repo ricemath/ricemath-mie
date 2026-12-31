@@ -820,3 +820,8 @@ pub fn rayleigh_phase_sample_propagate<T: Float>(
     let warning = near_limit(u, u_u, Some(0.0), Some(1.0), false).then(|| warn("u"));
     make(p, [8.0 / (3.0 * (1.0 + mu * mu))], &std_devs, &r, warning)
 }
+
+#[rustfmt::skip]
+#[path = "generated/phase.rs"]
+mod forms;
+pub use forms::*;
