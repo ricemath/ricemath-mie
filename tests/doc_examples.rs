@@ -23,6 +23,8 @@ fn readme_sections_and_complete_root_function_index() {
         remainder = after;
     }
     let root = include_str!("../src/lib.rs");
+    // The tool writes the documentation of the generated forms from the plain function.
+    let generated = generated_names();
     for line in root
         .lines()
         .skip_while(|line| !line.contains("Root-level re-exports"))
@@ -31,7 +33,7 @@ fn readme_sections_and_complete_root_function_index() {
         let (_, names) = line.split_once("::").unwrap();
         for name in names
             .split(['{', '}', ',', ';', ' '])
-            .filter(|name| !name.is_empty())
+            .filter(|name| !name.is_empty() && !generated.contains(*name))
         {
             assert_eq!(
                 readme.matches(&format!("| [`{name}`](#{name}) |")).count(),
@@ -45,6 +47,21 @@ fn readme_sections_and_complete_root_function_index() {
             );
         }
     }
+}
+
+/// The names of the public functions that `src/generated/` declares.
+fn generated_names() -> std::collections::HashSet<String> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    let mut names = std::collections::HashSet::new();
+    for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+        let text = std::fs::read_to_string(entry.path()).unwrap_or_default();
+        for line in text.lines() {
+            if let Some(rest) = line.strip_prefix("pub fn ") {
+                names.insert(rest.split(['(', '<']).next().unwrap_or("").to_string());
+            }
+        }
+    }
+    names
 }
 
 /// Collect the library files below `dir` whose names start with `prefix`.
