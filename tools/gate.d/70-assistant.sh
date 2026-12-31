@@ -6,6 +6,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_LIB="$PWD/target/releas
   python3 tools/check_assistant.py pyrmathmie
 ruff check --config tools/lint/ruff.toml tools/check_assistant.py
 ruff format --config tools/lint/ruff.toml --check tools/check_assistant.py
+node --test tests/assistant.mjs
 step "Python: installed wheel contains the assistant catalog"
 (
   cd target/wheel-run

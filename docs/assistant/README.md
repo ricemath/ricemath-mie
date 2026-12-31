@@ -37,6 +37,6 @@ PYTHONPATH=python RICEMATH_MIE_LIB="$PWD/target/release/libricemath_mie_capi.so"
 
 After changing an example, review its result against the function page before
 accepting the generated files. `--write` updates both the documentation and the
-package copy. `tests/assistant.rs` runs focused acceptance checks. The gate also
+package copy. `tests/assistant.mjs` runs focused acceptance checks. The gate also
 reads the installed wheel's resource through `importlib.resources.files` outside
 the checkout, with the source import path unset.
