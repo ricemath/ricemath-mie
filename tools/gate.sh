@@ -293,47 +293,14 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 
-step "C lint v1"
+step "C sanitizer smoke test"
 C_INC="-I capi/include"
-C_HEADERS="capi/include/*.h"
-C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then
-  echo "SKIPPED: no C files"
-else
-  W="-Wall -Wextra -Wpedantic -Werror"
-  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do
-    gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes \
-      -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference \
-      -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null
-  done
-  for h in $C_HEADERS; do
-    echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -
-    echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -
-  done
-  if [ -f capi/tests/smoke.c ]; then
-    gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC \
-      capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm \
-      -o target/release/lint-asan
-    target/release/lint-asan > /dev/null
-  fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr \
-    --std=c99 --quiet $C_INC $C_FILES
-fi
-
-step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then
-  echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do
-    node --check "$f"
-  done
-fi
-WASM_JS=$(find wasm/js -name '*.js' 2>/dev/null | sort || true)
-if [ -n "$WASM_JS" ]; then
-  tsc -p tools/lint/tsconfig.lint.json
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+if [ -f capi/tests/smoke.c ]; then
+  gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC \
+    capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm \
+    -o target/release/lint-asan
+  target/release/lint-asan > /dev/null
 fi
 
 step "Python: package name prefix is pyrmath"
@@ -513,7 +480,6 @@ done
 mkdir -p target/java/classes target/java/test-classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/mie/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/test-classes java/src/test/java/com/ricemath/mie/*.java
-javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/mie/*.java
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/java/fixture_results.tsv
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results -- --excel > target/java/extended_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.mie.lib="$PWD/target/release/libricemath_mie_capi.so" \
@@ -693,14 +659,6 @@ test ! -e go/go.sum
 for f in go/testdata/fixtures/*; do
   cmp -s "$f" "tests/fixtures/$(basename "$f")" || fail "$f differs from tests/fixtures/$(basename "$f")"
 done
-step "Go: gofumpt -l and goimports -l print nothing"
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
-  if [ -n "$out" ]; then
-    printf '%s\n' "$out"
-    exit 1
-  fi
-done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
 (cd go && GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$OLDPWD/target/golangci-cache}" golangci-lint run --build-tags ricemath_capi ./...)
@@ -739,23 +697,6 @@ if command -v gprbuild >/dev/null 2>&1; then
 else
   fail "required tool gprbuild is not installed; install gprbuild for the Ada package"
 fi
-step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_mie.gpr
-else
-  echo "SKIPPED: gnatformat"
-fi
-step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  # Findings go to gnatcheck.out in the object folder: print them when the tool fails.
-  # -from is relative to the project folder (ada/), so the rules file is named without "ada/".
-  if ! gnatcheck -P ada/ricemath_mie.gpr -rules -from=gnatcheck.rules; then
-    if [ -f "$ADA_OBJ/lib/gnatcheck.out" ]; then cat "$ADA_OBJ/lib/gnatcheck.out"; fi
-    fail "gnatcheck reports findings or an unknown rule"
-  fi
-else
-  echo "SKIPPED: gnatcheck"
-fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   # No SPARK body exists yet, so gnatprove warns "no checks generated" and exits 1.
@@ -783,16 +724,7 @@ mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -n
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
   perl -Iperl/lib -c "$f"
-  if [[ "$f" == *.pm ]]; then
-    if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
-      printf '%s\n' "$out"
-      exit 1
-    fi
-    if [[ "$out" == *WARNING* || "$out" == *ERROR* ]]; then
-      printf '%s\n' "$out"
-      exit 1
-    fi
-  fi
+
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
@@ -805,12 +737,6 @@ while IFS= read -r -d '' f; do
     }
   ' "$f"
 done < <(find perl -type f -print0)
-perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
-
-step "Perl: perltidy -st shows no change"
-for f in "${PERL_FILES[@]}"; do
-  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-done
 
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-mie-capi
@@ -861,22 +787,6 @@ if grep -rnP --include='*.m' 'pragma Justify(?!\(mh_metric, "[^"]+", "[^"\s][^"]
   echo 'pragma Justify needs a reason'
   exit 1
 fi
-mh_style matlab
-mh_lint matlab
-mh_metric --ci matlab
-
-step "MATLAB: MEX gateway C lint"
-OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
-M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow \
-  -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef \
-  -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" \
-  -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- \
-  -std=c99 $M_INC -isystem "$OCT_INC"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr \
-  --std=c99 --quiet $M_INC matlab/src/mex_core.c
-
 step "MATLAB: mkoctfile --mex build and Octave tests"
 M_START=$SECONDS
 cargo build --offline --locked $J --release -p ricemath-mie-capi
@@ -899,15 +809,6 @@ else
 fi
 require_tool eslint
 require_tool prettier
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
-if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-  tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-    --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-    --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-else
-  fail "required JavaScript package @types/node is not installed"
-fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 # Check that each lint exception names its rule and reason.
 while IFS= read -r -d '' f; do
@@ -918,12 +819,6 @@ while IFS= read -r -d '' f; do
     }
   ' "$f"
 done < <(find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -print0)
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-else
-  fail "required JavaScript package typescript-eslint is not installed"
-fi
-prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
@@ -958,12 +853,6 @@ NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" \
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_mie.xll
 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-step "XLL: clang-tidy and cppcheck"
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- \
-  --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src \
-  -isystem "$("$XLL_CC" -print-sysroot)/usr/x86_64-w64-mingw32/include"
-cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 \
-  --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-mie-wasm --example fixture_results > target/xll/fixture_results.tsv
 # Keep Wine's filesystem links inside the target directory skipped by the Rust example checks.
@@ -1009,4 +898,6 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "language lint runner"
+sh tools/lint.sh --all
 printf '\nGATE GREEN\n'

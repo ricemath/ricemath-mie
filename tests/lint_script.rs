@@ -29,7 +29,7 @@ impl Repository {
         fs::create_dir(dir.join("bin")).unwrap();
         fs::create_dir(dir.join("home")).unwrap();
         fs::copy(script, dir.join("tools/lint.sh")).unwrap();
-        for tool in ["git", "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm", "find", "sed", "mkdir"] {
+        for tool in ["git", "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm", "find", "sed", "mkdir", "tr"] {
             let output = Command::new("/bin/sh").args(["-c", &format!("command -v {tool}")]).output().unwrap();
             assert!(output.status.success(), "test utility {tool} is missing");
             symlink(String::from_utf8(output.stdout).unwrap().trim(), dir.join("bin").join(tool)).unwrap();
