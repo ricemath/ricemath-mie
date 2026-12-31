@@ -4,3 +4,4 @@ I will run focused coverage checks and the declared project gate, then record th
 Reproduced no_reason_is_stale failing for mean_q_sca; its Ada declaration, body and user page already exist. Removed only the obsolete coverage exception and will rerun coverage and the full gate.
 All three Ada coverage tests now pass; parity self-test and normal check pass for 141 functions in 13 languages. A direct stale-gap regression also passes. The full gate is running through package validation.
 The gate has passed package replay (358 tests), fixture integrity, specs, bibliography and formatting; it is checking clippy. No further source changes are indicated.
+The gate has passed clippy, lint self-tests, C lint, JavaScript lint, Python lint and shell lint; it is running the Fortran checks. The diagnostic messages from lint mutation self-tests are expected and those tests passed.
