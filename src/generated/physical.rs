@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `physical`.
 
 use super::{Complex};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`size_parameter`](super::size_parameter) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -70,16 +70,30 @@ pub fn efficiency_from_cross_section_ratio(
     super::efficiency_from_cross_section(number::real(c, "c")?, number::real(radius, "radius")?)
 }
 
-/// [`mass_extinction_coefficient`](super::mass_extinction_coefficient) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`mass_extinction_coefficient`](super::mass_extinction_coefficient) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn mass_extinction_coefficient_ratio(
     q_ext: impl ExactNumber,
     radius: impl ExactNumber,
     density: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::mass_extinction_coefficient(number::real(q_ext, "q_ext")?, number::real(radius, "radius")?, number::real(density, "density")?)
+) -> Result<Fraction, Error> {
+    let q_ext = number::ratio(q_ext, "q_ext")?;
+    let radius = number::ratio(radius, "radius")?;
+    let density = number::ratio(density, "density")?;
+    // The plain form checks the range of the inputs.
+    super::mass_extinction_coefficient(number::nearest(q_ext), number::nearest(radius), number::nearest(density))?;
+    let value = || {
+        let t0 = number::whole(3_i64)?;
+        let t1 = t0.checked_mul(q_ext)?;
+        let t2 = number::whole(4_i64)?;
+        let t3 = t2.checked_mul(density)?;
+        let t4 = t3.checked_mul(radius)?;
+        let t5 = t1.checked_div(t4)?;
+        Some(t5)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -108,9 +122,28 @@ mod tests {
     }
 
     #[test]
+    fn radius_from_size_parameter_forms() {
+        assert_eq!(radius_from_size_parameter_ratio(2_i64, (1, 2), (133, 100)), super::super::radius_from_size_parameter(2.0, 0.5, 1.33));
+        let big = radius_from_size_parameter_ratio(9_007_199_254_740_993_i64, (1, 2), (133, 100));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn wavelength_from_size_parameter_forms() {
+        assert_eq!(wavelength_from_size_parameter_ratio(2_i64, (1, 2), (133, 100)), super::super::wavelength_from_size_parameter(2.0, 0.5, 1.33));
+        let big = wavelength_from_size_parameter_ratio(9_007_199_254_740_993_i64, (1, 2), (133, 100));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn efficiency_from_cross_section_forms() {
+        assert_eq!(efficiency_from_cross_section_ratio(2_i64, (1, 2)), super::super::efficiency_from_cross_section(2.0, 0.5));
+        let big = efficiency_from_cross_section_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("c")));
+    }
+
+    #[test]
     fn mass_extinction_coefficient_forms() {
-        assert_eq!(mass_extinction_coefficient_ratio(2_i64, (1, 1_000_000), 1_500_i64), super::super::mass_extinction_coefficient(2.0, 1.0e-6, 1_500.0));
-        let big = mass_extinction_coefficient_ratio(9_007_199_254_740_993_i64, (1, 1_000_000), 1_500_i64);
-        assert_eq!(big.err(), Some(number::refused("q_ext")));
+        number::agrees(mass_extinction_coefficient_ratio(2_i64, (1, 1_000_000), 1_500_i64), super::super::mass_extinction_coefficient(2.0, 1.0e-6, 1_500.0).unwrap());
     }
 }

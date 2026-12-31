@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 terms	yes	native	-	rounded	yes		1.0_f64	uncertain: the result is not a real number
 work_len	yes	native	-	rounded	yes		2.0_f64	uncertain: the result is not a real number
-coefficients	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+coefficients	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]	uncertain: the result is not a real number
 internal_coefficients	yes	native	-	rounded	yes		1.0, Complex::real(1.0), &mut c, &mut d	uncertain: the result is not a real number

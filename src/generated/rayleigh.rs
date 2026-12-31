@@ -52,9 +52,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rayleigh_q_sca_forms() {
+        assert_eq!(rayleigh_q_sca_ratio((1, 100), Complex::new(1.5, 0.01)), super::super::rayleigh_q_sca(0.01, Complex::new(1.5, 0.01)));
+        let big = rayleigh_q_sca_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn rayleigh_q_abs_forms() {
         assert_eq!(rayleigh_q_abs_ratio((1, 100), Complex::real(1.5_f64)), super::super::rayleigh_q_abs(0.01, Complex::real(1.5_f64)));
         let big = rayleigh_q_abs_ratio(9_007_199_254_740_993_i64, Complex::real(1.5_f64));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn rayleigh_q_ext_forms() {
+        assert_eq!(rayleigh_q_ext_ratio((1, 100), Complex::new(1.5, 0.01)), super::super::rayleigh_q_ext(0.01, Complex::new(1.5, 0.01)));
+        let big = rayleigh_q_ext_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn rayleigh_q_back_forms() {
+        assert_eq!(rayleigh_q_back_ratio((1, 100), Complex::new(1.5, 0.01)), super::super::rayleigh_q_back(0.01, Complex::new(1.5, 0.01)));
+        let big = rayleigh_q_back_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn rayleigh_q_ext_second_order_forms() {
+        assert_eq!(rayleigh_q_ext_second_order_ratio((1, 100), Complex::new(1.5, 0.01)), super::super::rayleigh_q_ext_second_order(0.01, Complex::new(1.5, 0.01)));
+        let big = rayleigh_q_ext_second_order_ratio(9_007_199_254_740_993_i64, Complex::new(1.5, 0.01));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }
