@@ -101,12 +101,9 @@ def same(a: object, b: object) -> bool:
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
-    # PyO3 signatures carry parameter names but no annotations. The ctypes layer has both.
+    # PyO3 exposes names without annotations; m is the documented complex index.
     if not kinds:
-        from pyrmathmie import _basic, _series
-
-        module = _basic if entry["function"] in _basic.FUNCTIONS else _series
-        kinds = typing.get_type_hints(getattr(module, entry["function"]))
+        kinds = {"m": complex | float}
     arguments = entry["example"]["arguments"]
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 

@@ -1,0 +1,28 @@
+How much light does a sphere remove from the original beam?	q_ext
+How much energy does a particle take in as heat?	q_abs
+How much light is redirected into other directions?	q_sca
+How strong is the laser return toward its source?	q_back
+How strongly does light push a particle along the beam?	q_pr
+Does scattered light mostly travel forward or backward?	asymmetry
+What is the mean cosine of the scattering angle?	asymmetry
+What is the perpendicular scattered wave strength at this angle?	amplitude_s1
+What is the parallel scattered wave strength at this angle?	amplitude_s2
+How bright is scattered light with no preferred polarization?	mueller_s11
+How do two perpendicular linear polarizations differ in intensity?	mueller_s12
+What is the real correlation between parallel and perpendicular waves?	mueller_s33
+How does scattering transfer tilted linear into circular polarization?	mueller_s34
+What is the probability density for the outgoing light direction?	phase_function
+What fraction of initially unpolarized light becomes linearly polarized?	linear_polarization
+How do I compare a particle radius with the wavelength in its medium?	size_parameter
+How do I compare the particle refractive index with its surroundings?	relative_index
+What effective area corresponds to this efficiency and radius?	cross_section
+How many wave contributions are needed for this particle size?	terms
+How much temporary memory does a scattering calculation need?	work_len
+What are the separate electric and magnetic multipole contributions?	coefficients
+How much light does a very small particle scatter in the dipole approximation?	rayleigh_q_sca
+How much light does a very small particle absorb in the dipole approximation?	rayleigh_q_abs
+How much light does a very small particle remove from a beam in the dipole approximation?	rayleigh_q_ext
+How large is the optical force efficiency?	q_pr
+What is the normalized angular scattering pattern?	phase_function
+What work buffer length should I allocate?	work_len
+How large is the optical index contrast?	relative_index
