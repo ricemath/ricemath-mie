@@ -23,9 +23,9 @@ def emit(name: str, args: list, value: object, scale: SupportsFloat, k: int=16,
     return row
 
 def calibrated(name: str, args: list, value: object, measured: object, *, single: bool,
-               selection: tuple[int, str] = (0, "-")) -> str:
+               selection: tuple[int, str] = (0, "-"), term_size: object = 0) -> str:
     """Use the spec mirror rule: four measured errors, rounded up to a power of two."""
-    scale = max(abs(value), mp.mpf("1e-300"))
+    scale = max(abs(value) + abs(term_size), mp.mpf("1e-300"))
     error = abs(mp.mpc(complex(measured)) - value)
     eps = mp.mpf(2) ** (-23 if single else -52)
     k = max(16, G.pow2_at_least(float(4 * error / (eps * scale))))
@@ -42,7 +42,7 @@ def extras(*, single: bool) -> list[str]:
         x, re, im = (float(cast(v)) for v in (seed, 1.473, 0.073))
         m = mp.mpc(re, im)
         a, b, r = F.coefficients_o(x, m)
-        v, _, _, _ = F.sums(x, a, b, r)
+        v, term_sizes, _, _ = F.sums(x, a, b, r)
         ma, mb = M.coefficients(mirror_typ, x, complex(m))
         mv = M.sums(mirror_typ, x, ma, mb)[0]
         mirrors = {"lidar_ratio": typ(4) * typ(np.pi) * mv["q_ext"] / mv["q_back"],
@@ -54,17 +54,22 @@ def extras(*, single: bool) -> list[str]:
             "q_ext_optical_theorem": v["q_ext"]}
         for name, value in values.items():
             if name != "q_ext_optical_theorem":
-                rows.append(calibrated(name, [x, re, im], value, mirrors[name], single=single))
+                rows.append(calibrated(name, [x, re, im], value, mirrors[name], single=single,
+                    term_size=(abs(value) * (term_sizes["q_ext"] / abs(v["q_ext"])
+                        + term_sizes["q_back"] / abs(v["q_back"])))
+                    if name == "lidar_ratio" else 0))
         for name, mu in (("forward_amplitude", 1), ("back_amplitude", -1)):
-            value = F.angle_values(x, a, b, r, mu, F.sums(x, a, b, r)[2], 0,
-                F.angular_o)[0]["amplitude_s1"]
+            angles, angle_sizes = F.angle_values(x, a, b, r, mu, F.sums(x, a, b, r)[2], 0,
+                F.angular_o)
+            value = angles["amplitude_s1"]
             measured = (typ(0), typ(0))
             for order in range(len(ma) - 1, 0, -1):
                 c = typ(2 * order + 1) * typ(0.5)
                 term = M.cadd(ma[order], mb[order]) if mu == 1 else M.cscale(
                     M.csub(ma[order], mb[order]), typ(-1 if order % 2 == 0 else 1))
                 measured = M.cadd(measured, M.cscale(term, c))
-            rows.append(calibrated(name, [x, re, im], value, complex(*measured), single=single))
+            rows.append(calibrated(name, [x, re, im], value, complex(*measured), single=single,
+                term_size=angle_sizes["amplitude_s1"]))
             if mu == 1:
                 rows.append(calibrated("q_ext_optical_theorem", [x, re, im], v["q_ext"],
                     typ(4) * measured[0] / (typ(x) * typ(x)), single=single))
