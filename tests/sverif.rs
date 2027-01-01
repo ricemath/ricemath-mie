@@ -132,3 +132,34 @@ rayleigh_limit_measured_coefficient {let m=Complex::new(1.473,0.073); for x in [
 forward_and_back_amplitude_symmetry {for (x,re,im) in [(0.137,1.473,0.073),(3.17,1.33,0.01),(19.3,2.173,0.0)] {let m=Complex::new(re,im); let mut w=common::work(x); let f1=amplitude_s1(x,m,1.0,&mut w).unwrap(); let f2=amplitude_s2(x,m,1.0,&mut w).unwrap(); let b1=amplitude_s1(x,m,-1.0,&mut w).unwrap(); let b2=amplitude_s2(x,m,-1.0,&mut w).unwrap(); let tol=1e-12*f1.abs().max(b1.abs()).max(1.0); assert!((f1-f2).abs()<tol, "D4.15 forward {f1:?} {f2:?}"); assert!((b1+b2).abs()<tol, "D4.15 back {b1:?} {b2:?}");}}
 index_and_size_corners_are_finite_or_no_value {let t=std::time::Instant::now(); let h=1000.0*core::f64::consts::FRAC_1_SQRT_2; for x in [MIN_SIZE_PARAMETER,1.0,100.0] {for m in [Complex::new(1000.0,0.0),Complex::new(0.0,1000.0),Complex::new(h,h),Complex::new(1.5,999.0)] {let mut w=common::work(x); for r in [q_ext(x,m,&mut w),q_sca(x,m,&mut w),q_abs(x,m,&mut w),q_back(x,m,&mut w),asymmetry(x,m,&mut w),if x>1.0 && m.re*m.im==0.0 {q_ext(MAX_SIZE_PARAMETER,m,&mut common::work(MAX_SIZE_PARAMETER))} else {Ok(1.0)}] {assert!(matches!(r,Err(Error::NoValue {..})) || r.is_ok_and(f64::is_finite), "D3.14 x={x} m={m:?} {r:?}");}}} assert!(matches!(q_ext(MAX_SIZE_PARAMETER,Complex::new(0.0,1000.001),&mut common::work(MAX_SIZE_PARAMETER)),Err(Error::InvalidInput {name:"m",..}))); assert!(t.elapsed().as_secs_f64()<5.0, "D3.14 time {:?}", t.elapsed()); }
 }
+
+#[test]
+fn public_no_value_paths() {
+    // Given valid inputs with overflowing results, then both widths report NoValue.
+    for result in [
+        size_parameter(f64::MAX, 1.0, 1.0),
+        cross_section(f64::MAX, f64::MAX),
+        relative_index(Complex::real(1.5), f64::from_bits(1)).map(|z| z.re),
+        rayleigh_q_sca(f64::MAX, Complex::real(1.5)),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { reason: "the result is not finite in this type" })), "{result:?}");
+    }
+    for result in [
+        size_parameter(f32::MAX, 1.0, 1.0),
+        cross_section(f32::MAX, f32::MAX),
+        relative_index(Complex::real(1.5_f32), f32::from_bits(1)).map(|z| z.re),
+        rayleigh_q_sca(f32::MAX, Complex::real(1.5)),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
+    }
+    // Given exactly no contrast, zero scattering makes the quotient undefined.
+    let mut work = common::work(1.0);
+    for result in [
+        lidar_ratio(1.0, Complex::real(1.0), &mut work),
+        single_scattering_albedo(1.0, Complex::real(1.0), &mut work),
+        phase_function(1.0, Complex::real(1.0), 0.0, &mut work),
+        linear_polarization(1.0, Complex::real(1.0), 0.0, &mut work),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
+    }
+}

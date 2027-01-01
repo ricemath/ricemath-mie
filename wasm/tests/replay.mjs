@@ -114,7 +114,7 @@ try {
     for (const invoke of [
       () => f.sizeParameter(limit, 1, 1),
       () => f.crossSection(limit, limit),
-      () => f.relativeIndex({ re: limit, im: 0 }, precision === 'f64' ? Number.MIN_VALUE : 2 ** -149),
+      () => f.relativeIndex({ re: 1.5, im: 0 }, precision === 'f64' ? Number.MIN_VALUE : 2 ** -149),
       () => f.rayleighQSca(limit, 1.5),
     ]) {
       assert.throws(invoke, error => error instanceof MieError && error.status === 2
