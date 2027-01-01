@@ -1,0 +1,2 @@
+- Add the exact-number gate check and its in-memory regression tests; scope 18 handwritten Rust files without changing their arithmetic.
+- Keep src/efficiency.rs outside the scope: 1 refused literal; src/phase.rs: 2 refused literals; src/uncertain.rs: 4 refused literals, for later correction.
