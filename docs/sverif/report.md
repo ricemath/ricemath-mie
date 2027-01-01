@@ -24,7 +24,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D2.11 | yes | Core fresh table route X uses scipy spherical Bessel functions; same common-helper bound plus |X-O|. |
 | D2.12 | SKIPPED | F3: miepython unavailable; no upstream code imported. |
 | D2.13 | yes | Core condition scales include input rounding; extension inputs are rounded before oracle evaluation; common::eps::<f32>() sets the bound. |
-| D2.14 | SKIPPED | Per-point extension calibration is repaired and replayed in both precisions; 22 size tuples include the minimum size and x=1. Full function-specific endpoint coverage (notably sampling endpoints and multi-node means) is not established by these supplementary tuples; see followups. |
+| D2.14 | yes | Both precision replays cover 22 fresh size tuples per extension, minimum size and x=1, plus new sampling endpoints at negative, zero and positive anisotropy. Existing phase_sampling and size_distribution suites cover endpoints and multi-node means. Per-point independent mirror bounds replace the fixed extension bounds. |
 | D3.1 | yes | series_domain_boundaries checks both x ends and just-outside rejection across 23 series APIs. |
 | D3.2 | yes | series_domain_boundaries checks modulus 1000, zero index and an index just above 1000. |
 | D3.3 | yes | Same domain matrix rejects each negative index part. |
@@ -108,6 +108,6 @@ SVERIF: B 2026-12-07 0a38438202833a3239b3a6482f7aeccc1129d44b
 
 Repair evidence update, 2026-12-31: the finding dispositions in followups.md supersede
 stale open-status summaries above. No grade is assigned by this repair task. The upstream
-comparison (D1.9/D2.12), broader endpoint coverage (D2.14), current Go surface audit (D5.7)
+comparison (D1.9/D2.12), current Go surface audit (D5.7)
 and unreachable panic/absent cgo extensions (D5.9) retain explicit limits. D7.6 awaits the
 factory's full gate; the historical gate result above is not a result for these changes.

@@ -16,3 +16,4 @@ Core NoValue reachability passes. The report contract failed because it counted 
 Added fresh sampling endpoints and isotropic/negative-anisotropy cases. Focused Rust clippy passed; fixed Python annotations without adding lint exceptions. Re-running the final generated table and affected suites.
 Added a regression test that fails against the original supplementary table: it requires fresh sampling endpoints and a relative small-signal scale in both widths. All implementation remains unchanged; the repaired result is stronger verification evidence.
 Confirmed the original supplementary table lacks negative-anisotropy sampling endpoints, so the new coverage regression detects the missing evidence. Final regeneration and focused checks are pending completion.
+Final regeneration and numerical/binding suites passed. Fixed an mpmath conversion edge in calibration by explicitly converting numpy scalars before oracle comparison; no tolerance was relaxed.

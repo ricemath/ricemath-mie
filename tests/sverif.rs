@@ -197,20 +197,18 @@ fn extension_reference_coverage() {
             .filter(|line| line.starts_with(precision))
             .map(|line| line.split('\t').collect())
             .collect();
-        for endpoint in [0.0, 1.0] {
+        for endpoint in [0.0_f64, 1.0] {
             assert!(rows.iter().any(|row| row[1] == "henyey_greenstein_sample"
                 && common::num(row[2]) < 0.0
-                && common::num(row[3]) == endpoint));
+                && common::num(row[3]).to_bits() == endpoint.to_bits()));
         }
-        for endpoint in [-1.0, 1.0] {
-            assert!(
-                rows.iter()
-                    .any(|row| row[1] == "rayleigh_phase" && common::num(row[2]) == endpoint)
-            );
+        for endpoint in [-1.0_f64, 1.0] {
+            assert!(rows.iter().any(|row| row[1] == "rayleigh_phase"
+                && common::num(row[2]).to_bits() == endpoint.to_bits()));
         }
         // The old blanket scale of at least one erased the size of tiny signals.
         assert!(rows.iter().any(|row| row[1] == "rayleigh_q_back"
-            && common::num(row[2]) == MIN_SIZE_PARAMETER
+            && common::num(row[2]).to_bits() == MIN_SIZE_PARAMETER.to_bits()
             && common::num(row[12]) < 1.0));
     }
 }
