@@ -110,6 +110,7 @@ static void details(void) {
 /* Every required pointer in the original 44-function surface, in both widths.
  * detail is deliberately nullable; the existing success calls exercise NULL detail.
  * Given a null pointer, the ABI must report its position before writing any output. */
+/* Check components, including zero signs, without comparing struct padding. */
 #define NULL_STATE(S, T, C) \
 typedef struct { \
     C work[30]; \
@@ -125,7 +126,8 @@ typedef struct { \
 } NullState##S; \
 static int null_buffer_zero##S(const C *buffer) { \
     for (size_t i = 0; i < 30; ++i) { \
-        if (buffer[i].re != (T)0 || buffer[i].im != (T)0) { return 0; } \
+        if (buffer[i].re != (T)0 || signbit(buffer[i].re) || \
+            buffer[i].im != (T)0 || signbit(buffer[i].im)) { return 0; } \
     } \
     return 1; \
 } \
