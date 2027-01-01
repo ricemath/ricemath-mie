@@ -162,3 +162,13 @@ def test_exact_result_is_fraction() -> None:
     )
     assert value == Fraction(1000)
     assert isinstance(value, Fraction)
+
+
+def test_ratio_error_details() -> None:
+    """Given invalid ratio inputs, when C refuses them, then public error fields survive."""
+    with pytest.raises(mie.InvalidInputError) as caught:
+        mie.cross_section(Fraction(-1), Fraction(1))
+    assert caught.value.field == "q"
+    assert caught.value.kind_name == "invalid_input"
+    assert caught.value.status == 1
+    assert caught.value.position == 0

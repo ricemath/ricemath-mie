@@ -116,8 +116,9 @@ FORMS = json.loads("""
     "example": "2.0, 0.5",
     "f32": "native",
     "integer": "yes",
-    "kinds": "s",
+    "kinds": "ss",
     "names": [
+      "c",
       "radius"
     ],
     "ratio": "rounded",

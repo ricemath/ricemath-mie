@@ -16,3 +16,5 @@ src/rayleigh.rs
 src/simd/aarch64.rs
 src/simd/mod.rs
 src/simd/x86_64.rs
+python/pyrmathmie/_forms.py
+tools/gen_python_forms.py

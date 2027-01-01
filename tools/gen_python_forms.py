@@ -28,20 +28,7 @@ def descriptions() -> dict:
         for arg in args:
             kind, _, key = arg.rpartition(" ")
             key = key.lstrip("*")
-            if key in {
-                "x",
-                "m",
-                "mu",
-                "radius",
-                "wavelength",
-                "n_medium",
-                "q",
-                "q_ext",
-                "density",
-                "g",
-                "u",
-                "sigma",
-            }:
+            if "*" not in arg and kind in {"double", "rm_mie_complex"}:
                 inputs.append(key)
                 codes += "c" if kind == "rm_mie_complex" else "s"
         # Keep only user scalar arguments from the Rust example; work arrays belong to Python.

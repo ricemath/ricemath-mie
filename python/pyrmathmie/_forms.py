@@ -84,7 +84,13 @@ def _call_ratio(name: str, values: list, description: dict) -> object:
             else package.NoValueError
         )
         if package.BACKEND == "pyo3":
-            raise error(code, detail.field.decode(), detail.reason.decode())
+            status = native.LIB.rm_mie_error_kind(code)
+            kind_name = native.LIB.rm_mie_error_kind_name(code).decode()
+            failure = error(f"{kind_name}: {detail.field.decode()}: {detail.reason.decode()}")
+            failure.code, failure.status, failure.kind_name = code, status, kind_name
+            failure.position = (code >> 8) - 1 if code >= 256 else None
+            failure.field, failure.reason = detail.field.decode(), detail.reason.decode()
+            raise failure
         raise error(code, detail)
     if description["buffers"] == "coefficients":
         return tuple([complex(z.re, z.im) for z in buffers[i][: output.value]] for i in (0, 2))
@@ -143,6 +149,8 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
 
     function.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
     function.__annotations__["return"] = {"s": float, "c": complex, "n": int}[description["result"]]
+    if description["buffers"] == "coefficients":
+        function.__annotations__["return"] = tuple[list[complex], list[complex]]
     vars(function)["__signature__"] = signature.replace(
         return_annotation=function.__annotations__["return"]
     )
