@@ -79,29 +79,9 @@ func TestRayleighQExtSecondOrderImprovesAbsorbingExtinction(t *testing.T) {
 	checkObservable(t, math.Abs(second-ext) < math.Abs(first-ext), first, second, ext)
 }
 
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
-		"forward_amplitude": ForwardAmplitude[float64], "back_amplitude": BackAmplitude[float64], "q_ext_optical_theorem": QExtOpticalTheorem[float64],
-		"amplitude_s1": AmplitudeS1[float64], "amplitude_s2": AmplitudeS2[float64], "asymmetry": Asymmetry[float64],
-		"q_pr": QPr[float64], "q_back": QBack[float64], "lidar_ratio": LidarRatio[float64],
-		"terms": Terms[float64], "work_len": WorkLen[float64], "coefficients": Coefficients[float64],
-		"internal_coefficients": InternalCoefficients[float64], "q_ext": QExt[float64], "q_sca": QSca[float64],
-		"q_abs": QAbs[float64], "single_scattering_albedo": SingleScatteringAlbedo[float64], "mean_q_ext": MeanQExt[float64],
-		"mean_q_sca": MeanQSca[float64], "mean_q_abs": MeanQAbs[float64], "anomalous_diffraction_q_ext": AnomalousDiffractionQExt[float64],
-		"anomalous_diffraction_q_abs": AnomalousDiffractionQAbs[float64], "mueller_s11": MuellerS11[float64], "mueller_s12": MuellerS12[float64],
-		"mueller_s33": MuellerS33[float64], "mueller_s34": MuellerS34[float64], "phase_function": PhaseFunction[float64],
-		"linear_polarization": LinearPolarization[float64], "henyey_greenstein_phase": HenyeyGreensteinPhase[float64], "henyey_greenstein_sample": HenyeyGreensteinSample[float64],
-		"rayleigh_phase": RayleighPhase[float64], "rayleigh_phase_sample": RayleighPhaseSample[float64], "size_parameter": SizeParameter[float64],
-		"relative_index": RelativeIndex[float64], "cross_section": CrossSection[float64], "radius_from_size_parameter": RadiusFromSizeParameter[float64],
-		"wavelength_from_size_parameter": WavelengthFromSizeParameter[float64], "efficiency_from_cross_section": EfficiencyFromCrossSection[float64], "mass_extinction_coefficient": MassExtinctionCoefficient[float64],
-		"rayleigh_q_sca": RayleighQSca[float64], "rayleigh_q_abs": RayleighQAbs[float64], "rayleigh_q_ext": RayleighQExt[float64],
-		"rayleigh_q_back": RayleighQBack[float64], "rayleigh_q_ext_second_order": RayleighQExtSecondOrder[float64],
-	}
-	// pendingGo lists the uncertain forms of Rust that Go does not have yet. The Go row for uncertain
-	// numbers empties it. The test fails when a Rust function is missing in Go and not in this list, and
-	// when a name in this list has a Go function or is no longer in Rust.
-	pendingGo := map[string]bool{}
-	for _, name := range []string{
+// pendingGoNames lists the uncertain forms of Rust that Go does not have yet.
+func pendingGoNames() []string {
+	return []string{
 		"forward_amplitude_u",
 		"back_amplitude_u",
 		"q_ext_optical_theorem_u",
@@ -139,7 +119,32 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"rayleigh_q_ext_u", "rayleigh_q_ext_propagate",
 		"rayleigh_q_back_u", "rayleigh_q_back_propagate",
 		"rayleigh_q_ext_second_order_u", "rayleigh_q_ext_second_order_propagate",
-	} {
+	}
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
+		"forward_amplitude": ForwardAmplitude[float64], "back_amplitude": BackAmplitude[float64], "q_ext_optical_theorem": QExtOpticalTheorem[float64],
+		"amplitude_s1": AmplitudeS1[float64], "amplitude_s2": AmplitudeS2[float64], "asymmetry": Asymmetry[float64],
+		"q_pr": QPr[float64], "q_back": QBack[float64], "lidar_ratio": LidarRatio[float64],
+		"terms": Terms[float64], "work_len": WorkLen[float64], "coefficients": Coefficients[float64],
+		"internal_coefficients": InternalCoefficients[float64], "q_ext": QExt[float64], "q_sca": QSca[float64],
+		"q_abs": QAbs[float64], "single_scattering_albedo": SingleScatteringAlbedo[float64], "mean_q_ext": MeanQExt[float64],
+		"mean_q_sca": MeanQSca[float64], "mean_q_abs": MeanQAbs[float64], "anomalous_diffraction_q_ext": AnomalousDiffractionQExt[float64],
+		"anomalous_diffraction_q_abs": AnomalousDiffractionQAbs[float64], "mueller_s11": MuellerS11[float64], "mueller_s12": MuellerS12[float64],
+		"mueller_s33": MuellerS33[float64], "mueller_s34": MuellerS34[float64], "phase_function": PhaseFunction[float64],
+		"linear_polarization": LinearPolarization[float64], "henyey_greenstein_phase": HenyeyGreensteinPhase[float64], "henyey_greenstein_sample": HenyeyGreensteinSample[float64],
+		"rayleigh_phase": RayleighPhase[float64], "rayleigh_phase_sample": RayleighPhaseSample[float64], "size_parameter": SizeParameter[float64],
+		"relative_index": RelativeIndex[float64], "cross_section": CrossSection[float64], "radius_from_size_parameter": RadiusFromSizeParameter[float64],
+		"wavelength_from_size_parameter": WavelengthFromSizeParameter[float64], "efficiency_from_cross_section": EfficiencyFromCrossSection[float64], "mass_extinction_coefficient": MassExtinctionCoefficient[float64],
+		"rayleigh_q_sca": RayleighQSca[float64], "rayleigh_q_abs": RayleighQAbs[float64], "rayleigh_q_ext": RayleighQExt[float64],
+		"rayleigh_q_back": RayleighQBack[float64], "rayleigh_q_ext_second_order": RayleighQExtSecondOrder[float64],
+	}
+	// pendingGo lists the uncertain forms of Rust that Go does not have yet. The Go row for uncertain
+	// numbers empties it. The test fails when a Rust function is missing in Go and not in this list, and
+	// when a name in this list has a Go function or is no longer in Rust.
+	pendingGo := map[string]bool{}
+	for _, name := range pendingGoNames() {
 		pendingGo[name] = true
 	}
 	pendingSeen := map[string]bool{}
