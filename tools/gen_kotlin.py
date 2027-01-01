@@ -197,8 +197,12 @@ def tsv_text(funcs: list[Function]) -> str:
         "note_text": "The Java package reads the note text itself for each warning.",
     }
     lines = []
-    for name in header_names():
+    names = header_names()
+    for name in names:
         if name in covered:
+            continue
+        if name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in names:
+            lines.append(f"{name}\tThe forms of this language come with its own task.")
             continue
         key = next((k for k in ("_f32_u", "_u", "note_text") if name.endswith(k)), None)
         why = reason.get(key or "", "The Java package has no method for it.")

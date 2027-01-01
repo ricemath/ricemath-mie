@@ -14,7 +14,7 @@ after(() => rm(work, { recursive: true, force: true }));
 
 test('Given C examples, when compiled and run, then every following output block agrees', () => {
   const blocks = [...page.matchAll(/```c\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
-  assert.equal(blocks.length, 50);
+  assert.equal(blocks.length, 51);
   assert.equal(blocks.length, [...page.matchAll(/^int main\(void\)/gm)].length, 'every program needs an output block');
   // Compile once to keep the document replay below a minute.
   const source = blocks.map(([, code], i) => code.replace('int main(void)', `int example_${i}(void)`));

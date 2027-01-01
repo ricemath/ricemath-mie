@@ -16,6 +16,7 @@ extern "C" {
  * no_std static library. Returned strings are static; do not free. */
 typedef struct rm_mie_complex { double re; double im; } rm_mie_complex;
 typedef struct rm_mie_complex_f32 { float re; float im; } rm_mie_complex_f32;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 #define RM_MIE_OK 0 /* Success. */
 #define RM_MIE_INVALID_INPUT 1 /* An input is invalid (`Error::InvalidInput`). */
 #define RM_MIE_NO_VALUE 2 /* The inputs are valid but there is no finite result (`Error::NoValue`). */
@@ -213,6 +214,170 @@ int32_t rm_mie_rayleigh_q_back_f32(float x, rm_mie_complex_f32 m, float *out, rm
 int32_t rm_mie_rayleigh_q_ext_second_order(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 /* Rayleigh extinction efficiency with the second-order term. */
 int32_t rm_mie_rayleigh_q_ext_second_order_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+/* Forward complex scattering amplitude. Each real input is a ratio `num / den`. */
+int32_t rm_mie_forward_amplitude_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Forward complex scattering amplitude. Each real input is an `int64_t`. */
+int32_t rm_mie_forward_amplitude_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Backward complex scattering amplitude. Each real input is a ratio `num / den`. */
+int32_t rm_mie_back_amplitude_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Backward complex scattering amplitude. Each real input is an `int64_t`. */
+int32_t rm_mie_back_amplitude_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Extinction efficiency from the optical theorem. Each real input is a ratio `num / den`. */
+int32_t rm_mie_q_ext_optical_theorem_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Extinction efficiency from the optical theorem. Each real input is an `int64_t`. */
+int32_t rm_mie_q_ext_optical_theorem_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Perpendicular complex scattering amplitude at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_amplitude_s1_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Perpendicular complex scattering amplitude at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_amplitude_s1_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Parallel complex scattering amplitude at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_amplitude_s2_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Parallel complex scattering amplitude at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_amplitude_s2_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Mean scattering cosine. Each real input is a ratio `num / den`. */
+int32_t rm_mie_asymmetry_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mean scattering cosine. Each real input is an `int64_t`. */
+int32_t rm_mie_asymmetry_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Radiation pressure efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_q_pr_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Radiation pressure efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_q_pr_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Backscattering efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_q_back_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Backscattering efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_q_back_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Lidar ratio, extinction over backscatter. Each real input is a ratio `num / den`. */
+int32_t rm_mie_lidar_ratio_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Lidar ratio, extinction over backscatter. Each real input is an `int64_t`. */
+int32_t rm_mie_lidar_ratio_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Number of terms of the series for size parameter `x`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_terms_ratio(rm_ratio x, size_t *out, rm_mie_error_detail *detail);
+/* Number of terms of the series for size parameter `x`. Each real input is an `int64_t`. */
+int32_t rm_mie_terms_i64(int64_t x, size_t *out, rm_mie_error_detail *detail);
+/* Length of the work buffer for size parameter `x`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_work_len_ratio(rm_ratio x, size_t *out, rm_mie_error_detail *detail);
+/* Length of the work buffer for size parameter `x`. Each real input is an `int64_t`. */
+int32_t rm_mie_work_len_i64(int64_t x, size_t *out, rm_mie_error_detail *detail);
+/* Mie coefficients `a_n`, `b_n`; `out` gets `n_max`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_coefficients_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+/* Mie coefficients `a_n`, `b_n`; `out` gets `n_max`. Each real input is an `int64_t`. */
+int32_t rm_mie_coefficients_i64(int64_t x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+/* Internal field coefficients `c_n`, `d_n`; `out` gets `n_max`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_internal_coefficients_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+/* Internal field coefficients `c_n`, `d_n`; `out` gets `n_max`. Each real input is an `int64_t`. */
+int32_t rm_mie_internal_coefficients_i64(int64_t x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+/* Extinction efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_q_ext_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Extinction efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_q_ext_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Scattering efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_q_sca_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Scattering efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_q_sca_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Absorption efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_q_abs_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Absorption efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_q_abs_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Single scattering albedo. Each real input is a ratio `num / den`. */
+int32_t rm_mie_single_scattering_albedo_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Single scattering albedo. Each real input is an `int64_t`. */
+int32_t rm_mie_single_scattering_albedo_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Extinction efficiency in the anomalous diffraction approximation. Each real input is a ratio `num / den`. */
+int32_t rm_mie_anomalous_diffraction_q_ext_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Extinction efficiency in the anomalous diffraction approximation. Each real input is an `int64_t`. */
+int32_t rm_mie_anomalous_diffraction_q_ext_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Absorption efficiency in the anomalous diffraction approximation. Each real input is a ratio `num / den`. */
+int32_t rm_mie_anomalous_diffraction_q_abs_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Absorption efficiency in the anomalous diffraction approximation. Each real input is an `int64_t`. */
+int32_t rm_mie_anomalous_diffraction_q_abs_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Mueller intensity element `S11` at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_mueller_s11_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller intensity element `S11` at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_mueller_s11_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller element `S12` at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_mueller_s12_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller element `S12` at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_mueller_s12_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller element `S33` at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_mueller_s33_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller element `S33` at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_mueller_s33_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller element `S34` at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_mueller_s34_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Mueller element `S34` at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_mueller_s34_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Phase function at cosine `mu`, with integral 1 over the sphere. Each real input is a ratio `num / den`. */
+int32_t rm_mie_phase_function_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Phase function at cosine `mu`, with integral 1 over the sphere. Each real input is an `int64_t`. */
+int32_t rm_mie_phase_function_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Degree of linear polarization, positive perpendicular to the scattering plane. Each real input is a ratio `num / den`. */
+int32_t rm_mie_linear_polarization_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Degree of linear polarization, positive perpendicular to the scattering plane. Each real input is an `int64_t`. */
+int32_t rm_mie_linear_polarization_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_henyey_greenstein_phase_ratio(rm_ratio g, rm_ratio mu, double *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein phase function at cosine `mu` for asymmetry `g`. Each real input is an `int64_t`. */
+int32_t rm_mie_henyey_greenstein_phase_i64(int64_t g, int64_t mu, double *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_henyey_greenstein_sample_ratio(rm_ratio g, rm_ratio u, double *out, rm_mie_error_detail *detail);
+/* Henyey-Greenstein scattering cosine sampled from `u` for asymmetry `g`. Each real input is an `int64_t`. */
+int32_t rm_mie_henyey_greenstein_sample_i64(int64_t g, int64_t u, double *out, rm_mie_error_detail *detail);
+/* Rayleigh phase function at cosine `mu`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_phase_ratio(rm_ratio mu, double *out, rm_mie_error_detail *detail);
+/* Rayleigh phase function at cosine `mu`. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_phase_i64(int64_t mu, double *out, rm_mie_error_detail *detail);
+/* Rayleigh scattering cosine sampled from `u`. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_phase_sample_ratio(rm_ratio u, double *out, rm_mie_error_detail *detail);
+/* Rayleigh scattering cosine sampled from `u`. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_phase_sample_i64(int64_t u, double *out, rm_mie_error_detail *detail);
+/* Size parameter from radius, wavelength and medium index. Each real input is a ratio `num / den`. */
+int32_t rm_mie_size_parameter_ratio(rm_ratio radius, rm_ratio wavelength, rm_ratio n_medium, double *out, rm_mie_error_detail *detail);
+/* Size parameter from radius, wavelength and medium index. Each real input is an `int64_t`. */
+int32_t rm_mie_size_parameter_i64(int64_t radius, int64_t wavelength, int64_t n_medium, double *out, rm_mie_error_detail *detail);
+/* Relative refractive index of a particle in a medium. Each real input is a ratio `num / den`. */
+int32_t rm_mie_relative_index_ratio(rm_mie_complex m, rm_ratio n_medium, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Relative refractive index of a particle in a medium. Each real input is an `int64_t`. */
+int32_t rm_mie_relative_index_i64(rm_mie_complex m, int64_t n_medium, rm_mie_complex *out, rm_mie_error_detail *detail);
+/* Cross section from an efficiency and a radius. Each real input is a ratio `num / den`. */
+int32_t rm_mie_cross_section_ratio(rm_ratio q, rm_ratio radius, double *out, rm_mie_error_detail *detail);
+/* Cross section from an efficiency and a radius. Each real input is an `int64_t`. */
+int32_t rm_mie_cross_section_i64(int64_t q, int64_t radius, double *out, rm_mie_error_detail *detail);
+/* Radius from size parameter, wavelength and medium index. Each real input is a ratio `num / den`. */
+int32_t rm_mie_radius_from_size_parameter_ratio(rm_ratio x, rm_ratio wavelength, rm_ratio n_medium, double *out, rm_mie_error_detail *detail);
+/* Radius from size parameter, wavelength and medium index. Each real input is an `int64_t`. */
+int32_t rm_mie_radius_from_size_parameter_i64(int64_t x, int64_t wavelength, int64_t n_medium, double *out, rm_mie_error_detail *detail);
+/* Wavelength from size parameter, radius and medium index. Each real input is a ratio `num / den`. */
+int32_t rm_mie_wavelength_from_size_parameter_ratio(rm_ratio x, rm_ratio radius, rm_ratio n_medium, double *out, rm_mie_error_detail *detail);
+/* Wavelength from size parameter, radius and medium index. Each real input is an `int64_t`. */
+int32_t rm_mie_wavelength_from_size_parameter_i64(int64_t x, int64_t radius, int64_t n_medium, double *out, rm_mie_error_detail *detail);
+/* Efficiency from a cross section and a radius. Each real input is a ratio `num / den`. */
+int32_t rm_mie_efficiency_from_cross_section_ratio(rm_ratio c, rm_ratio radius, double *out, rm_mie_error_detail *detail);
+/* Efficiency from a cross section and a radius. Each real input is an `int64_t`. */
+int32_t rm_mie_efficiency_from_cross_section_i64(int64_t c, int64_t radius, double *out, rm_mie_error_detail *detail);
+/* Mass extinction coefficient from efficiency, radius and density. Each real input is a ratio `num / den`. */
+int32_t rm_mie_mass_extinction_coefficient_ratio(rm_ratio q_ext, rm_ratio radius, rm_ratio density, rm_ratio *out, rm_mie_error_detail *detail);
+/* Mass extinction coefficient from efficiency, radius and density. Each real input is an `int64_t`. */
+int32_t rm_mie_mass_extinction_coefficient_i64(int64_t q_ext, int64_t radius, int64_t density, rm_ratio *out, rm_mie_error_detail *detail);
+/* Rayleigh scattering efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_q_sca_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh scattering efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_q_sca_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh absorption efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_q_abs_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh absorption efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_q_abs_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh extinction efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_q_ext_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh extinction efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_q_ext_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh backscattering efficiency. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_q_back_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh backscattering efficiency. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_q_back_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh extinction efficiency with the second-order term. Each real input is a ratio `num / den`. */
+int32_t rm_mie_rayleigh_q_ext_second_order_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+/* Rayleigh extinction efficiency with the second-order term. Each real input is an `int64_t`. */
+int32_t rm_mie_rayleigh_q_ext_second_order_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

@@ -18,3 +18,27 @@ Functions that are not written yet are in `tools/language_gaps.txt`; the other t
 | ada | rayleigh_q_sca | the name is Ricemath_Mie.Rayleigh.Q_Sca |
 | cobol | version | the name is rm_mie_version; a COBOL program calls it with CALL STATIC and there is no wrapper file |
 | excel-xll | version | the add-in has worksheet functions of numbers only; it has no function for the library version |
+| ada | *_i64 | the forms of this language come with its own task |
+| ada | *_ratio | the forms of this language come with its own task |
+| cobol | *_i64 | the forms of this language come with its own task |
+| cobol | *_ratio | the forms of this language come with its own task |
+| csharp | *_i64 | the forms of this language come with its own task |
+| csharp | *_ratio | the forms of this language come with its own task |
+| excel | *_i64 | the forms of this language come with its own task |
+| excel | *_ratio | the forms of this language come with its own task |
+| excel-xll | *_i64 | the forms of this language come with its own task |
+| excel-xll | *_ratio | the forms of this language come with its own task |
+| fortran | *_i64 | the forms of this language come with its own task |
+| fortran | *_ratio | the forms of this language come with its own task |
+| go | *_i64 | the forms of this language come with its own task |
+| go | *_ratio | the forms of this language come with its own task |
+| java | *_i64 | the forms of this language come with its own task |
+| java | *_ratio | the forms of this language come with its own task |
+| matlab | *_i64 | the forms of this language come with its own task |
+| matlab | *_ratio | the forms of this language come with its own task |
+| perl | *_i64 | the forms of this language come with its own task |
+| perl | *_ratio | the forms of this language come with its own task |
+| r | *_i64 | the forms of this language come with its own task |
+| r | *_ratio | the forms of this language come with its own task |
+| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_ratio | the forms of this language come with its own task |

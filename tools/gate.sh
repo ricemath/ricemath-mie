@@ -361,10 +361,7 @@ for f in $(find tools -name '*.sh' | sort); do
 done
 
 step "Fortran: every function of the header is bound (fortran/)"
-for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr -d '(' | sort -u); do
-  tr -d ' &\n' < fortran/src/ricemath_mie_c.f90 | grep -F "name=\"$name\"" >/dev/null ||
-    fail "Fortran binding lacks $name"
-done
+python3 -I tools/check_c_binding_coverage.py fortran
 
 step "Fortran: fpm tests and example (fortran/)"
 require_tool gfortran
@@ -381,12 +378,7 @@ for action in test "run --example"; do
 done
 
 step "COBOL: every function of the header is called (cobol/)"
-for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr -d '(' | sort -u); do
-  case "$name" in
-    rm_mie_error_kind|rm_mie_error_kind_name|rm_mie_version) continue ;;
-  esac
-  grep -qF "\"$name\"" cobol/test/replay.cob || fail "COBOL replay lacks $name"
-done
+python3 -I tools/check_c_binding_coverage.py cobol
 
 step "COBOL: GnuCOBOL 3 or later builds and runs the tests and the example (cobol/)"
 require_tool cobc

@@ -2388,6 +2388,14 @@ CALL STATIC "rm_mie_rayleigh_q_ext_second_order_propagate" USING BY REFERENCE RM
 
 Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite
 
+## Number types
+
+The existing plain and single precision calls remain available. The new C forms
+ending in `_f32`, `_ratio` or `_i64` have no additional binding here when the plain
+function is already bound: the forms of this language come with its own task.
+The integer and ratio forms require that language's own input and result types.
+
+
 ## Release notes
 
 - 0.1.2: every function has a section on this page.
