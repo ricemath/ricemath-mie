@@ -710,7 +710,7 @@ Each line of the table is one function. The `float` methods (`F32`) and the meth
 
 **PHP:** `Mie::rayleighQExtSecondOrderU(Measured $x, MeasuredComplex $m): MeasuredResult`
 
-Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel
+Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel, forward_amplitude_u, back_amplitude_u, q_ext_optical_theorem_u, amplitude_s1_u, amplitude_s2_u, asymmetry_u, q_pr_u, q_back_u, lidar_ratio_u, q_ext_u, q_sca_u, q_abs_u, single_scattering_albedo_u, mueller_s11_u, mueller_s12_u, mueller_s33_u, mueller_s34_u, phase_function_u, linear_polarization_u
 <!-- functions:end -->
 
 ## Release notes
