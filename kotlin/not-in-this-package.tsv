@@ -1,37 +1,119 @@
+rm_mie_amplitude_s1_i64	The forms of this language come with its own task.
+rm_mie_amplitude_s1_ratio	The forms of this language come with its own task.
+rm_mie_amplitude_s2_i64	The forms of this language come with its own task.
+rm_mie_amplitude_s2_ratio	The forms of this language come with its own task.
 rm_mie_anomalous_diffraction_q_abs_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_anomalous_diffraction_q_abs_i64	The forms of this language come with its own task.
+rm_mie_anomalous_diffraction_q_abs_ratio	The forms of this language come with its own task.
 rm_mie_anomalous_diffraction_q_abs_u	The Java package reaches the measured form through its propagate function.
 rm_mie_anomalous_diffraction_q_ext_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_anomalous_diffraction_q_ext_i64	The forms of this language come with its own task.
+rm_mie_anomalous_diffraction_q_ext_ratio	The forms of this language come with its own task.
 rm_mie_anomalous_diffraction_q_ext_u	The Java package reaches the measured form through its propagate function.
+rm_mie_asymmetry_i64	The forms of this language come with its own task.
+rm_mie_asymmetry_ratio	The forms of this language come with its own task.
+rm_mie_back_amplitude_i64	The forms of this language come with its own task.
+rm_mie_back_amplitude_ratio	The forms of this language come with its own task.
+rm_mie_coefficients_i64	The forms of this language come with its own task.
+rm_mie_coefficients_ratio	The forms of this language come with its own task.
 rm_mie_cross_section_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_cross_section_i64	The forms of this language come with its own task.
+rm_mie_cross_section_ratio	The forms of this language come with its own task.
 rm_mie_cross_section_u	The Java package reaches the measured form through its propagate function.
 rm_mie_efficiency_from_cross_section_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_efficiency_from_cross_section_i64	The forms of this language come with its own task.
+rm_mie_efficiency_from_cross_section_ratio	The forms of this language come with its own task.
 rm_mie_efficiency_from_cross_section_u	The Java package reaches the measured form through its propagate function.
+rm_mie_forward_amplitude_i64	The forms of this language come with its own task.
+rm_mie_forward_amplitude_ratio	The forms of this language come with its own task.
 rm_mie_henyey_greenstein_phase_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_henyey_greenstein_phase_i64	The forms of this language come with its own task.
+rm_mie_henyey_greenstein_phase_ratio	The forms of this language come with its own task.
 rm_mie_henyey_greenstein_phase_u	The Java package reaches the measured form through its propagate function.
 rm_mie_henyey_greenstein_sample_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_henyey_greenstein_sample_i64	The forms of this language come with its own task.
+rm_mie_henyey_greenstein_sample_ratio	The forms of this language come with its own task.
 rm_mie_henyey_greenstein_sample_u	The Java package reaches the measured form through its propagate function.
+rm_mie_internal_coefficients_i64	The forms of this language come with its own task.
+rm_mie_internal_coefficients_ratio	The forms of this language come with its own task.
+rm_mie_lidar_ratio_i64	The forms of this language come with its own task.
+rm_mie_lidar_ratio_ratio	The forms of this language come with its own task.
+rm_mie_linear_polarization_i64	The forms of this language come with its own task.
+rm_mie_linear_polarization_ratio	The forms of this language come with its own task.
 rm_mie_mass_extinction_coefficient_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_mass_extinction_coefficient_i64	The forms of this language come with its own task.
+rm_mie_mass_extinction_coefficient_ratio	The forms of this language come with its own task.
 rm_mie_mass_extinction_coefficient_u	The Java package reaches the measured form through its propagate function.
+rm_mie_mueller_s11_i64	The forms of this language come with its own task.
+rm_mie_mueller_s11_ratio	The forms of this language come with its own task.
+rm_mie_mueller_s12_i64	The forms of this language come with its own task.
+rm_mie_mueller_s12_ratio	The forms of this language come with its own task.
+rm_mie_mueller_s33_i64	The forms of this language come with its own task.
+rm_mie_mueller_s33_ratio	The forms of this language come with its own task.
+rm_mie_mueller_s34_i64	The forms of this language come with its own task.
+rm_mie_mueller_s34_ratio	The forms of this language come with its own task.
 rm_mie_note_text	The Java package reads the note text itself for each warning.
+rm_mie_phase_function_i64	The forms of this language come with its own task.
+rm_mie_phase_function_ratio	The forms of this language come with its own task.
+rm_mie_q_abs_i64	The forms of this language come with its own task.
+rm_mie_q_abs_ratio	The forms of this language come with its own task.
+rm_mie_q_back_i64	The forms of this language come with its own task.
+rm_mie_q_back_ratio	The forms of this language come with its own task.
+rm_mie_q_ext_i64	The forms of this language come with its own task.
+rm_mie_q_ext_optical_theorem_i64	The forms of this language come with its own task.
+rm_mie_q_ext_optical_theorem_ratio	The forms of this language come with its own task.
+rm_mie_q_ext_ratio	The forms of this language come with its own task.
+rm_mie_q_pr_i64	The forms of this language come with its own task.
+rm_mie_q_pr_ratio	The forms of this language come with its own task.
+rm_mie_q_sca_i64	The forms of this language come with its own task.
+rm_mie_q_sca_ratio	The forms of this language come with its own task.
 rm_mie_radius_from_size_parameter_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_radius_from_size_parameter_i64	The forms of this language come with its own task.
+rm_mie_radius_from_size_parameter_ratio	The forms of this language come with its own task.
 rm_mie_radius_from_size_parameter_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_phase_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_phase_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_phase_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_phase_sample_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_phase_sample_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_phase_sample_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_phase_sample_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_phase_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_q_abs_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_q_abs_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_q_abs_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_q_abs_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_q_back_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_q_back_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_q_back_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_q_back_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_q_ext_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_q_ext_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_q_ext_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_q_ext_second_order_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_q_ext_second_order_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_q_ext_second_order_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_q_ext_second_order_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_q_ext_u	The Java package reaches the measured form through its propagate function.
 rm_mie_rayleigh_q_sca_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_rayleigh_q_sca_i64	The forms of this language come with its own task.
+rm_mie_rayleigh_q_sca_ratio	The forms of this language come with its own task.
 rm_mie_rayleigh_q_sca_u	The Java package reaches the measured form through its propagate function.
 rm_mie_relative_index_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_relative_index_i64	The forms of this language come with its own task.
+rm_mie_relative_index_ratio	The forms of this language come with its own task.
 rm_mie_relative_index_u	The Java package reaches the measured form through its propagate function.
+rm_mie_single_scattering_albedo_i64	The forms of this language come with its own task.
+rm_mie_single_scattering_albedo_ratio	The forms of this language come with its own task.
 rm_mie_size_parameter_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_size_parameter_i64	The forms of this language come with its own task.
+rm_mie_size_parameter_ratio	The forms of this language come with its own task.
 rm_mie_size_parameter_u	The Java package reaches the measured form through its propagate function.
+rm_mie_terms_i64	The forms of this language come with its own task.
+rm_mie_terms_ratio	The forms of this language come with its own task.
 rm_mie_wavelength_from_size_parameter_f32_u	The Java package reaches the measured form through its propagate function.
+rm_mie_wavelength_from_size_parameter_i64	The forms of this language come with its own task.
+rm_mie_wavelength_from_size_parameter_ratio	The forms of this language come with its own task.
 rm_mie_wavelength_from_size_parameter_u	The Java package reaches the measured form through its propagate function.
+rm_mie_work_len_i64	The forms of this language come with its own task.
+rm_mie_work_len_ratio	The forms of this language come with its own task.
