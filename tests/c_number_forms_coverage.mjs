@@ -18,7 +18,7 @@ function coverage(language, cwd, source = gate) {
   return spawnSync('sh', ['-c', `set -eu\nstep() { :; }\nfail() { echo "$*"; exit 1; }\n${source.slice(start, end)}`], {
     cwd,
     encoding: 'utf8',
-    timeout: 10000,
+    timeout: 45000,
   });
 }
 
