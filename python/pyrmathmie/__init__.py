@@ -8,7 +8,7 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import Any
 
-from ._forms import _install
+from ._forms_generated import _install
 from ._uncertain import NearLimitWarning, UncertainComplex, wrap
 
 _pyo3: ModuleType | None

@@ -2,6 +2,10 @@
 """Forms carried by scalar-input Python bindings."""
 
 import json
+from collections.abc import Callable
+from typing import Any
+
+from ._forms import _wrap
 
 FORMS = json.loads("""
 {
@@ -548,3 +552,9 @@ FORMS = json.loads("""
   }
 }
 """)
+
+
+def _install(bindings: dict[str, Callable[..., Any]]) -> None:
+    """Generate dispatch functions for the operations this package exposes."""
+    for name in FORMS.keys() & bindings.keys():
+        bindings[name] = _wrap(name, bindings[name], bindings[name + "_f32"], FORMS[name])

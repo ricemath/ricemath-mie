@@ -7,9 +7,6 @@ import inspect
 import sys
 from collections.abc import Callable
 from fractions import Fraction
-from typing import Any
-
-from ._forms_generated import FORMS
 
 
 class _Ratio(ct.Structure):
@@ -106,9 +103,8 @@ def _check_rounded(reals: list, description: dict) -> None:
             _checked(value)
 
 
-def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
+def _wrap(name: str, plain: Callable, single: Callable, description: dict) -> Callable:
     """Use one public name and keep the selected plain backend for float calls."""
-    description = FORMS[name]
     signature = inspect.Signature(
         [
             inspect.Parameter(
@@ -159,9 +155,3 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
         return_annotation=function.__annotations__["return"]
     )
     return function
-
-
-def _install(bindings: dict[str, Callable[..., Any]]) -> None:
-    """Install the generated forms without adding suffix names to the public API."""
-    for name in FORMS.keys() & bindings.keys():
-        bindings[name] = _wrap(name, bindings[name], bindings[name + "_f32"])
