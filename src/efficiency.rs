@@ -869,8 +869,7 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `q_ext`; see its sources.
-/// - Gap: Same method as `q_ext`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `q_ext_u` (kind: derived).
 pub fn q_ext_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -931,8 +930,7 @@ pub fn q_ext_u(
 ///
 /// # References
 ///
-/// - Same method as `q_sca`; see its sources.
-/// - Gap: Same method as `q_sca`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `q_sca_u` (kind: derived).
 pub fn q_sca_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -993,8 +991,7 @@ pub fn q_sca_u(
 ///
 /// # References
 ///
-/// - Same method as `q_abs`; see its sources.
-/// - Gap: Same method as `q_abs`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `q_abs_u` (kind: derived).
 pub fn q_abs_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -1055,8 +1052,7 @@ pub fn q_abs_u(
 ///
 /// # References
 ///
-/// - Same method as `single_scattering_albedo`; see its sources.
-/// - Gap: Same method as `single_scattering_albedo`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `single_scattering_albedo_u` (kind: derived).
 pub fn single_scattering_albedo_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,

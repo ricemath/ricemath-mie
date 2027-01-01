@@ -23,8 +23,11 @@ fn check(
     let mut strata: Vec<_> = (0..count).collect();
     let mut seed = 0x1234_5678_u64;
     for i in (1..count).rev() {
-        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
-        strata.swap(i, (seed as usize) % (i + 1));
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        strata.swap(
+            i,
+            usize::try_from(seed % u64::try_from(i + 1).unwrap()).unwrap(),
+        );
     }
     let draws: Vec<_> = strata
         .iter()
@@ -37,8 +40,11 @@ fn check(
         })
         .collect();
     for (j, result) in out.iter().enumerate() {
-        let mean = draws.iter().map(|v| v[j]).sum::<f64>() / count as f64;
-        let sd = (draws.iter().map(|v| (v[j] - mean).powi(2)).sum::<f64>() / count as f64).sqrt();
+        let mean =
+            draws.iter().map(|v| v[j]).sum::<f64>() / f64::from(u32::try_from(count).unwrap());
+        let sd = (draws.iter().map(|v| (v[j] - mean).powi(2)).sum::<f64>()
+            / f64::from(u32::try_from(count).unwrap()))
+        .sqrt();
         assert!(
             (result.std_dev / sd - 1.0).abs() < 1e-6,
             "output {j}: {} vs {sd}",

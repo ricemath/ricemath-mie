@@ -338,8 +338,7 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `mueller_s11`; see its sources.
-/// - Gap: Same method as `mueller_s11`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `mueller_s11_u` (kind: derived).
 pub fn mueller_s11_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -406,8 +405,7 @@ pub fn mueller_s11_u(
 ///
 /// # References
 ///
-/// - Same method as `mueller_s12`; see its sources.
-/// - Gap: Same method as `mueller_s12`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `mueller_s12_u` (kind: derived).
 pub fn mueller_s12_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -474,8 +472,7 @@ pub fn mueller_s12_u(
 ///
 /// # References
 ///
-/// - Same method as `mueller_s33`; see its sources.
-/// - Gap: Same method as `mueller_s33`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `mueller_s33_u` (kind: derived).
 pub fn mueller_s33_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -542,8 +539,7 @@ pub fn mueller_s33_u(
 ///
 /// # References
 ///
-/// - Same method as `mueller_s34`; see its sources.
-/// - Gap: Same method as `mueller_s34`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `mueller_s34_u` (kind: derived).
 pub fn mueller_s34_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,

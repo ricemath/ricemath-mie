@@ -1,76 +1,114 @@
 ["forward_amplitude_u"]
-kind = "same-as"
-of = "forward_amplitude"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#forward_amplitude_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["back_amplitude_u"]
-kind = "same-as"
-of = "back_amplitude"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#back_amplitude_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["q_ext_optical_theorem_u"]
-kind = "same-as"
-of = "q_ext_optical_theorem"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#q_ext_optical_theorem_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["amplitude_s1_u"]
-kind = "same-as"
-of = "amplitude_s1"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#amplitude_s1_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["amplitude_s2_u"]
-kind = "same-as"
-of = "amplitude_s2"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#amplitude_s2_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["asymmetry_u"]
-kind = "same-as"
-of = "asymmetry"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#asymmetry_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["q_pr_u"]
-kind = "same-as"
-of = "q_pr"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#q_pr_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["q_back_u"]
-kind = "same-as"
-of = "q_back"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#q_back_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["lidar_ratio_u"]
-kind = "same-as"
-of = "lidar_ratio"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#lidar_ratio_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["q_ext_u"]
-kind = "same-as"
-of = "q_ext"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#q_ext_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["q_sca_u"]
-kind = "same-as"
-of = "q_sca"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#q_sca_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["q_abs_u"]
-kind = "same-as"
-of = "q_abs"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#q_abs_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["single_scattering_albedo_u"]
-kind = "same-as"
-of = "single_scattering_albedo"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#single_scattering_albedo_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["mueller_s11_u"]
-kind = "same-as"
-of = "mueller_s11"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#mueller_s11_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["mueller_s12_u"]
-kind = "same-as"
-of = "mueller_s12"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#mueller_s12_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["mueller_s33_u"]
-kind = "same-as"
-of = "mueller_s33"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#mueller_s33_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["mueller_s34_u"]
-kind = "same-as"
-of = "mueller_s34"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#mueller_s34_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["phase_function_u"]
-kind = "same-as"
-of = "phase_function"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#phase_function_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 
 ["linear_polarization_u"]
-kind = "same-as"
-of = "linear_polarization"
+kind = "derived"
+method = "docs/methods/uncertain-rest.md#linear_polarization_u"
+refs = []
+note = "Numerical first-order propagation; the plain function source gaps are unchanged."
 

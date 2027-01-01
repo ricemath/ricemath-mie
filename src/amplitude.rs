@@ -433,8 +433,7 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `forward_amplitude`; see its sources.
-/// - Gap: Same method as `forward_amplitude`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `forward_amplitude_u` (kind: derived).
 pub fn forward_amplitude_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -502,8 +501,7 @@ pub fn forward_amplitude_u(
 ///
 /// # References
 ///
-/// - Same method as `back_amplitude`; see its sources.
-/// - Gap: Same method as `back_amplitude`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `back_amplitude_u` (kind: derived).
 pub fn back_amplitude_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -571,8 +569,7 @@ pub fn back_amplitude_u(
 ///
 /// # References
 ///
-/// - Same method as `q_ext_optical_theorem`; see its sources.
-/// - Gap: Same method as `q_ext_optical_theorem`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `q_ext_optical_theorem_u` (kind: derived).
 pub fn q_ext_optical_theorem_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -633,8 +630,7 @@ pub fn q_ext_optical_theorem_u(
 ///
 /// # References
 ///
-/// - Same method as `amplitude_s1`; see its sources.
-/// - Gap: Same method as `amplitude_s1`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `amplitude_s1_u` (kind: derived).
 pub fn amplitude_s1_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -708,8 +704,7 @@ pub fn amplitude_s1_u(
 ///
 /// # References
 ///
-/// - Same method as `amplitude_s2`; see its sources.
-/// - Gap: Same method as `amplitude_s2`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `amplitude_s2_u` (kind: derived).
 pub fn amplitude_s2_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,

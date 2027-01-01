@@ -2626,6 +2626,30 @@ at once. Each function has a `_propagate` form, for example
 output and one column per input, or NULL. The outputs are written only when the status is 0.
 
 ## Technical notes
+### Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `forward_amplitude_u` | Not exported; the C form comes with its own task. |
+| `back_amplitude_u` | Not exported; the C form comes with its own task. |
+| `q_ext_optical_theorem_u` | Not exported; the C form comes with its own task. |
+| `amplitude_s1_u` | Not exported; the C form comes with its own task. |
+| `amplitude_s2_u` | Not exported; the C form comes with its own task. |
+| `asymmetry_u` | Not exported; the C form comes with its own task. |
+| `q_pr_u` | Not exported; the C form comes with its own task. |
+| `q_back_u` | Not exported; the C form comes with its own task. |
+| `lidar_ratio_u` | Not exported; the C form comes with its own task. |
+| `q_ext_u` | Not exported; the C form comes with its own task. |
+| `q_sca_u` | Not exported; the C form comes with its own task. |
+| `q_abs_u` | Not exported; the C form comes with its own task. |
+| `single_scattering_albedo_u` | Not exported; the C form comes with its own task. |
+| `mueller_s11_u` | Not exported; the C form comes with its own task. |
+| `mueller_s12_u` | Not exported; the C form comes with its own task. |
+| `mueller_s33_u` | Not exported; the C form comes with its own task. |
+| `mueller_s34_u` | Not exported; the C form comes with its own task. |
+| `phase_function_u` | Not exported; the C form comes with its own task. |
+| `linear_polarization_u` | Not exported; the C form comes with its own task. |
+
 
 The C layer calls the Rust core. It has no formulas of its own.
 For a no_std static library, install the target first, then build:

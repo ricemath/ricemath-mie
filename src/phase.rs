@@ -861,8 +861,7 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `phase_function`; see its sources.
-/// - Gap: Same method as `phase_function`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `phase_function_u` (kind: derived).
 pub fn phase_function_u(
     x: Measured<f64>,
     m_re: Measured<f64>,
@@ -929,8 +928,7 @@ pub fn phase_function_u(
 ///
 /// # References
 ///
-/// - Same method as `linear_polarization`; see its sources.
-/// - Gap: Same method as `linear_polarization`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `linear_polarization_u` (kind: derived).
 pub fn linear_polarization_u(
     x: Measured<f64>,
     m_re: Measured<f64>,

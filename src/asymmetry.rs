@@ -234,8 +234,7 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as asymmetry; see its sources.
-/// - Gap: Same method as asymmetry; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `asymmetry_u` (kind: derived).
 pub fn asymmetry_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -296,8 +295,7 @@ pub fn asymmetry_u(
 ///
 /// # References
 ///
-/// - Same method as `q_pr`; see its sources.
-/// - Gap: Same method as `q_pr`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `q_pr_u` (kind: derived).
 pub fn q_pr_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,

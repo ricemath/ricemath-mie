@@ -209,8 +209,7 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `q_back`; see its sources.
-/// - Gap: Same method as `q_back`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `q_back_u` (kind: derived).
 pub fn q_back_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -271,8 +270,7 @@ pub fn q_back_u(
 ///
 /// # References
 ///
-/// - Same method as `lidar_ratio`; see its sources.
-/// - Gap: Same method as `lidar_ratio`; its formula is not traced to a source that was read..
+/// - Method: docs/methods/uncertain-rest.md, section `lidar_ratio_u` (kind: derived).
 pub fn lidar_ratio_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,

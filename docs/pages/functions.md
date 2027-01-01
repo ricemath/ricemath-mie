@@ -2580,12 +2580,6 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **Sources:** Same method as rayleigh_q_ext_second_order; see its sources. Gap: same as rayleigh_q_ext_second_order, which is in the gap list.
 
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ### forward_amplitude_u
 
@@ -2604,7 +2598,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as forward_amplitude; see its sources. Gap: Same method as forward_amplitude; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section forward_amplitude_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2627,7 +2621,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as back_amplitude; see its sources. Gap: Same method as back_amplitude; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section back_amplitude_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2650,7 +2644,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as q_ext_optical_theorem; see its sources. Gap: Same method as q_ext_optical_theorem; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section q_ext_optical_theorem_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2673,7 +2667,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as amplitude_s1; see its sources. Gap: Same method as amplitude_s1; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section amplitude_s1_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2696,7 +2690,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as amplitude_s2; see its sources. Gap: Same method as amplitude_s2; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section amplitude_s2_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2719,7 +2713,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as asymmetry; see its sources. Gap: Same method as asymmetry; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section asymmetry_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2742,7 +2736,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as q_pr; see its sources. Gap: Same method as q_pr; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section q_pr_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2765,7 +2759,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as q_back; see its sources. Gap: Same method as q_back; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section q_back_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2788,7 +2782,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as lidar_ratio; see its sources. Gap: Same method as lidar_ratio; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section lidar_ratio_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2811,7 +2805,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as q_ext; see its sources. Gap: Same method as q_ext; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section q_ext_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2834,7 +2828,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as q_sca; see its sources. Gap: Same method as q_sca; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section q_sca_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2857,7 +2851,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as q_abs; see its sources. Gap: Same method as q_abs; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section q_abs_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2880,7 +2874,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as single_scattering_albedo; see its sources. Gap: Same method as single_scattering_albedo; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section single_scattering_albedo_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2903,7 +2897,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as mueller_s11; see its sources. Gap: Same method as mueller_s11; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section mueller_s11_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2926,7 +2920,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as mueller_s12; see its sources. Gap: Same method as mueller_s12; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section mueller_s12_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2949,7 +2943,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as mueller_s33; see its sources. Gap: Same method as mueller_s33; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section mueller_s33_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2972,7 +2966,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as mueller_s34; see its sources. Gap: Same method as mueller_s34; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section mueller_s34_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -2995,7 +2989,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as phase_function; see its sources. Gap: Same method as phase_function; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section phase_function_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
@@ -3018,8 +3012,15 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
 
-**Sources:** Same method as linear_polarization; see its sources. Gap: Same method as linear_polarization; its formula is not traced to a source that was read..
+**Sources:** Method: docs/methods/uncertain-rest.md, section linear_polarization_u (kind: derived).
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 
 **Languages:** Rust only.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
