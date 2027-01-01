@@ -403,7 +403,6 @@ pub use forms::*;
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns real and imaginary parts in that order; no output covariance is returned.
 ///
 /// # Errors
@@ -415,7 +414,6 @@ pub use forms::*;
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///
@@ -471,7 +469,6 @@ pub fn forward_amplitude_u(
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns real and imaginary parts in that order; no output covariance is returned.
 ///
 /// # Errors
@@ -483,7 +480,6 @@ pub fn forward_amplitude_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///
@@ -539,7 +535,6 @@ pub fn back_amplitude_u(
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns the plain value and its standard deviation.
 ///
 /// # Errors
@@ -551,7 +546,6 @@ pub fn back_amplitude_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///
@@ -600,7 +594,6 @@ pub fn q_ext_optical_theorem_u(
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and `mu`.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns real and imaginary parts in that order; no output covariance is returned.
 ///
 /// # Errors
@@ -612,7 +605,6 @@ pub fn q_ext_optical_theorem_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///
@@ -674,7 +666,6 @@ pub fn amplitude_s1_u(
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and `mu`.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns real and imaginary parts in that order; no output covariance is returned.
 ///
 /// # Errors
@@ -686,7 +677,6 @@ pub fn amplitude_s1_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///

@@ -134,135 +134,107 @@ macro_rules! uncertain_vec {
     };
 }
 series_case!(
-    forward_amplitude_uncertainty_matches_fixed_seed_monte_carlo,
+    forward_amplitude_u,
     amplitude,
     forward_amplitude,
     forward_amplitude_u,
     complex
 );
 series_case!(
-    back_amplitude_uncertainty_matches_fixed_seed_monte_carlo,
+    back_amplitude_u,
     amplitude,
     back_amplitude,
     back_amplitude_u,
     complex
 );
 series_case!(
-    q_ext_optical_theorem_uncertainty_matches_fixed_seed_monte_carlo,
+    q_ext_optical_theorem_u,
     amplitude,
     q_ext_optical_theorem,
     q_ext_optical_theorem_u,
     scalar
 );
 angle_case!(
-    amplitude_s1_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude_s1_u,
     amplitude,
     amplitude_s1,
     amplitude_s1_u,
     complex
 );
 angle_case!(
-    amplitude_s2_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude_s2_u,
     amplitude,
     amplitude_s2,
     amplitude_s2_u,
     complex
 );
+series_case!(asymmetry_u, asymmetry, asymmetry, asymmetry_u, scalar);
+series_case!(q_pr_u, asymmetry, q_pr, q_pr_u, scalar);
+series_case!(q_back_u, backscatter, q_back, q_back_u, scalar);
 series_case!(
-    asymmetry_uncertainty_matches_fixed_seed_monte_carlo,
-    asymmetry,
-    asymmetry,
-    asymmetry_u,
-    scalar
-);
-series_case!(
-    q_pr_uncertainty_matches_fixed_seed_monte_carlo,
-    asymmetry,
-    q_pr,
-    q_pr_u,
-    scalar
-);
-series_case!(
-    q_back_uncertainty_matches_fixed_seed_monte_carlo,
-    backscatter,
-    q_back,
-    q_back_u,
-    scalar
-);
-series_case!(
-    lidar_ratio_uncertainty_matches_fixed_seed_monte_carlo,
+    lidar_ratio_u,
     backscatter,
     lidar_ratio,
     lidar_ratio_u,
     scalar
 );
+series_case!(q_ext_u, efficiency, q_ext, q_ext_u, scalar);
+series_case!(q_sca_u, efficiency, q_sca, q_sca_u, scalar);
+series_case!(q_abs_u, efficiency, q_abs, q_abs_u, scalar);
 series_case!(
-    q_ext_uncertainty_matches_fixed_seed_monte_carlo,
-    efficiency,
-    q_ext,
-    q_ext_u,
-    scalar
-);
-series_case!(
-    q_sca_uncertainty_matches_fixed_seed_monte_carlo,
-    efficiency,
-    q_sca,
-    q_sca_u,
-    scalar
-);
-series_case!(
-    q_abs_uncertainty_matches_fixed_seed_monte_carlo,
-    efficiency,
-    q_abs,
-    q_abs_u,
-    scalar
-);
-series_case!(
-    single_scattering_albedo_uncertainty_matches_fixed_seed_monte_carlo,
+    single_scattering_albedo_u,
     efficiency,
     single_scattering_albedo,
     single_scattering_albedo_u,
     scalar
 );
+angle_case!(mueller_s11_u, mueller, mueller_s11, mueller_s11_u, scalar);
+angle_case!(mueller_s12_u, mueller, mueller_s12, mueller_s12_u, scalar);
+angle_case!(mueller_s33_u, mueller, mueller_s33, mueller_s33_u, scalar);
+angle_case!(mueller_s34_u, mueller, mueller_s34, mueller_s34_u, scalar);
 angle_case!(
-    mueller_s11_uncertainty_matches_fixed_seed_monte_carlo,
-    mueller,
-    mueller_s11,
-    mueller_s11_u,
-    scalar
-);
-angle_case!(
-    mueller_s12_uncertainty_matches_fixed_seed_monte_carlo,
-    mueller,
-    mueller_s12,
-    mueller_s12_u,
-    scalar
-);
-angle_case!(
-    mueller_s33_uncertainty_matches_fixed_seed_monte_carlo,
-    mueller,
-    mueller_s33,
-    mueller_s33_u,
-    scalar
-);
-angle_case!(
-    mueller_s34_uncertainty_matches_fixed_seed_monte_carlo,
-    mueller,
-    mueller_s34,
-    mueller_s34_u,
-    scalar
-);
-angle_case!(
-    phase_function_uncertainty_matches_fixed_seed_monte_carlo,
+    phase_function_u,
     phase,
     phase_function,
     phase_function_u,
     scalar
 );
 angle_case!(
-    linear_polarization_uncertainty_matches_fixed_seed_monte_carlo,
+    linear_polarization_u,
     phase,
     linear_polarization,
     linear_polarization_u,
     scalar
 );
+
+#[test]
+fn domain_edges_warnings_and_plain_errors() {
+    use ricemath_mie::{
+        efficiency::q_ext_u,
+        phase::phase_function_u,
+        uncertain::{UncertainError, WarningKind},
+    };
+    let exact = Measured::exact;
+    let mut work = [Complex::real(0.0); 128];
+    let edge = q_ext_u(exact(2.3), exact(1.5), measured(0.0, 1e-5), &mut work).unwrap();
+    assert!(edge.std_dev.is_finite() && edge.std_dev > 0.0);
+    let warning = edge.warning.unwrap();
+    assert_eq!(warning.kind, WarningKind::NearLimit);
+    assert_eq!(warning.input, "m_im");
+    let edge = phase_function_u(
+        exact(2.3),
+        exact(1.5),
+        exact(0.07),
+        measured(1.0, 1e-5),
+        &mut work,
+    )
+    .unwrap();
+    assert!(edge.std_dev.is_finite() && edge.std_dev > 0.0);
+    assert_eq!(edge.warning.unwrap().input, "mu");
+    let err = q_ext_u(exact(-1.0), exact(1.5), exact(0.07), &mut work);
+    assert!(matches!(err, Err(UncertainError::Plain(_))));
+    let err = q_ext_u(exact(2.3), exact(1.5), exact(0.07), &mut []);
+    assert!(matches!(err, Err(UncertainError::Plain(_))));
+    let err = phase_function_u(exact(2.3), exact(1.5), exact(0.07), exact(1.01), &mut work);
+    assert!(matches!(err, Err(UncertainError::Plain(_))));
+}

@@ -204,7 +204,6 @@ pub use forms::*;
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns the plain value and its standard deviation.
 ///
 /// # Errors
@@ -216,7 +215,6 @@ pub use forms::*;
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///
@@ -265,7 +263,6 @@ pub fn asymmetry_u(
 /// # Usage
 ///
 /// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
-/// The work slice is scratch space, not a list of measured inputs.
 /// Returns the plain value and its standard deviation.
 ///
 /// # Errors
@@ -277,7 +274,6 @@ pub fn asymmetry_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
-/// This form uses `f64` measured inputs and caller work; it allocates nothing.
 ///
 /// # Examples
 ///
