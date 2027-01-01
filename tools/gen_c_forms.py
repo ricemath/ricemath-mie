@@ -98,7 +98,7 @@ def export(module: str, name: str, doc: str, ratio: str, args: list[tuple[str, s
             call.append(ident)
     params.append("detail: *mut RmMieErrorDetail")
     what = "a ratio `num / den`" if form == "ratio" else "an `int64_t`"
-    convert = "ratio_of(value)?" if ratio == "exact" else "value"
+    convert = "        let value = ratio_of(value)?;\n" if ratio == "exact" else ""
     slice_text = "".join(s.replace("        ", "            ", 1).replace("\n        ", "\n            ") for s in slices)
     return f'''/// {doc} Each real input is {what}.
 ///
@@ -111,8 +111,7 @@ pub unsafe extern "C" fn rm_mie_{name}_{form}({", ".join(params)}) -> i32 {{
         null_check!({", ".join(checks)});
 {slice_text}        let names = [{", ".join(f'"{n}"' for n in names)}];
         let value = ricemath_mie::{module}::{name}_ratio({", ".join(call)}).map_err(|e| fault_of(&e, &names))?;
-        let value = {convert};
-        // SAFETY: `out` is not null; the caller guarantees it is writable.
+{convert}        // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe {{ out.write(value) }};
         Ok(())
     }});

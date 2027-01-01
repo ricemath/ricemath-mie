@@ -55,9 +55,8 @@ fn a_result_above_the_range_of_f32_is_an_error() {
 fn an_exact_result_that_does_not_fit_in_a_ratio_is_an_error() {
     let (mut out, mut d) = (RmRatio { num: 0, den: 1 }, detail());
     // SAFETY: the pointers are valid for one write.
-    let code = unsafe {
-        rm_mie_mass_extinction_coefficient_i64(i64::MAX, 1, 1, &raw mut out, &raw mut d)
-    };
+    let code =
+        unsafe { rm_mie_mass_extinction_coefficient_i64(i64::MAX, 1, 1, &raw mut out, &raw mut d) };
     assert_ne!(code, 0);
     assert!([RM_MIE_NO_VALUE, RM_MIE_INVALID_INPUT].contains(&rm_mie_error_kind(code)));
     assert_eq!(out, RmRatio { num: 0, den: 1 });
@@ -70,7 +69,11 @@ const WITHOUT: [&str; 3] = ["mean_q_ext", "mean_q_sca", "mean_q_abs"];
 fn each_form_of_the_list_is_in_the_header_or_the_page_says_why_not() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let read = |p: &str| std::fs::read_to_string(root.join(p)).expect("read");
-    let (list, header, page) = (read("docs/number-forms.tsv"), read("capi/include/ricemath_mie.h"), read("docs/c-api.md"));
+    let (list, header, page) = (
+        read("docs/number-forms.tsv"),
+        read("capi/include/ricemath_mie.h"),
+        read("docs/c-api.md"),
+    );
     let mut checked = 0;
     for line in list.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();

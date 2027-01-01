@@ -30,7 +30,6 @@ pub unsafe extern "C" fn rm_mie_forward_amplitude_ratio(x: RmRatio, m: Complex<f
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::forward_amplitude_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -51,7 +50,6 @@ pub unsafe extern "C" fn rm_mie_forward_amplitude_i64(x: i64, m: Complex<f64>, w
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::forward_amplitude_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -72,7 +70,6 @@ pub unsafe extern "C" fn rm_mie_back_amplitude_ratio(x: RmRatio, m: Complex<f64>
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::back_amplitude_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -93,7 +90,6 @@ pub unsafe extern "C" fn rm_mie_back_amplitude_i64(x: i64, m: Complex<f64>, work
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::back_amplitude_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -114,7 +110,6 @@ pub unsafe extern "C" fn rm_mie_q_ext_optical_theorem_ratio(x: RmRatio, m: Compl
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::q_ext_optical_theorem_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -135,7 +130,6 @@ pub unsafe extern "C" fn rm_mie_q_ext_optical_theorem_i64(x: i64, m: Complex<f64
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::q_ext_optical_theorem_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -156,7 +150,6 @@ pub unsafe extern "C" fn rm_mie_amplitude_s1_ratio(x: RmRatio, m: Complex<f64>, 
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::amplitude_s1_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -177,7 +170,6 @@ pub unsafe extern "C" fn rm_mie_amplitude_s1_i64(x: i64, m: Complex<f64>, mu: i6
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::amplitude_s1_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -198,7 +190,6 @@ pub unsafe extern "C" fn rm_mie_amplitude_s2_ratio(x: RmRatio, m: Complex<f64>, 
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::amplitude_s2_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -219,7 +210,6 @@ pub unsafe extern "C" fn rm_mie_amplitude_s2_i64(x: i64, m: Complex<f64>, mu: i6
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::amplitude::amplitude_s2_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -240,7 +230,6 @@ pub unsafe extern "C" fn rm_mie_asymmetry_ratio(x: RmRatio, m: Complex<f64>, wor
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::asymmetry::asymmetry_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -261,7 +250,6 @@ pub unsafe extern "C" fn rm_mie_asymmetry_i64(x: i64, m: Complex<f64>, work: *mu
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::asymmetry::asymmetry_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -282,7 +270,6 @@ pub unsafe extern "C" fn rm_mie_q_pr_ratio(x: RmRatio, m: Complex<f64>, work: *m
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::asymmetry::q_pr_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -303,7 +290,6 @@ pub unsafe extern "C" fn rm_mie_q_pr_i64(x: i64, m: Complex<f64>, work: *mut Com
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::asymmetry::q_pr_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -324,7 +310,6 @@ pub unsafe extern "C" fn rm_mie_q_back_ratio(x: RmRatio, m: Complex<f64>, work: 
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::backscatter::q_back_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -345,7 +330,6 @@ pub unsafe extern "C" fn rm_mie_q_back_i64(x: i64, m: Complex<f64>, work: *mut C
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::backscatter::q_back_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -366,7 +350,6 @@ pub unsafe extern "C" fn rm_mie_lidar_ratio_ratio(x: RmRatio, m: Complex<f64>, w
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::backscatter::lidar_ratio_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -387,7 +370,6 @@ pub unsafe extern "C" fn rm_mie_lidar_ratio_i64(x: i64, m: Complex<f64>, work: *
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::backscatter::lidar_ratio_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -406,7 +388,6 @@ pub unsafe extern "C" fn rm_mie_terms_ratio(x: RmRatio, out: *mut usize, detail:
         null_check!(out => 1);
         let names = ["x", "out"];
         let value = ricemath_mie::coefficients::terms_ratio((x.num, x.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -425,7 +406,6 @@ pub unsafe extern "C" fn rm_mie_terms_i64(x: i64, out: *mut usize, detail: *mut 
         null_check!(out => 1);
         let names = ["x", "out"];
         let value = ricemath_mie::coefficients::terms_ratio(x).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -444,7 +424,6 @@ pub unsafe extern "C" fn rm_mie_work_len_ratio(x: RmRatio, out: *mut usize, deta
         null_check!(out => 1);
         let names = ["x", "out"];
         let value = ricemath_mie::coefficients::work_len_ratio((x.num, x.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -463,7 +442,6 @@ pub unsafe extern "C" fn rm_mie_work_len_i64(x: i64, out: *mut usize, detail: *m
         null_check!(out => 1);
         let names = ["x", "out"];
         let value = ricemath_mie::coefficients::work_len_ratio(x).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -486,7 +464,6 @@ pub unsafe extern "C" fn rm_mie_coefficients_ratio(x: RmRatio, m: Complex<f64>, 
             let b = unsafe { core::slice::from_raw_parts_mut(b, b_len) };
         let names = ["x", "m", "a", "a_len", "b", "b_len", "out"];
         let value = ricemath_mie::coefficients::coefficients_ratio((x.num, x.den), m, a, b).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -509,7 +486,6 @@ pub unsafe extern "C" fn rm_mie_coefficients_i64(x: i64, m: Complex<f64>, a: *mu
             let b = unsafe { core::slice::from_raw_parts_mut(b, b_len) };
         let names = ["x", "m", "a", "a_len", "b", "b_len", "out"];
         let value = ricemath_mie::coefficients::coefficients_ratio(x, m, a, b).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -532,7 +508,6 @@ pub unsafe extern "C" fn rm_mie_internal_coefficients_ratio(x: RmRatio, m: Compl
             let b = unsafe { core::slice::from_raw_parts_mut(b, b_len) };
         let names = ["x", "m", "a", "a_len", "b", "b_len", "out"];
         let value = ricemath_mie::coefficients::internal_coefficients_ratio((x.num, x.den), m, a, b).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -555,7 +530,6 @@ pub unsafe extern "C" fn rm_mie_internal_coefficients_i64(x: i64, m: Complex<f64
             let b = unsafe { core::slice::from_raw_parts_mut(b, b_len) };
         let names = ["x", "m", "a", "a_len", "b", "b_len", "out"];
         let value = ricemath_mie::coefficients::internal_coefficients_ratio(x, m, a, b).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -576,7 +550,6 @@ pub unsafe extern "C" fn rm_mie_q_ext_ratio(x: RmRatio, m: Complex<f64>, work: *
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::q_ext_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -597,7 +570,6 @@ pub unsafe extern "C" fn rm_mie_q_ext_i64(x: i64, m: Complex<f64>, work: *mut Co
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::q_ext_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -618,7 +590,6 @@ pub unsafe extern "C" fn rm_mie_q_sca_ratio(x: RmRatio, m: Complex<f64>, work: *
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::q_sca_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -639,7 +610,6 @@ pub unsafe extern "C" fn rm_mie_q_sca_i64(x: i64, m: Complex<f64>, work: *mut Co
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::q_sca_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -660,7 +630,6 @@ pub unsafe extern "C" fn rm_mie_q_abs_ratio(x: RmRatio, m: Complex<f64>, work: *
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::q_abs_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -681,7 +650,6 @@ pub unsafe extern "C" fn rm_mie_q_abs_i64(x: i64, m: Complex<f64>, work: *mut Co
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::q_abs_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -702,7 +670,6 @@ pub unsafe extern "C" fn rm_mie_single_scattering_albedo_ratio(x: RmRatio, m: Co
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::single_scattering_albedo_ratio((x.num, x.den), m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -723,7 +690,6 @@ pub unsafe extern "C" fn rm_mie_single_scattering_albedo_i64(x: i64, m: Complex<
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "work", "work_len", "out"];
         let value = ricemath_mie::efficiency::single_scattering_albedo_ratio(x, m, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -742,7 +708,6 @@ pub unsafe extern "C" fn rm_mie_anomalous_diffraction_q_ext_ratio(x: RmRatio, m:
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::efficiency::anomalous_diffraction_q_ext_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -761,7 +726,6 @@ pub unsafe extern "C" fn rm_mie_anomalous_diffraction_q_ext_i64(x: i64, m: Compl
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::efficiency::anomalous_diffraction_q_ext_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -780,7 +744,6 @@ pub unsafe extern "C" fn rm_mie_anomalous_diffraction_q_abs_ratio(x: RmRatio, m:
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::efficiency::anomalous_diffraction_q_abs_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -799,7 +762,6 @@ pub unsafe extern "C" fn rm_mie_anomalous_diffraction_q_abs_i64(x: i64, m: Compl
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::efficiency::anomalous_diffraction_q_abs_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -820,7 +782,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s11_ratio(x: RmRatio, m: Complex<f64>, m
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s11_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -841,7 +802,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s11_i64(x: i64, m: Complex<f64>, mu: i64
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s11_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -862,7 +822,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s12_ratio(x: RmRatio, m: Complex<f64>, m
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s12_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -883,7 +842,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s12_i64(x: i64, m: Complex<f64>, mu: i64
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s12_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -904,7 +862,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s33_ratio(x: RmRatio, m: Complex<f64>, m
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s33_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -925,7 +882,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s33_i64(x: i64, m: Complex<f64>, mu: i64
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s33_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -946,7 +902,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s34_ratio(x: RmRatio, m: Complex<f64>, m
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s34_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -967,7 +922,6 @@ pub unsafe extern "C" fn rm_mie_mueller_s34_i64(x: i64, m: Complex<f64>, mu: i64
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::mueller::mueller_s34_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -988,7 +942,6 @@ pub unsafe extern "C" fn rm_mie_phase_function_ratio(x: RmRatio, m: Complex<f64>
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::phase::phase_function_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1009,7 +962,6 @@ pub unsafe extern "C" fn rm_mie_phase_function_i64(x: i64, m: Complex<f64>, mu: 
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::phase::phase_function_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1030,7 +982,6 @@ pub unsafe extern "C" fn rm_mie_linear_polarization_ratio(x: RmRatio, m: Complex
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::phase::linear_polarization_ratio((x.num, x.den), m, (mu.num, mu.den), work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1051,7 +1002,6 @@ pub unsafe extern "C" fn rm_mie_linear_polarization_i64(x: i64, m: Complex<f64>,
             let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
         let names = ["x", "m", "mu", "work", "work_len", "out"];
         let value = ricemath_mie::phase::linear_polarization_ratio(x, m, mu, work).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1070,7 +1020,6 @@ pub unsafe extern "C" fn rm_mie_henyey_greenstein_phase_ratio(g: RmRatio, mu: Rm
         null_check!(out => 2);
         let names = ["g", "mu", "out"];
         let value = ricemath_mie::phase::henyey_greenstein_phase_ratio((g.num, g.den), (mu.num, mu.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1089,7 +1038,6 @@ pub unsafe extern "C" fn rm_mie_henyey_greenstein_phase_i64(g: i64, mu: i64, out
         null_check!(out => 2);
         let names = ["g", "mu", "out"];
         let value = ricemath_mie::phase::henyey_greenstein_phase_ratio(g, mu).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1108,7 +1056,6 @@ pub unsafe extern "C" fn rm_mie_henyey_greenstein_sample_ratio(g: RmRatio, u: Rm
         null_check!(out => 2);
         let names = ["g", "u", "out"];
         let value = ricemath_mie::phase::henyey_greenstein_sample_ratio((g.num, g.den), (u.num, u.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1127,7 +1074,6 @@ pub unsafe extern "C" fn rm_mie_henyey_greenstein_sample_i64(g: i64, u: i64, out
         null_check!(out => 2);
         let names = ["g", "u", "out"];
         let value = ricemath_mie::phase::henyey_greenstein_sample_ratio(g, u).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1146,7 +1092,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_phase_ratio(mu: RmRatio, out: *mut f64,
         null_check!(out => 1);
         let names = ["mu", "out"];
         let value = ricemath_mie::phase::rayleigh_phase_ratio((mu.num, mu.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1165,7 +1110,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_phase_i64(mu: i64, out: *mut f64, detai
         null_check!(out => 1);
         let names = ["mu", "out"];
         let value = ricemath_mie::phase::rayleigh_phase_ratio(mu).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1184,7 +1128,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_phase_sample_ratio(u: RmRatio, out: *mu
         null_check!(out => 1);
         let names = ["u", "out"];
         let value = ricemath_mie::phase::rayleigh_phase_sample_ratio((u.num, u.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1203,7 +1146,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_phase_sample_i64(u: i64, out: *mut f64,
         null_check!(out => 1);
         let names = ["u", "out"];
         let value = ricemath_mie::phase::rayleigh_phase_sample_ratio(u).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1222,7 +1164,6 @@ pub unsafe extern "C" fn rm_mie_size_parameter_ratio(radius: RmRatio, wavelength
         null_check!(out => 3);
         let names = ["radius", "wavelength", "n_medium", "out"];
         let value = ricemath_mie::physical::size_parameter_ratio((radius.num, radius.den), (wavelength.num, wavelength.den), (n_medium.num, n_medium.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1241,7 +1182,6 @@ pub unsafe extern "C" fn rm_mie_size_parameter_i64(radius: i64, wavelength: i64,
         null_check!(out => 3);
         let names = ["radius", "wavelength", "n_medium", "out"];
         let value = ricemath_mie::physical::size_parameter_ratio(radius, wavelength, n_medium).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1260,7 +1200,6 @@ pub unsafe extern "C" fn rm_mie_relative_index_ratio(m: Complex<f64>, n_medium: 
         null_check!(out => 2);
         let names = ["m", "n_medium", "out"];
         let value = ricemath_mie::physical::relative_index_ratio(m, (n_medium.num, n_medium.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1279,7 +1218,6 @@ pub unsafe extern "C" fn rm_mie_relative_index_i64(m: Complex<f64>, n_medium: i6
         null_check!(out => 2);
         let names = ["m", "n_medium", "out"];
         let value = ricemath_mie::physical::relative_index_ratio(m, n_medium).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1298,7 +1236,6 @@ pub unsafe extern "C" fn rm_mie_cross_section_ratio(q: RmRatio, radius: RmRatio,
         null_check!(out => 2);
         let names = ["q", "radius", "out"];
         let value = ricemath_mie::physical::cross_section_ratio((q.num, q.den), (radius.num, radius.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1317,7 +1254,6 @@ pub unsafe extern "C" fn rm_mie_cross_section_i64(q: i64, radius: i64, out: *mut
         null_check!(out => 2);
         let names = ["q", "radius", "out"];
         let value = ricemath_mie::physical::cross_section_ratio(q, radius).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1336,7 +1272,6 @@ pub unsafe extern "C" fn rm_mie_radius_from_size_parameter_ratio(x: RmRatio, wav
         null_check!(out => 3);
         let names = ["x", "wavelength", "n_medium", "out"];
         let value = ricemath_mie::physical::radius_from_size_parameter_ratio((x.num, x.den), (wavelength.num, wavelength.den), (n_medium.num, n_medium.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1355,7 +1290,6 @@ pub unsafe extern "C" fn rm_mie_radius_from_size_parameter_i64(x: i64, wavelengt
         null_check!(out => 3);
         let names = ["x", "wavelength", "n_medium", "out"];
         let value = ricemath_mie::physical::radius_from_size_parameter_ratio(x, wavelength, n_medium).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1374,7 +1308,6 @@ pub unsafe extern "C" fn rm_mie_wavelength_from_size_parameter_ratio(x: RmRatio,
         null_check!(out => 3);
         let names = ["x", "radius", "n_medium", "out"];
         let value = ricemath_mie::physical::wavelength_from_size_parameter_ratio((x.num, x.den), (radius.num, radius.den), (n_medium.num, n_medium.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1393,7 +1326,6 @@ pub unsafe extern "C" fn rm_mie_wavelength_from_size_parameter_i64(x: i64, radiu
         null_check!(out => 3);
         let names = ["x", "radius", "n_medium", "out"];
         let value = ricemath_mie::physical::wavelength_from_size_parameter_ratio(x, radius, n_medium).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1412,7 +1344,6 @@ pub unsafe extern "C" fn rm_mie_efficiency_from_cross_section_ratio(c: RmRatio, 
         null_check!(out => 2);
         let names = ["c", "radius", "out"];
         let value = ricemath_mie::physical::efficiency_from_cross_section_ratio((c.num, c.den), (radius.num, radius.den)).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1431,7 +1362,6 @@ pub unsafe extern "C" fn rm_mie_efficiency_from_cross_section_i64(c: i64, radius
         null_check!(out => 2);
         let names = ["c", "radius", "out"];
         let value = ricemath_mie::physical::efficiency_from_cross_section_ratio(c, radius).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1488,7 +1418,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_sca_ratio(x: RmRatio, m: Complex<f64>
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_sca_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1507,7 +1436,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_sca_i64(x: i64, m: Complex<f64>, out:
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_sca_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1526,7 +1454,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_abs_ratio(x: RmRatio, m: Complex<f64>
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_abs_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1545,7 +1472,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_abs_i64(x: i64, m: Complex<f64>, out:
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_abs_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1564,7 +1490,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_ext_ratio(x: RmRatio, m: Complex<f64>
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_ext_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1583,7 +1508,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_ext_i64(x: i64, m: Complex<f64>, out:
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_ext_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1602,7 +1526,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_back_ratio(x: RmRatio, m: Complex<f64
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_back_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1621,7 +1544,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_back_i64(x: i64, m: Complex<f64>, out
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_back_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1640,7 +1562,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_ext_second_order_ratio(x: RmRatio, m:
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_ext_second_order_ratio((x.num, x.den), m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
@@ -1659,7 +1580,6 @@ pub unsafe extern "C" fn rm_mie_rayleigh_q_ext_second_order_i64(x: i64, m: Compl
         null_check!(out => 2);
         let names = ["x", "m", "out"];
         let value = ricemath_mie::rayleigh::rayleigh_q_ext_second_order_ratio(x, m).map_err(|e| fault_of(&e, &names))?;
-        let value = value;
         // SAFETY: `out` is not null; the caller guarantees it is writable.
         unsafe { out.write(value) };
         Ok(())
