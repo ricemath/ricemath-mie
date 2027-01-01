@@ -2626,7 +2626,8 @@ at once. Each function has a `_propagate` form, for example
 output and one column per input, or NULL. The outputs are written only when the status is 0.
 
 ## Technical notes
-### Forms with uncertainty that are not in this language yet
+
+**Forms with uncertainty that are not in this language yet**
 
 | Name | Reason |
 |---|---|
