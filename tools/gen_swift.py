@@ -103,7 +103,13 @@ def parse_headers() -> list[Func]:
             if before.startswith("/*") and before.endswith("*/"):
                 doc = before[2:-2].strip()
             funcs.append(Func(match[1], params, doc))
-    return funcs
+    names = {f.name for f in funcs}
+    return [f for f in funcs if not number_form(f.name, names)]
+
+
+def number_form(name: str, names: set[str]) -> bool:
+    """Tell whether a C name is a `_ratio` or `_i64` form of another C function."""
+    return name.endswith(("_ratio", "_i64")) and name.rsplit("_", 1)[0] in names
 
 
 def split_name(cname: str) -> tuple[str, str]:
