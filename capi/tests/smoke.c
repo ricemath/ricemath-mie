@@ -193,6 +193,10 @@ static void null_work##S(void) { \
     NULL_WORK(rm_mie_asymmetry, S, &state.out) NULL_WORK(rm_mie_q_pr, S, &state.out) \
     NULL_WORK(rm_mie_lidar_ratio, S, &state.out) NULL_WORK(rm_mie_single_scattering_albedo, S, &state.out) \
     NULL_WORK(rm_mie_q_ext_optical_theorem, S, &state.out) \
+}
+#define NULL_EDGE_MATRIX(S, T) \
+static void null_edge##S(void) { \
+    NULL_SETUP(S, T) \
     NULL_WORK(rm_mie_forward_amplitude, S, &state.z) NULL_WORK(rm_mie_back_amplitude, S, &state.z) \
 }
 #define NULL_ANGLE_MATRIX(S, T) \
@@ -211,17 +215,19 @@ static void null_arrays##S(void) { \
 }
 #define NULL_MATRIX(S, T) \
 static void null_matrix##S(void) { \
-    null_plain##S(); null_ray##S(); null_work##S(); null_angle##S(); null_arrays##S(); \
+    null_plain##S(); null_ray##S(); null_work##S(); null_edge##S(); null_angle##S(); null_arrays##S(); \
 }
 NULL_PLAIN_MATRIX(, double)
 NULL_RAY_MATRIX(, double)
 NULL_WORK_MATRIX(, double)
+NULL_EDGE_MATRIX(, double)
 NULL_ANGLE_MATRIX(, double)
 NULL_ARRAYS_MATRIX(, double)
 NULL_MATRIX(, double)
 NULL_PLAIN_MATRIX(_f32, float)
 NULL_RAY_MATRIX(_f32, float)
 NULL_WORK_MATRIX(_f32, float)
+NULL_EDGE_MATRIX(_f32, float)
 NULL_ANGLE_MATRIX(_f32, float)
 NULL_ARRAYS_MATRIX(_f32, float)
 NULL_MATRIX(_f32, float)
