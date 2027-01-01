@@ -9,3 +9,4 @@ Focused replay exposed two f32 bound failures at x=21.137; investigating cancell
 C smoke passes 912 checks, including every required pointer of the original 44 numerical exports in both precisions. Added C10 term-size cancellation scales to the extension calibration; next verify replay and ensure prior bounds are not widened.
 The extension replay is being checked with spec term sizes; refactored its endpoint calibration to comply with the existing lint limits.
 Both extension replays now pass with cancellation-aware scales. Preserved the former absolute ceiling as an additional constraint. C matrix is green; corrected the wasm overflow test to use an in-range index.
+Added ten shared fresh q_ext tuples through native core, C, wasm, Python and pure Go/cgo, with exact bits for bindings and a four-ULP Go allowance. Added real cgo unknown-operation checks.

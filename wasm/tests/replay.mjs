@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { load, MieError } from '../js/mie.js';
@@ -121,6 +122,34 @@ try {
         && error.kindName === 'no_value');
       checks++;
     }
+  }
+  // Fresh oracle tuples are evaluated by the native core before transport checks.
+  const fresh = execFileSync('cargo', ['run', '--offline', '--locked', '-j', '2', '--quiet',
+    '-p', 'ricemath-mie-wasm', '--example', 'fixture_results', '--', '--sverif'],
+    { encoding: 'utf8' }).trim().split('\n');
+  assert.equal(fresh.pop(), 'END 10');
+  const tuples = fresh.map(line => {
+    const fields = line.split('\t');
+    assert.equal(fields[2], 'q_ext');
+    const args = fields[4].split(',').map(fromBits);
+    assert.equal(hex(m.f64.call('q_ext', args)), fields[7], 'fresh wasm/core bits');
+    checks++;
+    return { args, expected: fields[7] };
+  });
+  const python = `import json, sys
+import pyrmathmie as mie
+rows = json.load(sys.stdin)
+print(json.dumps([mie.q_ext(row['args'][0], complex(*row['args'][1:])) for row in rows]))
+`;
+  const values = JSON.parse(execFileSync('python3', ['-c', python], {
+    input: JSON.stringify(tuples), encoding: 'utf8',
+    env: { ...process.env, PYTHONPATH: 'python', PYTHONDONTWRITEBYTECODE: '1',
+      RICEMATH_MIE_LIB: new URL('../../target/release/libricemath_mie_capi.so', import.meta.url).pathname },
+  }));
+  assert.equal(values.length, 10);
+  for (const [i, value] of values.entries()) {
+    assert.equal(bits(value), tuples[i].expected, 'fresh Python/C/core bits');
+    checks++;
   }
   const manifest = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
   assert.equal(m.version, manifest.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
