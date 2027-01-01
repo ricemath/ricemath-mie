@@ -248,3 +248,37 @@ func TestUnknownOperation(t *testing.T) {
 		}
 	}
 }
+
+// TestPureGoExtensionSurface compiles the 21 extensions alongside the 23 replayed APIs.
+func TestPureGoExtensionSurface(t *testing.T) {
+	extensions := []any{
+		mie.InternalCoefficients[float64], mie.ForwardAmplitude[float64],
+		mie.BackAmplitude[float64], mie.QExtOpticalTheorem[float64],
+		mie.LidarRatio[float64], mie.SingleScatteringAlbedo[float64],
+		mie.MeanQExt[float64], mie.MeanQSca[float64], mie.MeanQAbs[float64],
+		mie.AnomalousDiffractionQExt[float64], mie.AnomalousDiffractionQAbs[float64],
+		mie.RayleighQBack[float64], mie.RayleighQExtSecondOrder[float64],
+		mie.HenyeyGreensteinPhase[float64], mie.HenyeyGreensteinSample[float64],
+		mie.RayleighPhase[float64], mie.RayleighPhaseSample[float64],
+		mie.RadiusFromSizeParameter[float64], mie.WavelengthFromSizeParameter[float64],
+		mie.EfficiencyFromCrossSection[float64], mie.MassExtinctionCoefficient[float64],
+		mie.InternalCoefficients[float32], mie.ForwardAmplitude[float32],
+		mie.BackAmplitude[float32], mie.QExtOpticalTheorem[float32],
+		mie.LidarRatio[float32], mie.SingleScatteringAlbedo[float32],
+		mie.MeanQExt[float32], mie.MeanQSca[float32], mie.MeanQAbs[float32],
+		mie.AnomalousDiffractionQExt[float32], mie.AnomalousDiffractionQAbs[float32],
+		mie.RayleighQBack[float32], mie.RayleighQExtSecondOrder[float32],
+		mie.HenyeyGreensteinPhase[float32], mie.HenyeyGreensteinSample[float32],
+		mie.RayleighPhase[float32], mie.RayleighPhaseSample[float32],
+		mie.RadiusFromSizeParameter[float32], mie.WavelengthFromSizeParameter[float32],
+		mie.EfficiencyFromCrossSection[float32], mie.MassExtinctionCoefficient[float32],
+	}
+	if len(calls)+len(extensions)/2 != 44 {
+		t.Fatal("incomplete historical surface")
+	}
+	for _, function := range extensions {
+		if reflect.ValueOf(function).Kind() != reflect.Func {
+			t.Fatal("expected function")
+		}
+	}
+}

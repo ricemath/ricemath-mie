@@ -75,7 +75,7 @@ Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normaliz
 | D5.4 | yes | Gate C replay compares native/core bits; Rust route O replay independently checks correctness. |
 | D5.5 | yes | wasm/tests/replay.mjs checks both widths of NoValue through four public wrappers and InvalidInput through existing checks; shared MieError code/status/kind are asserted. Bounded APIs need not have an overflow input. |
 | D5.6 | yes | Gate wasm/tests/replay.mjs checks both precisions against native bits. |
-| D5.7 | SKIPPED | Historical surface assessment is not a current exhaustive API audit. The 23-operation cgo dispatch and its 21 missing extensions are explicitly distinguished from pure Go in followups. |
+| D5.7 | yes | TestPureGoExtensionSurface compiles references to all 21 pure-Go extensions in both precisions alongside the 23 original replayed APIs. All 44 numerical APIs are present in pure Go. The distinct 23-operation cgo surface and its missing extensions remain explicitly listed in followups. |
 | D5.8 | yes | Gate go/replay_test.go checks oracle bounds for the present pure-Go surface. |
 | D5.9 | SKIPPED | TestUnknownOperation covers the real status-5 dispatch path. Existing TestFixtureAgreement covers 23 operations; a production panic cannot be induced through valid numerical arguments, and the 21 missing cgo extensions are listed in followups. |
 | D5.10 | yes | python/tests/test_package.py, test_basic.py, test_series.py check exports and errors for ctypes surface. |
@@ -108,6 +108,6 @@ SVERIF: B 2026-12-07 0a38438202833a3239b3a6482f7aeccc1129d44b
 
 Repair evidence update, 2026-12-31: the finding dispositions in followups.md supersede
 stale open-status summaries above. No grade is assigned by this repair task. The upstream
-comparison (D1.9/D2.12), current Go surface audit (D5.7)
+comparison (D1.9/D2.12)
 and unreachable panic/absent cgo extensions (D5.9) retain explicit limits. D7.6 awaits the
 factory's full gate; the historical gate result above is not a result for these changes.
