@@ -23,13 +23,13 @@ def emit(name: str, args: list, value: object, scale: SupportsFloat, k: int=16,
     return row
 
 def calibrated(name: str, args: list, value: object, measured: object, *, single: bool,
-               selection: tuple[int, str] = (0, "-"), term_size: object = 0) -> str:
+               **options: object) -> str:
     """Use the spec mirror rule: four measured errors, rounded up to a power of two."""
-    scale = max(abs(value) + abs(term_size), mp.mpf("1e-300"))
+    scale = max(abs(value) + abs(options.get("term_size", 0)), mp.mpf("1e-300"))
     error = abs(mp.mpc(complex(measured)) - value)
     eps = mp.mpf(2) ** (-23 if single else -52)
     k = max(16, G.pow2_at_least(float(4 * error / (eps * scale))))
-    return emit(name, args, value, scale, k, selection=selection)
+    return emit(name, args, value, scale, k, selection=options.get("selection", (0, "-")))
 
 def extras(*, single: bool) -> list[str]:
     """Evaluate extension formulas and physical helpers independently of Rust."""
@@ -37,7 +37,8 @@ def extras(*, single: bool) -> list[str]:
     rows = []
     typ = np.float32 if single else np.float64
     mirror_typ = M.Typ(typ)
-    for seed in (2 ** -20, 1.0, 0.000137, 0.0137, 0.137, 0.737, 1.137, 7.137, 21.137, 73.137, 99.137, 113.137,
+    for seed in (2 ** -20, 1.0, 0.000137, 0.0137, 0.137, 0.737, 1.137, 7.137, 21.137, 73.137,
+                 99.137, 113.137,
                  .00093, .0093, .093, .293, .493, .993, 1.993, 9.93, 49.93, 93.93):
         x, re, im = (float(cast(v)) for v in (seed, 1.473, 0.073))
         m = mp.mpc(re, im)
@@ -58,21 +59,7 @@ def extras(*, single: bool) -> list[str]:
                     term_size=(abs(value) * (term_sizes["q_ext"] / abs(v["q_ext"])
                         + term_sizes["q_back"] / abs(v["q_back"])))
                     if name == "lidar_ratio" else 0))
-        for name, mu in (("forward_amplitude", 1), ("back_amplitude", -1)):
-            angles, angle_sizes = F.angle_values(x, a, b, r, mu, F.sums(x, a, b, r)[2], 0,
-                F.angular_o)
-            value = angles["amplitude_s1"]
-            measured = (typ(0), typ(0))
-            for order in range(len(ma) - 1, 0, -1):
-                c = typ(2 * order + 1) * typ(0.5)
-                term = M.cadd(ma[order], mb[order]) if mu == 1 else M.cscale(
-                    M.csub(ma[order], mb[order]), typ(-1 if order % 2 == 0 else 1))
-                measured = M.cadd(measured, M.cscale(term, c))
-            rows.append(calibrated(name, [x, re, im], value, complex(*measured), single=single,
-                term_size=angle_sizes["amplitude_s1"]))
-            if mu == 1:
-                rows.append(calibrated("q_ext_optical_theorem", [x, re, im], v["q_ext"],
-                    typ(4) * measured[0] / (typ(x) * typ(x)), single=single))
+        rows += edges(x, re, im, a, b, r, v, ma, mb, single=single)
         internal = EXT["gen_internal_coefficients"].mirror(typ, x, complex(m))
         for n in (1, 2):
             for part, value in zip(("c", "d"), EXT["gen_internal_coefficients"].oracle(x,
@@ -93,6 +80,27 @@ def extras(*, single: bool) -> list[str]:
             measured = factor * EXT["gen_anomalous_diffraction"].k_mirror(complex(w), typ).real
             rows.append(calibrated(name, [x, re, im], value, measured, single=single))
         rows += helpers(x, re, im, seed, cast)
+    return rows
+def edges(x: float, re: float, im: float, *values: object, single: bool) -> list[str]:
+    """Calibrate endpoint sums with the C10 absolute term-size scale."""
+    a, b, r, v, ma, mb = values
+    typ = np.float32 if single else np.float64
+    rows = []
+    for name, mu in (("forward_amplitude", 1), ("back_amplitude", -1)):
+        angles, angle_sizes = F.angle_values(x, a, b, r, mu, F.sums(x, a, b, r)[2], 0,
+            F.angular_o)
+        value = angles["amplitude_s1"]
+        measured = (typ(0), typ(0))
+        for order in range(len(ma) - 1, 0, -1):
+            c = typ(2 * order + 1) * typ(0.5)
+            term = M.cadd(ma[order], mb[order]) if mu == 1 else M.cscale(
+                M.csub(ma[order], mb[order]), typ(-1 if order % 2 == 0 else 1))
+            measured = M.cadd(measured, M.cscale(term, c))
+        rows.append(calibrated(name, [x, re, im], value, complex(*measured), single=single,
+            term_size=angle_sizes["amplitude_s1"]))
+        if mu == 1:
+            rows.append(calibrated("q_ext_optical_theorem", [x, re, im], v["q_ext"],
+                typ(4) * measured[0] / (typ(x) * typ(x)), single=single))
     return rows
 def helpers(x: float, re: float, im: float, seed: float, cast: type) -> list[str]:
     """Generate physical and sampling references."""
