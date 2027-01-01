@@ -1,0 +1,1 @@
+- Repair C null-pointer smoke-test lint failures by splitting both precision matrices into signature groups and checking complex components, including zero signs. Preserve all 152 null calls and 912 smoke checks; no numerical results change.

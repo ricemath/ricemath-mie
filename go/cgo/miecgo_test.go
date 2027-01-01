@@ -5,7 +5,9 @@ package miecgo
 import (
 	"errors"
 	"math"
+	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	mie "ricemath.com/mie"
@@ -196,3 +198,87 @@ func BenchmarkSizeParameterGo(b *testing.B) {
 func BenchmarkSizeParameterCgo(b *testing.B) { benchmark(b, "size_parameter", SizeParameter) }
 func BenchmarkTermsGo(b *testing.B)          { benchmark(b, "terms", mie.Terms[float64]) }
 func BenchmarkTermsCgo(b *testing.B)         { benchmark(b, "terms", Terms) }
+
+// TestFreshAgreement checks ten oracle tuples through pure Go and the C ABI.
+func TestFreshAgreement(t *testing.T) {
+	data, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.HasPrefix(line, "f64\tq_ext\t") {
+			continue
+		}
+		fields := strings.Split(line, "\t")
+		x := number(t, fields[2])
+		index := mie.NewComplex(number(t, fields[3]), number(t, fields[4]))
+		n, err := mie.WorkLen(x)
+		if err != nil {
+			t.Fatal(err)
+		}
+		work := make([]mie.Complex[float64], n)
+		g, ge := mie.QExt(x, index, work)
+		c, ce := QExt(x, index, work)
+		if ge != nil || ce != nil {
+			t.Fatalf("%v / %v", ge, ce)
+		}
+		bound := number(t, fields[13]) * 0x1p-52 * number(t, fields[12])
+		oracle := number(t, fields[9])
+		ulp := math.Nextafter(c, math.Inf(1)) - c
+		if math.Abs(g-oracle) > bound || math.Abs(c-oracle) > bound || math.Abs(g-c) > 4*ulp {
+			t.Fatalf("Go %g C %g oracle %g bound %g", g, c, oracle, bound)
+		}
+		count++
+		if count == 10 {
+			break
+		}
+	}
+	if count != 10 {
+		t.Fatalf("got %d tuples", count)
+	}
+}
+
+// TestUnknownOperation checks the real dispatch default and documented status text.
+func TestUnknownOperation(t *testing.T) {
+	for _, op := range []int{-1, 999} {
+		_, _, err := call(op, 1.0, mie.ComplexReal(1.5), 0.0, nil, nil)
+		if err == nil || !strings.Contains(err.Error(), "unknown_error (status 5)") {
+			t.Fatalf("op %d: %v", op, err)
+		}
+	}
+}
+
+// TestPureGoExtensionSurface compiles the 21 extensions alongside the 23 replayed APIs.
+func TestPureGoExtensionSurface(t *testing.T) {
+	extensions := []any{
+		mie.InternalCoefficients[float64], mie.ForwardAmplitude[float64],
+		mie.BackAmplitude[float64], mie.QExtOpticalTheorem[float64],
+		mie.LidarRatio[float64], mie.SingleScatteringAlbedo[float64],
+		mie.MeanQExt[float64], mie.MeanQSca[float64], mie.MeanQAbs[float64],
+		mie.AnomalousDiffractionQExt[float64], mie.AnomalousDiffractionQAbs[float64],
+		mie.RayleighQBack[float64], mie.RayleighQExtSecondOrder[float64],
+		mie.HenyeyGreensteinPhase[float64], mie.HenyeyGreensteinSample[float64],
+		mie.RayleighPhase[float64], mie.RayleighPhaseSample[float64],
+		mie.RadiusFromSizeParameter[float64], mie.WavelengthFromSizeParameter[float64],
+		mie.EfficiencyFromCrossSection[float64], mie.MassExtinctionCoefficient[float64],
+		mie.InternalCoefficients[float32], mie.ForwardAmplitude[float32],
+		mie.BackAmplitude[float32], mie.QExtOpticalTheorem[float32],
+		mie.LidarRatio[float32], mie.SingleScatteringAlbedo[float32],
+		mie.MeanQExt[float32], mie.MeanQSca[float32], mie.MeanQAbs[float32],
+		mie.AnomalousDiffractionQExt[float32], mie.AnomalousDiffractionQAbs[float32],
+		mie.RayleighQBack[float32], mie.RayleighQExtSecondOrder[float32],
+		mie.HenyeyGreensteinPhase[float32], mie.HenyeyGreensteinSample[float32],
+		mie.RayleighPhase[float32], mie.RayleighPhaseSample[float32],
+		mie.RadiusFromSizeParameter[float32], mie.WavelengthFromSizeParameter[float32],
+		mie.EfficiencyFromCrossSection[float32], mie.MassExtinctionCoefficient[float32],
+	}
+	if len(calls)+len(extensions)/2 != 44 {
+		t.Fatal("incomplete historical surface")
+	}
+	for _, function := range extensions {
+		if reflect.ValueOf(function).Kind() != reflect.Func {
+			t.Fatal("expected function")
+		}
+	}
+}
