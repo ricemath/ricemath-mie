@@ -825,3 +825,135 @@ pub fn rayleigh_phase_sample_propagate<T: Float>(
 #[path = "generated/phase.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`phase_function`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, phase::phase_function_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = phase_function_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`phase_function`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `phase_function_u` (kind: derived).
+pub fn phase_function_u(
+    x: Measured<f64>,
+    m_re: Measured<f64>,
+    m_im: Measured<f64>,
+    mu: Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<Uncertain<f64>, UncertainError> {
+    let value = phase_function(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| {
+            phase_function(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok(Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
+
+/// [`linear_polarization`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, phase::linear_polarization_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = linear_polarization_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`linear_polarization`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `linear_polarization_u` (kind: derived).
+pub fn linear_polarization_u(
+    x: Measured<f64>,
+    m_re: Measured<f64>,
+    m_im: Measured<f64>,
+    mu: Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<Uncertain<f64>, UncertainError> {
+    let value = linear_polarization(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| {
+            linear_polarization(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok(Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}

@@ -79,6 +79,49 @@ func TestRayleighQExtSecondOrderImprovesAbsorbingExtinction(t *testing.T) {
 	checkObservable(t, math.Abs(second-ext) < math.Abs(first-ext), first, second, ext)
 }
 
+// pendingGoNames lists the uncertain forms of Rust that Go does not have yet.
+func pendingGoNames() []string {
+	return []string{
+		"forward_amplitude_u",
+		"back_amplitude_u",
+		"q_ext_optical_theorem_u",
+		"amplitude_s1_u",
+		"amplitude_s2_u",
+		"asymmetry_u",
+		"q_pr_u",
+		"q_back_u",
+		"lidar_ratio_u",
+		"q_ext_u",
+		"q_sca_u",
+		"q_abs_u",
+		"single_scattering_albedo_u",
+		"mueller_s11_u",
+		"mueller_s12_u",
+		"mueller_s33_u",
+		"mueller_s34_u",
+		"phase_function_u",
+		"linear_polarization_u",
+		"size_parameter_u", "size_parameter_propagate",
+		"relative_index_u", "relative_index_propagate",
+		"rayleigh_phase_u", "rayleigh_phase_propagate",
+		"henyey_greenstein_phase_u", "henyey_greenstein_phase_propagate",
+		"henyey_greenstein_sample_u", "henyey_greenstein_sample_propagate",
+		"rayleigh_phase_sample_u", "rayleigh_phase_sample_propagate",
+		"anomalous_diffraction_q_ext_u", "anomalous_diffraction_q_ext_propagate",
+		"anomalous_diffraction_q_abs_u", "anomalous_diffraction_q_abs_propagate",
+		"cross_section_u", "cross_section_propagate",
+		"radius_from_size_parameter_u", "radius_from_size_parameter_propagate",
+		"wavelength_from_size_parameter_u", "wavelength_from_size_parameter_propagate",
+		"efficiency_from_cross_section_u", "efficiency_from_cross_section_propagate",
+		"mass_extinction_coefficient_u", "mass_extinction_coefficient_propagate",
+		"rayleigh_q_sca_u", "rayleigh_q_sca_propagate",
+		"rayleigh_q_abs_u", "rayleigh_q_abs_propagate",
+		"rayleigh_q_ext_u", "rayleigh_q_ext_propagate",
+		"rayleigh_q_back_u", "rayleigh_q_back_propagate",
+		"rayleigh_q_ext_second_order_u", "rayleigh_q_ext_second_order_propagate",
+	}
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"forward_amplitude": ForwardAmplitude[float64], "back_amplitude": BackAmplitude[float64], "q_ext_optical_theorem": QExtOpticalTheorem[float64],
@@ -101,26 +144,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	// numbers empties it. The test fails when a Rust function is missing in Go and not in this list, and
 	// when a name in this list has a Go function or is no longer in Rust.
 	pendingGo := map[string]bool{}
-	for _, name := range []string{
-		"size_parameter_u", "size_parameter_propagate",
-		"relative_index_u", "relative_index_propagate",
-		"rayleigh_phase_u", "rayleigh_phase_propagate",
-		"henyey_greenstein_phase_u", "henyey_greenstein_phase_propagate",
-		"henyey_greenstein_sample_u", "henyey_greenstein_sample_propagate",
-		"rayleigh_phase_sample_u", "rayleigh_phase_sample_propagate",
-		"anomalous_diffraction_q_ext_u", "anomalous_diffraction_q_ext_propagate",
-		"anomalous_diffraction_q_abs_u", "anomalous_diffraction_q_abs_propagate",
-		"cross_section_u", "cross_section_propagate",
-		"radius_from_size_parameter_u", "radius_from_size_parameter_propagate",
-		"wavelength_from_size_parameter_u", "wavelength_from_size_parameter_propagate",
-		"efficiency_from_cross_section_u", "efficiency_from_cross_section_propagate",
-		"mass_extinction_coefficient_u", "mass_extinction_coefficient_propagate",
-		"rayleigh_q_sca_u", "rayleigh_q_sca_propagate",
-		"rayleigh_q_abs_u", "rayleigh_q_abs_propagate",
-		"rayleigh_q_ext_u", "rayleigh_q_ext_propagate",
-		"rayleigh_q_back_u", "rayleigh_q_back_propagate",
-		"rayleigh_q_ext_second_order_u", "rayleigh_q_ext_second_order_propagate",
-	} {
+	for _, name := range pendingGoNames() {
 		pendingGo[name] = true
 	}
 	pendingSeen := map[string]bool{}

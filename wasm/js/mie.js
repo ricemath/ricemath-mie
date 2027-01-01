@@ -1,3 +1,5 @@
+import { installForms } from "./number-forms.js";
+
 /** Status kinds returned by the module. */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3,
@@ -386,6 +388,8 @@ export async function load(source) {
     };
     return /** @type {Functions} */ (/** @type {unknown} */ (functions));
   }
-  return { version, exports, functionNames,
-    f64: precision(exports.rm_mie_wasm_call, true), f32: precision(exports.rm_mie_wasm_call_f32, false) };
+  const f64 = precision(exports.rm_mie_wasm_call, true);
+  const f32 = precision(exports.rm_mie_wasm_call_f32, false);
+  installForms(/** @type {any} */ (f64), /** @type {any} */ (f32));
+  return { version, exports, functionNames, f64, f32 };
 }

@@ -4,6 +4,7 @@ import * as wrapper from '../js/mie.js';
 
 try {
   const source = await readFile(new URL('../js/mie.js', import.meta.url), 'utf8');
+  const formTypes = await readFile(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
   const types = await readFile(new URL('../js/mie.d.ts', import.meta.url), 'utf8');
   assert(!/^export\s+(?:\{|default\b)/m.test(source), 'unsupported JS export syntax');
   const exports = [...source.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(x => x[1]);
@@ -14,9 +15,10 @@ try {
   equal(exports, values, 'JS exports versus value declarations');
   const m = await wrapper.load(await readFile(process.argv[2]));
   function members(name) {
-    const body = types.match(new RegExp(`^export interface ${name} \\{([\\s\\S]*?)^\\}`, 'm'));
+    const body = types.match(new RegExp(`^export interface ${name}(?: extends NumberForms)? \\{([\\s\\S]*?)^\\}`, 'm'));
     assert(body, `missing interface ${name}`);
-    return [...new Set([...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]))];
+    const text = body[1] + (name === 'Functions' ? formTypes.split('export interface NumberForms {')[1] : '');
+    return [...new Set([...text.matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]))];
   }
   for (const precision of ['f64', 'f32']) equal(members('Functions'), Object.keys(m[precision]), `Functions versus ${precision}`);
   equal(members('Mie'), Object.keys(m), 'Mie interface versus runtime');

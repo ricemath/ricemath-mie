@@ -84,6 +84,8 @@ await test("Given a build destination, when built, then page imports and resourc
     "excel/src/engine.js",
     "excel/src/functions.js",
     "wasm/js/mie.js",
+    "wasm/js/number-forms.js",
+    "wasm/js/number-support.js",
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "excel/manifest.xml",

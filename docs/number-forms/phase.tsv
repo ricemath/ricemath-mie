@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-phase_function	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-linear_polarization	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-henyey_greenstein_phase	yes	native	yes	rounded	yes		0.0_f64, 0.3	
-henyey_greenstein_sample	yes	native	yes	rounded	yes		0.0_f64, 0.75	
-rayleigh_phase	yes	native	yes	rounded	yes		0.0_f64	
-rayleigh_phase_sample	yes	native	yes	rounded	yes		0.5_f64	
+phase_function	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in phase_function_u (f64).
+linear_polarization	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in linear_polarization_u (f64).
+henyey_greenstein_phase	yes	native	yes	rounded	yes		0.0_f64, 0.3	Independent first-order propagation in henyey_greenstein_phase_u (f64).
+henyey_greenstein_sample	yes	native	yes	rounded	yes		0.0_f64, 0.75	Independent first-order propagation in henyey_greenstein_sample_u (f64).
+rayleigh_phase	yes	native	yes	rounded	yes		0.0_f64	Independent first-order propagation in rayleigh_phase_u (f64).
+rayleigh_phase_sample	yes	native	yes	rounded	yes		0.5_f64	Independent first-order propagation in rayleigh_phase_sample_u (f64).

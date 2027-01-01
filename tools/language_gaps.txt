@@ -1,98 +1,98 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-amplitude_s1_f32: ada cobol excel excel-xll matlab r wasm
-amplitude_s2_f32: ada cobol excel excel-xll matlab r wasm
-anomalous_diffraction_q_abs_f32: ada cobol excel excel-xll go matlab r wasm
+amplitude_s1_f32: ada cobol excel excel-xll matlab r
+amplitude_s2_f32: ada cobol excel excel-xll matlab r
+anomalous_diffraction_q_abs_f32: ada cobol excel excel-xll go matlab r
 anomalous_diffraction_q_abs_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 anomalous_diffraction_q_abs_propagate: ada excel excel-xll matlab perl
 anomalous_diffraction_q_abs_u: ada csharp excel-xll java matlab perl r wasm
-anomalous_diffraction_q_ext_f32: ada cobol excel excel-xll go matlab r wasm
+anomalous_diffraction_q_ext_f32: ada cobol excel excel-xll go matlab r
 anomalous_diffraction_q_ext_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 anomalous_diffraction_q_ext_propagate: ada excel excel-xll matlab perl
 anomalous_diffraction_q_ext_u: ada csharp excel-xll java matlab perl r wasm
-asymmetry_f32: ada cobol excel excel-xll matlab r wasm
-back_amplitude_f32: ada cobol excel excel-xll go matlab r wasm
-coefficients_f32: ada cobol excel excel-xll matlab r wasm
-cross_section_f32: ada cobol excel excel-xll matlab r wasm
+asymmetry_f32: ada cobol excel excel-xll matlab r
+back_amplitude_f32: ada cobol excel excel-xll go matlab r
+coefficients_f32: ada cobol excel excel-xll matlab r
+cross_section_f32: ada cobol excel excel-xll matlab r
 cross_section_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 cross_section_propagate: ada excel excel-xll matlab perl
 cross_section_u: ada csharp excel-xll java matlab perl r wasm
-efficiency_from_cross_section_f32: ada cobol excel excel-xll go matlab r wasm
+efficiency_from_cross_section_f32: ada cobol excel excel-xll go matlab r
 efficiency_from_cross_section_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 efficiency_from_cross_section_propagate: ada excel excel-xll matlab perl
 efficiency_from_cross_section_u: ada csharp excel-xll java matlab perl r wasm
-forward_amplitude_f32: ada cobol excel excel-xll go matlab r wasm
-henyey_greenstein_phase_f32: ada cobol excel excel-xll go matlab r wasm
+forward_amplitude_f32: ada cobol excel excel-xll go matlab r
+henyey_greenstein_phase_f32: ada cobol excel excel-xll go matlab r
 henyey_greenstein_phase_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 henyey_greenstein_phase_propagate: ada excel excel-xll matlab perl
 henyey_greenstein_phase_u: ada csharp excel-xll java matlab perl r wasm
-henyey_greenstein_sample_f32: ada cobol excel excel-xll go matlab r wasm
+henyey_greenstein_sample_f32: ada cobol excel excel-xll go matlab r
 henyey_greenstein_sample_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 henyey_greenstein_sample_propagate: ada excel excel-xll matlab perl
 henyey_greenstein_sample_u: ada csharp excel-xll java matlab perl r wasm
-internal_coefficients_f32: ada cobol excel excel-xll go matlab r wasm
-lidar_ratio_f32: ada cobol excel excel-xll go matlab r wasm
-linear_polarization_f32: ada cobol excel excel-xll matlab r wasm
-mass_extinction_coefficient_f32: ada cobol excel excel-xll go matlab r wasm
+internal_coefficients_f32: ada cobol excel excel-xll go matlab r
+lidar_ratio_f32: ada cobol excel excel-xll go matlab r
+linear_polarization_f32: ada cobol excel excel-xll matlab r
+mass_extinction_coefficient_f32: ada cobol excel excel-xll go matlab r
 mass_extinction_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 mass_extinction_coefficient_propagate: ada excel excel-xll matlab perl
 mass_extinction_coefficient_u: ada csharp excel-xll java matlab perl r wasm
-mean_q_abs_f32: ada cobol excel excel-xll go matlab r wasm
-mean_q_ext_f32: ada cobol excel excel-xll go matlab r wasm
-mean_q_sca_f32: ada cobol excel excel-xll go matlab r wasm
-mueller_s11_f32: ada cobol excel excel-xll matlab r wasm
-mueller_s12_f32: ada cobol excel excel-xll matlab r wasm
-mueller_s33_f32: ada cobol excel excel-xll matlab r wasm
-mueller_s34_f32: ada cobol excel excel-xll matlab r wasm
-phase_function_f32: ada cobol excel excel-xll matlab r wasm
-q_abs_f32: ada cobol excel excel-xll matlab r wasm
-q_back_f32: ada cobol excel excel-xll matlab r wasm
+mean_q_abs_f32: ada cobol excel excel-xll go matlab r
+mean_q_ext_f32: ada cobol excel excel-xll go matlab r
+mean_q_sca_f32: ada cobol excel excel-xll go matlab r
+mueller_s11_f32: ada cobol excel excel-xll matlab r
+mueller_s12_f32: ada cobol excel excel-xll matlab r
+mueller_s33_f32: ada cobol excel excel-xll matlab r
+mueller_s34_f32: ada cobol excel excel-xll matlab r
+phase_function_f32: ada cobol excel excel-xll matlab r
+q_abs_f32: ada cobol excel excel-xll matlab r
+q_back_f32: ada cobol excel excel-xll matlab r
 q_ext_f32: ada cobol excel excel-xll matlab r
-q_ext_optical_theorem_f32: ada cobol excel excel-xll go matlab r wasm
-q_pr_f32: ada cobol excel excel-xll matlab r wasm
-q_sca_f32: ada cobol excel excel-xll matlab r wasm
-radius_from_size_parameter_f32: ada cobol excel excel-xll go matlab r wasm
+q_ext_optical_theorem_f32: ada cobol excel excel-xll go matlab r
+q_pr_f32: ada cobol excel excel-xll matlab r
+q_sca_f32: ada cobol excel excel-xll matlab r
+radius_from_size_parameter_f32: ada cobol excel excel-xll go matlab r
 radius_from_size_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 radius_from_size_parameter_propagate: ada excel excel-xll matlab perl
 radius_from_size_parameter_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_phase_f32: ada cobol excel excel-xll go matlab r wasm
+rayleigh_phase_f32: ada cobol excel excel-xll go matlab r
 rayleigh_phase_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_phase_propagate: ada excel excel-xll matlab perl
-rayleigh_phase_sample_f32: ada cobol excel excel-xll go matlab r wasm
+rayleigh_phase_sample_f32: ada cobol excel excel-xll go matlab r
 rayleigh_phase_sample_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_phase_sample_propagate: ada excel excel-xll matlab perl
 rayleigh_phase_sample_u: ada csharp excel-xll java matlab perl r wasm
 rayleigh_phase_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_abs_f32: ada cobol excel excel-xll matlab r wasm
+rayleigh_q_abs_f32: ada cobol excel excel-xll matlab r
 rayleigh_q_abs_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_abs_propagate: ada excel excel-xll matlab perl
 rayleigh_q_abs_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_back_f32: ada cobol excel excel-xll go matlab r wasm
+rayleigh_q_back_f32: ada cobol excel excel-xll go matlab r
 rayleigh_q_back_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_back_propagate: ada excel excel-xll matlab perl
 rayleigh_q_back_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_ext_f32: ada cobol excel excel-xll matlab r wasm
+rayleigh_q_ext_f32: ada cobol excel excel-xll matlab r
 rayleigh_q_ext_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_ext_propagate: ada excel excel-xll matlab perl
-rayleigh_q_ext_second_order_f32: ada cobol excel excel-xll go matlab r wasm
+rayleigh_q_ext_second_order_f32: ada cobol excel excel-xll go matlab r
 rayleigh_q_ext_second_order_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_ext_second_order_propagate: ada excel excel-xll matlab perl
 rayleigh_q_ext_second_order_u: ada csharp excel-xll java matlab perl r wasm
 rayleigh_q_ext_u: ada csharp excel-xll java matlab perl r wasm
-rayleigh_q_sca_f32: ada cobol excel excel-xll matlab r wasm
+rayleigh_q_sca_f32: ada cobol excel excel-xll matlab r
 rayleigh_q_sca_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rayleigh_q_sca_propagate: ada excel excel-xll matlab perl
 rayleigh_q_sca_u: ada csharp excel-xll java matlab perl r wasm
-relative_index_f32: ada cobol excel excel-xll matlab r wasm
+relative_index_f32: ada cobol excel excel-xll matlab r
 relative_index_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 relative_index_propagate: ada excel excel-xll matlab perl
 relative_index_u: ada csharp excel-xll java matlab perl r
-single_scattering_albedo_f32: ada cobol excel excel-xll go matlab r wasm
-size_parameter_f32: ada cobol excel excel-xll matlab r wasm
+single_scattering_albedo_f32: ada cobol excel excel-xll go matlab r
+size_parameter_f32: ada cobol excel excel-xll matlab r
 size_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 size_parameter_propagate: ada excel excel-xll matlab perl
 size_parameter_u: ada csharp excel-xll java matlab perl r wasm
-terms_f32: ada cobol excel excel-xll matlab r wasm
-wavelength_from_size_parameter_f32: ada cobol excel excel-xll go matlab r wasm
+terms_f32: ada cobol excel excel-xll matlab r
+wavelength_from_size_parameter_f32: ada cobol excel excel-xll go matlab r
 wavelength_from_size_parameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 wavelength_from_size_parameter_propagate: ada excel excel-xll matlab perl
 wavelength_from_size_parameter_u: ada csharp excel-xll java matlab perl r wasm

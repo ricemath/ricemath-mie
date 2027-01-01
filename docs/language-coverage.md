@@ -40,5 +40,4 @@ Functions that are not written yet are in `tools/language_gaps.txt`; the other t
 | perl | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
+| wasm | *_i64 | the corresponding nameRatio method accepts bigint integers and mixed ratio inputs |

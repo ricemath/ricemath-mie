@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-forward_amplitude	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-back_amplitude	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-q_ext_optical_theorem	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-amplitude_s1	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-amplitude_s2	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
+forward_amplitude	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in forward_amplitude_u (f64).
+back_amplitude	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in back_amplitude_u (f64).
+q_ext_optical_theorem	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in q_ext_optical_theorem_u (f64).
+amplitude_s1	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in amplitude_s1_u (f64).
+amplitude_s2	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in amplitude_s2_u (f64).
