@@ -71,7 +71,7 @@ Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normaliz
 | D4.22 | yes | extremes_and_dirty_work compares output bits after NaN/inf scratch contamination. |
 | D5.1 | yes | capi/include/ricemath_mie.h exports rm_mie_* and _f32 for all 44 numerical APIs (prefix is rm_mie_). |
 | D5.2 | yes | capi/tests/mutants_1_error_kind.rs exhausts low byte and high-bit masking; header detail flags. |
-| D5.3 | yes | capi/tests/smoke.c null_matrix and null_matrix_f32 check all required pointer positions of the original 44 numerical APIs, error details and unchanged buffers/outputs; 912 smoke checks pass. Nullable detail is exercised on successful calls. |
+| D5.3 | yes | capi/tests/smoke.c null_matrix and null_matrix_f32 dispatch six lint-checked groups per width that check all required pointer positions of the original 44 numerical APIs, error details and unchanged buffers/outputs; 912 smoke checks pass. Nullable detail is exercised on successful calls. |
 | D5.4 | yes | Gate C replay compares native/core bits; Rust route O replay independently checks correctness. |
 | D5.5 | yes | wasm/tests/replay.mjs checks both widths of NoValue through four public wrappers and InvalidInput through existing checks; shared MieError code/status/kind are asserted. Bounded APIs need not have an overflow input. |
 | D5.6 | yes | Gate wasm/tests/replay.mjs checks both precisions against native bits. |

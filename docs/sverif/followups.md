@@ -81,3 +81,35 @@ new negative-anisotropy endpoint tuples and a small-signal scale below one in ea
 precision. It fails against the original supplementary table, which had neither those
 endpoints nor relative scales for Rayleigh backscatter. Existing fixed absolute ceilings
 remain additional checks, so successful calibration does not weaken a prior comparison.
+
+## Retained C review findings (2027-01-01)
+
+All retained diagnostics from `capi/tests/smoke.c` are repaired. The original
+`null_matrix` and `null_matrix_f32` expanded to a cognitive complexity of 228
+and 845 statements each. The matrix now calls separate plain, Rayleigh, work,
+edge-amplitude, angular and array groups. Shared typed state and verification
+helpers keep each group within the existing lint limits. Declarations are
+separate, and complex buffers are checked component by component, including
+zero signs, instead of comparing struct representations. The same 152 null
+calls (76 per precision) still check status, detail and untouched outputs.
+No lint configuration, exception, pointer case or assertion was removed.
+
+The regression check is the gate's existing clang-tidy invocation:
+`clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet capi/tests/smoke.c -- -std=c99 -Icapi/include`.
+It exited 1 before this repair with the retained memory-comparison, complexity,
+function-size and declaration diagnostics; it exits 0 after the repair.
+The strict GCC compile with `-fanalyzer` and cppcheck also exit 0.
+
+Focused acceptance evidence:
+
+- Criterion 1: the open-finding disposition table above gives every finding its
+  proof or limit; `tests/sverif.rs::report_and_followup_contract` passes.
+- Criterion 2: the clang-tidy regression check fails before this repair and passes
+  after it. The gate's C99 smoke compile/run passes all 912 checks; the address
+  and undefined-behavior sanitizer compile/run uses the same smoke test.
+  `tests/sverif.rs` passes 24 tests, none ignored, and
+  `capi/tests/replay.rs` passes 5 tests, including `ten_fresh_core_bits`.
+- Criterion 3: the affected C compile, lint and sanitizer steps are the focused
+  checks for this repair. The full `tools/gate.sh` run is reserved for the factory;
+  its exit status and final `GATE GREEN` line must be confirmed there. This
+  repair does not assert a new full-gate result or a grade.
