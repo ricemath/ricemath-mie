@@ -1157,7 +1157,7 @@ fn mass_extinction_coefficient_ratio() {
 
         let code_a = rm_mie_mass_extinction_coefficient_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1000000 }, RmRatio { num: 1500, den: 1 }, &mut out_a, &mut detail);
         assert_eq!(code_a, 0);
-        assert!(out_a.den > 0);
+        assert_eq!(out_a, RmRatio { num: 1000, den: 1 });
     }
 }
 
@@ -1168,9 +1168,9 @@ fn mass_extinction_coefficient_i64() {
         let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
         let mut out_a = RmRatio { num: 0, den: 1 };
 
-        let code_a = rm_mie_mass_extinction_coefficient_i64(2, 0, 1500, &mut out_a, &mut detail);
+        let code_a = rm_mie_mass_extinction_coefficient_i64(2, 1, 1500, &mut out_a, &mut detail);
         assert_eq!(code_a, 0);
-        assert!(out_a.den > 0);
+        assert_eq!(out_a, RmRatio { num: 1, den: 1000 });
     }
 }
 

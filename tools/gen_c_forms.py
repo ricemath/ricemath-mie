@@ -52,6 +52,11 @@ def rows() -> list[tuple[str, str, str, str, str]]:
     return result
 
 
+def rows_full() -> list[list[str]]:
+    """Return the cells of each line of the list."""
+    return [line.split("\t") for line in LIST.read_text(encoding="utf-8").splitlines()[1:]]
+
+
 def selected() -> list[tuple[str, str, str, str, list[tuple[str, str]], str]]:
     """Return the functions that get the forms: (module, name, doc, ratio kind, args, example)."""
     plain = declarations()
@@ -175,7 +180,7 @@ def tests_text() -> str:
         if complexes:
             nums = [number(t) for t in re.findall(r"[-\d.e_]+", complexes[0].split("(", 1)[1])]
             cm = f"Complex {{ re: {nums[0]!r}, im: {(nums[1] if len(nums) > 1 else 0.0)!r} }}"
-        ints = [float(round(v)) for v in reals]
+        ints = [float(max(1, round(v))) if ratio == "exact" else float(round(v)) for v in reals]
         for form in ("ratio", "i64"):
             call, plain = [], []
             it = iter(range(len(reals)))
@@ -211,8 +216,15 @@ def tests_text() -> str:
                            f"        let mut {i}_b = [Complex {{ re: 0.0, im: 0.0 }}; 4096];\n"
                            for _, i in args if i in ("work", "a", "b"))
             plain_call = f"rm_mie_{name}({', '.join(plain)}, &mut detail)"
+            expected = None
             if ratio == "exact":
                 plain_call = None
+                reals_of = ratio_of_float if form == "ratio" else (lambda v: (int(v), 1))
+                given = [Fraction(*reals_of(v)) for v in (reals if form == "ratio" else ints)]
+                names = [i for k, i in args[:-1] if k == "double"]
+                formula = next(r[7] for r in rows_full() if r[1] == name)
+                value = eval(formula, {}, dict(zip(names, given)))  # the formula is from the list
+                expected = f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
             lines.append(f"#[test]\nfn {name}_{form}() {{\n    // SAFETY: each pointer is valid for its length.\n    unsafe {{\n"
                          f"        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();\n"
                          f"        let mut out_a = {zero};\n"
@@ -223,7 +235,7 @@ def tests_text() -> str:
                 lines.append(f"        let code_b = {plain_call};")
                 lines.append("        assert_eq!(code_a, code_b);\n        assert_eq!(out_a, out_b);")
             else:
-                lines.append("        assert_eq!(code_a, 0);\n        assert!(out_a.den > 0);")
+                lines.append(f"        assert_eq!(code_a, 0);\n        assert_eq!(out_a, {expected});")
             lines.append("    }\n}\n")
     return "\n".join(lines) + "}\n"
 
