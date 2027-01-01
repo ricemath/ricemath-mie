@@ -106,7 +106,7 @@ Focused acceptance evidence:
   proof or limit; `tests/sverif.rs::report_and_followup_contract` passes.
 - Criterion 2: the clang-tidy regression check fails before this repair and passes
   after it. The gate's C99 smoke compile/run passes all 912 checks; the address
-  and undefined-behavior sanitizer compile/run uses the same smoke test.
+  and undefined-behavior sanitizer compile/run also passes all 912 checks.
   `tests/sverif.rs` passes 24 tests, none ignored, and
   `capi/tests/replay.rs` passes 5 tests, including `ten_fresh_core_bits`.
 - Criterion 3: the affected C compile, lint and sanitizer steps are the focused
