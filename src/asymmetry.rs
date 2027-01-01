@@ -198,3 +198,123 @@ fn sums<T: Float>(x: T, m: Complex<T>, work: &mut [Complex<T>]) -> Result<(T, T,
 #[path = "generated/asymmetry.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`asymmetry`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, asymmetry::asymmetry_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = asymmetry_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`asymmetry`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `asymmetry_u` (kind: derived).
+pub fn asymmetry_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = asymmetry(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            asymmetry(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
+
+/// [`q_pr`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, asymmetry::q_pr_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = q_pr_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`q_pr`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `q_pr_u` (kind: derived).
+pub fn q_pr_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = q_pr(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            q_pr(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}

@@ -397,3 +397,343 @@ pub(crate) fn amplitudes<T: Float>(
 #[path = "generated/amplitude.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`forward_amplitude`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns real and imaginary parts in that order; no output covariance is returned.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::forward_amplitude_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = forward_amplitude_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result[0].std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`forward_amplitude`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `forward_amplitude_u` (kind: derived).
+pub fn forward_amplitude_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<[crate::uncertain::Uncertain<f64>; 2], crate::uncertain::UncertainError> {
+    let value = forward_amplitude(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            forward_amplitude(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok([
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
+    ])
+}
+
+/// [`back_amplitude`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns real and imaginary parts in that order; no output covariance is returned.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::back_amplitude_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = back_amplitude_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result[0].std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`back_amplitude`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `back_amplitude_u` (kind: derived).
+pub fn back_amplitude_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<[crate::uncertain::Uncertain<f64>; 2], crate::uncertain::UncertainError> {
+    let value = back_amplitude(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            back_amplitude(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok([
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
+    ])
+}
+
+/// [`q_ext_optical_theorem`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::q_ext_optical_theorem_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = q_ext_optical_theorem_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`q_ext_optical_theorem`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `q_ext_optical_theorem_u` (kind: derived).
+pub fn q_ext_optical_theorem_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = q_ext_optical_theorem(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            q_ext_optical_theorem(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
+
+/// [`amplitude_s1`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// Returns real and imaginary parts in that order; no output covariance is returned.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::amplitude_s1_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = amplitude_s1_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result[0].std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`amplitude_s1`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `amplitude_s1_u` (kind: derived).
+pub fn amplitude_s1_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    mu: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<[crate::uncertain::Uncertain<f64>; 2], crate::uncertain::UncertainError> {
+    let value = amplitude_s1(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| {
+            amplitude_s1(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok([
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
+    ])
+}
+
+/// [`amplitude_s2`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// Returns real and imaginary parts in that order; no output covariance is returned.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, amplitude::amplitude_s2_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = amplitude_s2_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result[0].std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`amplitude_s2`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `amplitude_s2_u` (kind: derived).
+pub fn amplitude_s2_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    mu: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<[crate::uncertain::Uncertain<f64>; 2], crate::uncertain::UncertainError> {
+    let value = amplitude_s2(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| {
+            amplitude_s2(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok([
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
+    ])
+}

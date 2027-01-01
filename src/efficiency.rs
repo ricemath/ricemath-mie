@@ -833,3 +833,244 @@ pub fn anomalous_diffraction_q_abs_propagate<T: Float>(
 #[path = "generated/efficiency.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`q_ext`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::q_ext_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = q_ext_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`q_ext`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `q_ext_u` (kind: derived).
+pub fn q_ext_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    let value = q_ext(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            q_ext(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
+
+/// [`q_sca`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::q_sca_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = q_sca_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`q_sca`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `q_sca_u` (kind: derived).
+pub fn q_sca_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    let value = q_sca(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            q_sca(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
+
+/// [`q_abs`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::q_abs_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = q_abs_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`q_abs`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `q_abs_u` (kind: derived).
+pub fn q_abs_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    let value = q_abs(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            q_abs(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
+
+/// [`single_scattering_albedo`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and keep the caller work buffer exact.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::single_scattering_albedo_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = single_scattering_albedo_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`single_scattering_albedo`]: the plain function.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest.md, section `single_scattering_albedo_u` (kind: derived).
+pub fn single_scattering_albedo_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    let value =
+        single_scattering_albedo(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c]| {
+            single_scattering_albedo(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
+        &["x", "m_re", "m_im"],
+        &[x.value(), m_re.value(), m_im.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
+}
