@@ -1,9 +1,20 @@
 """Check type dispatch against the native forms and the number-form catalogue."""
 
+import ast
+import csv
+import inspect
+import io
+import os
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathmie as mie
 import pytest
+from pyrmathmie._forms import _call_ratio
+from pyrmathmie._forms_generated import FORMS
+from test_pyo3_parity import bits, ctypes_function
 
 
 def test_integer_is_never_silently_rounded() -> None:
@@ -24,20 +35,8 @@ def test_ratio_dispatch() -> None:
 def test_boolean_is_refused() -> None:
     """Given a bool, when a real argument is bound, then it is refused."""
     with pytest.raises(TypeError):
-        mie.cross_section(True, 1.0)
+        mie.cross_section(q=True, radius=1.0)
 
-
-import csv
-import inspect
-import io
-import os
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathmie import _forms
-from pyrmathmie._forms_generated import FORMS
-from test_pyo3_parity import bits, ctypes_function
 
 ROOT = Path(__file__).resolve().parents[2]
 BOUND = sorted(FORMS.keys() & set(mie.__all__))
@@ -45,7 +44,13 @@ BOUND = sorted(FORMS.keys() & set(mie.__all__))
 
 def _example(name: str) -> tuple:
     """Evaluate only generated scalar literals, with no builtins available."""
-    return eval("(" + FORMS[name]["example"] + ",)", {"__builtins__": {}, "complex": complex})  # noqa: S307 -- generated numeric literals only
+    tree = ast.parse("(" + FORMS[name]["example"] + ",)", mode="eval")
+    return tuple(
+        complex(*(ast.literal_eval(a) for a in node.args))
+        if isinstance(node, ast.Call)
+        else ast.literal_eval(node)
+        for node in tree.body.elts
+    )
 
 
 @pytest.mark.parametrize("name", BOUND)
@@ -150,7 +155,7 @@ def test_no_implicit_numpy_import() -> None:
 def test_exact_result_is_fraction() -> None:
     """Given the exact C formula, when the shared dispatcher runs, then it retains the ratio."""
     # This operation is not yet exported by the Python package; exercise its generated ABI.
-    value = _forms._call_ratio(
+    value = _call_ratio(
         "mass_extinction_coefficient",
         [2, Fraction(1, 1000000), 1500],
         FORMS["mass_extinction_coefficient"],
