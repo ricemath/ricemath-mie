@@ -60,7 +60,18 @@ CORE = re.compile(
 TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = (
+    "CHANGELOG.d/",
+    "PROVENANCE.d/",
+    "CHANGELOG.md",
+    "docs/language-coverage.md",
+    "AGENTS.md",
+    "README.md",
+)
+# Files of the gate that carry the name of one language in their own name.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+# A change only here runs the Rust steps and the checks of the repository.
+RUST = "tests/"
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -73,6 +84,12 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
         return ""
+    if name.startswith(RUST):
+        return RUST
+    if name.startswith(PARTS):
+        words = set(re.split(r"[^a-z0-9]+", name.removeprefix("tools/").lower()))
+        hit = [k for k, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        return hit[0] if len(hit) == 1 else None
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -88,7 +105,7 @@ def kept(changed: list[str]) -> set[str] | None:
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs = {str(x) for x in owners if x and x != RUST}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -166,7 +183,7 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
@@ -175,7 +192,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if title
         and (
             language(title) not in {None, *langs}
-            or CORE.match(title)
+            or (CORE.match(title) and not core)
             or TOGETHER.search(title)
         )
     }
@@ -237,6 +254,18 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], set()),
+            (["tests/a.rs", "perl/a.pm"], {"perl"}),
+            (["src/lib.rs", "tests/a.rs"], None),
+            (["capi/a.c", "tests/a.rs"], None),
+            (["tools/gate.d/30-php.sh"], {"php"}),
+            (["tools/gate.d/12-number-forms.sh"], None),
+            (["tools/lint/baseline.d/x.txt"], None),
+            (["tools/language_gaps/swift.txt"], {"swift"}),
+            (["php/a.php", "AGENTS.md", "README.md"], {"php"}),
+            (["AGENTS.md"], None),
+            (["tools/unknown.py"], None),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
@@ -248,6 +277,12 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    _, cut = shorten(text, set(), core=True)
+    if any(CORE.match(t) for t in cut):
+        errors.append("tests only: a Rust step is left out")
+    _, cut = shorten(text, set(), core=False)
+    if not any(CORE.match(t) for t in cut):
+        errors.append("languages only: the Rust steps must be left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
@@ -256,10 +291,12 @@ def main() -> int:
     """Write the shorter gate."""
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
-    langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
+    changed = changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", ""))
+    langs = kept(changed)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    core = any(name.startswith(RUST) for name in changed)
+    short, left_out = shorten(GATE.read_text(), langs, core)
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
