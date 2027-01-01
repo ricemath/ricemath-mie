@@ -100,8 +100,10 @@ def outputs() -> dict[Path, str]:
                 callback = f"([{', '.join(names)}]) => {body}"
             js.extend(
                 (
-                    f"  wide.{name}{form} = makeForm({json.dumps(name)}, {json.dumps(kinds)}, "
-                    f'"{form}", wide.{name}, single.{name}, {callback});\n',
+                    (
+                        f"  wide.{name}{form} = makeForm({json.dumps(name)}, {json.dumps(kinds)}, "
+                        f'"{form}", wide.{name}, single.{name}, {callback});\n'
+                    ),
                     f"  single.{name}{form} = wide.{name}{form};\n",
                 )
             )
