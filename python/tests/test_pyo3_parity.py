@@ -220,7 +220,8 @@ def test_init_selects_backend(tmp_path: Path) -> None:
     shutil.copy(next(MODULE_DIR.glob("_native_pyo3*")), package)
     present = run_import(
         tmp_path,
-        "all(getattr(pyrmathmie, n).__wrapped__ is getattr(pyrmathmie._native_pyo3, n)"
+        "all(getattr(getattr(pyrmathmie, n), '__wrapped__', getattr(pyrmathmie, n))"
+        " is getattr(pyrmathmie._native_pyo3, n)"
         " for n in pyrmathmie.__all__"
         " if hasattr(pyrmathmie._native_pyo3, n)"
         " and not n.startswith(('size_parameter', 'relative_index',"

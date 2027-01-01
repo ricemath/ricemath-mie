@@ -99,6 +99,13 @@ def _call_ratio(name: str, values: list, description: dict) -> object:
     return complex(output.re, output.im) if description["result"] == "c" else output.value
 
 
+def _check_rounded(reals: list, description: dict) -> None:
+    """Check every integer before a rounded or mixed calculation."""
+    if description["ratio"] != "exact" or any(isinstance(v, float) for v in reals):
+        for value in reals:
+            _checked(value)
+
+
 def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
     """Use one public name and keep the selected plain backend for float calls."""
     description = FORMS[name]
@@ -132,10 +139,7 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
                 ]
             )
         if any(isinstance(v, int | Fraction) for v in reals):
-            rounded = description["ratio"] != "exact" or any(isinstance(v, float) for v in reals)
-            if rounded:
-                for v in reals:
-                    _checked(v)
+            _check_rounded(reals, description)
             if all(isinstance(v, int | Fraction) for v in reals):
                 if description["ratio"] == "-":
                     msg = "this function has no ratio form"
