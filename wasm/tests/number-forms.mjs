@@ -114,3 +114,11 @@ test('Given ratio boundaries and mixed inputs, when evaluated, then normalizatio
   const ratio = mie.f64.relativeIndexRatio({ re: { num: 3n, den: 2n }, im: 0n }, 1n);
   assert.deepEqual(ratio, { re: 1.5, im: 0 });
 });
+
+test('Given a nonbinary ratio, when rounded, then one rounding avoids division of rounded parts', () => {
+  const ratio = mie.f64.relativeIndexRatio;
+  assert.deepEqual(ratio({ num: 1n << 53n, den: (1n << 53n) + 1n }, 1n),
+    { re: 1 - 2 ** -53, im: 0 });
+  assert.deepEqual(ratio({ num: (1n << 53n) + 1n, den: 1n << 53n }, 1n),
+    { re: 1, im: 0 });
+});

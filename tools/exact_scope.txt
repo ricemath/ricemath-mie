@@ -16,3 +16,5 @@ src/rayleigh.rs
 src/simd/aarch64.rs
 src/simd/mod.rs
 src/simd/x86_64.rs
+wasm/js/number-support.js
+wasm/js/number-forms.js
