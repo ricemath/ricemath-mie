@@ -51,12 +51,16 @@ def outputs() -> dict[Path, str]:
     ]
     types = [
         MARK,
-        'import type { ComplexInput, Complex, Coefficients, '
-        'InternalCoefficients } from "./mie.js";\n',
+        (
+            "import type { ComplexInput, Complex, Coefficients, "
+            'InternalCoefficients } from "./mie.js";\n'
+        ),
         "export interface Ratio { readonly num: bigint; readonly den: bigint; }\n",
         "export type RatioInput = bigint | Ratio;\n",
-        "export type RatioComplexInput = RatioInput | "
-        "{ readonly re: RatioInput; readonly im: RatioInput };\n",
+        (
+            "export type RatioComplexInput = RatioInput | "
+            "{ readonly re: RatioInput; readonly im: RatioInput };\n"
+        ),
         "export interface NumberForms {\n",
     ]
     examples = [MARK, "export const examples = [\n"]
