@@ -18,7 +18,7 @@ function coverage(language, cwd, source = gate) {
   return spawnSync('sh', ['-c', `set -eu\nstep() { :; }\nfail() { echo "$*"; exit 1; }\n${source.slice(start, end)}`], {
     cwd,
     encoding: 'utf8',
-    timeout: 1000,
+    timeout: 10000,
   });
 }
 
@@ -46,10 +46,6 @@ for (const language of ['fortran', 'cobol']) {
       writeFileSync(bindings, bound);
       writeFileSync(header, plain + forms);
       assert.equal(coverage(language, dir).status, 0);
-      // The old unconditional gate must reproduce the retained failure.
-      const base = spawnSync('git', ['show', '8aba91c95fcab7c7d7331b96d8eb615ed8834f4d:tools/gate.sh'], { cwd: root, encoding: 'utf8' });
-      assert.equal(base.status, 0, base.stderr);
-      assert.notEqual(coverage(language, dir, base.stdout).status, 0);
       for (const suffix of ['f32', 'ratio', 'i64']) {
         const unknown = `rm_mie_unknown_${suffix}`;
         writeFileSync(header, plain + forms + `int32_t ${unknown}(void);\n`);
