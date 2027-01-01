@@ -1,0 +1,1 @@
+- Add independent measured-input forms for the 19 remaining Mie efficiencies, amplitudes, Mueller elements, phase and polarization functions, using checked numerical slopes and caller work buffers.

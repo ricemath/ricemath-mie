@@ -1,13 +1,13 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-amplitude	forward_amplitude	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-amplitude	back_amplitude	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-amplitude	q_ext_optical_theorem	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-amplitude	amplitude_s1	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-amplitude	amplitude_s2	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-asymmetry	asymmetry	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-asymmetry	q_pr	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-backscatter	q_back	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-backscatter	lidar_ratio	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
+amplitude	forward_amplitude	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+amplitude	back_amplitude	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+amplitude	q_ext_optical_theorem	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+amplitude	amplitude_s1	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+amplitude	amplitude_s2	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+asymmetry	asymmetry	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+asymmetry	q_pr	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+backscatter	q_back	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+backscatter	lidar_ratio	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	rayleigh_q_sca_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	ratio: each lane applies the Rayleigh formula to a complex index and returns a floating-point result
 batch	rayleigh_q_abs_batch	yes	native	-	rounded	yes		&[0.01], &[Complex::real(1.5)], &mut [Ok(0.0_f64)]	ratio: each lane applies the Rayleigh formula to a complex index and returns a floating-point result
@@ -16,21 +16,21 @@ coefficients	terms	yes	native	-	rounded	yes		1.0_f64	uncertain: the result is no
 coefficients	work_len	yes	native	-	rounded	yes		2.0_f64	uncertain: the result is not a real number
 coefficients	coefficients	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]	uncertain: the result is not a real number
 coefficients	internal_coefficients	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 16], &mut [Complex::real(0.0); 16]	uncertain: the result is not a real number
-efficiency	q_ext	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-efficiency	q_sca	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-efficiency	q_abs	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-efficiency	single_scattering_albedo	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
+efficiency	q_ext	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+efficiency	q_sca	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+efficiency	q_abs	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+efficiency	single_scattering_albedo	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
 efficiency	mean_q_ext	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
 efficiency	mean_q_sca	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
 efficiency	mean_q_abs	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
 efficiency	anomalous_diffraction_q_ext	yes	native	yes	rounded	yes		1e4_f64, Complex::new(1.05, 0.01)	
 efficiency	anomalous_diffraction_q_abs	yes	native	yes	rounded	yes		100.0_f64, Complex::real(1.05)	
-mueller	mueller_s11	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-mueller	mueller_s12	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-mueller	mueller_s33	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-mueller	mueller_s34	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-phase	phase_function	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
-phase	linear_polarization	yes	native	-	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	uncertain: to do
+mueller	mueller_s11	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+mueller	mueller_s12	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+mueller	mueller_s33	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+mueller	mueller_s34	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+phase	phase_function	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+phase	linear_polarization	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
 phase	henyey_greenstein_phase	yes	native	yes	rounded	yes		0.0_f64, 0.3	
 phase	henyey_greenstein_sample	yes	native	yes	rounded	yes		0.0_f64, 0.75	
 phase	rayleigh_phase	yes	native	yes	rounded	yes		0.0_f64	

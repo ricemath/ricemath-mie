@@ -1,0 +1,76 @@
+["forward_amplitude_u"]
+kind = "same-as"
+of = "forward_amplitude"
+
+["back_amplitude_u"]
+kind = "same-as"
+of = "back_amplitude"
+
+["q_ext_optical_theorem_u"]
+kind = "same-as"
+of = "q_ext_optical_theorem"
+
+["amplitude_s1_u"]
+kind = "same-as"
+of = "amplitude_s1"
+
+["amplitude_s2_u"]
+kind = "same-as"
+of = "amplitude_s2"
+
+["asymmetry_u"]
+kind = "same-as"
+of = "asymmetry"
+
+["q_pr_u"]
+kind = "same-as"
+of = "q_pr"
+
+["q_back_u"]
+kind = "same-as"
+of = "q_back"
+
+["lidar_ratio_u"]
+kind = "same-as"
+of = "lidar_ratio"
+
+["q_ext_u"]
+kind = "same-as"
+of = "q_ext"
+
+["q_sca_u"]
+kind = "same-as"
+of = "q_sca"
+
+["q_abs_u"]
+kind = "same-as"
+of = "q_abs"
+
+["single_scattering_albedo_u"]
+kind = "same-as"
+of = "single_scattering_albedo"
+
+["mueller_s11_u"]
+kind = "same-as"
+of = "mueller_s11"
+
+["mueller_s12_u"]
+kind = "same-as"
+of = "mueller_s12"
+
+["mueller_s33_u"]
+kind = "same-as"
+of = "mueller_s33"
+
+["mueller_s34_u"]
+kind = "same-as"
+of = "mueller_s34"
+
+["phase_function_u"]
+kind = "same-as"
+of = "phase_function"
+
+["linear_polarization_u"]
+kind = "same-as"
+of = "linear_polarization"
+

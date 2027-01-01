@@ -209,7 +209,8 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `q_back`; independent first-order propagation uses numerical slopes.
+/// - Same method as `q_back`; see its sources.
+/// - Gap: Same method as `q_back`; its formula is not traced to a source that was read..
 pub fn q_back_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -219,12 +220,20 @@ pub fn q_back_u(
     let value = q_back(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| q_back(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            q_back(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`lidar_ratio`] with independent measured inputs and first-order standard deviations.
@@ -262,7 +271,8 @@ pub fn q_back_u(
 ///
 /// # References
 ///
-/// - Same method as `lidar_ratio`; independent first-order propagation uses numerical slopes.
+/// - Same method as `lidar_ratio`; see its sources.
+/// - Gap: Same method as `lidar_ratio`; its formula is not traced to a source that was read..
 pub fn lidar_ratio_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -272,10 +282,18 @@ pub fn lidar_ratio_u(
     let value = lidar_ratio(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| lidar_ratio(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            lidar_ratio(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }

@@ -869,7 +869,8 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `q_ext`; independent first-order propagation uses numerical slopes.
+/// - Same method as `q_ext`; see its sources.
+/// - Gap: Same method as `q_ext`; its formula is not traced to a source that was read..
 pub fn q_ext_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -879,12 +880,20 @@ pub fn q_ext_u(
     let value = q_ext(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| q_ext(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            q_ext(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`q_sca`] with independent measured inputs and first-order standard deviations.
@@ -922,7 +931,8 @@ pub fn q_ext_u(
 ///
 /// # References
 ///
-/// - Same method as `q_sca`; independent first-order propagation uses numerical slopes.
+/// - Same method as `q_sca`; see its sources.
+/// - Gap: Same method as `q_sca`; its formula is not traced to a source that was read..
 pub fn q_sca_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -932,12 +942,20 @@ pub fn q_sca_u(
     let value = q_sca(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| q_sca(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            q_sca(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`q_abs`] with independent measured inputs and first-order standard deviations.
@@ -975,7 +993,8 @@ pub fn q_sca_u(
 ///
 /// # References
 ///
-/// - Same method as `q_abs`; independent first-order propagation uses numerical slopes.
+/// - Same method as `q_abs`; see its sources.
+/// - Gap: Same method as `q_abs`; its formula is not traced to a source that was read..
 pub fn q_abs_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -985,12 +1004,20 @@ pub fn q_abs_u(
     let value = q_abs(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| q_abs(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            q_abs(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`single_scattering_albedo`] with independent measured inputs and first-order standard deviations.
@@ -1028,20 +1055,30 @@ pub fn q_abs_u(
 ///
 /// # References
 ///
-/// - Same method as `single_scattering_albedo`; independent first-order propagation uses numerical slopes.
+/// - Same method as `single_scattering_albedo`; see its sources.
+/// - Gap: Same method as `single_scattering_albedo`; its formula is not traced to a source that was read..
 pub fn single_scattering_albedo_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
     m_im: crate::uncertain::Measured<f64>,
     work: &mut [Complex<f64>],
 ) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
-    let value = single_scattering_albedo(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
+    let value =
+        single_scattering_albedo(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| single_scattering_albedo(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            single_scattering_albedo(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }

@@ -1703,6 +1703,29 @@ This reports the selected path rather than an accuracy estimate or a particle co
 
 ## Numbers with an uncertainty (Rust)
 
+| Measured form | Plain function | Units |
+|---|---|---|
+| [`forward_amplitude_u`](#forward_amplitude_u) | `forward_amplitude` | dimensionless |
+| [`back_amplitude_u`](#back_amplitude_u) | `back_amplitude` | dimensionless |
+| [`q_ext_optical_theorem_u`](#q_ext_optical_theorem_u) | `q_ext_optical_theorem` | dimensionless |
+| [`amplitude_s1_u`](#amplitude_s1_u) | `amplitude_s1` | dimensionless |
+| [`amplitude_s2_u`](#amplitude_s2_u) | `amplitude_s2` | dimensionless |
+| [`asymmetry_u`](#asymmetry_u) | `asymmetry` | dimensionless |
+| [`q_pr_u`](#q_pr_u) | `q_pr` | dimensionless |
+| [`q_back_u`](#q_back_u) | `q_back` | dimensionless |
+| [`lidar_ratio_u`](#lidar_ratio_u) | `lidar_ratio` | dimensionless |
+| [`q_ext_u`](#q_ext_u) | `q_ext` | dimensionless |
+| [`q_sca_u`](#q_sca_u) | `q_sca` | dimensionless |
+| [`q_abs_u`](#q_abs_u) | `q_abs` | dimensionless |
+| [`single_scattering_albedo_u`](#single_scattering_albedo_u) | `single_scattering_albedo` | dimensionless |
+| [`mueller_s11_u`](#mueller_s11_u) | `mueller_s11` | dimensionless |
+| [`mueller_s12_u`](#mueller_s12_u) | `mueller_s12` | dimensionless |
+| [`mueller_s33_u`](#mueller_s33_u) | `mueller_s33` | dimensionless |
+| [`mueller_s34_u`](#mueller_s34_u) | `mueller_s34` | dimensionless |
+| [`phase_function_u`](#phase_function_u) | `phase_function` | dimensionless |
+| [`linear_polarization_u`](#linear_polarization_u) | `linear_polarization` | dimensionless |
+
+
 The `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` types are shared by the ricemath libraries: they are the types of the crate `ricemath-core` (alias `num_core`, module `measured`), and `ricemath_mie::uncertain` exports them again. A `Measured` value of another ricemath library goes into a `_u` function with no conversion. `Measured::from_fraction` is available through the exported `Fraction`.
 
 Each function below takes a measured number for each real input, in the order of its plain function. A measured number is a value and a standard deviation. The value of the result has the same bits as the plain result. A standard deviation of 0 means an exact input. The warning `near_limit` names an input whose value plus or minus 2 standard deviations leaves its range; the result is still complete. These functions have no corner and no jump.
@@ -2563,3 +2586,440 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### forward_amplitude_u
+
+**In plain words:** Gives `forward_amplitude` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`forward_amplitude`](#forward_amplitude) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** An array of the real and imaginary components with their standard deviations, in that order; their covariance is not returned. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as forward_amplitude; see its sources. Gap: Same method as forward_amplitude; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### back_amplitude_u
+
+**In plain words:** Gives `back_amplitude` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`back_amplitude`](#back_amplitude) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** An array of the real and imaginary components with their standard deviations, in that order; their covariance is not returned. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as back_amplitude; see its sources. Gap: Same method as back_amplitude; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### q_ext_optical_theorem_u
+
+**In plain words:** Gives `q_ext_optical_theorem` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`q_ext_optical_theorem`](#q_ext_optical_theorem) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as q_ext_optical_theorem; see its sources. Gap: Same method as q_ext_optical_theorem; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### amplitude_s1_u
+
+**In plain words:** Gives `amplitude_s1` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`amplitude_s1`](#amplitude_s1) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** An array of the real and imaginary components with their standard deviations, in that order; their covariance is not returned. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as amplitude_s1; see its sources. Gap: Same method as amplitude_s1; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### amplitude_s2_u
+
+**In plain words:** Gives `amplitude_s2` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`amplitude_s2`](#amplitude_s2) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** An array of the real and imaginary components with their standard deviations, in that order; their covariance is not returned. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as amplitude_s2; see its sources. Gap: Same method as amplitude_s2; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### asymmetry_u
+
+**In plain words:** Gives `asymmetry` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`asymmetry`](#asymmetry) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as asymmetry; see its sources. Gap: Same method as asymmetry; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### q_pr_u
+
+**In plain words:** Gives `q_pr` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`q_pr`](#q_pr) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as q_pr; see its sources. Gap: Same method as q_pr; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### q_back_u
+
+**In plain words:** Gives `q_back` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`q_back`](#q_back) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as q_back; see its sources. Gap: Same method as q_back; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### lidar_ratio_u
+
+**In plain words:** Gives `lidar_ratio` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`lidar_ratio`](#lidar_ratio) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as lidar_ratio; see its sources. Gap: Same method as lidar_ratio; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### q_ext_u
+
+**In plain words:** Gives `q_ext` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`q_ext`](#q_ext) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as q_ext; see its sources. Gap: Same method as q_ext; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### q_sca_u
+
+**In plain words:** Gives `q_sca` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`q_sca`](#q_sca) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as q_sca; see its sources. Gap: Same method as q_sca; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### q_abs_u
+
+**In plain words:** Gives `q_abs` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`q_abs`](#q_abs) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as q_abs; see its sources. Gap: Same method as q_abs; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### single_scattering_albedo_u
+
+**In plain words:** Gives `single_scattering_albedo` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`single_scattering_albedo`](#single_scattering_albedo) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as single_scattering_albedo; see its sources. Gap: Same method as single_scattering_albedo; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mueller_s11_u
+
+**In plain words:** Gives `mueller_s11` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`mueller_s11`](#mueller_s11) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as mueller_s11; see its sources. Gap: Same method as mueller_s11; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mueller_s12_u
+
+**In plain words:** Gives `mueller_s12` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`mueller_s12`](#mueller_s12) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as mueller_s12; see its sources. Gap: Same method as mueller_s12; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mueller_s33_u
+
+**In plain words:** Gives `mueller_s33` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`mueller_s33`](#mueller_s33) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as mueller_s33; see its sources. Gap: Same method as mueller_s33; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mueller_s34_u
+
+**In plain words:** Gives `mueller_s34` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`mueller_s34`](#mueller_s34) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as mueller_s34; see its sources. Gap: Same method as mueller_s34; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### phase_function_u
+
+**In plain words:** Gives `phase_function` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`phase_function`](#phase_function) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as phase_function; see its sources. Gap: Same method as phase_function; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### linear_polarization_u
+
+**In plain words:** Gives `linear_polarization` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** Use it in place of [`linear_polarization`](#linear_polarization) when the physical inputs are measured independently.
+
+**Inputs:** Measured `x`, `m_re`, `m_im`, and `mu`; all dimensionless, in `f64`, plus a caller work slice sized for the perturbed size parameters.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Sources:** Same method as linear_polarization; see its sources. Gap: Same method as linear_polarization; its formula is not traced to a source that was read..
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.

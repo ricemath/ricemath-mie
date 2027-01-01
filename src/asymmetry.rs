@@ -234,7 +234,8 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `asymmetry`; independent first-order propagation uses numerical slopes.
+/// - Same method as asymmetry; see its sources.
+/// - Gap: Same method as asymmetry; its formula is not traced to a source that was read..
 pub fn asymmetry_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -244,12 +245,20 @@ pub fn asymmetry_u(
     let value = asymmetry(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| asymmetry(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            asymmetry(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`q_pr`] with independent measured inputs and first-order standard deviations.
@@ -287,7 +296,8 @@ pub fn asymmetry_u(
 ///
 /// # References
 ///
-/// - Same method as `q_pr`; independent first-order propagation uses numerical slopes.
+/// - Same method as `q_pr`; see its sources.
+/// - Gap: Same method as `q_pr`; its formula is not traced to a source that was read..
 pub fn q_pr_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -297,10 +307,18 @@ pub fn q_pr_u(
     let value = q_pr(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| q_pr(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            q_pr(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }

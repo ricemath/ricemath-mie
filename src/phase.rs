@@ -861,7 +861,8 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `phase_function`; independent first-order propagation uses numerical slopes.
+/// - Same method as `phase_function`; see its sources.
+/// - Gap: Same method as `phase_function`; its formula is not traced to a source that was read..
 pub fn phase_function_u(
     x: Measured<f64>,
     m_re: Measured<f64>,
@@ -869,15 +870,28 @@ pub fn phase_function_u(
     mu: Measured<f64>,
     work: &mut [Complex<f64>],
 ) -> Result<Uncertain<f64>, UncertainError> {
-    let value = phase_function(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let value = phase_function(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c, d]| phase_function(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c, d]| {
+            phase_function(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im", "mu"],
         &[x.value(), m_re.value(), m_im.value(), mu.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
     )?;
-    Ok(Uncertain { value, std_dev: sd[0], warning })
+    Ok(Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`linear_polarization`] with independent measured inputs and first-order standard deviations.
@@ -915,7 +929,8 @@ pub fn phase_function_u(
 ///
 /// # References
 ///
-/// - Same method as `linear_polarization`; independent first-order propagation uses numerical slopes.
+/// - Same method as `linear_polarization`; see its sources.
+/// - Gap: Same method as `linear_polarization`; its formula is not traced to a source that was read..
 pub fn linear_polarization_u(
     x: Measured<f64>,
     m_re: Measured<f64>,
@@ -923,13 +938,26 @@ pub fn linear_polarization_u(
     mu: Measured<f64>,
     work: &mut [Complex<f64>],
 ) -> Result<Uncertain<f64>, UncertainError> {
-    let value = linear_polarization(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let value = linear_polarization(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c, d]| linear_polarization(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c, d]| {
+            linear_polarization(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im", "mu"],
         &[x.value(), m_re.value(), m_im.value(), mu.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
     )?;
-    Ok(Uncertain { value, std_dev: sd[0], warning })
+    Ok(Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }

@@ -433,7 +433,8 @@ pub use forms::*;
 ///
 /// # References
 ///
-/// - Same method as `forward_amplitude`; independent first-order propagation uses numerical slopes.
+/// - Same method as `forward_amplitude`; see its sources.
+/// - Gap: Same method as `forward_amplitude`; its formula is not traced to a source that was read..
 pub fn forward_amplitude_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -443,14 +444,26 @@ pub fn forward_amplitude_u(
     let value = forward_amplitude(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| forward_amplitude(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v.re, v.im]),
+        |&[a, b, c]| {
+            forward_amplitude(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
     Ok([
-        crate::uncertain::Uncertain { value: value.re, std_dev: sd[0], warning },
-        crate::uncertain::Uncertain { value: value.im, std_dev: sd[1], warning },
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
     ])
 }
 
@@ -489,7 +502,8 @@ pub fn forward_amplitude_u(
 ///
 /// # References
 ///
-/// - Same method as `back_amplitude`; independent first-order propagation uses numerical slopes.
+/// - Same method as `back_amplitude`; see its sources.
+/// - Gap: Same method as `back_amplitude`; its formula is not traced to a source that was read..
 pub fn back_amplitude_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -499,14 +513,26 @@ pub fn back_amplitude_u(
     let value = back_amplitude(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| back_amplitude(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v.re, v.im]),
+        |&[a, b, c]| {
+            back_amplitude(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
     Ok([
-        crate::uncertain::Uncertain { value: value.re, std_dev: sd[0], warning },
-        crate::uncertain::Uncertain { value: value.im, std_dev: sd[1], warning },
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
     ])
 }
 
@@ -545,7 +571,8 @@ pub fn back_amplitude_u(
 ///
 /// # References
 ///
-/// - Same method as `q_ext_optical_theorem`; independent first-order propagation uses numerical slopes.
+/// - Same method as `q_ext_optical_theorem`; see its sources.
+/// - Gap: Same method as `q_ext_optical_theorem`; its formula is not traced to a source that was read..
 pub fn q_ext_optical_theorem_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -555,12 +582,20 @@ pub fn q_ext_optical_theorem_u(
     let value = q_ext_optical_theorem(x.value(), Complex::new(m_re.value(), m_im.value()), work)?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c]| q_ext_optical_theorem(a, Complex::new(b, c), &mut work.borrow_mut()).ok().map(|v| [v]),
+        |&[a, b, c]| {
+            q_ext_optical_theorem(a, Complex::new(b, c), &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v])
+        },
         &["x", "m_re", "m_im"],
         &[x.value(), m_re.value(), m_im.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev()],
     )?;
-    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev: sd[0],
+        warning,
+    })
 }
 
 /// [`amplitude_s1`] with independent measured inputs and first-order standard deviations.
@@ -598,7 +633,8 @@ pub fn q_ext_optical_theorem_u(
 ///
 /// # References
 ///
-/// - Same method as `amplitude_s1`; independent first-order propagation uses numerical slopes.
+/// - Same method as `amplitude_s1`; see its sources.
+/// - Gap: Same method as `amplitude_s1`; its formula is not traced to a source that was read..
 pub fn amplitude_s1_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -606,17 +642,34 @@ pub fn amplitude_s1_u(
     mu: crate::uncertain::Measured<f64>,
     work: &mut [Complex<f64>],
 ) -> Result<[crate::uncertain::Uncertain<f64>; 2], crate::uncertain::UncertainError> {
-    let value = amplitude_s1(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let value = amplitude_s1(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c, d]| amplitude_s1(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v.re, v.im]),
+        |&[a, b, c, d]| {
+            amplitude_s1(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
         &["x", "m_re", "m_im", "mu"],
         &[x.value(), m_re.value(), m_im.value(), mu.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
     )?;
     Ok([
-        crate::uncertain::Uncertain { value: value.re, std_dev: sd[0], warning },
-        crate::uncertain::Uncertain { value: value.im, std_dev: sd[1], warning },
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
     ])
 }
 
@@ -655,7 +708,8 @@ pub fn amplitude_s1_u(
 ///
 /// # References
 ///
-/// - Same method as `amplitude_s2`; independent first-order propagation uses numerical slopes.
+/// - Same method as `amplitude_s2`; see its sources.
+/// - Gap: Same method as `amplitude_s2`; its formula is not traced to a source that was read..
 pub fn amplitude_s2_u(
     x: crate::uncertain::Measured<f64>,
     m_re: crate::uncertain::Measured<f64>,
@@ -663,16 +717,33 @@ pub fn amplitude_s2_u(
     mu: crate::uncertain::Measured<f64>,
     work: &mut [Complex<f64>],
 ) -> Result<[crate::uncertain::Uncertain<f64>; 2], crate::uncertain::UncertainError> {
-    let value = amplitude_s2(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let value = amplitude_s2(
+        x.value(),
+        Complex::new(m_re.value(), m_im.value()),
+        mu.value(),
+        work,
+    )?;
     let work = core::cell::RefCell::new(work);
     let (sd, warning) = crate::numeric_slope::std_devs(
-        |&[a, b, c, d]| amplitude_s2(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v.re, v.im]),
+        |&[a, b, c, d]| {
+            amplitude_s2(a, Complex::new(b, c), d, &mut work.borrow_mut())
+                .ok()
+                .map(|v| [v.re, v.im])
+        },
         &["x", "m_re", "m_im", "mu"],
         &[x.value(), m_re.value(), m_im.value(), mu.value()],
         &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
     )?;
     Ok([
-        crate::uncertain::Uncertain { value: value.re, std_dev: sd[0], warning },
-        crate::uncertain::Uncertain { value: value.im, std_dev: sd[1], warning },
+        crate::uncertain::Uncertain {
+            value: value.re,
+            std_dev: sd[0],
+            warning,
+        },
+        crate::uncertain::Uncertain {
+            value: value.im,
+            std_dev: sd[1],
+            warning,
+        },
     ])
 }

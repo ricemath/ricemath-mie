@@ -95,6 +95,82 @@ fn in_ada(name: &str, ada: &BTreeSet<String>, rayleigh: &BTreeSet<String>, measu
 /// Functions that Ada does not have, each with a reason. A name here that Ada has fails the test.
 const REASONS: &[(&str, &str)] = &[
     (
+        "forward_amplitude_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "back_amplitude_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "q_ext_optical_theorem_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "amplitude_s1_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "amplitude_s2_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "asymmetry_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "q_pr_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "q_back_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "lidar_ratio_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "q_ext_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "q_sca_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "q_abs_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "single_scattering_albedo_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "mueller_s11_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "mueller_s12_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "mueller_s33_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "mueller_s34_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "phase_function_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "linear_polarization_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
         "batch_kernel",
         "internal hook of the batch module for tests; not an API of a language port",
     ),
