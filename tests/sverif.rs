@@ -219,8 +219,15 @@ fn report_and_followup_contract() {
     let dod = std::fs::read_to_string("docs/sverif/dod.md").unwrap();
     for line in dod.lines().filter(|line| line.starts_with("| D")) {
         let id = line.split('|').nth(1).unwrap().trim();
-        assert!(report.lines().any(|row| row.starts_with(&format!("| {id} |"))
-            && ["| yes |", "| no |", "| SKIPPED |"].iter().any(|status| row.contains(status))), "{id}");
+        assert!(
+            report
+                .lines()
+                .any(|row| row.starts_with(&format!("| {id} |"))
+                    && ["| yes |", "| no |", "| SKIPPED |"]
+                        .iter()
+                        .any(|status| row.contains(status))),
+            "{id}"
+        );
     }
     // The terminal grade must reflect every explicitly open finding, including limits.
     let tail: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
@@ -229,11 +236,17 @@ fn report_and_followup_contract() {
     let grades = ["A", "B", "C", "D", "F"];
     let mut lowest = 0;
     let mut findings = 0;
-    for line in report.lines().filter(|line| line.starts_with('F') && line.contains(" — ")) {
+    for line in report
+        .lines()
+        .filter(|line| line.starts_with('F') && line.contains(" — "))
+    {
         let fields: Vec<_> = line.split(" — ").collect();
         findings += 1;
         if fields[1] == "closed" {
-            assert!(fields[2].contains("Evidence:"), "closed finding needs evidence: {line}");
+            assert!(
+                fields[2].contains("Evidence:"),
+                "closed finding needs evidence: {line}"
+            );
         } else {
             let rank = grades.iter().position(|grade| *grade == fields[1]).unwrap();
             assert!(fields[2].starts_with("open"), "{line}");
@@ -251,9 +264,14 @@ fn report_and_followup_contract() {
     } else {
         assert!((1..=6).contains(&followups.matches("KEY_TAIL: SVERIF-FIX-").count()));
         for block in followups.split("KEY_TAIL:").skip(1) {
-            assert!(block.contains("SIZE: m") && block.contains("DEPENDS_ON: none")
-                && block.contains("CRITERIA:") && block.contains("Given")
-                && block.contains("When") && block.contains("Then"));
+            assert!(
+                block.contains("SIZE: m")
+                    && block.contains("DEPENDS_ON: none")
+                    && block.contains("CRITERIA:")
+                    && block.contains("Given")
+                    && block.contains("When")
+                    && block.contains("Then")
+            );
         }
     }
 }
