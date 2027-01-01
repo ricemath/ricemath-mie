@@ -73,7 +73,8 @@ const WITHOUT: [&str; 3] = ["mean_q_ext", "mean_q_sca", "mean_q_abs"];
 #[test]
 fn each_form_of_the_list_is_in_the_header_or_the_page_says_why_not() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap_or_else(|e| panic!("read {p}: {e}"));
+    let read =
+        |p: &str| std::fs::read_to_string(root.join(p)).unwrap_or_else(|e| panic!("read {p}: {e}"));
     let (list, header, page) = (
         read("docs/number-forms.tsv"),
         read("capi/include/ricemath_mie.h"),
