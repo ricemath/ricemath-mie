@@ -56,504 +56,213 @@ fn check(
     }
 }
 
-#[test]
-fn forward_amplitude_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::forward_amplitude(
-                p[0],
-                Complex::new(p[1], p[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v.re, v.im]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::forward_amplitude_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            v.to_vec()
-        },
-        3,
-    );
-}
-
-#[test]
-fn back_amplitude_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::amplitude::back_amplitude(p[0], Complex::new(p[1], p[2]), &mut work)
+macro_rules! series_case {
+    ($test:ident, $module:ident, $plain:ident, $form:ident, $result:ident) => {
+        #[test]
+        fn $test() {
+            check(
+                |p| {
+                    let mut work = [Complex::real(0.0); 128];
+                    let v =
+                        ricemath_mie::$module::$plain(p[0], Complex::new(p[1], p[2]), &mut work)
+                            .unwrap();
+                    result_vec!($result, v)
+                },
+                |u| {
+                    let mut work = [Complex::real(0.0); 128];
+                    let v = ricemath_mie::$module::$form(
+                        measured(2.3, u[0]),
+                        measured(1.5, u[1]),
+                        measured(0.07, u[2]),
+                        &mut work,
+                    )
                     .unwrap();
-            vec![v.re, v.im]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::back_amplitude_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            v.to_vec()
-        },
-        3,
-    );
+                    uncertain_vec!($result, v)
+                },
+                3,
+            );
+        }
+    };
 }
-
-#[test]
-fn q_ext_optical_theorem_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::q_ext_optical_theorem(
-                p[0],
-                Complex::new(p[1], p[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::q_ext_optical_theorem_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn amplitude_s1_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::amplitude_s1(
-                p[0],
-                Complex::new(p[1], p[2]),
-                p[3],
-                &mut work,
-            )
-            .unwrap();
-            vec![v.re, v.im]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::amplitude_s1_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            v.to_vec()
-        },
-        4,
-    );
-}
-
-#[test]
-fn amplitude_s2_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::amplitude_s2(
-                p[0],
-                Complex::new(p[1], p[2]),
-                p[3],
-                &mut work,
-            )
-            .unwrap();
-            vec![v.re, v.im]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::amplitude::amplitude_s2_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            v.to_vec()
-        },
-        4,
-    );
-}
-
-#[test]
-fn asymmetry_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::asymmetry::asymmetry(p[0], Complex::new(p[1], p[2]), &mut work)
-                .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::asymmetry::asymmetry_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn q_pr_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::asymmetry::q_pr(p[0], Complex::new(p[1], p[2]), &mut work).unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::asymmetry::q_pr_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn q_back_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::backscatter::q_back(p[0], Complex::new(p[1], p[2]), &mut work)
-                .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::backscatter::q_back_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn lidar_ratio_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::backscatter::lidar_ratio(p[0], Complex::new(p[1], p[2]), &mut work)
+macro_rules! angle_case {
+    ($test:ident, $module:ident, $plain:ident, $form:ident, $result:ident) => {
+        #[test]
+        fn $test() {
+            check(
+                |p| {
+                    let mut work = [Complex::real(0.0); 128];
+                    let v = ricemath_mie::$module::$plain(
+                        p[0],
+                        Complex::new(p[1], p[2]),
+                        p[3],
+                        &mut work,
+                    )
                     .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::backscatter::lidar_ratio_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn q_ext_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::efficiency::q_ext(p[0], Complex::new(p[1], p[2]), &mut work).unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::efficiency::q_ext_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn q_sca_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::efficiency::q_sca(p[0], Complex::new(p[1], p[2]), &mut work).unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::efficiency::q_sca_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn q_abs_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::efficiency::q_abs(p[0], Complex::new(p[1], p[2]), &mut work).unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::efficiency::q_abs_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn single_scattering_albedo_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::efficiency::single_scattering_albedo(
-                p[0],
-                Complex::new(p[1], p[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::efficiency::single_scattering_albedo_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        3,
-    );
-}
-
-#[test]
-fn mueller_s11_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::mueller::mueller_s11(p[0], Complex::new(p[1], p[2]), p[3], &mut work)
+                    result_vec!($result, v)
+                },
+                |u| {
+                    let mut work = [Complex::real(0.0); 128];
+                    let v = ricemath_mie::$module::$form(
+                        measured(2.3, u[0]),
+                        measured(1.5, u[1]),
+                        measured(0.07, u[2]),
+                        measured(0.3, u[3]),
+                        &mut work,
+                    )
                     .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::mueller::mueller_s11_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        4,
-    );
+                    uncertain_vec!($result, v)
+                },
+                4,
+            );
+        }
+    };
 }
-
-#[test]
-fn mueller_s12_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::mueller::mueller_s12(p[0], Complex::new(p[1], p[2]), p[3], &mut work)
-                    .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::mueller::mueller_s12_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        4,
-    );
+macro_rules! result_vec {
+    (scalar, $v:ident) => {
+        vec![$v]
+    };
+    (complex, $v:ident) => {
+        vec![$v.re, $v.im]
+    };
 }
-
-#[test]
-fn mueller_s33_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::mueller::mueller_s33(p[0], Complex::new(p[1], p[2]), p[3], &mut work)
-                    .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::mueller::mueller_s33_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        4,
-    );
+macro_rules! uncertain_vec {
+    (scalar, $v:ident) => {
+        vec![$v]
+    };
+    (complex, $v:ident) => {
+        $v.to_vec()
+    };
 }
-
-#[test]
-fn mueller_s34_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v =
-                ricemath_mie::mueller::mueller_s34(p[0], Complex::new(p[1], p[2]), p[3], &mut work)
-                    .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::mueller::mueller_s34_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        4,
-    );
-}
-
-#[test]
-fn phase_function_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::phase::phase_function(
-                p[0],
-                Complex::new(p[1], p[2]),
-                p[3],
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::phase::phase_function_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        4,
-    );
-}
-
-#[test]
-fn linear_polarization_uncertainty_matches_fixed_seed_monte_carlo() {
-    check(
-        |p| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::phase::linear_polarization(
-                p[0],
-                Complex::new(p[1], p[2]),
-                p[3],
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        |u| {
-            let mut work = [Complex::real(0.0); 128];
-            let v = ricemath_mie::phase::linear_polarization_u(
-                measured(2.3, u[0]),
-                measured(1.5, u[1]),
-                measured(0.07, u[2]),
-                measured(0.3, u[3]),
-                &mut work,
-            )
-            .unwrap();
-            vec![v]
-        },
-        4,
-    );
-}
+series_case!(
+    forward_amplitude_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude,
+    forward_amplitude,
+    forward_amplitude_u,
+    complex
+);
+series_case!(
+    back_amplitude_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude,
+    back_amplitude,
+    back_amplitude_u,
+    complex
+);
+series_case!(
+    q_ext_optical_theorem_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude,
+    q_ext_optical_theorem,
+    q_ext_optical_theorem_u,
+    scalar
+);
+angle_case!(
+    amplitude_s1_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude,
+    amplitude_s1,
+    amplitude_s1_u,
+    complex
+);
+angle_case!(
+    amplitude_s2_uncertainty_matches_fixed_seed_monte_carlo,
+    amplitude,
+    amplitude_s2,
+    amplitude_s2_u,
+    complex
+);
+series_case!(
+    asymmetry_uncertainty_matches_fixed_seed_monte_carlo,
+    asymmetry,
+    asymmetry,
+    asymmetry_u,
+    scalar
+);
+series_case!(
+    q_pr_uncertainty_matches_fixed_seed_monte_carlo,
+    asymmetry,
+    q_pr,
+    q_pr_u,
+    scalar
+);
+series_case!(
+    q_back_uncertainty_matches_fixed_seed_monte_carlo,
+    backscatter,
+    q_back,
+    q_back_u,
+    scalar
+);
+series_case!(
+    lidar_ratio_uncertainty_matches_fixed_seed_monte_carlo,
+    backscatter,
+    lidar_ratio,
+    lidar_ratio_u,
+    scalar
+);
+series_case!(
+    q_ext_uncertainty_matches_fixed_seed_monte_carlo,
+    efficiency,
+    q_ext,
+    q_ext_u,
+    scalar
+);
+series_case!(
+    q_sca_uncertainty_matches_fixed_seed_monte_carlo,
+    efficiency,
+    q_sca,
+    q_sca_u,
+    scalar
+);
+series_case!(
+    q_abs_uncertainty_matches_fixed_seed_monte_carlo,
+    efficiency,
+    q_abs,
+    q_abs_u,
+    scalar
+);
+series_case!(
+    single_scattering_albedo_uncertainty_matches_fixed_seed_monte_carlo,
+    efficiency,
+    single_scattering_albedo,
+    single_scattering_albedo_u,
+    scalar
+);
+angle_case!(
+    mueller_s11_uncertainty_matches_fixed_seed_monte_carlo,
+    mueller,
+    mueller_s11,
+    mueller_s11_u,
+    scalar
+);
+angle_case!(
+    mueller_s12_uncertainty_matches_fixed_seed_monte_carlo,
+    mueller,
+    mueller_s12,
+    mueller_s12_u,
+    scalar
+);
+angle_case!(
+    mueller_s33_uncertainty_matches_fixed_seed_monte_carlo,
+    mueller,
+    mueller_s33,
+    mueller_s33_u,
+    scalar
+);
+angle_case!(
+    mueller_s34_uncertainty_matches_fixed_seed_monte_carlo,
+    mueller,
+    mueller_s34,
+    mueller_s34_u,
+    scalar
+);
+angle_case!(
+    phase_function_uncertainty_matches_fixed_seed_monte_carlo,
+    phase,
+    phase_function,
+    phase_function_u,
+    scalar
+);
+angle_case!(
+    linear_polarization_uncertainty_matches_fixed_seed_monte_carlo,
+    phase,
+    linear_polarization,
+    linear_polarization_u,
+    scalar
+);
