@@ -41,7 +41,7 @@
 use crate::complex::Complex;
 use crate::error::{Error, check_m, check_positive, value};
 use crate::float::Float;
-use UncertainError;
+use crate::uncertain::UncertainError;
 
 /// The extinction and scattering sums, in ascending coefficient order.
 pub(crate) fn sums<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> (T, T) {
