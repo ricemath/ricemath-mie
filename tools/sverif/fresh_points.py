@@ -152,13 +152,19 @@ def main() -> None:
         parser.error("SKIPPED: upstream source requires an approved provenance update")
     if args.extensions_only:
         out = ROOT / "tests/sverif/generated/fresh_points.tsv"
-        original = out.read_text().splitlines()
+        original = [line for line in out.read_text().splitlines()
+                    if not line.startswith("# supplementary generator:")]
         extensions = {line.split("\t")[0] for line in extras(single=False)}
         lines = [line for line in original if line.startswith(("#", "type\t"))
                  or line.split("\t")[1] not in extensions]
         for single in (False, True):
             kind = "f32" if single else "f64"
             lines.extend(kind + "\t" + line for line in extras(single=single))
+        lines.insert(1, f"# supplementary generator: tools/sverif/fresh_points.py v2; "
+            f"Python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {importlib.import_module('scipy').__version__}; "
+            f"date {dt.datetime.now(dt.UTC).date()}; precision 50 digits; "
+            "bound k*eps*scale; independent numpy mirror calibration and C10 term sizes")
         out.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return
     points = [2 ** (-20), 2 ** (-20) * 1.125, 0.000137, 0.0137, 0.137, 0.99, 1.01, 1.99, 2.01, 3.17,
