@@ -302,3 +302,219 @@ pub fn mueller_s34<T: Float>(
 #[path = "generated/mueller.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`mueller_s11`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// The work slice is scratch space, not a list of measured inputs.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// This form uses `f64` measured inputs and caller work; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, mueller::mueller_s11_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = mueller_s11_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s11`]: the plain function.
+///
+/// # References
+///
+/// - Same method as `mueller_s11`; independent first-order propagation uses numerical slopes.
+pub fn mueller_s11_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    mu: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = mueller_s11(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| mueller_s11(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v]),
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+}
+
+/// [`mueller_s12`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// The work slice is scratch space, not a list of measured inputs.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// This form uses `f64` measured inputs and caller work; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, mueller::mueller_s12_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = mueller_s12_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s12`]: the plain function.
+///
+/// # References
+///
+/// - Same method as `mueller_s12`; independent first-order propagation uses numerical slopes.
+pub fn mueller_s12_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    mu: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = mueller_s12(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| mueller_s12(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v]),
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+}
+
+/// [`mueller_s33`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// The work slice is scratch space, not a list of measured inputs.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// This form uses `f64` measured inputs and caller work; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, mueller::mueller_s33_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = mueller_s33_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s33`]: the plain function.
+///
+/// # References
+///
+/// - Same method as `mueller_s33`; independent first-order propagation uses numerical slopes.
+pub fn mueller_s33_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    mu: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = mueller_s33(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| mueller_s33(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v]),
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+}
+
+/// [`mueller_s34`] with independent measured inputs and first-order standard deviations.
+///
+/// # Usage
+///
+/// Measure `x`, both parts of `m`, and `mu`.
+/// The work slice is scratch space, not a list of measured inputs.
+/// Returns the plain value and its standard deviation.
+///
+/// # Errors
+///
+/// Returns the plain error, or unavailable when a finite consistent slope cannot be found.
+/// A warning names the first input whose two-standard-deviation interval leaves the domain.
+/// Provision work for the perturbed sizes too; buffer limits also produce unavailable or a warning.
+///
+/// # Precision
+///
+/// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// This form uses `f64` measured inputs and caller work; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, mueller::mueller_s34_u, uncertain::Measured};
+/// let mut work = [Complex::real(0.0); 128];
+/// let result = mueller_s34_u(Measured::new(2.0, 0.001)?, Measured::new(1.5, 0.001)?, Measured::new(0.01, 0.0001)?, Measured::new(0.5, 0.001)?, &mut work)?;
+/// assert!(result.std_dev >= 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mueller_s34`]: the plain function.
+///
+/// # References
+///
+/// - Same method as `mueller_s34`; independent first-order propagation uses numerical slopes.
+pub fn mueller_s34_u(
+    x: crate::uncertain::Measured<f64>,
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    mu: crate::uncertain::Measured<f64>,
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    let value = mueller_s34(x.value(), Complex::new(m_re.value(), m_im.value()), mu.value(), work)?;
+    let work = core::cell::RefCell::new(work);
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |&[a, b, c, d]| mueller_s34(a, Complex::new(b, c), d, &mut work.borrow_mut()).ok().map(|v| [v]),
+        &["x", "m_re", "m_im", "mu"],
+        &[x.value(), m_re.value(), m_im.value(), mu.value()],
+        &[x.std_dev(), m_re.std_dev(), m_im.std_dev(), mu.std_dev()],
+    )?;
+    Ok(crate::uncertain::Uncertain { value, std_dev: sd[0], warning })
+}

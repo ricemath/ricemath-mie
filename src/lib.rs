@@ -48,6 +48,7 @@ mod complex;
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
