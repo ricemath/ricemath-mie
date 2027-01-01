@@ -8,6 +8,7 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import Any
 
+from ._forms import _install
 from ._uncertain import NearLimitWarning, UncertainComplex, wrap
 
 _pyo3: ModuleType | None
@@ -44,6 +45,8 @@ else:
         for name in module.FUNCTIONS
         for suffix in ("", "_f32")
     }
+
+_install(_BINDINGS)
 
 for _name in (
     "size_parameter",
