@@ -17,8 +17,14 @@ fn named_functions_have_completed_uncertainty_marks() {
             .expect("module number-form list");
         let headings: Vec<_> = text.lines().next().unwrap().split('\t').collect();
         let reason = headings.iter().position(|h| *h == "reason").unwrap();
-        let row = text.lines().skip(1).find(|line| line.split('\t').next() == Some(name))
+        let row = text
+            .lines()
+            .skip(1)
+            .find(|line| line.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name} is absent"));
-        assert!(!row.split('\t').nth(reason).unwrap().contains("to do"), "{module}::{name}");
+        assert!(
+            !row.split('\t').nth(reason).unwrap().contains("to do"),
+            "{module}::{name}"
+        );
     }
 }

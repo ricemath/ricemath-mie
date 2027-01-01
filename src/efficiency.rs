@@ -1075,7 +1075,6 @@ pub fn single_scattering_albedo_u(
     })
 }
 
-
 // The caller scratch holds the plain nodes and weights, so the value uses the
 // existing mean in exactly its original operation order.
 fn mean_u(
@@ -1092,17 +1091,24 @@ fn mean_u(
         return Err(Error::InvalidInput {
             name: "weights",
             reason: "must have the same length as xs",
-        }.into());
+        }
+        .into());
     }
     crate::error::check_len("inputs", inputs.len(), xs.len().saturating_mul(2))?;
     let (plain_xs, rest) = inputs.split_at_mut(xs.len());
     let plain_weights = &mut rest[..weights.len()];
-    for (out, x) in plain_xs.iter_mut().zip(xs) { *out = x.value(); }
-    for (out, w) in plain_weights.iter_mut().zip(weights) { *out = w.value(); }
+    for (out, x) in plain_xs.iter_mut().zip(xs) {
+        *out = x.value();
+    }
+    for (out, w) in plain_weights.iter_mut().zip(weights) {
+        *out = w.value();
+    }
     let index = Complex::new(m[0].value(), m[1].value());
     let value = mean(plain_xs, plain_weights, index, work, q)?;
     let max_w = plain_weights.iter().copied().fold(0.0_f64, f64::max);
-    let denominator = plain_xs.iter().zip(plain_weights.iter())
+    let denominator = plain_xs
+        .iter()
+        .zip(plain_weights.iter())
         .fold(0.0, |sum, (&x, &w)| sum + (w / max_w) * x * x);
     let work = core::cell::RefCell::new(work);
     let mut std_dev = 0.0;
@@ -1113,30 +1119,43 @@ fn mean_u(
         if w.value() > 0.0 && x.std_dev() > 0.0 {
             let (sd, near) = crate::numeric_slope::std_devs(
                 |&[v]| {
-                    q(v, index, &mut work.borrow_mut()).ok().map(|qi| {
-                        [(w.value() / max_w) * v * v * (qi - value) / denominator]
-                    })
+                    q(v, index, &mut work.borrow_mut())
+                        .ok()
+                        .map(|qi| [(w.value() / max_w) * v * v * (qi - value) / denominator])
                 },
-                &["xs"], &[x.value()], &[x.std_dev()],
+                &["xs"],
+                &[x.value()],
+                &[x.std_dev()],
             )?;
             std_dev = libm::hypot(std_dev, sd[0]);
             warning = warning.or(near);
         }
         if w.std_dev() > 0.0 {
             let qi = q(x.value(), index, &mut work.borrow_mut())?;
-            let part = (w.std_dev() / max_w) * x.value() * x.value()
-                * (qi - value) / denominator;
+            let part = (w.std_dev() / max_w) * x.value() * x.value() * (qi - value) / denominator;
             std_dev = libm::hypot(std_dev, part);
             if warning.is_none() && w.value() - 2.0 * w.std_dev() < 0.0 {
-                warning = Some(Warning { kind: WarningKind::NearLimit, input: "weights" });
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: "weights",
+                });
             }
         }
     }
     // Both index components are shared by every node, so differentiate the
     // whole mean before squaring rather than treating node responses as independent.
     let (sd, near) = crate::numeric_slope::std_devs(
-        |&[re, im]| mean(plain_xs, plain_weights, Complex::new(re, im),
-            &mut work.borrow_mut(), q).ok().map(|v| [v]),
+        |&[re, im]| {
+            mean(
+                plain_xs,
+                plain_weights,
+                Complex::new(re, im),
+                &mut work.borrow_mut(),
+                q,
+            )
+            .ok()
+            .map(|v| [v])
+        },
         &["m_re", "m_im"],
         &[m[0].value(), m[1].value()],
         &[m[0].std_dev(), m[1].std_dev()],
@@ -1147,7 +1166,11 @@ fn mean_u(
             reason: "no single finite slope at this input",
         }));
     }
-    Ok(Uncertain { value, std_dev, warning: warning.or(near) })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: warning.or(near),
+    })
 }
 
 /// [`mean_q_ext`] with independent measured nodes, number weights and index components.

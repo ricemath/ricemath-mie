@@ -1,0 +1,1 @@
+- Added `mean_q_ext_u`, `mean_q_sca_u` and `mean_q_abs_u` for independent measured nodes, number weights and shared index components, using caller scratch and preserving the plain value bits.

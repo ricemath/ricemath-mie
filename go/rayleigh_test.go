@@ -82,6 +82,9 @@ func TestRayleighQExtSecondOrderImprovesAbsorbingExtinction(t *testing.T) {
 // pendingGoNames lists the uncertain forms of Rust that Go does not have yet.
 func pendingGoNames() []string {
 	return []string{
+		"mean_q_ext_u",
+		"mean_q_sca_u",
+		"mean_q_abs_u",
 		"forward_amplitude_u",
 		"back_amplitude_u",
 		"q_ext_optical_theorem_u",

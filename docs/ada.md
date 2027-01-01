@@ -1142,6 +1142,9 @@ MIT or Apache-2.0, at your option.
 | `q_pr_u` | Not exported; the Ada form comes with its own task. |
 | `q_back_u` | Not exported; the Ada form comes with its own task. |
 | `lidar_ratio_u` | Not exported; the Ada form comes with its own task. |
+| `mean_q_ext_u` | Not exported; the Ada form comes with its own task. |
+| `mean_q_sca_u` | Not exported; the Ada form comes with its own task. |
+| `mean_q_abs_u` | Not exported; the Ada form comes with its own task. |
 | `q_ext_u` | Not exported; the Ada form comes with its own task. |
 | `q_sca_u` | Not exported; the Ada form comes with its own task. |
 | `q_abs_u` | Not exported; the Ada form comes with its own task. |

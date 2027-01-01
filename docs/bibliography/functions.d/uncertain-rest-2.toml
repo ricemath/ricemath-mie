@@ -1,0 +1,18 @@
+["mean_q_ext_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest-2.md#mean_q_ext_u"
+refs = []
+note = "First-order propagation of the normalized area-weighted mean; plain Mie provenance is unchanged."
+
+["mean_q_sca_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest-2.md#mean_q_sca_u"
+refs = []
+note = "First-order propagation of the normalized area-weighted mean; plain Mie provenance is unchanged."
+
+["mean_q_abs_u"]
+kind = "derived"
+method = "docs/methods/uncertain-rest-2.md#mean_q_abs_u"
+refs = []
+note = "First-order propagation of the normalized area-weighted mean; plain Mie provenance is unchanged."
+

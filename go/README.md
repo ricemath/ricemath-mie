@@ -1891,6 +1891,9 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 | `q_pr_u` | Not exported; the Go form comes with its own task. |
 | `q_back_u` | Not exported; the Go form comes with its own task. |
 | `lidar_ratio_u` | Not exported; the Go form comes with its own task. |
+| `mean_q_ext_u` | Not exported; the Go form comes with its own task. |
+| `mean_q_sca_u` | Not exported; the Go form comes with its own task. |
+| `mean_q_abs_u` | Not exported; the Go form comes with its own task. |
 | `q_ext_u` | Not exported; the Go form comes with its own task. |
 | `q_sca_u` | Not exported; the Go form comes with its own task. |
 | `q_abs_u` | Not exported; the Go form comes with its own task. |
