@@ -108,6 +108,20 @@ try {
   for (const [invoke, code, field] of [[() => m.f64.qExt(2e4, 1.33), 257, 'x'], [() => m.f64.amplitudeS1(2, 1.5, 1.5), 769, 'mu']]) {
     assert.throws(invoke, error => error instanceof MieError && error.code === code && error.field === field); checks++;
   }
+  // Given finite inputs whose result overflows, each precision must throw NoValue.
+  for (const [precision, limit] of [['f64', Number.MAX_VALUE], ['f32', 3.4028234663852886e38]]) {
+    const f = m[precision];
+    for (const invoke of [
+      () => f.sizeParameter(limit, 1, 1),
+      () => f.crossSection(limit, limit),
+      () => f.relativeIndex({ re: limit, im: 0 }, precision === 'f64' ? Number.MIN_VALUE : 2 ** -149),
+      () => f.rayleighQSca(limit, 1.5),
+    ]) {
+      assert.throws(invoke, error => error instanceof MieError && error.status === 2
+        && error.kindName === 'no_value');
+      checks++;
+    }
+  }
   const manifest = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
   assert.equal(m.version, manifest.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
   console.log(`wasm replay: ${count} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
