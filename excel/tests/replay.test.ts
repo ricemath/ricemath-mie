@@ -97,7 +97,10 @@ await test("every bound f64 R line preserves bits or mapped Excel errors", async
   );
 });
 await test("every f64 wrapper member has one custom function", (): void => {
-  const members = Object.keys(mie.f64).filter((member): boolean => member !== "call");
+  // Excel cells carry numbers, not BigInt ratios; precision forms use the existing worksheet functions.
+  const members = Object.keys(mie.f64).filter(
+    (member): boolean => member !== "call" && !/(?:F32|Ratio)$/.test(member),
+  );
   assert.equal(members.length, 44);
   for (const member of members) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);

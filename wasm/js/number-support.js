@@ -74,8 +74,8 @@ export function fractionOp(operation, a, b) {
  * @param {((values: Ratio[]) => Ratio) | undefined} exact
  */
 export function makeForm(name, kinds, form, plain, single, exact) {
-  /** @param {...any} values */
-  return (...values) => {
+  /** @param {...any} values @returns {any} */
+  return (/** @type {any[]} */ ...values) => {
     if (values.length !== kinds.length) throw refuse(`${name}: wrong argument count`);
     const convert = form === "F32" ? (/** @type {unknown} */ value) => {
       if (typeof value !== "number" || !Number.isFinite(value) || !Number.isFinite(Math.fround(value))) {
@@ -86,7 +86,7 @@ export function makeForm(name, kinds, form, plain, single, exact) {
     const args = values.map((value, i) => {
       if (kinds[i] === "a") {
         if (!Array.isArray(value)) throw refuse("expected an array");
-        return value.map(convert);
+        return value.map((item) => convert(item));
       }
       if (kinds[i] === "c") {
         if (value !== null && typeof value === "object" && "re" in value && "im" in value) {
@@ -98,7 +98,7 @@ export function makeForm(name, kinds, form, plain, single, exact) {
     });
     if (exact) {
       const fractions = /** @type {Ratio[]} */ (args);
-      if (fractions.some((v) => v.num <= 0n)) throw refuse(`${name}: inputs must be positive`);
+      plain(...fractions.map(nearest));
       return exact(fractions);
     }
     return (form === "F32" ? single : plain)(...args);
