@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-asymmetry	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
-q_pr	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+asymmetry	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in asymmetry_u (f64).
+q_pr	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in q_pr_u (f64).

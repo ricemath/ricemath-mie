@@ -190,6 +190,7 @@ pub use forms::*;
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///
@@ -249,6 +250,7 @@ pub fn q_back_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///

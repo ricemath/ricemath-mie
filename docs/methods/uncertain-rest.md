@@ -107,4 +107,3 @@ Apply the derivation above to `phase_function`, measuring `x`, `m_re`, `m_im`, a
 ## `linear_polarization_u`
 
 Apply the derivation above to `linear_polarization`, measuring `x`, `m_re`, `m_im`, and `mu`. The plain function supplies its existing range and errors.
-

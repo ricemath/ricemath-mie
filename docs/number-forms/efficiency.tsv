@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-q_ext	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
-q_sca	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
-q_abs	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
-single_scattering_albedo	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	
+q_ext	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in q_ext_u (f64).
+q_sca	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in q_sca_u (f64).
+q_abs	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in q_abs_u (f64).
+single_scattering_albedo	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	Independent first-order propagation in single_scattering_albedo_u (f64).
 mean_q_ext	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
 mean_q_sca	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
 mean_q_abs	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[0.5, 0.5], Complex::new(1.5, 0.01), &mut [Complex::real(0.0); 64]	uncertain: to do
-anomalous_diffraction_q_ext	yes	native	yes	rounded	yes		1e4_f64, Complex::new(1.05, 0.01)	
-anomalous_diffraction_q_abs	yes	native	yes	rounded	yes		100.0_f64, Complex::real(1.05)	
+anomalous_diffraction_q_ext	yes	native	yes	rounded	yes		1e4_f64, Complex::new(1.05, 0.01)	Independent first-order propagation in anomalous_diffraction_q_ext_u (f64).
+anomalous_diffraction_q_abs	yes	native	yes	rounded	yes		100.0_f64, Complex::real(1.05)	Independent first-order propagation in anomalous_diffraction_q_abs_u (f64).

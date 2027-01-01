@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mueller_s11	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
-mueller_s12	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
-mueller_s33	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
-mueller_s34	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	
+mueller_s11	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in mueller_s11_u (f64).
+mueller_s12	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in mueller_s12_u (f64).
+mueller_s33	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in mueller_s33_u (f64).
+mueller_s34	yes	native	yes	rounded	yes		2.0_f64, Complex::new(1.5, 0.01), 0.5, &mut [Complex::real(0.0); 64]	Independent first-order propagation in mueller_s34_u (f64).

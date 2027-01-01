@@ -111,4 +111,3 @@ kind = "derived"
 method = "docs/methods/uncertain-rest.md#linear_polarization_u"
 refs = []
 note = "Numerical first-order propagation; the plain function source gaps are unchanged."
-

@@ -414,6 +414,7 @@ pub use forms::*;
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///
@@ -480,6 +481,7 @@ pub fn forward_amplitude_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///
@@ -546,6 +548,7 @@ pub fn back_amplitude_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///
@@ -605,6 +608,7 @@ pub fn q_ext_optical_theorem_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///
@@ -677,6 +681,7 @@ pub fn amplitude_s1_u(
 /// # Precision
 ///
 /// Precision: values retain the plain `f64` bits. Slopes use checked central differences in `f64`.
+/// Convert measured `f32` inputs to `f64` before calling this form.
 ///
 /// # Examples
 ///
