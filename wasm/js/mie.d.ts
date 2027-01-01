@@ -1,3 +1,5 @@
+import type { NumberForms } from "./number-forms.js";
+export type { Ratio, RatioInput, RatioComplexInput } from "./number-forms.js";
 export declare const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
   PANIC: 4; UNKNOWN_ERROR: 5; BAD_CALL: 100;
@@ -26,7 +28,7 @@ export interface UncertainOutput { value: number; stdDev: number; gradient: numb
 export interface UncertainResult extends UncertainOutput { warnings: string[]; unavailable: Record<string, string | null>; }
 /** Result of relativeIndex with measured inputs. */
 export interface RelativeIndexUncertain { re: UncertainOutput; im: UncertainOutput; warnings: string[]; unavailable: Record<string, string | null>; }
-export interface Functions {
+export interface Functions extends NumberForms {
   forwardAmplitude(x: number, m: ComplexInput): Complex;
   backAmplitude(x: number, m: ComplexInput): Complex;
   qExtOpticalTheorem(x: number, m: ComplexInput): number;
