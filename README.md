@@ -3323,6 +3323,9 @@ For the details, see [PROVENANCE.md](https://github.com/ricemath/ricemath-mie/bl
 | [`q_pr_u`](#q_pr_u) | `q_pr` | dimensionless |
 | [`q_back_u`](#q_back_u) | `q_back` | dimensionless |
 | [`lidar_ratio_u`](#lidar_ratio_u) | `lidar_ratio` | dimensionless |
+| [`mean_q_ext_u`](#mean_q_ext_u) | `mean_q_ext` | dimensionless |
+| [`mean_q_sca_u`](#mean_q_sca_u) | `mean_q_sca` | dimensionless |
+| [`mean_q_abs_u`](#mean_q_abs_u) | `mean_q_abs` | dimensionless |
 | [`q_ext_u`](#q_ext_u) | `q_ext` | dimensionless |
 | [`q_sca_u`](#q_sca_u) | `q_sca` | dimensionless |
 | [`q_abs_u`](#q_abs_u) | `q_abs` | dimensionless |
@@ -3531,6 +3534,69 @@ See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/m
 **It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
 
 **Method:** Combine independent slope contributions with the hypotenuse operation; exact inputs are not varied.
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mean_q_ext_u
+
+**In plain words:** Gives `mean_q_ext` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
+
+**How it fits:** Use it in place of [`mean_q_ext`](#q_ext) when the physical inputs are measured independently.
+
+**Inputs:** Equal nonempty slices of measured size nodes and number weights, measured `m_re` and `m_im`, real scratch with twice the node count, and complex workspace sized for perturbed nodes. All values and deviations are dimensionless `f64`. The index measurements are shared by all nodes.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Differentiate normalized area weights analytically in the weights and use checked slopes for nodes and the shared index. Combine independent contributions with the hypotenuse operation. Exact inputs are not varied; correlations and quadrature error are excluded.
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mean_q_sca_u
+
+**In plain words:** Gives `mean_q_sca` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
+
+**How it fits:** Use it in place of [`mean_q_sca`](#q_ext) when the physical inputs are measured independently.
+
+**Inputs:** Equal nonempty slices of measured size nodes and number weights, measured `m_re` and `m_im`, real scratch with twice the node count, and complex workspace sized for perturbed nodes. All values and deviations are dimensionless `f64`. The index measurements are shared by all nodes.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Differentiate normalized area weights analytically in the weights and use checked slopes for nodes and the shared index. Combine independent contributions with the hypotenuse operation. Exact inputs are not varied; correlations and quadrature error are excluded.
+
+**Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
+
+**Languages:** Rust only.
+
+### mean_q_abs_u
+
+**In plain words:** Gives `mean_q_abs` and its standard deviation from independent measured inputs.
+
+**More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
+
+**How it fits:** Use it in place of [`mean_q_abs`](#q_ext) when the physical inputs are measured independently.
+
+**Inputs:** Equal nonempty slices of measured size nodes and number weights, measured `m_re` and `m_im`, real scratch with twice the node count, and complex workspace sized for perturbed nodes. All values and deviations are dimensionless `f64`. The index measurements are shared by all nodes.
+
+**Result:** The plain dimensionless value with its standard deviation. A near-limit warning identifies an input whose two-standard-deviation interval leaves the domain.
+
+**It fails when:** The plain call fails or no consistent finite slope is found. Too little work space at a perturbed size can also make the slope unavailable.
+
+**Method:** Differentiate normalized area weights analytically in the weights and use checked slopes for nodes and the shared index. Combine independent contributions with the hypotenuse operation. Exact inputs are not varied; correlations and quadrature error are excluded.
 
 **Precision:** The value is bit-identical to the plain `f64` result; differences and uncertainty accumulation use `f64`.
 

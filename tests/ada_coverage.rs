@@ -95,6 +95,18 @@ fn in_ada(name: &str, ada: &BTreeSet<String>, rayleigh: &BTreeSet<String>, measu
 /// Functions that Ada does not have, each with a reason. A name here that Ada has fails the test.
 const REASONS: &[(&str, &str)] = &[
     (
+        "mean_q_ext_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "mean_q_sca_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
+        "mean_q_abs_u",
+        "not exported; the C and Ada uncertainty forms come with their own task",
+    ),
+    (
         "forward_amplitude_u",
         "not exported; the C and Ada uncertainty forms come with their own task",
     ),

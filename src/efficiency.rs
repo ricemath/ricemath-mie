@@ -1074,3 +1074,294 @@ pub fn single_scattering_albedo_u(
         warning,
     })
 }
+
+// Differentiate one node's normalized contribution, keeping the nominal mean
+// and common weight scale fixed. Their omitted derivatives cancel in the ratio.
+fn mean_node_u(
+    x: crate::uncertain::Measured<f64>,
+    w: crate::uncertain::Measured<f64>,
+    index: Complex<f64>,
+    [value, max_w, denominator]: [f64; 3],
+    work: &mut [Complex<f64>],
+    q: Efficiency<f64>,
+) -> Result<(f64, Option<crate::uncertain::Warning>), UncertainError> {
+    use crate::uncertain::{Warning, WarningKind};
+    let work = core::cell::RefCell::new(work);
+    let (mut std_dev, mut warning) = (0.0, None);
+    if w.value() > 0.0 && x.std_dev() > 0.0 {
+        let (sd, near) = crate::numeric_slope::std_devs(
+            |&[v]| {
+                q(v, index, &mut work.borrow_mut())
+                    .ok()
+                    .map(|qi| [(w.value() / max_w) * v * v * (qi - value) / denominator])
+            },
+            &["xs"],
+            &[x.value()],
+            &[x.std_dev()],
+        )?;
+        std_dev = sd[0];
+        warning = near;
+    } else if x.std_dev() > 0.0
+        && (crate::error::check_x(x.value() - 2.0 * x.std_dev()).is_err()
+            || crate::error::check_x(x.value() + 2.0 * x.std_dev()).is_err())
+    {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "xs",
+        });
+    }
+    if w.std_dev() > 0.0 {
+        let delta = q(x.value(), index, &mut work.borrow_mut())? - value;
+        // An invariant singleton has derivative zero even if u_w / max_w overflows.
+        if delta.abs() > 0.0 {
+            let part = (w.std_dev() / max_w) * x.value() * x.value() * delta / denominator;
+            std_dev = libm::hypot(std_dev, part);
+        }
+        let edge = w.value() - 2.0 * w.std_dev();
+        let only_weight = weights_without_node(denominator, w.value() / max_w, x.value());
+        if warning.is_none() && (edge < 0.0 || (edge <= 0.0 && only_weight)) {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "weights",
+            });
+        }
+    }
+    Ok((std_dev, warning))
+}
+
+fn weights_without_node(denominator: f64, weight: f64, x: f64) -> bool {
+    denominator <= weight * x * x
+}
+
+// The caller scratch holds the plain nodes and weights, so the value uses the
+// existing mean in exactly its original operation order.
+fn mean_u(
+    xs: &[crate::uncertain::Measured<f64>],
+    weights: &[crate::uncertain::Measured<f64>],
+    m: [crate::uncertain::Measured<f64>; 2],
+    inputs: &mut [f64],
+    work: &mut [Complex<f64>],
+    q: Efficiency<f64>,
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    use crate::uncertain::Uncertain;
+    crate::error::check_len("xs", xs.len(), 1)?;
+    if xs.len() != weights.len() {
+        return Err(Error::InvalidInput {
+            name: "weights",
+            reason: "must have the same length as xs",
+        }
+        .into());
+    }
+    crate::error::check_len("inputs", inputs.len(), xs.len().saturating_mul(2))?;
+    let (plain_xs, rest) = inputs.split_at_mut(xs.len());
+    let (plain_weights, _) = rest.split_at_mut(weights.len());
+    for (out, x) in plain_xs.iter_mut().zip(xs) {
+        *out = x.value();
+    }
+    for (out, w) in plain_weights.iter_mut().zip(weights) {
+        *out = w.value();
+    }
+    let index = Complex::new(m[0].value(), m[1].value());
+    let value = mean(plain_xs, plain_weights, index, work, q)?;
+    let max_w = plain_weights.iter().copied().fold(0.0_f64, f64::max);
+    let denominator = plain_xs
+        .iter()
+        .zip(plain_weights.iter())
+        .fold(0.0, |sum, (&x, &w)| sum + (w / max_w) * x * x);
+    let mut std_dev = 0.0;
+    let mut warning = None;
+    for (&x, &w) in xs.iter().zip(weights) {
+        let (sd, near) = mean_node_u(x, w, index, [value, max_w, denominator], work, q)?;
+        std_dev = libm::hypot(std_dev, sd);
+        warning = warning.or(near);
+    }
+    let work = core::cell::RefCell::new(work);
+    // Both index components are shared by every node, so differentiate the
+    // whole mean before squaring rather than treating node responses as independent.
+    let (sd, near) = crate::numeric_slope::std_devs(
+        |&[re, im]| {
+            mean(
+                plain_xs,
+                plain_weights,
+                Complex::new(re, im),
+                &mut work.borrow_mut(),
+                q,
+            )
+            .ok()
+            .map(|v| [v])
+        },
+        &["m_re", "m_im"],
+        &[m[0].value(), m[1].value()],
+        &[m[0].std_dev(), m[1].std_dev()],
+    )?;
+    std_dev = libm::hypot(std_dev, sd[0]);
+    if !std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "no single finite slope at this input",
+        }));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: warning.or(near),
+    })
+}
+
+/// [`mean_q_ext`] with independent measured nodes, number weights and index components.
+///
+/// # Usage
+///
+/// Supply equal nonempty measured slices. `inputs` is caller scratch with at least
+/// twice the node count; `work` follows [`crate::coefficients::work_len`] and must
+/// also fit perturbed sizes. All quantities and standard deviations are dimensionless.
+/// The two index measurements are shared by all nodes; all inputs are independent.
+///
+/// # Errors
+///
+/// Returns plain input errors (including short `inputs`), or unavailable when a
+/// finite consistent slope cannot be found. A warning names the first input group
+/// whose two-standard-deviation interval leaves the domain. Zero weights with
+/// nonzero uncertainty use the right-hand analytic weight derivative.
+///
+/// # Precision
+///
+/// Precision: the value has the plain `f64` bits. Weight derivatives are analytic;
+/// node and shared-index derivatives use checked differences in `f64`. This is
+/// first-order propagation and does not estimate quadrature error or correlations.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::mean_q_ext_u, uncertain::Measured};
+/// let xs = [Measured::new(1.0, 0.001)?, Measured::new(2.0, 0.001)?];
+/// let weights = [Measured::exact(1.0); 2];
+/// let result = mean_q_ext_u(&xs, &weights, Measured::exact(1.5),
+///     Measured::exact(0.01), &mut [0.0; 4], &mut [Complex::real(0.0); 128])?;
+/// assert!(result.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mean_q_ext`]: the plain area-weighted mean.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest-2.md, section `mean_q_ext_u` (kind: derived).
+pub fn mean_q_ext_u(
+    xs: &[crate::uncertain::Measured<f64>],
+    weights: &[crate::uncertain::Measured<f64>],
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    inputs: &mut [f64],
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    mean_u(xs, weights, [m_re, m_im], inputs, work, q_ext)
+}
+
+/// [`mean_q_sca`] with independent measured nodes, number weights and index components.
+///
+/// # Usage
+///
+/// Supply equal nonempty measured slices. `inputs` is caller scratch with at least
+/// twice the node count; `work` follows [`crate::coefficients::work_len`] and must
+/// also fit perturbed sizes. All quantities and standard deviations are dimensionless.
+/// The two index measurements are shared by all nodes; all inputs are independent.
+///
+/// # Errors
+///
+/// Returns plain input errors (including short `inputs`), or unavailable when a
+/// finite consistent slope cannot be found. A warning names the first input group
+/// whose two-standard-deviation interval leaves the domain. Zero weights with
+/// nonzero uncertainty use the right-hand analytic weight derivative.
+///
+/// # Precision
+///
+/// Precision: the value has the plain `f64` bits. Weight derivatives are analytic;
+/// node and shared-index derivatives use checked differences in `f64`. This is
+/// first-order propagation and does not estimate quadrature error or correlations.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::mean_q_sca_u, uncertain::Measured};
+/// let xs = [Measured::new(1.0, 0.001)?, Measured::new(2.0, 0.001)?];
+/// let weights = [Measured::exact(1.0); 2];
+/// let result = mean_q_sca_u(&xs, &weights, Measured::exact(1.5),
+///     Measured::exact(0.01), &mut [0.0; 4], &mut [Complex::real(0.0); 128])?;
+/// assert!(result.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mean_q_sca`]: the plain area-weighted mean.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest-2.md, section `mean_q_sca_u` (kind: derived).
+pub fn mean_q_sca_u(
+    xs: &[crate::uncertain::Measured<f64>],
+    weights: &[crate::uncertain::Measured<f64>],
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    inputs: &mut [f64],
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    mean_u(xs, weights, [m_re, m_im], inputs, work, q_sca)
+}
+
+/// [`mean_q_abs`] with independent measured nodes, number weights and index components.
+///
+/// # Usage
+///
+/// Supply equal nonempty measured slices. `inputs` is caller scratch with at least
+/// twice the node count; `work` follows [`crate::coefficients::work_len`] and must
+/// also fit perturbed sizes. All quantities and standard deviations are dimensionless.
+/// The two index measurements are shared by all nodes; all inputs are independent.
+///
+/// # Errors
+///
+/// Returns plain input errors (including short `inputs`), or unavailable when a
+/// finite consistent slope cannot be found. A warning names the first input group
+/// whose two-standard-deviation interval leaves the domain. Zero weights with
+/// nonzero uncertainty use the right-hand analytic weight derivative.
+///
+/// # Precision
+///
+/// Precision: the value has the plain `f64` bits. Weight derivatives are analytic;
+/// node and shared-index derivatives use checked differences in `f64`. This is
+/// first-order propagation and does not estimate quadrature error or correlations.
+/// Convert measured `f32` inputs to `f64` before calling this form.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_mie::{Complex, efficiency::mean_q_abs_u, uncertain::Measured};
+/// let xs = [Measured::new(1.0, 0.001)?, Measured::new(2.0, 0.001)?];
+/// let weights = [Measured::exact(1.0); 2];
+/// let result = mean_q_abs_u(&xs, &weights, Measured::exact(1.5),
+///     Measured::exact(0.01), &mut [0.0; 4], &mut [Complex::real(0.0); 128])?;
+/// assert!(result.std_dev > 0.0);
+/// # Ok::<(), ricemath_mie::uncertain::UncertainError>(())
+/// ```
+///
+/// # See also
+///
+/// - [`mean_q_abs`]: the plain area-weighted mean.
+///
+/// # References
+///
+/// - Method: docs/methods/uncertain-rest-2.md, section `mean_q_abs_u` (kind: derived).
+pub fn mean_q_abs_u(
+    xs: &[crate::uncertain::Measured<f64>],
+    weights: &[crate::uncertain::Measured<f64>],
+    m_re: crate::uncertain::Measured<f64>,
+    m_im: crate::uncertain::Measured<f64>,
+    inputs: &mut [f64],
+    work: &mut [Complex<f64>],
+) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
+    mean_u(xs, weights, [m_re, m_im], inputs, work, q_abs)
+}
