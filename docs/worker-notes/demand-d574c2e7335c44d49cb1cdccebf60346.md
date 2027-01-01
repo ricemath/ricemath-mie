@@ -6,3 +6,4 @@ I will record unclosed findings with concrete reasons and avoid assigning a grad
 Added independent per-point mirror calibration for extension rows; the installed oracle packages are available. Next regenerate supplementary rows and run the SVERIF replay.
 Added the complete original-surface C pointer matrix and wasm overflow exception checks. No implementation fault has been established; these changes strengthen evidence.
 Focused replay exposed two f32 bound failures at x=21.137; investigating cancellation scales before changing bounds. mw-test cannot select Rust tests, so named cargo tests are used.
+C smoke passes 912 checks, including every required pointer of the original 44 numerical exports in both precisions. Added C10 term-size cancellation scales to the extension calibration; next verify replay and ensure prior bounds are not widened.
