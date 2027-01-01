@@ -1,0 +1,1 @@
+- Strengthen independent verification with per-point extension bounds, complete original-surface C null-pointer checks, public non-finite-result tests, wasm NoValue checks, and ten fresh cross-language tuples; record remaining evidence limits without assigning a grade.
