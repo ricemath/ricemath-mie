@@ -1,10 +1,12 @@
-"""Write the `_ratio` and `_i64` forms of the C library: capi/src/forms.rs and capi/tests/forms_generated.rs.
+"""Write the `_ratio` and `_i64` forms of the C library.
+
+The files are capi/src/forms.rs and capi/tests/forms_generated.rs.
 
 usage, always with `python3 -I tools/gen_c_forms.py [--check]`.
 The list of functions is docs/number-forms.tsv; the argument names and types are those of the plain
-declarations in capi/include/ricemath_mie.h. A function with an array of real numbers as input is left
-out: the core form needs a work array of `f64` that the present binding does not have, and the library
-allocates nothing. The functions that are left out are in SKIPPED.
+declarations in capi/include/ricemath_mie.h. A function with an array of real numbers as input is
+left out: the core form needs a work array of `f64` that the present binding does not have, and the
+library allocates nothing. The functions that are left out are in SKIPPED.
 """
 
 import re
@@ -68,8 +70,9 @@ def selected() -> list[tuple[str, str, str, str, list[tuple[str, str]], str]]:
     return out
 
 
-def export(module: str, name: str, doc: str, ratio: str, args: list[tuple[str, str]], form: str) -> str:
+def export(row: tuple[str, str, str, str, list[tuple[str, str]]], form: str) -> str:
     """Return the full text of one exported function."""
+    module, name, doc, ratio, args = row
     real = "RmRatio" if form == "ratio" else "i64"
     params, slices, checks, call, names = [], [], [], [], []
     out_type = ""
@@ -82,8 +85,13 @@ def export(module: str, name: str, doc: str, ratio: str, args: list[tuple[str, s
             params.append(f"{ident}: Complex<f64>")
             call.append(ident)
         elif ident == "out":
-            out_type = "RmRatio" if ratio == "exact" else {"double *": "f64", "size_t *": "usize",
-                                                           "rm_mie_complex *": "Complex<f64>"}[kind]
+            out_type = (
+                "RmRatio"
+                if ratio == "exact"
+                else {"double *": "f64", "size_t *": "usize", "rm_mie_complex *": "Complex<f64>"}[
+                    kind
+                ]
+            )
             params.append(f"out: *mut {out_type}")
             checks.append(f"out => {index}")
         elif kind == "size_t":
@@ -92,14 +100,20 @@ def export(module: str, name: str, doc: str, ratio: str, args: list[tuple[str, s
             params.append(f"{ident}: *mut Complex<f64>")
             checks.append(f"{ident} => {index}")
             slices.append(
-                f"        // SAFETY: `{ident}` is not null; the caller guarantees `{ident}_len` writable elements.\n"
-                f"        let {ident} = unsafe {{ core::slice::from_raw_parts_mut({ident}, {ident}_len) }};\n")
+                f"        // SAFETY: `{ident}` is not null; the caller guarantees "
+                f"`{ident}_len` writable elements.\n"
+                f"        let {ident} = unsafe {{ "
+                f"core::slice::from_raw_parts_mut({ident}, {ident}_len) }};\n"
+            )
             call.append(ident)
     params.append("detail: *mut RmMieErrorDetail")
     what = "a ratio `num / den`" if form == "ratio" else "an `int64_t`"
     convert = "        let value = ratio_of(value)?;\n" if ratio == "exact" else ""
-    slice_text = "".join(s.replace("        ", "            ", 1).replace("\n        ", "\n            ") for s in slices)
-    return f'''/// {doc} Each real input is {what}.
+    slice_text = "".join(
+        s.replace("        ", "            ", 1).replace("\n        ", "\n            ")
+        for s in slices
+    )
+    return f"""/// {doc} Each real input is {what}.
 ///
 /// # Safety
 /// Pointers must be null or valid; `out` is written only on code 0. `detail` is null, or
@@ -116,27 +130,29 @@ pub unsafe extern "C" fn rm_mie_{name}_{form}({", ".join(params)}) -> i32 {{
     }});
     finish(result, detail)
 }}
-'''
+"""
 
 
 def forms_text() -> str:
     """Return capi/src/forms.rs."""
-    head = (f"// {MARK} Change docs/number-forms.tsv or the tool.\n"
-            "//! The `_ratio` and `_i64` forms: a ratio `rm_ratio` or an `int64_t` for each real input.\n\n"
-            "use ricemath_mie::{Complex, Fraction};\n\n"
-            "use super::{Fault, RM_MIE_NO_VALUE, RmMieErrorDetail, RmRatio, fault_of, finish, null_code, run};\n\n"
-            "/// The exact result as a ratio; a result that does not fit in 64 bits is an error.\n"
-            "fn ratio_of(value: Fraction) -> Result<RmRatio, Fault> {\n"
-            "    match (i64::try_from(value.numer()), i64::try_from(value.denom())) {\n"
-            "        (Ok(num), Ok(den)) => Ok(RmRatio { num, den }),\n"
-            "        _ => Err(Fault {\n"
-            "            code: RM_MIE_NO_VALUE,\n"
-            "            field: \"out\",\n"
-            "            reason: \"the exact result does not fit in an rm_ratio\",\n"
-            "        }),\n"
-            "    }\n"
-            "}\n\n")
-    body = [export(m, n, d, r, a, f) for m, n, d, r, a, _ in selected() for f in ("ratio", "i64")]
+    head = (
+        f"// {MARK} Change docs/number-forms.tsv or the tool.\n"
+        "//! The `_ratio` and `_i64` forms: a ratio `rm_ratio` or an `int64_t` for each real input.\n\n"
+        "use ricemath_mie::{Complex, Fraction};\n\n"
+        "use super::{Fault, RM_MIE_NO_VALUE, RmMieErrorDetail, RmRatio, fault_of, finish, null_code, run};\n\n"
+        "/// The exact result as a ratio; a result that does not fit in 64 bits is an error.\n"
+        "fn ratio_of(value: Fraction) -> Result<RmRatio, Fault> {\n"
+        "    match (i64::try_from(value.numer()), i64::try_from(value.denom())) {\n"
+        "        (Ok(num), Ok(den)) => Ok(RmRatio { num, den }),\n"
+        "        _ => Err(Fault {\n"
+        "            code: RM_MIE_NO_VALUE,\n"
+        '            field: "out",\n'
+        '            reason: "the exact result does not fit in an rm_ratio",\n'
+        "        }),\n"
+        "    }\n"
+        "}\n\n"
+    )
+    body = [export((m, n, d, r, a), f) for m, n, d, r, a, _ in selected() for f in ("ratio", "i64")]
     return head + "\n".join(body)
 
 
@@ -183,7 +199,9 @@ def example_values(ratio: str, example: str) -> tuple[list[float], list[float], 
     return reals, ints, cm
 
 
-def argument_texts(form: str, args: list[tuple[str, str]], nums: tuple[list[float], list[float], str]) -> tuple[list[str], list[str]]:
+def argument_texts(
+    form: str, args: list[tuple[str, str]], nums: tuple[list[float], list[float], str]
+) -> tuple[list[str], list[str]]:
     """Return the arguments of the call of the form and of the plain call."""
     reals, ints, cm = nums
     call, plain = [], []
@@ -213,7 +231,9 @@ def argument_texts(form: str, args: list[tuple[str, str]], nums: tuple[list[floa
     return call, plain
 
 
-def exact_expected(form: str, name: str, args: list[tuple[str, str]], nums: tuple[list[float], list[float], str]) -> str:
+def exact_expected(
+    form: str, name: str, args: list[tuple[str, str]], nums: tuple[list[float], list[float], str]
+) -> str:
     """Return the ratio that the exact formula of the list gives for the example."""
     reals, ints, _ = nums
     reals_of = ratio_of_float if form == "ratio" else (lambda v: (int(v), 1))
@@ -224,41 +244,77 @@ def exact_expected(form: str, name: str, args: list[tuple[str, str]], nums: tupl
     return f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
 
 
-def case_text(name: str, form: str, ratio: str, args: list[tuple[str, str]], nums: tuple[list[float], list[float], str]) -> list[str]:
+def case_text(
+    name: str,
+    form: str,
+    ratio: str,
+    args: list[tuple[str, str]],
+    nums: tuple[list[float], list[float], str],
+) -> list[str]:
     """Return the lines of the test of one form of one function."""
     call, plain = argument_texts(form, args, nums)
-    out_type = "RmRatio" if ratio == "exact" else {"double *": "f64", "size_t *": "usize",
-                                                    "rm_mie_complex *": "Complex<f64>"}[args[-2][0]]
-    zero = {"f64": "0.0", "usize": "0", "Complex<f64>": "Complex { re: 0.0, im: 0.0 }",
-            "RmRatio": "RmRatio { num: 0, den: 1 }"}[out_type]
-    bufs = "".join(f"        let mut {i}_a = [Complex {{ re: 0.0, im: 0.0 }}; 256];\n"
-                   f"        let mut {i}_b = [Complex {{ re: 0.0, im: 0.0 }}; 256];\n"
-                   for _, i in args if i in ("work", "a", "b"))
-    lines = [f"#[test]\nfn {name}_{form}() {{\n    {{\n"
-             f"        let mut detail = zero_detail();\n"
-             f"        let mut out_a = {zero};\n"
-             + ("" if ratio == "exact" else f"        let mut out_b = {zero};\n") + bufs]
+    out_type = (
+        "RmRatio"
+        if ratio == "exact"
+        else {"double *": "f64", "size_t *": "usize", "rm_mie_complex *": "Complex<f64>"}[
+            args[-2][0]
+        ]
+    )
+    zero = {
+        "f64": "0.0",
+        "usize": "0",
+        "Complex<f64>": "Complex { re: 0.0, im: 0.0 }",
+        "RmRatio": "RmRatio { num: 0, den: 1 }",
+    }[out_type]
+    bufs = "".join(
+        f"        let mut {i}_a = [Complex {{ re: 0.0, im: 0.0 }}; 256];\n"
+        f"        let mut {i}_b = [Complex {{ re: 0.0, im: 0.0 }}; 256];\n"
+        for _, i in args
+        if i in ("work", "a", "b")
+    )
+    lines = [
+        f"#[test]\nfn {name}_{form}() {{\n    {{\n"
+        f"        let mut detail = zero_detail();\n"
+        f"        let mut out_a = {zero};\n"
+        + ("" if ratio == "exact" else f"        let mut out_b = {zero};\n")
+        + bufs
+    ]
     safety = "        // SAFETY: each pointer is valid for its length.\n"
     call_text = f"rm_mie_{name}_{form}({', '.join(call)}, &raw mut detail)"
     lines.append(f"{safety}        let code_a = unsafe {{ {call_text} }};")
     if ratio == "exact":
-        lines.append(f"        assert_eq!(code_a, 0);\n        assert_eq!(out_a, {exact_expected(form, name, args, nums)});")
+        lines.append(
+            f"        assert_eq!(code_a, 0);\n        assert_eq!(out_a, {exact_expected(form, name, args, nums)});"
+        )
     else:
         plain_call = f"rm_mie_{name}({', '.join(plain)}, &raw mut detail)"
-        lines.extend((f"{safety}        let code_b = unsafe {{ {plain_call} }};",
-                      "        assert_eq!(code_a, code_b);\n        assert_eq!(out_a, out_b);"))
+        lines.extend(
+            (
+                f"{safety}        let code_b = unsafe {{ {plain_call} }};",
+                "        assert_eq!(code_a, code_b);\n        assert_eq!(out_a, out_b);",
+            )
+        )
     lines.append("    }\n}\n")
     return lines
 
 
 def tests_text() -> str:
     """Return capi/tests/forms_generated.rs: one call of each form with the example of the list."""
-    lines = [f"// {MARK} Change docs/number-forms.tsv or the tool.",
-             "//! One call of each `_ratio` and `_i64` form with the example of the list, compared with the plain function.",
-             "", "#[rustfmt::skip]", "mod cases {", "use ricemath_mie::Complex;", "use ricemath_mie_capi::*;", "",
-             "fn zero_detail() -> RmMieErrorDetail {",
-             "    // SAFETY: the struct holds only numbers and arrays of numbers; zero is a valid value.",
-             "    unsafe { core::mem::zeroed() }", "}", ""]
+    lines = [
+        f"// {MARK} Change docs/number-forms.tsv or the tool.",
+        "//! One call of each `_ratio` and `_i64` form with the example of the list, compared with the plain function.",
+        "",
+        "#[rustfmt::skip]",
+        "mod cases {",
+        "use ricemath_mie::Complex;",
+        "use ricemath_mie_capi::*;",
+        "",
+        "fn zero_detail() -> RmMieErrorDetail {",
+        "    // SAFETY: the struct holds only numbers and arrays of numbers; zero is a valid value.",
+        "    unsafe { core::mem::zeroed() }",
+        "}",
+        "",
+    ]
     for _, name, _, ratio, args, example in selected():
         nums = example_values(ratio, example)
         for form in ("ratio", "i64"):
