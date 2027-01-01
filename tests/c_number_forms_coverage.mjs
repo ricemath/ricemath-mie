@@ -18,7 +18,7 @@ function coverage(language, cwd, source = gate) {
   return spawnSync('sh', ['-c', `set -eu\nstep() { :; }\nfail() { echo "$*"; exit 1; }\n${source.slice(start, end)}`], {
     cwd,
     encoding: 'utf8',
-    timeout: 45000,
+    timeout: 1000,
   });
 }
 
@@ -33,9 +33,10 @@ for (const language of ['fortran', 'cobol']) {
   test(`${language}: only forms with declared and bound plain functions may be deferred`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'mie-number-forms-'));
     try {
-      for (const folder of ['capi/include', 'fortran/src', 'cobol/test']) {
+      for (const folder of ['capi/include', 'fortran/src', 'cobol/test', 'tools']) {
         mkdirSync(join(dir, folder), { recursive: true });
       }
+      writeFileSync(join(dir, 'tools/check_c_binding_coverage.py'), readFileSync('tools/check_c_binding_coverage.py'));
       const header = join(dir, 'capi/include/ricemath_mie.h');
       const bindings = language === 'fortran'
         ? join(dir, 'fortran/src/ricemath_mie_c.f90')

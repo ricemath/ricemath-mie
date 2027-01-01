@@ -813,6 +813,14 @@ gives the text, for example `near_limit: x` when an input plus or minus 2 standa
 range or a seam is within reach. An output that jumps at a seam has `available` false and no value; a call
 with no available output returns status kind 8. The plain calls do not change.
 
+## Number types
+
+The existing plain and single precision calls remain available. The new C forms
+ending in `_f32`, `_ratio` or `_i64` have no additional binding here when the plain
+function is already bound: the forms of this language come with its own task.
+The integer and ratio forms require that language's own input and result types.
+
+
 ## Release notes
 
 - 0.1.1: the first Fortran module, for the functions of the C library.
@@ -823,10 +831,3 @@ with no available output returns status kind 8. The plain calls do not change.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Number types
-
-The existing plain and single precision calls remain available. The new C forms
-ending in `_f32`, `_ratio` or `_i64` have no additional binding here when the plain
-function is already bound: the forms of this language come with its own task.
-The integer and ratio forms require that language's own input and result types.
