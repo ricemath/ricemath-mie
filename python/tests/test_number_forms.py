@@ -25,3 +25,135 @@ def test_boolean_is_refused() -> None:
     """Given a bool, when a real argument is bound, then it is refused."""
     with pytest.raises(TypeError):
         mie.cross_section(True, 1.0)
+
+
+import csv
+import inspect
+import io
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from pyrmathmie import _forms
+from pyrmathmie._forms_generated import FORMS
+from test_pyo3_parity import bits, ctypes_function
+
+ROOT = Path(__file__).resolve().parents[2]
+BOUND = sorted(FORMS.keys() & set(mie.__all__))
+
+
+def _example(name: str) -> tuple:
+    """Evaluate only generated scalar literals, with no builtins available."""
+    return eval("(" + FORMS[name]["example"] + ",)", {"__builtins__": {}, "complex": complex})  # noqa: S307 -- generated numeric literals only
+
+
+@pytest.mark.parametrize("name", BOUND)
+def test_each_catalogue_form(name: str) -> None:
+    """Given every bound catalogue example, when each form runs, then native bits match."""
+    function, desc = getattr(mie, name), FORMS[name]
+    args = _example(name)
+    assert bits(function(*args)) == bits(ctypes_function(name)(*args))
+    ratios = tuple(Fraction(v) if k == "s" else v for v, k in zip(args, desc["kinds"], strict=True))
+    assert bits(function(*ratios)) == bits(ctypes_function(name)(*args))
+    integers = tuple(round(v) if k == "s" else v for v, k in zip(args, desc["kinds"], strict=True))
+    # Some examples (the small-sphere radius) round to zero, outside the function domain.
+    integers = tuple(
+        1 if k == "s" and v == 0 else v for v, k in zip(integers, desc["kinds"], strict=True)
+    )
+    floats = tuple(
+        float(v) if k == "s" else v for v, k in zip(integers, desc["kinds"], strict=True)
+    )
+    assert bits(function(*integers)) == bits(ctypes_function(name)(*floats))
+    numpy = pytest.importorskip("numpy")
+    singles = tuple(
+        numpy.float32(v) if k == "s" else v for v, k in zip(args, desc["kinds"], strict=True)
+    )
+    assert bits(function(*singles)) == bits(ctypes_function(name + "_f32")(*singles))
+    assert function(**dict(zip(desc["names"], ratios, strict=True))) == function(*ratios)
+    assert list(inspect.signature(function).parameters) == desc["names"]
+
+
+@pytest.mark.parametrize("name", BOUND)
+def test_integer_and_bool_boundaries(name: str) -> None:
+    """Given every real slot, when it gets a bool or a rounded integer, then it fails."""
+    desc, function, args = FORMS[name], getattr(mie, name), list(_example(name))
+    for index, kind in enumerate(desc["kinds"]):
+        if kind != "s":
+            continue
+        for value in (2**53 + 1, 2**64):
+            changed = [*args]
+            changed[index] = value
+            with pytest.raises(ValueError, match="integer"):
+                function(*changed)
+        changed = [*args]
+        changed[index] = True
+        with pytest.raises(TypeError, match="bool"):
+            function(*changed)
+
+
+def test_coverage_against_table() -> None:
+    """Given the whole catalogue, when checked, then each form exists or the page explains it."""
+    rows = csv.DictReader(io.StringIO((ROOT / "docs/number-forms.tsv").read_text()), delimiter="\t")
+    page = (
+        (ROOT / "python/README.md")
+        .read_text()
+        .split("## Number types", 1)[1]
+        .split("## Accuracy", 1)[0]
+    )
+    for row in rows:
+        name = row["function"]
+        if row["f64"] == "-":
+            continue
+        if name not in BOUND:
+            assert f"`{name}`" in page, name
+            continue
+        for form in ("f32", "ratio", "integer"):
+            assert FORMS[name][form] == row[form]
+        assert getattr(mie, name).__wrapped__ is not None
+    assert not any(n.endswith(("_ratio", "_i64")) for n in mie.__all__)
+
+
+def test_denominator_and_ratio_range() -> None:
+    """Given invalid ratio construction or int64 overflow, when used, then it fails."""
+    with pytest.raises(ZeroDivisionError):
+        mie.terms(Fraction(1, 0))
+    with pytest.raises(ValueError, match="ratio"):
+        mie.terms(Fraction(1, 2**64))
+
+
+def test_single_range() -> None:
+    """Given an input above the f32 range, when rounded, then it is refused."""
+    with pytest.raises(mie.MieError):
+        mie.cross_section_f32(1e40, 1.0)
+    numpy = pytest.importorskip("numpy")
+    with numpy.errstate(over="ignore"), pytest.raises(mie.MieError):
+        mie.cross_section(numpy.float32(1e40), numpy.float32(1.0))
+
+
+def test_no_implicit_numpy_import() -> None:
+    """Given a fresh interpreter, when the package imports, then numpy stays unloaded."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, pyrmathmie; assert 'numpy' not in sys.modules; pyrmathmie.terms(1.0)",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=dict(os.environ),
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_exact_result_is_fraction() -> None:
+    """Given the exact C formula, when the shared dispatcher runs, then it retains the ratio."""
+    # This operation is not yet exported by the Python package; exercise its generated ABI.
+    value = _forms._call_ratio(
+        "mass_extinction_coefficient",
+        [2, Fraction(1, 1000000), 1500],
+        FORMS["mass_extinction_coefficient"],
+    )
+    assert value == Fraction(1000)
+    assert isinstance(value, Fraction)
