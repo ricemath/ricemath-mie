@@ -8,3 +8,4 @@ Added the complete original-surface C pointer matrix and wasm overflow exception
 Focused replay exposed two f32 bound failures at x=21.137; investigating cancellation scales before changing bounds. mw-test cannot select Rust tests, so named cargo tests are used.
 C smoke passes 912 checks, including every required pointer of the original 44 numerical exports in both precisions. Added C10 term-size cancellation scales to the extension calibration; next verify replay and ensure prior bounds are not widened.
 The extension replay is being checked with spec term sizes; refactored its endpoint calibration to comply with the existing lint limits.
+Both extension replays now pass with cancellation-aware scales. Preserved the former absolute ceiling as an additional constraint. C matrix is green; corrected the wasm overflow test to use an in-range index.
