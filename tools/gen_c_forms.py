@@ -160,6 +160,11 @@ def split(example: str) -> list[str]:
     return [*parts, cur.strip()] if cur.strip() else parts
 
 
+def lit(n: int) -> str:
+    """Write an integer with separators when it is long."""
+    return f"{n:_}" if abs(n) >= 100_000 else str(n)
+
+
 def ratio_of_float(v: float) -> tuple[int, int]:
     """Return the decimal ratio of a value that was written in decimal."""
     f = Fraction(repr(v))
@@ -170,7 +175,10 @@ def tests_text() -> str:
     """Return capi/tests/forms_generated.rs: one call of each form with the example of the list."""
     lines = [f"// {MARK} Change docs/number-forms.tsv or the tool.",
              "//! One call of each `_ratio` and `_i64` form with the example of the list, compared with the plain function.",
-             "", "#[rustfmt::skip]", "mod cases {", "use ricemath_mie::Complex;", "use ricemath_mie_capi::*;", ""]
+             "", "#[rustfmt::skip]", "mod cases {", "use ricemath_mie::Complex;", "use ricemath_mie_capi::*;", "",
+             "fn zero_detail() -> RmMieErrorDetail {",
+             "    // SAFETY: the struct holds only numbers and arrays of numbers; zero is a valid value.",
+             "    unsafe { core::mem::zeroed() }", "}", ""]
     for module, name, doc, ratio, args, example in selected():
         values = split(example)
         reals = [number(v) for v in values if not v.startswith(("Complex", "&"))]
@@ -188,17 +196,17 @@ def tests_text() -> str:
                     k = next(it)
                     if form == "ratio":
                         n, d = ratio_of_float(reals[k])
-                        call.append(f"RmRatio {{ num: {n}, den: {d} }}")
+                        call.append(f"RmRatio {{ num: {lit(n)}, den: {lit(d)} }}")
                         plain.append(f"{reals[k]!r}")
                     else:
-                        call.append(f"{int(ints[k])}")
+                        call.append(lit(int(ints[k])))
                         plain.append(f"{ints[k]!r}")
                 elif kind == "rm_mie_complex":
                     call.append(cm)
                     plain.append(cm)
                 elif ident == "out":
-                    call.append("&mut out_a" if True else "")
-                    plain.append("&mut out_b")
+                    call.append("&raw mut out_a")
+                    plain.append("&raw mut out_b")
                 elif kind == "size_t":
                     call.append("64" if not ident.startswith("work") else "work_a.len()")
                     plain.append("64" if not ident.startswith("work") else "work_b.len()")
@@ -211,10 +219,10 @@ def tests_text() -> str:
                 out_type = "RmRatio"
             zero = {"f64": "0.0", "usize": "0", "Complex<f64>": "Complex { re: 0.0, im: 0.0 }",
                     "RmRatio": "RmRatio { num: 0, den: 1 }"}[out_type]
-            bufs = "".join(f"        let mut {i}_a = [Complex {{ re: 0.0, im: 0.0 }}; 4096];\n"
-                           f"        let mut {i}_b = [Complex {{ re: 0.0, im: 0.0 }}; 4096];\n"
+            bufs = "".join(f"        let mut {i}_a = [Complex {{ re: 0.0, im: 0.0 }}; 256];\n"
+                           f"        let mut {i}_b = [Complex {{ re: 0.0, im: 0.0 }}; 256];\n"
                            for _, i in args if i in ("work", "a", "b"))
-            plain_call = f"rm_mie_{name}({', '.join(plain)}, &mut detail)"
+            plain_call = f"rm_mie_{name}({', '.join(plain)}, &raw mut detail)"
             expected = None
             if ratio == "exact":
                 plain_call = None
@@ -224,14 +232,14 @@ def tests_text() -> str:
                 formula = next(r[7] for r in rows_full() if r[1] == name)
                 value = eval(formula, {}, dict(zip(names, given)))  # the formula is from the list
                 expected = f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
-            lines.append(f"#[test]\nfn {name}_{form}() {{\n    // SAFETY: each pointer is valid for its length.\n    unsafe {{\n"
-                         f"        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();\n"
+            lines.append(f"#[test]\nfn {name}_{form}() {{\n    {{\n"
+                         f"        let mut detail = zero_detail();\n"
                          f"        let mut out_a = {zero};\n"
                          + ("" if ratio == "exact" else f"        let mut out_b = {zero};\n") + bufs)
-            call_text = f"rm_mie_{name}_{form}({', '.join(call)}, &mut detail)"
-            lines.append(f"        let code_a = {call_text};")
+            call_text = f"rm_mie_{name}_{form}({', '.join(call)}, &raw mut detail)"
+            lines.append(f"        // SAFETY: each pointer is valid for its length.\n        let code_a = unsafe {{ {call_text} }};")
             if plain_call:
-                lines.append(f"        let code_b = {plain_call};")
+                lines.append(f"        // SAFETY: each pointer is valid for its length.\n        let code_b = unsafe {{ {plain_call} }};")
                 lines.append("        assert_eq!(code_a, code_b);\n        assert_eq!(out_a, out_b);")
             else:
                 lines.append(f"        assert_eq!(code_a, 0);\n        assert_eq!(out_a, {expected});")

@@ -6,18 +6,24 @@ mod cases {
 use ricemath_mie::Complex;
 use ricemath_mie_capi::*;
 
+fn zero_detail() -> RmMieErrorDetail {
+    // SAFETY: the struct holds only numbers and arrays of numbers; zero is a valid value.
+    unsafe { core::mem::zeroed() }
+}
+
 #[test]
 fn forward_amplitude_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_forward_amplitude_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_forward_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_forward_amplitude_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_forward_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -25,16 +31,17 @@ fn forward_amplitude_ratio() {
 
 #[test]
 fn forward_amplitude_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_forward_amplitude_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_forward_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_forward_amplitude_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_forward_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -42,16 +49,17 @@ fn forward_amplitude_i64() {
 
 #[test]
 fn back_amplitude_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_back_amplitude_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_back_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_back_amplitude_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_back_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -59,16 +67,17 @@ fn back_amplitude_ratio() {
 
 #[test]
 fn back_amplitude_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_back_amplitude_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_back_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_back_amplitude_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_back_amplitude(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -76,16 +85,17 @@ fn back_amplitude_i64() {
 
 #[test]
 fn q_ext_optical_theorem_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_ext_optical_theorem_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_ext_optical_theorem(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_ext_optical_theorem_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_ext_optical_theorem(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -93,16 +103,17 @@ fn q_ext_optical_theorem_ratio() {
 
 #[test]
 fn q_ext_optical_theorem_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_ext_optical_theorem_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_ext_optical_theorem(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_ext_optical_theorem_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_ext_optical_theorem(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -110,16 +121,17 @@ fn q_ext_optical_theorem_i64() {
 
 #[test]
 fn amplitude_s1_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_amplitude_s1_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_amplitude_s1(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_amplitude_s1_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_amplitude_s1(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -127,16 +139,17 @@ fn amplitude_s1_ratio() {
 
 #[test]
 fn amplitude_s1_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_amplitude_s1_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_amplitude_s1(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_amplitude_s1_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_amplitude_s1(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -144,16 +157,17 @@ fn amplitude_s1_i64() {
 
 #[test]
 fn amplitude_s2_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_amplitude_s2_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_amplitude_s2(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_amplitude_s2_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_amplitude_s2(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -161,16 +175,17 @@ fn amplitude_s2_ratio() {
 
 #[test]
 fn amplitude_s2_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_amplitude_s2_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_amplitude_s2(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_amplitude_s2_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_amplitude_s2(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -178,16 +193,17 @@ fn amplitude_s2_i64() {
 
 #[test]
 fn asymmetry_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_asymmetry_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_asymmetry(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_asymmetry_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_asymmetry(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -195,16 +211,17 @@ fn asymmetry_ratio() {
 
 #[test]
 fn asymmetry_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_asymmetry_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_asymmetry(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_asymmetry_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_asymmetry(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -212,16 +229,17 @@ fn asymmetry_i64() {
 
 #[test]
 fn q_pr_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_pr_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_pr(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_pr_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_pr(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -229,16 +247,17 @@ fn q_pr_ratio() {
 
 #[test]
 fn q_pr_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_pr_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_pr(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_pr_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_pr(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -246,16 +265,17 @@ fn q_pr_i64() {
 
 #[test]
 fn q_back_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_back_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_back(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_back_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_back(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -263,16 +283,17 @@ fn q_back_ratio() {
 
 #[test]
 fn q_back_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_back_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_back(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_back_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_back(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -280,16 +301,17 @@ fn q_back_i64() {
 
 #[test]
 fn lidar_ratio_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_lidar_ratio_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_lidar_ratio(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_lidar_ratio_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_lidar_ratio(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -297,16 +319,17 @@ fn lidar_ratio_ratio() {
 
 #[test]
 fn lidar_ratio_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_lidar_ratio_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_lidar_ratio(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_lidar_ratio_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_lidar_ratio(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -314,14 +337,15 @@ fn lidar_ratio_i64() {
 
 #[test]
 fn terms_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
 
-        let code_a = rm_mie_terms_ratio(RmRatio { num: 1, den: 1 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_terms(1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_terms_ratio(RmRatio { num: 1, den: 1 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_terms(1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -329,14 +353,15 @@ fn terms_ratio() {
 
 #[test]
 fn terms_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
 
-        let code_a = rm_mie_terms_i64(1, &mut out_a, &mut detail);
-        let code_b = rm_mie_terms(1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_terms_i64(1, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_terms(1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -344,14 +369,15 @@ fn terms_i64() {
 
 #[test]
 fn work_len_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
 
-        let code_a = rm_mie_work_len_ratio(RmRatio { num: 2, den: 1 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_work_len(2.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_work_len_ratio(RmRatio { num: 2, den: 1 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_work_len(2.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -359,14 +385,15 @@ fn work_len_ratio() {
 
 #[test]
 fn work_len_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
 
-        let code_a = rm_mie_work_len_i64(2, &mut out_a, &mut detail);
-        let code_b = rm_mie_work_len(2.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_work_len_i64(2, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_work_len(2.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -374,18 +401,19 @@ fn work_len_i64() {
 
 #[test]
 fn coefficients_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
-        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_coefficients_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail);
-        let code_b = rm_mie_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_coefficients_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -393,18 +421,19 @@ fn coefficients_ratio() {
 
 #[test]
 fn coefficients_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
-        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_coefficients_i64(2, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail);
-        let code_b = rm_mie_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_coefficients_i64(2, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -412,18 +441,19 @@ fn coefficients_i64() {
 
 #[test]
 fn internal_coefficients_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
-        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_internal_coefficients_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail);
-        let code_b = rm_mie_internal_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_internal_coefficients_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_internal_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -431,18 +461,19 @@ fn internal_coefficients_ratio() {
 
 #[test]
 fn internal_coefficients_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0;
         let mut out_b = 0;
-        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut a_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut a_b = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut b_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_internal_coefficients_i64(2, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail);
-        let code_b = rm_mie_internal_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_internal_coefficients_i64(2, Complex { re: 1.5, im: 0.01 }, a_a.as_mut_ptr(), 64, b_a.as_mut_ptr(), 64, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_internal_coefficients(2.0, Complex { re: 1.5, im: 0.01 }, a_b.as_mut_ptr(), 64, b_b.as_mut_ptr(), 64, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -450,16 +481,17 @@ fn internal_coefficients_i64() {
 
 #[test]
 fn q_ext_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_ext_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_ext(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_ext_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_ext(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -467,16 +499,17 @@ fn q_ext_ratio() {
 
 #[test]
 fn q_ext_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_ext_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_ext(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_ext_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_ext(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -484,16 +517,17 @@ fn q_ext_i64() {
 
 #[test]
 fn q_sca_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_sca_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_sca(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_sca_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_sca(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -501,16 +535,17 @@ fn q_sca_ratio() {
 
 #[test]
 fn q_sca_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_sca_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_sca(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_sca_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_sca(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -518,16 +553,17 @@ fn q_sca_i64() {
 
 #[test]
 fn q_abs_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_abs_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_abs(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_abs_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_abs(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -535,16 +571,17 @@ fn q_abs_ratio() {
 
 #[test]
 fn q_abs_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_q_abs_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_q_abs(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_q_abs_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_q_abs(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -552,16 +589,17 @@ fn q_abs_i64() {
 
 #[test]
 fn single_scattering_albedo_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_single_scattering_albedo_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_single_scattering_albedo(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_single_scattering_albedo_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_single_scattering_albedo(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -569,16 +607,17 @@ fn single_scattering_albedo_ratio() {
 
 #[test]
 fn single_scattering_albedo_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_single_scattering_albedo_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_single_scattering_albedo(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_single_scattering_albedo_i64(2, Complex { re: 1.5, im: 0.01 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_single_scattering_albedo(2.0, Complex { re: 1.5, im: 0.01 }, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -586,14 +625,15 @@ fn single_scattering_albedo_i64() {
 
 #[test]
 fn anomalous_diffraction_q_ext_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_anomalous_diffraction_q_ext_ratio(RmRatio { num: 10000, den: 1 }, Complex { re: 1.05, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_anomalous_diffraction_q_ext(10000.0, Complex { re: 1.05, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_anomalous_diffraction_q_ext_ratio(RmRatio { num: 10000, den: 1 }, Complex { re: 1.05, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_anomalous_diffraction_q_ext(10000.0, Complex { re: 1.05, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -601,14 +641,15 @@ fn anomalous_diffraction_q_ext_ratio() {
 
 #[test]
 fn anomalous_diffraction_q_ext_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_anomalous_diffraction_q_ext_i64(10000, Complex { re: 1.05, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_anomalous_diffraction_q_ext(10000.0, Complex { re: 1.05, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_anomalous_diffraction_q_ext_i64(10000, Complex { re: 1.05, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_anomalous_diffraction_q_ext(10000.0, Complex { re: 1.05, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -616,14 +657,15 @@ fn anomalous_diffraction_q_ext_i64() {
 
 #[test]
 fn anomalous_diffraction_q_abs_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_anomalous_diffraction_q_abs_ratio(RmRatio { num: 100, den: 1 }, Complex { re: 1.05, im: 0.0 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_anomalous_diffraction_q_abs(100.0, Complex { re: 1.05, im: 0.0 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_anomalous_diffraction_q_abs_ratio(RmRatio { num: 100, den: 1 }, Complex { re: 1.05, im: 0.0 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_anomalous_diffraction_q_abs(100.0, Complex { re: 1.05, im: 0.0 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -631,14 +673,15 @@ fn anomalous_diffraction_q_abs_ratio() {
 
 #[test]
 fn anomalous_diffraction_q_abs_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_anomalous_diffraction_q_abs_i64(100, Complex { re: 1.05, im: 0.0 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_anomalous_diffraction_q_abs(100.0, Complex { re: 1.05, im: 0.0 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_anomalous_diffraction_q_abs_i64(100, Complex { re: 1.05, im: 0.0 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_anomalous_diffraction_q_abs(100.0, Complex { re: 1.05, im: 0.0 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -646,16 +689,17 @@ fn anomalous_diffraction_q_abs_i64() {
 
 #[test]
 fn mueller_s11_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s11_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s11(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s11_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s11(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -663,16 +707,17 @@ fn mueller_s11_ratio() {
 
 #[test]
 fn mueller_s11_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s11_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s11(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s11_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s11(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -680,16 +725,17 @@ fn mueller_s11_i64() {
 
 #[test]
 fn mueller_s12_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s12_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s12(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s12_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s12(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -697,16 +743,17 @@ fn mueller_s12_ratio() {
 
 #[test]
 fn mueller_s12_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s12_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s12(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s12_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s12(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -714,16 +761,17 @@ fn mueller_s12_i64() {
 
 #[test]
 fn mueller_s33_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s33_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s33(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s33_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s33(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -731,16 +779,17 @@ fn mueller_s33_ratio() {
 
 #[test]
 fn mueller_s33_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s33_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s33(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s33_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s33(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -748,16 +797,17 @@ fn mueller_s33_i64() {
 
 #[test]
 fn mueller_s34_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s34_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s34(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s34_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s34(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -765,16 +815,17 @@ fn mueller_s34_ratio() {
 
 #[test]
 fn mueller_s34_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_mueller_s34_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_mueller_s34(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mueller_s34_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_mueller_s34(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -782,16 +833,17 @@ fn mueller_s34_i64() {
 
 #[test]
 fn phase_function_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_phase_function_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_phase_function(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_phase_function_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_phase_function(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -799,16 +851,17 @@ fn phase_function_ratio() {
 
 #[test]
 fn phase_function_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_phase_function_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_phase_function(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_phase_function_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_phase_function(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -816,16 +869,17 @@ fn phase_function_i64() {
 
 #[test]
 fn linear_polarization_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_linear_polarization_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_linear_polarization(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_linear_polarization_ratio(RmRatio { num: 2, den: 1 }, Complex { re: 1.5, im: 0.01 }, RmRatio { num: 1, den: 2 }, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_linear_polarization(2.0, Complex { re: 1.5, im: 0.01 }, 0.5, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -833,16 +887,17 @@ fn linear_polarization_ratio() {
 
 #[test]
 fn linear_polarization_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
-        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 4096];
-        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 4096];
+        let mut work_a = [Complex { re: 0.0, im: 0.0 }; 256];
+        let mut work_b = [Complex { re: 0.0, im: 0.0 }; 256];
 
-        let code_a = rm_mie_linear_polarization_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail);
-        let code_b = rm_mie_linear_polarization(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_linear_polarization_i64(2, Complex { re: 1.5, im: 0.01 }, 0, work_a.as_mut_ptr(), work_a.len(), &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_linear_polarization(2.0, Complex { re: 1.5, im: 0.01 }, 0.0, work_b.as_mut_ptr(), work_b.len(), &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -850,14 +905,15 @@ fn linear_polarization_i64() {
 
 #[test]
 fn henyey_greenstein_phase_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_henyey_greenstein_phase_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 10 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_henyey_greenstein_phase(0.0, 0.3, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_henyey_greenstein_phase_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 10 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_henyey_greenstein_phase(0.0, 0.3, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -865,14 +921,15 @@ fn henyey_greenstein_phase_ratio() {
 
 #[test]
 fn henyey_greenstein_phase_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_henyey_greenstein_phase_i64(0, 0, &mut out_a, &mut detail);
-        let code_b = rm_mie_henyey_greenstein_phase(0.0, 0.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_henyey_greenstein_phase_i64(0, 0, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_henyey_greenstein_phase(0.0, 0.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -880,14 +937,15 @@ fn henyey_greenstein_phase_i64() {
 
 #[test]
 fn henyey_greenstein_sample_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_henyey_greenstein_sample_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 4 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_henyey_greenstein_sample(0.0, 0.75, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_henyey_greenstein_sample_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 3, den: 4 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_henyey_greenstein_sample(0.0, 0.75, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -895,14 +953,15 @@ fn henyey_greenstein_sample_ratio() {
 
 #[test]
 fn henyey_greenstein_sample_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_henyey_greenstein_sample_i64(0, 1, &mut out_a, &mut detail);
-        let code_b = rm_mie_henyey_greenstein_sample(0.0, 1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_henyey_greenstein_sample_i64(0, 1, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_henyey_greenstein_sample(0.0, 1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -910,14 +969,15 @@ fn henyey_greenstein_sample_i64() {
 
 #[test]
 fn rayleigh_phase_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_phase_ratio(RmRatio { num: 0, den: 1 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_phase(0.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_phase_ratio(RmRatio { num: 0, den: 1 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_phase(0.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -925,14 +985,15 @@ fn rayleigh_phase_ratio() {
 
 #[test]
 fn rayleigh_phase_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_phase_i64(0, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_phase(0.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_phase_i64(0, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_phase(0.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -940,14 +1001,15 @@ fn rayleigh_phase_i64() {
 
 #[test]
 fn rayleigh_phase_sample_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_phase_sample_ratio(RmRatio { num: 1, den: 2 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_phase_sample(0.5, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_phase_sample_ratio(RmRatio { num: 1, den: 2 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_phase_sample(0.5, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -955,14 +1017,15 @@ fn rayleigh_phase_sample_ratio() {
 
 #[test]
 fn rayleigh_phase_sample_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_phase_sample_i64(0, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_phase_sample(0.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_phase_sample_i64(0, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_phase_sample(0.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -970,14 +1033,15 @@ fn rayleigh_phase_sample_i64() {
 
 #[test]
 fn size_parameter_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_size_parameter_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_size_parameter(0.5, 0.5, 1.33, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_size_parameter_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_size_parameter(0.5, 0.5, 1.33, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -985,14 +1049,15 @@ fn size_parameter_ratio() {
 
 #[test]
 fn size_parameter_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_size_parameter_i64(0, 0, 1, &mut out_a, &mut detail);
-        let code_b = rm_mie_size_parameter(0.0, 0.0, 1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_size_parameter_i64(0, 0, 1, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_size_parameter(0.0, 0.0, 1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1000,14 +1065,15 @@ fn size_parameter_i64() {
 
 #[test]
 fn relative_index_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
 
-        let code_a = rm_mie_relative_index_ratio(Complex { re: 1.5, im: 64.0 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_relative_index(Complex { re: 1.5, im: 64.0 }, 1.33, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_relative_index_ratio(Complex { re: 1.5, im: 64.0 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_relative_index(Complex { re: 1.5, im: 64.0 }, 1.33, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1015,14 +1081,15 @@ fn relative_index_ratio() {
 
 #[test]
 fn relative_index_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = Complex { re: 0.0, im: 0.0 };
         let mut out_b = Complex { re: 0.0, im: 0.0 };
 
-        let code_a = rm_mie_relative_index_i64(Complex { re: 1.5, im: 64.0 }, 1, &mut out_a, &mut detail);
-        let code_b = rm_mie_relative_index(Complex { re: 1.5, im: 64.0 }, 1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_relative_index_i64(Complex { re: 1.5, im: 64.0 }, 1, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_relative_index(Complex { re: 1.5, im: 64.0 }, 1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1030,14 +1097,15 @@ fn relative_index_i64() {
 
 #[test]
 fn cross_section_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_cross_section_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_cross_section(2.0, 0.5, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_cross_section_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_cross_section(2.0, 0.5, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1045,14 +1113,15 @@ fn cross_section_ratio() {
 
 #[test]
 fn cross_section_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_cross_section_i64(2, 0, &mut out_a, &mut detail);
-        let code_b = rm_mie_cross_section(2.0, 0.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_cross_section_i64(2, 0, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_cross_section(2.0, 0.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1060,14 +1129,15 @@ fn cross_section_i64() {
 
 #[test]
 fn radius_from_size_parameter_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_radius_from_size_parameter_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_radius_from_size_parameter(2.0, 0.5, 1.33, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_radius_from_size_parameter_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_radius_from_size_parameter(2.0, 0.5, 1.33, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1075,14 +1145,15 @@ fn radius_from_size_parameter_ratio() {
 
 #[test]
 fn radius_from_size_parameter_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_radius_from_size_parameter_i64(2, 0, 1, &mut out_a, &mut detail);
-        let code_b = rm_mie_radius_from_size_parameter(2.0, 0.0, 1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_radius_from_size_parameter_i64(2, 0, 1, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_radius_from_size_parameter(2.0, 0.0, 1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1090,14 +1161,15 @@ fn radius_from_size_parameter_i64() {
 
 #[test]
 fn wavelength_from_size_parameter_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_wavelength_from_size_parameter_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_wavelength_from_size_parameter(2.0, 0.5, 1.33, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_wavelength_from_size_parameter_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 133, den: 100 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_wavelength_from_size_parameter(2.0, 0.5, 1.33, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1105,14 +1177,15 @@ fn wavelength_from_size_parameter_ratio() {
 
 #[test]
 fn wavelength_from_size_parameter_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_wavelength_from_size_parameter_i64(2, 0, 1, &mut out_a, &mut detail);
-        let code_b = rm_mie_wavelength_from_size_parameter(2.0, 0.0, 1.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_wavelength_from_size_parameter_i64(2, 0, 1, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_wavelength_from_size_parameter(2.0, 0.0, 1.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1120,14 +1193,15 @@ fn wavelength_from_size_parameter_i64() {
 
 #[test]
 fn efficiency_from_cross_section_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_efficiency_from_cross_section_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_efficiency_from_cross_section(2.0, 0.5, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_efficiency_from_cross_section_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_efficiency_from_cross_section(2.0, 0.5, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1135,14 +1209,15 @@ fn efficiency_from_cross_section_ratio() {
 
 #[test]
 fn efficiency_from_cross_section_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_efficiency_from_cross_section_i64(2, 0, &mut out_a, &mut detail);
-        let code_b = rm_mie_efficiency_from_cross_section(2.0, 0.0, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_efficiency_from_cross_section_i64(2, 0, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_efficiency_from_cross_section(2.0, 0.0, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1150,12 +1225,12 @@ fn efficiency_from_cross_section_i64() {
 
 #[test]
 fn mass_extinction_coefficient_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = RmRatio { num: 0, den: 1 };
 
-        let code_a = rm_mie_mass_extinction_coefficient_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1000000 }, RmRatio { num: 1500, den: 1 }, &mut out_a, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mass_extinction_coefficient_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1_000_000 }, RmRatio { num: 1500, den: 1 }, &mut out_a, &mut detail) };
         assert_eq!(code_a, 0);
         assert_eq!(out_a, RmRatio { num: 1000, den: 1 });
     }
@@ -1163,12 +1238,12 @@ fn mass_extinction_coefficient_ratio() {
 
 #[test]
 fn mass_extinction_coefficient_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = RmRatio { num: 0, den: 1 };
 
-        let code_a = rm_mie_mass_extinction_coefficient_i64(2, 1, 1500, &mut out_a, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_mass_extinction_coefficient_i64(2, 1, 1500, &mut out_a, &mut detail) };
         assert_eq!(code_a, 0);
         assert_eq!(out_a, RmRatio { num: 1, den: 1000 });
     }
@@ -1176,14 +1251,15 @@ fn mass_extinction_coefficient_i64() {
 
 #[test]
 fn rayleigh_q_sca_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_sca_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_sca(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_sca_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_sca(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1191,14 +1267,15 @@ fn rayleigh_q_sca_ratio() {
 
 #[test]
 fn rayleigh_q_sca_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_sca_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_sca(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_sca_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_sca(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1206,14 +1283,15 @@ fn rayleigh_q_sca_i64() {
 
 #[test]
 fn rayleigh_q_abs_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_abs_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 64.0 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_abs(0.01, Complex { re: 1.5, im: 64.0 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_abs_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 64.0 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_abs(0.01, Complex { re: 1.5, im: 64.0 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1221,14 +1299,15 @@ fn rayleigh_q_abs_ratio() {
 
 #[test]
 fn rayleigh_q_abs_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_abs_i64(0, Complex { re: 1.5, im: 64.0 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_abs(0.0, Complex { re: 1.5, im: 64.0 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_abs_i64(0, Complex { re: 1.5, im: 64.0 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_abs(0.0, Complex { re: 1.5, im: 64.0 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1236,14 +1315,15 @@ fn rayleigh_q_abs_i64() {
 
 #[test]
 fn rayleigh_q_ext_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_ext_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_ext(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_ext_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_ext(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1251,14 +1331,15 @@ fn rayleigh_q_ext_ratio() {
 
 #[test]
 fn rayleigh_q_ext_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_ext_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_ext(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_ext_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_ext(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1266,14 +1347,15 @@ fn rayleigh_q_ext_i64() {
 
 #[test]
 fn rayleigh_q_back_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_back_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_back(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_back_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_back(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1281,14 +1363,15 @@ fn rayleigh_q_back_ratio() {
 
 #[test]
 fn rayleigh_q_back_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_back_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_back(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_back_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_back(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1296,14 +1379,15 @@ fn rayleigh_q_back_i64() {
 
 #[test]
 fn rayleigh_q_ext_second_order_ratio() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_ext_second_order_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_ext_second_order(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_ext_second_order_ratio(RmRatio { num: 1, den: 100 }, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_ext_second_order(0.01, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }
@@ -1311,14 +1395,15 @@ fn rayleigh_q_ext_second_order_ratio() {
 
 #[test]
 fn rayleigh_q_ext_second_order_i64() {
-    // SAFETY: each pointer is valid for its length.
-    unsafe {
-        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();
+    {
+        let mut detail = zero_detail();
         let mut out_a = 0.0;
         let mut out_b = 0.0;
 
-        let code_a = rm_mie_rayleigh_q_ext_second_order_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail);
-        let code_b = rm_mie_rayleigh_q_ext_second_order(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail);
+        // SAFETY: each pointer is valid for its length.
+        let code_a = unsafe { rm_mie_rayleigh_q_ext_second_order_i64(0, Complex { re: 1.5, im: 0.01 }, &mut out_a, &mut detail) };
+        // SAFETY: each pointer is valid for its length.
+        let code_b = unsafe { rm_mie_rayleigh_q_ext_second_order(0.0, Complex { re: 1.5, im: 0.01 }, &mut out_b, &mut detail) };
         assert_eq!(code_a, code_b);
         assert_eq!(out_a, out_b);
     }

@@ -21,10 +21,15 @@ fn an_integer_above_2_pow_53_is_an_error_and_2_pow_53_is_exact() {
     assert_eq!(rm_mie_error_kind(code), RM_MIE_INVALID_INPUT);
     let mut plain = 0.0_f64;
     // SAFETY: as above.
-    let (ok, ok_plain) = unsafe {
-        (
-            rm_mie_size_parameter_i64(TWO_53, 1, 1, &raw mut out, &raw mut d),
-            rm_mie_size_parameter(TWO_53 as f64, 1.0, 1.0, &raw mut plain, &raw mut d),
+    let ok = unsafe { rm_mie_size_parameter_i64(TWO_53, 1, 1, &raw mut out, &raw mut d) };
+    // SAFETY: as above; 2^53 is exact in `f64`.
+    let ok_plain = unsafe {
+        rm_mie_size_parameter(
+            9_007_199_254_740_992.0,
+            1.0,
+            1.0,
+            &raw mut plain,
+            &raw mut d,
         )
     };
     assert_eq!((ok, ok_plain), (0, 0));
