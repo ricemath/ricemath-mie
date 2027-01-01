@@ -28,7 +28,7 @@ def calibrated(name: str, args: list, value: object, measured: object, *, single
     """Use the spec mirror rule: four measured errors, rounded up to a power of two."""
     oracle = mp.mpc(value)
     scale = max(abs(oracle) + abs(mp.mpc(options.get("term_size", 0))), mp.mpf("1e-300"))
-    error = abs(mp.mpc(measured) - oracle)
+    error = abs(mp.mpc(complex(cast("complex", measured))) - oracle)
     eps = mp.mpf(2) ** (-23 if single else -52)
     k = max(16, G.pow2_at_least(float(4 * error / (eps * scale))))
     return emit(name, args, value, scale, k, selection=options.get("selection", (0, "-")))
