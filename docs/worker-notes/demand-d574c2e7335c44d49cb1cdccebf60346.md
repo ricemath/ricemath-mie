@@ -17,3 +17,4 @@ Added fresh sampling endpoints and isotropic/negative-anisotropy cases. Focused 
 Added a regression test that fails against the original supplementary table: it requires fresh sampling endpoints and a relative small-signal scale in both widths. All implementation remains unchanged; the repaired result is stronger verification evidence.
 Confirmed the original supplementary table lacks negative-anisotropy sampling endpoints, so the new coverage regression detects the missing evidence. Final regeneration and focused checks are pending completion.
 Final regeneration and numerical/binding suites passed. Fixed an mpmath conversion edge in calibration by explicitly converting numpy scalars before oracle comparison; no tolerance was relaxed.
+Final regression uses bit equality for exactly representable endpoints, avoiding new float-comparison lint exceptions. Extension sampling coverage and existing multi-node oracle tests now support the D2.14 evidence.
