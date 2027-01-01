@@ -9,7 +9,7 @@ from ._uncertain import NearLimitWarning as NearLimitWarning
 from ._uncertain import UncertainComplex as UncertainComplex
 
 class _Float32(Protocol):
-    """A single precision scalar, such as numpy.float32 (no numpy dependency)."""
+    # A single precision scalar, such as numpy.float32 (no numpy dependency).
     @property
     def itemsize(self) -> int: ...
     def __float__(self) -> float: ...
