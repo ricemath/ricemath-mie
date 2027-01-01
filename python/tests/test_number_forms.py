@@ -46,7 +46,7 @@ def _example(name: str) -> tuple:
     """Evaluate only generated scalar literals, with no builtins available."""
     tree = ast.parse("(" + FORMS[name]["example"] + ",)", mode="eval")
 
-    def value(node: ast.expr) -> object:
+    def value(node: ast.expr) -> complex | float | int:
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
             return ast.literal_eval(node.left) / ast.literal_eval(node.right)
         if isinstance(node, ast.Call):

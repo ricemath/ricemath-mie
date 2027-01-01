@@ -43,6 +43,7 @@ def _ratio(value: int | Fraction) -> _Ratio:
 
 def _call_ratio(name: str, values: list, description: dict) -> object:
     """Call a generated C ratio form with call-local output and work storage."""
+    assert __package__ is not None
     native = importlib.import_module("._native", __package__)
     package = importlib.import_module(__package__)
     pair, detail = native.COMPLEX, native.ERROR_DETAIL()
