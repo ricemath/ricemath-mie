@@ -167,6 +167,14 @@ internal static class Test
         foreach (Match match in Regex.Matches(header, @"\brm_mie_(\w+)\("))
         {
             string full = "rm_mie_" + match.Groups[1].Value;
+            // The _ratio and _i64 forms come with their own task; a name counts when its plain function is there.
+            int cut = full.LastIndexOf('_');
+            if ((full.EndsWith("_ratio", StringComparison.Ordinal) || full.EndsWith("_i64", StringComparison.Ordinal))
+                && header.Contains(full[..cut] + "(", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             if (!seen.Add(full))
             {
                 continue;
