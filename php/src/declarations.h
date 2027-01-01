@@ -2,6 +2,7 @@
 /* C declarations for FFI::cdef. */
 typedef struct rm_mie_complex { double re; double im; } rm_mie_complex;
 typedef struct rm_mie_complex_f32 { float re; float im; } rm_mie_complex_f32;
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 typedef struct rm_mie_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_mie_error_detail;
 typedef struct { double value, std_dev; } rm_measured;
 typedef struct { double value, std_dev; int32_t note; } rm_measured_out;

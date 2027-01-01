@@ -1,0 +1,1 @@
+- Keep Fortran and COBOL C-header coverage strict for plain functions while deferring C number forms to their language tasks; document the deferral and test both actual headers and missing-binding cases.

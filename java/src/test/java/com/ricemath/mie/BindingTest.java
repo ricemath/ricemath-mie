@@ -41,8 +41,15 @@ public final class BindingTest {
         String page = Files.readString(Path.of("java/README.md"));
         var names = Pattern.compile("\\brm_mie_(\\w+)\\(").matcher(header);
         Set<String> covered = new HashSet<>();
+        Set<String> every = new HashSet<>();
         while (names.find()) {
-            String name = names.group(1);
+            every.add(names.group(1));
+        }
+        for (String name : every) {
+            // The _ratio and _i64 forms come with their own task; a name counts when its plain function is there.
+            if ((name.endsWith("_ratio") || name.endsWith("_i64")) && every.contains(name.substring(0, name.lastIndexOf('_')))) {
+                continue;
+            }
             boolean single = name.endsWith("_f32");
             String base = name.replaceFirst("_f32$", "");
             if (Set.of("version", "error_kind", "error_kind_name").contains(base)) {

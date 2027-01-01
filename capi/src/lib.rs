@@ -36,6 +36,16 @@ pub const RM_MIE_PANIC: i32 = 4;
 /// An error variant that this version does not know (`Error` is `#[non_exhaustive]`).
 pub const RM_MIE_UNKNOWN_ERROR: i32 = 5;
 
+/// An exact ratio `num / den` of two `int64_t`. An input with `den` 0 is an error.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator.
+    pub den: i64,
+}
+
 /// Caller-owned details, shared by the f64 and f32 interfaces.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -995,3 +1005,7 @@ pub use uncertain::*;
 
 mod measured;
 pub use measured::*;
+
+#[rustfmt::skip]
+mod forms;
+pub use forms::*;

@@ -147,7 +147,10 @@ def functions() -> list[Func]:
 def declarations(funcs: list[Func]) -> str:
     """Write the C text for FFI::cdef: types first, then functions, no preprocessor lines."""
     lines = [f"/* {NOTICE} */", "/* C declarations for FFI::cdef. */", *typedefs()]
+    skip = skipped()
     for func in funcs:
+        if func.cname in skip:
+            continue
         args = ", ".join(f"{p.ctype}{'' if p.ctype.endswith('*') else ' '}{p.name}"
                          for p in func.params) or "void"
         sep = "" if func.ret.endswith("*") else " "

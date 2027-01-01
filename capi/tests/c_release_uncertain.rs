@@ -37,8 +37,10 @@ fn workflow_stages_and_checks_both_headers() {
 fn headers_match_scope_and_each_other() {
     let plain = declared(&read("capi/include/ricemath_mie.h"));
     let unc = declared(&read("capi/include/ricemath_mie_uncertain.h"));
-    let lib =
-        read("capi/src/lib.rs") + &read("capi/src/measured.rs") + &read("capi/src/uncertain.rs");
+    let lib = read("capi/src/lib.rs")
+        + &read("capi/src/measured.rs")
+        + &read("capi/src/uncertain.rs")
+        + &read("capi/src/forms.rs");
     assert!(!plain.is_empty() && !unc.is_empty());
     for p in &plain {
         assert!(!unc.contains(p), "{p} declared in both headers");
