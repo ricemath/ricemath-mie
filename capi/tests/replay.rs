@@ -451,7 +451,10 @@ replay! {
 fn ten_fresh_core_bits() {
     let mut count = 0;
     for line in include_str!("../../tests/sverif/generated/fresh_points.tsv")
-        .lines().filter(|line| line.starts_with("f64\tq_ext\t")).take(10) {
+        .lines()
+        .filter(|line| line.starts_with("f64\tq_ext\t"))
+        .take(10)
+    {
         let fields: Vec<_> = line.split('\t').collect();
         let x: f64 = fields[2].parse().unwrap();
         let m = Complex::new(fields[3].parse().unwrap(), fields[4].parse().unwrap());
@@ -460,7 +463,16 @@ fn ten_fresh_core_bits() {
         let mut out = -1.0;
         let mut d = detail(true);
         // SAFETY: work, out and detail are live, aligned and disjoint locals.
-        let code = unsafe { c::rm_mie_q_ext(x, m, work.as_mut_ptr(), work.len(), &raw mut out, &raw mut d) };
+        let code = unsafe {
+            c::rm_mie_q_ext(
+                x,
+                m,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
         assert_eq!(code, 0);
         assert_eq!(out.to_bits(), expected.to_bits());
         assert!(same_detail(d, detail(false)));

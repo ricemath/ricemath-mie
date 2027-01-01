@@ -252,7 +252,10 @@ fn run() -> Check {
         let columns: Vec<_> = lines.next().ok_or("missing header")?.split('\t').collect();
         let mut out = io::stdout().lock();
         let mut count = 0;
-        for line in lines.filter(|line| line.starts_with("f64\tq_ext\t")).take(10) {
+        for line in lines
+            .filter(|line| line.starts_with("f64\tq_ext\t"))
+            .take(10)
+        {
             let fields: Vec<_> = line.split('\t').collect();
             check_row::<f64>(&columns, &fields, "sverif", &mut out)?;
             count += 1;

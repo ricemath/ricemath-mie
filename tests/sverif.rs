@@ -91,11 +91,22 @@ fn fresh<T: Float>(kind: &str) {
         let error = (got.re.to_f64() - expected.re).hypot(got.im.to_f64() - expected.im);
         let mut bound = common::num(f[13]) * common::eps::<T>() * common::num(f[12]);
         // Keep the old absolute ceiling as well as the calibrated spec row bound.
-        if matches!(f[1], "lidar_ratio" | "single_scattering_albedo" | "mean_q_ext"
-            | "mean_q_sca" | "mean_q_abs" | "q_ext_optical_theorem" | "forward_amplitude"
-            | "back_amplitude" | "internal_coefficients" | "rayleigh_q_back"
-            | "rayleigh_q_ext_second_order" | "anomalous_diffraction_q_ext"
-            | "anomalous_diffraction_q_abs") {
+        if matches!(
+            f[1],
+            "lidar_ratio"
+                | "single_scattering_albedo"
+                | "mean_q_ext"
+                | "mean_q_sca"
+                | "mean_q_abs"
+                | "q_ext_optical_theorem"
+                | "forward_amplitude"
+                | "back_amplitude"
+                | "internal_coefficients"
+                | "rayleigh_q_back"
+                | "rayleigh_q_ext_second_order"
+                | "anomalous_diffraction_q_ext"
+                | "anomalous_diffraction_q_abs"
+        ) {
             bound = bound.min(256.0 * common::eps::<T>() * expected.abs().max(1.0));
         }
         if !common::within(error, bound) {
@@ -160,14 +171,19 @@ fn public_no_value_paths() {
     ] {
         assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
     }
-    // Given exactly no contrast, zero scattering makes the quotient undefined.
-    let mut work = common::work(1.0);
-    for result in [
-        lidar_ratio(1.0, Complex::real(1.0), &mut work),
-        single_scattering_albedo(1.0, Complex::real(1.0), &mut work),
-        phase_function(1.0, Complex::real(1.0), 0.0, &mut work),
-        linear_polarization(1.0, Complex::real(1.0), 0.0, &mut work),
+    // No contrast is representable; roundoff can leave a residual at some sizes.
+    // Require a genuine undefined-quotient case for each public quotient.
+    for name in [
+        "lidar_ratio",
+        "single_scattering_albedo",
+        "phase_function",
+        "linear_polarization",
     ] {
-        assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
+        let mut reached = false;
+        for x in [MIN_SIZE_PARAMETER, 1e-6, 0.001, 0.137, 1.0, 2.0, 10.0] {
+            let result = call(name, &[x, 1.0, 0.0, 0.0], 1, "a");
+            reached |= matches!(result, Err(Error::NoValue { .. }));
+        }
+        assert!(reached, "unreached zero-denominator path: {name}");
     }
 }

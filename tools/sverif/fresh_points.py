@@ -80,6 +80,21 @@ def extras(*, single: bool) -> list[str]:
             measured = factor * EXT["gen_anomalous_diffraction"].k_mirror(complex(w), typ).real
             rows.append(calibrated(name, [x, re, im], value, measured, single=single))
         rows += helpers(x, re, im, seed, cast)
+    return rows + sampling_endpoints(single=single)
+
+def sampling_endpoints(*, single: bool) -> list[str]:
+    """Evaluate endpoint references at new anisotropies, including the isotropic regime."""
+    rows = []
+    for kind, name in enumerate(EXT["gen_phase_sampling"].NAMES):
+        points = [(g, u) for g in (-0.9375, 0.0, 0.9375) for u in (0.0, 1.0)]
+        if kind == 0:
+            points = [(g, mu) for g in (-0.9375, 0.0, 0.9375) for mu in (-1.0, 1.0)]
+        for first, second in points:
+            # Rayleigh phase uses mu and Rayleigh sampling uses u, not g.
+            value = EXT["gen_phase_sampling"].o_value(kind, first, second)
+            measured = EXT["gen_phase_sampling"].mirror_value(kind, first, second, single=single)
+            args = [first, second] if kind < 2 else [second]
+            rows.append(calibrated(name, args, value, measured, single=single, term_size=1))
     return rows
 def edges(x: float, re: float, im: float, *values: object, single: bool) -> list[str]:
     """Calibrate endpoint sums with the C10 absolute term-size scale."""
