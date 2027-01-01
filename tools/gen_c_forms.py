@@ -48,7 +48,7 @@ def rows() -> list[tuple[str, str, str, str, str]]:
     result = []
     for line in LIST.read_text(encoding="utf-8").splitlines()[1:]:
         c = line.split("\t")
-        result.append((c[0], c[1], c[4], c[5], c[7]))
+        result.append((c[0], c[1], c[5], c[6], c[8]))
     return result
 
 
