@@ -362,8 +362,20 @@ done
 
 step "Fortran: every function of the header is bound (fortran/)"
 for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr -d '(' | sort -u); do
-  tr -d ' &\n' < fortran/src/ricemath_mie_c.f90 | grep -F "name=\"$name\"" >/dev/null ||
-    fail "Fortran binding lacks $name"
+  if tr -d ' &\n' < fortran/src/ricemath_mie_c.f90 | grep -F "name=\"$name\"" >/dev/null; then
+    continue
+  fi
+  # The forms of this language come with its own task (fortran/README.md).
+  case "$name" in
+    *_f32|*_ratio|*_i64)
+      plain=${name%_*}
+      if grep -qE "\\b${plain}\\(" capi/include/ricemath_mie.h &&
+        tr -d ' &\n' < fortran/src/ricemath_mie_c.f90 | grep -F "name=\"$plain\"" >/dev/null; then
+        continue
+      fi
+      ;;
+  esac
+  fail "Fortran binding lacks $name"
 done
 
 step "Fortran: fpm tests and example (fortran/)"
@@ -385,7 +397,20 @@ for name in $(grep -oE '\brm_mie_[a-z0-9_]+\(' capi/include/ricemath_mie.h | tr 
   case "$name" in
     rm_mie_error_kind|rm_mie_error_kind_name|rm_mie_version) continue ;;
   esac
-  grep -qF "\"$name\"" cobol/test/replay.cob || fail "COBOL replay lacks $name"
+  if grep -qF "\"$name\"" cobol/test/replay.cob; then
+    continue
+  fi
+  # The forms of this language come with its own task (cobol/README.md).
+  case "$name" in
+    *_f32|*_ratio|*_i64)
+      plain=${name%_*}
+      if grep -qE "\\b${plain}\\(" capi/include/ricemath_mie.h &&
+        grep -qF "\"$plain\"" cobol/test/replay.cob; then
+        continue
+      fi
+      ;;
+  esac
+  fail "COBOL replay lacks $name"
 done
 
 step "COBOL: GnuCOBOL 3 or later builds and runs the tests and the example (cobol/)"

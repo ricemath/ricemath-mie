@@ -823,3 +823,10 @@ with no available output returns status kind 8. The plain calls do not change.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-mie/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Number types
+
+The existing plain and single precision calls remain available. The new C forms
+ending in `_f32`, `_ratio` or `_i64` have no additional binding here when the plain
+function is already bound: the forms of this language come with its own task.
+The integer and ratio forms require that language's own input and result types.
