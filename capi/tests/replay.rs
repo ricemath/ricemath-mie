@@ -446,3 +446,37 @@ replay! {
     phase_function: ricemath_mie::phase::phase_function, rm_mie_phase_function, rm_mie_phase_function_f32, angular;
     linear_polarization: ricemath_mie::phase::linear_polarization, rm_mie_linear_polarization, rm_mie_linear_polarization_f32, angular;
 }
+
+#[test]
+fn ten_fresh_core_bits() {
+    let mut count = 0;
+    for line in include_str!("../../tests/sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|line| line.starts_with("f64\tq_ext\t"))
+        .take(10)
+    {
+        let fields: Vec<_> = line.split('\t').collect();
+        let x: f64 = fields[2].parse().unwrap();
+        let m = Complex::new(fields[3].parse().unwrap(), fields[4].parse().unwrap());
+        let mut work = vec![Complex::default(); ricemath_mie::work_len(x).unwrap()];
+        let expected = ricemath_mie::q_ext(x, m, &mut work).unwrap();
+        let mut out = -1.0;
+        let mut d = detail(true);
+        // SAFETY: work, out and detail are live, aligned and disjoint locals.
+        let code = unsafe {
+            c::rm_mie_q_ext(
+                x,
+                m,
+                work.as_mut_ptr(),
+                work.len(),
+                &raw mut out,
+                &raw mut d,
+            )
+        };
+        assert_eq!(code, 0);
+        assert_eq!(out.to_bits(), expected.to_bits());
+        assert!(same_detail(d, detail(false)));
+        count += 1;
+    }
+    assert_eq!(count, 10);
+}

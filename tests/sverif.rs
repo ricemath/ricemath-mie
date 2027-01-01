@@ -89,7 +89,26 @@ fn fresh<T: Float>(kind: &str) {
         let got = call(f[1], &a, n, f[7]).unwrap();
         let expected = Complex::new(common::num(f[9]), common::opt(f[10]).unwrap_or(0.0));
         let error = (got.re.to_f64() - expected.re).hypot(got.im.to_f64() - expected.im);
-        let bound = common::num(f[13]) * common::eps::<T>() * common::num(f[12]);
+        let mut bound = common::num(f[13]) * common::eps::<T>() * common::num(f[12]);
+        // Keep the old absolute ceiling as well as the calibrated spec row bound.
+        if matches!(
+            f[1],
+            "lidar_ratio"
+                | "single_scattering_albedo"
+                | "mean_q_ext"
+                | "mean_q_sca"
+                | "mean_q_abs"
+                | "q_ext_optical_theorem"
+                | "forward_amplitude"
+                | "back_amplitude"
+                | "internal_coefficients"
+                | "rayleigh_q_back"
+                | "rayleigh_q_ext_second_order"
+                | "anomalous_diffraction_q_ext"
+                | "anomalous_diffraction_q_abs"
+        ) {
+            bound = bound.min(256.0 * common::eps::<T>() * expected.abs().max(1.0));
+        }
         if !common::within(error, bound) {
             failures.push(format!("{kind} {} {:?}: got {got:?}, expected {expected:?}, error {error:e}, bound {bound:e}", f[1], a));
         }
@@ -119,7 +138,7 @@ subnormal_index_never_returns_nonfinite_ok {let mut w = common::work(1.0); let r
 subnormal_coefficients_are_finite_or_error {let mut a = common::work(1.0); let mut b = a.clone(); let result = coefficients(1.0, Complex::real(f64::from_bits(1)), &mut a, &mut b); assert!( matches!(result, Err(Error::NoValue { .. })) || (result.is_ok() && a.iter().chain(&b).all(|v| v.is_finite())), "result {result:?}, a1 {:?}, b1 {:?}", a[0], b[0] ); }
 fifty_fresh_physical_properties {for j in 0..50 { let x = 0.0073 + 0.137*f64::from(j); let m=Complex::new(1.473,0.073); let mut w=common::work(x); let ext=q_ext(x,m,&mut w).unwrap(); let sca=q_sca(x,m,&mut w).unwrap(); let abs=q_abs(x,m,&mut w).unwrap(); let g=asymmetry(x,m,&mut w).unwrap(); let unit=64.0*f64::EPSILON*ext.abs().max(sca); assert!(sca>=0.0 && ext+unit>=sca && abs>=-unit); assert!(common::within((abs-(ext-sca)).abs(),unit)); assert!((-1.0..=1.0).contains(&g)); assert!(common::within((q_pr(x,m,&mut w).unwrap()-(ext-g*sca)).abs(),unit)); let mu=-0.97+1.93*f64::from(j)/49.0; let a=mueller_s11(x,m,mu,&mut w).unwrap(); let b=mueller_s12(x,m,mu,&mut w).unwrap(); let c=mueller_s33(x,m,mu,&mut w).unwrap(); let d=mueller_s34(x,m,mu,&mut w).unwrap(); assert!(common::within((a*a-b*b-c*c-d*d).abs(),64.0*f64::EPSILON*a*a)); }}
 ten_fresh_phase_integrals {for j in 0..10 { let x=0.137+0.213*f64::from(j); let m=Complex::new(1.473,0.073); let mut w=common::work(x); let mut phase=0.0; let mut intensity=0.0; for k in 0..=256 {let mu=-1.0+f64::from(k)/128.0; let weight=if k==0 || k==256 {1.0} else if k%2==0 {2.0} else {4.0}; phase+=weight*phase_function(x,m,mu,&mut w).unwrap(); intensity+=weight*(amplitude_s1(x,m,mu,&mut w).unwrap().norm_sqr()+amplitude_s2(x,m,mu,&mut w).unwrap().norm_sqr()); } assert!((2.0*core::f64::consts::PI*phase/384.0-1.0).abs()<1e-6); let target=x*x*q_sca(x,m,&mut w).unwrap(); assert!((intensity/384.0/target-1.0).abs()<1e-6); }}
-report_and_followup_contract {let report=std::fs::read_to_string("docs/sverif/report.md").unwrap(); for line in std::fs::read_to_string("docs/sverif/dod.md").unwrap().lines().filter(|l| l.starts_with("| D")) {let id=line.split('|').nth(1).unwrap().trim(); assert!(report.lines().any(|r| r.starts_with(&format!("| {id} |")) && ["| yes |", "| no |", "| SKIPPED |"].iter().any(|status| r.contains(status))), "{id}");} let tail:Vec<_>=report.lines().last().unwrap().split_whitespace().collect(); assert_eq!(tail.len(),4); assert_eq!(tail[0],"SVERIF:"); assert!(["A","B","C","D","F"].contains(&tail[1])); assert_eq!(tail[3].len(),40); let followups=std::fs::read_to_string("docs/sverif/followups.md").unwrap(); assert!((1..=6).contains(&followups.matches("KEY_TAIL: SVERIF-FIX-").count())); for block in followups.split("KEY_TAIL:").skip(1) {assert!(block.contains("SIZE: m") && block.contains("DEPENDS_ON: none") && block.contains("CRITERIA:") && block.contains("Given") && block.contains("When") && block.contains("Then"));}}
+report_and_followup_contract {let report=std::fs::read_to_string("docs/sverif/report.md").unwrap(); for line in std::fs::read_to_string("docs/sverif/dod.md").unwrap().lines().filter(|l| l.starts_with("| D")) {let id=line.split('|').nth(1).unwrap().trim(); assert!(report.lines().any(|r| r.starts_with(&format!("| {id} |")) && ["| yes |", "| no |", "| SKIPPED |"].iter().any(|status| r.contains(status))), "{id}");} let tail:Vec<_>=report.lines().rev().find(|line| line.starts_with("SVERIF:")).unwrap().split_whitespace().collect(); assert_eq!(tail.len(),4); assert_eq!(tail[0],"SVERIF:"); assert!(["A","B","C","D","F"].contains(&tail[1])); assert_eq!(tail[3].len(),40); let followups=std::fs::read_to_string("docs/sverif/followups.md").unwrap(); assert!((1..=6).contains(&followups.matches("KEY_TAIL: SVERIF-FIX-").count())); for block in followups.split("KEY_TAIL:").skip(1) {assert!(block.contains("SIZE: m") && block.contains("DEPENDS_ON: none") && block.contains("CRITERIA:") && block.contains("Given") && block.contains("When") && block.contains("Then"));}}
 series_domain_boundaries {for name in "q_ext q_sca q_abs q_back asymmetry q_pr amplitude_s1 amplitude_s2 mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization coefficients forward_amplitude back_amplitude q_ext_optical_theorem lidar_ratio single_scattering_albedo mean_q_ext mean_q_sca mean_q_abs".split_whitespace() {for x in [MIN_SIZE_PARAMETER,MAX_SIZE_PARAMETER] {assert!(call(name,&[x,1.473,0.073,0.137],1,"a").is_ok(), "{name} {x}");} for x in [MIN_SIZE_PARAMETER/2.0,MAX_SIZE_PARAMETER*1.0001,0.0,-1.0] {assert!(matches!(call(name,&[x,1.473,0.073,0.137],1,"a"),Err(Error::InvalidInput {name:"x",..})), "{name} {x}");} assert!(call(name,&[1.0,1000.0,0.0,0.137],1,"a").is_ok(),"{name} modulus=1000"); for (re,im) in [(0.0,0.0),(-0.1,0.0),(1.5,-0.1),(1000.0001,0.0)] {assert!(matches!(call(name,&[1.0,re,im,0.137],1,"a"),Err(Error::InvalidInput {name:"m",..})), "{name} {re} {im}");}}}
 angle_domain_boundaries {for name in "amplitude_s1 amplitude_s2 mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization".split_whitespace() {for mu in [-1.0,1.0] {assert!(call(name,&[1.137,1.473,0.073,mu],1,"a").is_ok());} for mu in [-1.0-f64::EPSILON,1.0+f64::EPSILON] {assert!(matches!(call(name,&[1.137,1.473,0.073,mu],1,"a"),Err(Error::InvalidInput {name:"mu",..})),"{name} {mu}");}}}
 doc_contract_states_precision_and_runs_examples {let mut count=0; for entry in std::fs::read_dir("src").unwrap() {let path=entry.unwrap().path(); if !path.is_file() {continue;} let text=std::fs::read_to_string(&path).unwrap(); let lines:Vec<_>=text.lines().collect(); for (i,l) in lines.iter().enumerate() {if !(l.starts_with("pub fn ")||l.starts_with("pub const fn ")) {continue;} let mut j=i; while j>0 && (lines[j-1].starts_with("///")||lines[j-1].starts_with("#[")) {j-=1;} let doc=lines[j..i].join("\n"); let p=doc.find("/// # Precision").unwrap_or_else(|| panic!("{} line {}: no # Precision", path.display(), i+1)); let e=doc.find("/// # Examples").unwrap_or_else(|| panic!("{} line {}: no # Examples", path.display(), i+1)); assert!(p<e && doc[p..e].contains("f32"), "{} line {}", path.display(), i+1); let after=&doc[e..]; let fence=after.lines().find(|x| x.starts_with("/// ```")).unwrap(); assert!(fence=="/// ```" || fence=="/// ```rust", "{fence}"); count+=1;}} assert_eq!(count,84); }
@@ -131,4 +150,65 @@ rayleigh_near_pole_is_finite_or_no_value {let near=Complex::new(0.0,core::f64::c
 rayleigh_limit_measured_coefficient {let m=Complex::new(1.473,0.073); for x in [2.0_f64.powi(-20),1e-4,1e-3] {let mut w=common::work(x); let sca=(q_sca(x,m,&mut w).unwrap()/rayleigh_q_sca(x,m).unwrap()-1.0).abs(); let abs=(q_abs(x,m,&mut w).unwrap()/rayleigh_q_abs(x,m).unwrap()-1.0).abs(); assert!(sca<0.1*x*x+1e-12 && abs<x*x+1e-12, "D4.10 x={x:e}: {sca:e} {abs:e}");}}
 forward_and_back_amplitude_symmetry {for (x,re,im) in [(0.137,1.473,0.073),(3.17,1.33,0.01),(19.3,2.173,0.0)] {let m=Complex::new(re,im); let mut w=common::work(x); let f1=amplitude_s1(x,m,1.0,&mut w).unwrap(); let f2=amplitude_s2(x,m,1.0,&mut w).unwrap(); let b1=amplitude_s1(x,m,-1.0,&mut w).unwrap(); let b2=amplitude_s2(x,m,-1.0,&mut w).unwrap(); let tol=1e-12*f1.abs().max(b1.abs()).max(1.0); assert!((f1-f2).abs()<tol, "D4.15 forward {f1:?} {f2:?}"); assert!((b1+b2).abs()<tol, "D4.15 back {b1:?} {b2:?}");}}
 index_and_size_corners_are_finite_or_no_value {let t=std::time::Instant::now(); let h=1000.0*core::f64::consts::FRAC_1_SQRT_2; for x in [MIN_SIZE_PARAMETER,1.0,100.0] {for m in [Complex::new(1000.0,0.0),Complex::new(0.0,1000.0),Complex::new(h,h),Complex::new(1.5,999.0)] {let mut w=common::work(x); for r in [q_ext(x,m,&mut w),q_sca(x,m,&mut w),q_abs(x,m,&mut w),q_back(x,m,&mut w),asymmetry(x,m,&mut w),if x>1.0 && m.re*m.im==0.0 {q_ext(MAX_SIZE_PARAMETER,m,&mut common::work(MAX_SIZE_PARAMETER))} else {Ok(1.0)}] {assert!(matches!(r,Err(Error::NoValue {..})) || r.is_ok_and(f64::is_finite), "D3.14 x={x} m={m:?} {r:?}");}}} assert!(matches!(q_ext(MAX_SIZE_PARAMETER,Complex::new(0.0,1000.001),&mut common::work(MAX_SIZE_PARAMETER)),Err(Error::InvalidInput {name:"m",..}))); assert!(t.elapsed().as_secs_f64()<5.0, "D3.14 time {:?}", t.elapsed()); }
+}
+
+#[test]
+fn public_no_value_paths() {
+    // Given valid inputs with overflowing results, then both widths report NoValue.
+    for result in [
+        size_parameter(f64::MAX, 1.0, 1.0),
+        cross_section(f64::MAX, f64::MAX),
+        relative_index(Complex::real(1.5), f64::from_bits(1)).map(|z| z.re),
+        rayleigh_q_sca(f64::MAX, Complex::real(1.5)),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
+    }
+    for result in [
+        size_parameter(f32::MAX, 1.0, 1.0),
+        cross_section(f32::MAX, f32::MAX),
+        relative_index(Complex::real(1.5_f32), f32::from_bits(1)).map(|z| z.re),
+        rayleigh_q_sca(f32::MAX, Complex::real(1.5)),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
+    }
+    // No contrast is representable; roundoff can leave a residual at some sizes.
+    // Require a genuine undefined-quotient case for each public quotient.
+    for name in [
+        "lidar_ratio",
+        "single_scattering_albedo",
+        "phase_function",
+        "linear_polarization",
+    ] {
+        let mut reached = false;
+        for x in [MIN_SIZE_PARAMETER, 1e-6, 0.001, 0.137, 1.0, 2.0, 10.0] {
+            let result = call(name, &[x, 1.0, 0.0, 0.0], 1, "a");
+            reached |= matches!(result, Err(Error::NoValue { .. }));
+        }
+        assert!(reached, "unreached zero-denominator path: {name}");
+    }
+}
+
+#[test]
+fn extension_reference_coverage() {
+    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    for precision in ["f64", "f32"] {
+        let rows: Vec<Vec<_>> = text
+            .lines()
+            .filter(|line| line.starts_with(precision))
+            .map(|line| line.split('\t').collect())
+            .collect();
+        for endpoint in [0.0_f64, 1.0] {
+            assert!(rows.iter().any(|row| row[1] == "henyey_greenstein_sample"
+                && common::num(row[2]) < 0.0
+                && common::num(row[3]).to_bits() == endpoint.to_bits()));
+        }
+        for endpoint in [-1.0_f64, 1.0] {
+            assert!(rows.iter().any(|row| row[1] == "rayleigh_phase"
+                && common::num(row[2]).to_bits() == endpoint.to_bits()));
+        }
+        // The old blanket scale of at least one erased the size of tiny signals.
+        assert!(rows.iter().any(|row| row[1] == "rayleigh_q_back"
+            && common::num(row[2]).to_bits() == MIN_SIZE_PARAMETER.to_bits()
+            && common::num(row[12]) < 1.0));
+    }
 }
