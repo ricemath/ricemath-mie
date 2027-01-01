@@ -6,6 +6,8 @@ import (
 	"errors"
 	"math"
 	"reflect"
+ "os"
+ "strings"
 	"testing"
 
 	mie "ricemath.com/mie"
@@ -196,3 +198,41 @@ func BenchmarkSizeParameterGo(b *testing.B) {
 func BenchmarkSizeParameterCgo(b *testing.B) { benchmark(b, "size_parameter", SizeParameter) }
 func BenchmarkTermsGo(b *testing.B)          { benchmark(b, "terms", mie.Terms[float64]) }
 func BenchmarkTermsCgo(b *testing.B)         { benchmark(b, "terms", Terms) }
+
+// TestFreshAgreement checks ten oracle tuples through pure Go and the C ABI.
+func TestFreshAgreement(t *testing.T) {
+    data, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
+    if err != nil { t.Fatal(err) }
+    count := 0
+    for _, line := range strings.Split(string(data), "\n") {
+        if !strings.HasPrefix(line, "f64\tq_ext\t") { continue }
+        fields := strings.Split(line, "\t")
+        x := number(t, fields[2])
+        index := mie.NewComplex(number(t, fields[3]), number(t, fields[4]))
+        n, err := mie.WorkLen(x)
+        if err != nil { t.Fatal(err) }
+        work := make([]mie.Complex[float64], n)
+        g, ge := mie.QExt(x, index, work)
+        c, ce := QExt(x, index, work)
+        if ge != nil || ce != nil { t.Fatalf("%v / %v", ge, ce) }
+        bound := number(t, fields[13]) * 0x1p-52 * number(t, fields[12])
+        oracle := number(t, fields[9])
+        ulp := math.Nextafter(c, math.Inf(1)) - c
+        if math.Abs(g-oracle) > bound || math.Abs(c-oracle) > bound || math.Abs(g-c) > 4*ulp {
+            t.Fatalf("Go %g C %g oracle %g bound %g", g, c, oracle, bound)
+        }
+        count++
+        if count == 10 { break }
+    }
+    if count != 10 { t.Fatalf("got %d tuples", count) }
+}
+
+// TestUnknownOperation checks the real dispatch default and documented status text.
+func TestUnknownOperation(t *testing.T) {
+    for _, op := range []int{-1, 999} {
+        _, _, err := call(op, 1.0, mie.ComplexReal(1.5), 0.0, nil, nil)
+        if err == nil || !strings.Contains(err.Error(), "unknown_error (status 5)") {
+            t.Fatalf("op %d: %v", op, err)
+        }
+    }
+}

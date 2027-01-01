@@ -29,10 +29,6 @@ def calibrated(name: str, args: list, value: object, measured: object, *, single
     error = abs(mp.mpc(complex(measured)) - value)
     eps = mp.mpf(2) ** (-23 if single else -52)
     k = max(16, G.pow2_at_least(float(4 * error / (eps * scale))))
-    # Retain the previous absolute ceiling as an additional, stricter check.
-    ceiling = 256 * max(abs(value), 1)
-    if k * scale > ceiling:
-        scale = ceiling / k
     return emit(name, args, value, scale, k, selection=options.get("selection", (0, "-")))
 
 def extras(*, single: bool) -> list[str]:

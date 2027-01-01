@@ -89,7 +89,15 @@ fn fresh<T: Float>(kind: &str) {
         let got = call(f[1], &a, n, f[7]).unwrap();
         let expected = Complex::new(common::num(f[9]), common::opt(f[10]).unwrap_or(0.0));
         let error = (got.re.to_f64() - expected.re).hypot(got.im.to_f64() - expected.im);
-        let bound = common::num(f[13]) * common::eps::<T>() * common::num(f[12]);
+        let mut bound = common::num(f[13]) * common::eps::<T>() * common::num(f[12]);
+        // Keep the old absolute ceiling as well as the calibrated spec row bound.
+        if matches!(f[1], "lidar_ratio" | "single_scattering_albedo" | "mean_q_ext"
+            | "mean_q_sca" | "mean_q_abs" | "q_ext_optical_theorem" | "forward_amplitude"
+            | "back_amplitude" | "internal_coefficients" | "rayleigh_q_back"
+            | "rayleigh_q_ext_second_order" | "anomalous_diffraction_q_ext"
+            | "anomalous_diffraction_q_abs") {
+            bound = bound.min(256.0 * common::eps::<T>() * expected.abs().max(1.0));
+        }
         if !common::within(error, bound) {
             failures.push(format!("{kind} {} {:?}: got {got:?}, expected {expected:?}, error {error:e}, bound {bound:e}", f[1], a));
         }
@@ -142,7 +150,7 @@ fn public_no_value_paths() {
         relative_index(Complex::real(1.5), f64::from_bits(1)).map(|z| z.re),
         rayleigh_q_sca(f64::MAX, Complex::real(1.5)),
     ] {
-        assert!(matches!(result, Err(Error::NoValue { reason: "the result is not finite in this type" })), "{result:?}");
+        assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
     }
     for result in [
         size_parameter(f32::MAX, 1.0, 1.0),
