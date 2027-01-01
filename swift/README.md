@@ -188,7 +188,7 @@ lengths use one length unit that you choose.
 | `version` | Function | none | A string with the library version. |
 | `noteText` | Function | `note`: the note code | The text of the note, or nil for 0. |
 
-Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel, forward_amplitude_u, back_amplitude_u, q_ext_optical_theorem_u, amplitude_s1_u, amplitude_s2_u, asymmetry_u, q_pr_u, q_back_u, lidar_ratio_u, q_ext_u, q_sca_u, q_abs_u, single_scattering_albedo_u, mueller_s11_u, mueller_s12_u, mueller_s33_u, mueller_s34_u, phase_function_u, linear_polarization_u
+Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_sqr, Complex::abs, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::cbrt, Float::sin, Float::cos, Float::hypot, Float::is_nan, Float::is_finite, rayleigh_q_sca_batch, rayleigh_q_abs_batch, rayleigh_q_ext_batch, batch_kernel, forward_amplitude_u, back_amplitude_u, q_ext_optical_theorem_u, amplitude_s1_u, amplitude_s2_u, asymmetry_u, q_pr_u, q_back_u, lidar_ratio_u, mean_q_ext_u, mean_q_sca_u, mean_q_abs_u, q_ext_u, q_sca_u, q_abs_u, single_scattering_albedo_u, mueller_s11_u, mueller_s12_u, mueller_s33_u, mueller_s34_u, phase_function_u, linear_polarization_u
 
 These names are generic Rust helpers or Rust batch calls. The C library has no function for them.
 
