@@ -150,7 +150,7 @@ def test_no_implicit_numpy_import() -> None:
         check=False,
         capture_output=True,
         text=True,
-        env=dict(os.environ),
+        env=os.environ.copy(),
     )
     assert result.returncode == 0, result.stderr
 
