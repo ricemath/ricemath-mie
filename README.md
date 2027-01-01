@@ -3352,7 +3352,7 @@ Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-
 **In plain words:** Gives `forward_amplitude` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`forward_amplitude`](#forward_amplitude) when the physical inputs are measured independently.
 
@@ -3373,7 +3373,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `back_amplitude` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`back_amplitude`](#back_amplitude) when the physical inputs are measured independently.
 
@@ -3394,7 +3394,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `q_ext_optical_theorem` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`q_ext_optical_theorem`](#q_ext_optical_theorem) when the physical inputs are measured independently.
 
@@ -3415,7 +3415,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `amplitude_s1` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`amplitude_s1`](#amplitude_s1) when the physical inputs are measured independently.
 
@@ -3436,7 +3436,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `amplitude_s2` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`amplitude_s2`](#amplitude_s2) when the physical inputs are measured independently.
 
@@ -3457,7 +3457,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `asymmetry` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`asymmetry`](#asymmetry) when the physical inputs are measured independently.
 
@@ -3478,7 +3478,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `q_pr` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`q_pr`](#q_pr) when the physical inputs are measured independently.
 
@@ -3499,7 +3499,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `q_back` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`q_back`](#q_back) when the physical inputs are measured independently.
 
@@ -3520,7 +3520,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `lidar_ratio` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`lidar_ratio`](#lidar_ratio) when the physical inputs are measured independently.
 
@@ -3541,7 +3541,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `q_ext` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`q_ext`](#q_ext) when the physical inputs are measured independently.
 
@@ -3562,7 +3562,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `q_sca` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`q_sca`](#q_sca) when the physical inputs are measured independently.
 
@@ -3583,7 +3583,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `q_abs` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`q_abs`](#q_abs) when the physical inputs are measured independently.
 
@@ -3604,7 +3604,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `single_scattering_albedo` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`single_scattering_albedo`](#single_scattering_albedo) when the physical inputs are measured independently.
 
@@ -3625,7 +3625,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `mueller_s11` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`mueller_s11`](#mueller_s11) when the physical inputs are measured independently.
 
@@ -3646,7 +3646,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `mueller_s12` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`mueller_s12`](#mueller_s12) when the physical inputs are measured independently.
 
@@ -3667,7 +3667,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `mueller_s33` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`mueller_s33`](#mueller_s33) when the physical inputs are measured independently.
 
@@ -3688,7 +3688,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `mueller_s34` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`mueller_s34`](#mueller_s34) when the physical inputs are measured independently.
 
@@ -3709,7 +3709,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `phase_function` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`phase_function`](#phase_function) when the physical inputs are measured independently.
 
@@ -3730,7 +3730,7 @@ See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_un
 **In plain words:** Gives `linear_polarization` and its standard deviation from independent measured inputs.
 
 **More detail:** The value keeps the bits of the plain result and the uncertainty uses checked numerical slopes.
-See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+See [propagation of uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md#what-std_dev-means).
 
 **How it fits:** Use it in place of [`linear_polarization`](#linear_polarization) when the physical inputs are measured independently.
 
