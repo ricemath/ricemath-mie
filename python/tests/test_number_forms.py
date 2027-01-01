@@ -45,12 +45,15 @@ BOUND = sorted(FORMS.keys() & set(mie.__all__))
 def _example(name: str) -> tuple:
     """Evaluate only generated scalar literals, with no builtins available."""
     tree = ast.parse("(" + FORMS[name]["example"] + ",)", mode="eval")
-    return tuple(
-        complex(*(ast.literal_eval(a) for a in node.args))
-        if isinstance(node, ast.Call)
-        else ast.literal_eval(node)
-        for node in tree.body.elts
-    )
+
+    def value(node: ast.expr) -> object:
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return ast.literal_eval(node.left) / ast.literal_eval(node.right)
+        if isinstance(node, ast.Call):
+            return complex(*(value(a) for a in node.args))
+        return ast.literal_eval(node)
+
+    return tuple(value(node) for node in tree.body.elts)
 
 
 @pytest.mark.parametrize("name", BOUND)

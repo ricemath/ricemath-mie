@@ -5,6 +5,7 @@ import io
 import json
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +36,11 @@ def descriptions() -> dict:
         example = example.split(", &mut", 1)[0]
         example = re.sub(r"_(?:f64|f32)\b", "", example)
         example = example.replace("Complex::new(", "complex(").replace("Complex::real(", "complex(")
+        example = re.sub(
+            r"\b\d+\.\d*(?:[eE][-+]?\d+)?",
+            lambda match: f"{Fraction(match[0]).numerator} / {Fraction(match[0]).denominator}",
+            example,
+        )
         if not inputs:
             continue
         if row["ratio"] != "-" and not re.search(rf"rm_mie_{name}_ratio\(", header):

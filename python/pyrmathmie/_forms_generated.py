@@ -11,7 +11,7 @@ FORMS = json.loads("""
 {
   "amplitude_s1": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -25,7 +25,7 @@ FORMS = json.loads("""
   },
   "amplitude_s2": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -39,7 +39,7 @@ FORMS = json.loads("""
   },
   "anomalous_diffraction_q_abs": {
     "buffers": "",
-    "example": "100.0, complex(1.05)",
+    "example": "100 / 1, complex(21 / 20)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -52,7 +52,7 @@ FORMS = json.loads("""
   },
   "anomalous_diffraction_q_ext": {
     "buffers": "",
-    "example": "1e4, complex(1.05, 0.01)",
+    "example": "1e4, complex(21 / 20, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -65,7 +65,7 @@ FORMS = json.loads("""
   },
   "asymmetry": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -78,7 +78,7 @@ FORMS = json.loads("""
   },
   "back_amplitude": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -91,7 +91,7 @@ FORMS = json.loads("""
   },
   "coefficients": {
     "buffers": "coefficients",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -104,7 +104,7 @@ FORMS = json.loads("""
   },
   "cross_section": {
     "buffers": "",
-    "example": "2.0, 0.5",
+    "example": "2 / 1, 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "ss",
@@ -117,7 +117,7 @@ FORMS = json.loads("""
   },
   "efficiency_from_cross_section": {
     "buffers": "",
-    "example": "2.0, 0.5",
+    "example": "2 / 1, 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "ss",
@@ -130,7 +130,7 @@ FORMS = json.loads("""
   },
   "forward_amplitude": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -143,7 +143,7 @@ FORMS = json.loads("""
   },
   "henyey_greenstein_phase": {
     "buffers": "",
-    "example": "0.0, 0.3",
+    "example": "0 / 1, 3 / 10",
     "f32": "native",
     "integer": "yes",
     "kinds": "ss",
@@ -156,7 +156,7 @@ FORMS = json.loads("""
   },
   "henyey_greenstein_sample": {
     "buffers": "",
-    "example": "0.0, 0.75",
+    "example": "0 / 1, 3 / 4",
     "f32": "native",
     "integer": "yes",
     "kinds": "ss",
@@ -169,7 +169,7 @@ FORMS = json.loads("""
   },
   "internal_coefficients": {
     "buffers": "coefficients",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -182,7 +182,7 @@ FORMS = json.loads("""
   },
   "lidar_ratio": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -195,7 +195,7 @@ FORMS = json.loads("""
   },
   "linear_polarization": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -209,7 +209,7 @@ FORMS = json.loads("""
   },
   "mass_extinction_coefficient": {
     "buffers": "",
-    "example": "2.0, 1.0e-6, 1500.0",
+    "example": "2 / 1, 1 / 1000000, 1500 / 1",
     "f32": "native",
     "integer": "yes",
     "kinds": "sss",
@@ -223,7 +223,7 @@ FORMS = json.loads("""
   },
   "mueller_s11": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -237,7 +237,7 @@ FORMS = json.loads("""
   },
   "mueller_s12": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -251,7 +251,7 @@ FORMS = json.loads("""
   },
   "mueller_s33": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -265,7 +265,7 @@ FORMS = json.loads("""
   },
   "mueller_s34": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -279,7 +279,7 @@ FORMS = json.loads("""
   },
   "phase_function": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01), 0.5",
+    "example": "2 / 1, complex(3 / 2, 1 / 100), 1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "scs",
@@ -293,7 +293,7 @@ FORMS = json.loads("""
   },
   "q_abs": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -306,7 +306,7 @@ FORMS = json.loads("""
   },
   "q_back": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -319,7 +319,7 @@ FORMS = json.loads("""
   },
   "q_ext": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -332,7 +332,7 @@ FORMS = json.loads("""
   },
   "q_ext_optical_theorem": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -345,7 +345,7 @@ FORMS = json.loads("""
   },
   "q_pr": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -358,7 +358,7 @@ FORMS = json.loads("""
   },
   "q_sca": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -371,7 +371,7 @@ FORMS = json.loads("""
   },
   "radius_from_size_parameter": {
     "buffers": "",
-    "example": "2.0, 0.5, 1.33",
+    "example": "2 / 1, 1 / 2, 133 / 100",
     "f32": "native",
     "integer": "yes",
     "kinds": "sss",
@@ -385,7 +385,7 @@ FORMS = json.loads("""
   },
   "rayleigh_phase": {
     "buffers": "",
-    "example": "0.0",
+    "example": "0 / 1",
     "f32": "native",
     "integer": "yes",
     "kinds": "s",
@@ -397,7 +397,7 @@ FORMS = json.loads("""
   },
   "rayleigh_phase_sample": {
     "buffers": "",
-    "example": "0.5",
+    "example": "1 / 2",
     "f32": "native",
     "integer": "yes",
     "kinds": "s",
@@ -409,7 +409,7 @@ FORMS = json.loads("""
   },
   "rayleigh_q_abs": {
     "buffers": "",
-    "example": "0.01, complex(1.5)",
+    "example": "1 / 100, complex(3 / 2)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -422,7 +422,7 @@ FORMS = json.loads("""
   },
   "rayleigh_q_back": {
     "buffers": "",
-    "example": "0.01, complex(1.5, 0.01)",
+    "example": "1 / 100, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -435,7 +435,7 @@ FORMS = json.loads("""
   },
   "rayleigh_q_ext": {
     "buffers": "",
-    "example": "0.01, complex(1.5, 0.01)",
+    "example": "1 / 100, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -448,7 +448,7 @@ FORMS = json.loads("""
   },
   "rayleigh_q_ext_second_order": {
     "buffers": "",
-    "example": "0.01, complex(1.5, 0.01)",
+    "example": "1 / 100, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -461,7 +461,7 @@ FORMS = json.loads("""
   },
   "rayleigh_q_sca": {
     "buffers": "",
-    "example": "0.01, complex(1.5, 0.01)",
+    "example": "1 / 100, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -474,7 +474,7 @@ FORMS = json.loads("""
   },
   "relative_index": {
     "buffers": "",
-    "example": "complex(1.5, 0.0), 1.33",
+    "example": "complex(3 / 2, 0 / 1), 133 / 100",
     "f32": "native",
     "integer": "yes",
     "kinds": "cs",
@@ -487,7 +487,7 @@ FORMS = json.loads("""
   },
   "single_scattering_albedo": {
     "buffers": "work",
-    "example": "2.0, complex(1.5, 0.01)",
+    "example": "2 / 1, complex(3 / 2, 1 / 100)",
     "f32": "native",
     "integer": "yes",
     "kinds": "sc",
@@ -500,7 +500,7 @@ FORMS = json.loads("""
   },
   "size_parameter": {
     "buffers": "",
-    "example": "0.5, 0.5, 1.33",
+    "example": "1 / 2, 1 / 2, 133 / 100",
     "f32": "native",
     "integer": "yes",
     "kinds": "sss",
@@ -514,7 +514,7 @@ FORMS = json.loads("""
   },
   "terms": {
     "buffers": "",
-    "example": "1.0",
+    "example": "1 / 1",
     "f32": "native",
     "integer": "yes",
     "kinds": "s",
@@ -526,7 +526,7 @@ FORMS = json.loads("""
   },
   "wavelength_from_size_parameter": {
     "buffers": "",
-    "example": "2.0, 0.5, 1.33",
+    "example": "2 / 1, 1 / 2, 133 / 100",
     "f32": "native",
     "integer": "yes",
     "kinds": "sss",
@@ -540,7 +540,7 @@ FORMS = json.loads("""
   },
   "work_len": {
     "buffers": "",
-    "example": "2.0",
+    "example": "2 / 1",
     "f32": "native",
     "integer": "yes",
     "kinds": "s",
