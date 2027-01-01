@@ -116,6 +116,9 @@ const assets = [
   "excel/generated/functions.json",
   "excel/manifest.xml",
   "wasm/js/mie.js",
+  // The wrapper imports the generated forms and their shared conversions.
+  "wasm/js/number-forms.js",
+  "wasm/js/number-support.js",
 ];
 function manifest() {
   const text = read("excel/manifest.xml");

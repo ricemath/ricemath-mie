@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio methods from the number-form registry, with signed 64-bit BigInt inputs, exact rational results, declarations, package files, and coverage tests.

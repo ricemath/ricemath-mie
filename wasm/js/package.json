@@ -18,6 +18,9 @@
   "files": [
     "mie.js",
     "mie.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
+    "number-support.js",
     "mie.wasm",
     "README.md",
     "LICENSE-MIT",

@@ -81,7 +81,7 @@ test('package.json is publishable', () => {
   const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
   assert.equal(manifest.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]);
   assert.deepEqual([...manifest.files].sort(),
-    ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'mie.d.ts', 'mie.js', 'mie.wasm']);
+    ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'mie.d.ts', 'mie.js', 'mie.wasm', 'number-forms.d.ts', 'number-forms.js', 'number-support.js']);
   assert.equal(manifest.name, '@ricemath/mie');
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
 });

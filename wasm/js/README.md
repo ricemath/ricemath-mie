@@ -1714,9 +1714,55 @@ Use the `STATUS` constants instead of numeric kind values.
 
 ## Number types
 
-All input and result numbers are JavaScript `number` values.
+The plain functions take and return JavaScript `number` values.
 `f64` uses 64-bit arithmetic. `f32` rounds each input to 32 bits and widens each result to a JavaScript number.
 The term count is calculated in double precision in both cases.
+
+Each calculation also has a `nameF32` method. It rounds every real input, including
+complex parts and array entries, with `Math.fround` and uses the single precision
+calculation. Its numeric results are single precision values in JavaScript numbers.
+Inputs outside the finite single precision range are errors.
+
+`nameRatio` takes a `bigint` integer or `{ num, den }` with `bigint` parts for each
+real input. You can mix them, including within complex parts and arrays. Input
+integers and both ratio parts must fit a signed 64-bit integer. Zero denominators
+are errors. Rounded forms return the plain function's result type. An integer
+that a JavaScript number cannot hold exactly, such as `9007199254740993n`, is an
+error in a rounded form. Ratios are rounded once to double precision.
+The exact form, `massExtinctionCoefficientRatio`, returns a reduced `{ num, den }`
+with a positive denominator and keeps all result bits with `bigint` arithmetic.
+These suffix methods are available on both `mie.f64` and `mie.f32`; their suffix
+selects the number form.
+
+```js
+import { load } from "@ricemath/mie";
+const mie = await load();
+console.log(mie.f64.massExtinctionCoefficient(2, 1, 1));
+console.log(mie.f64.massExtinctionCoefficientF32(2, 1, 1));
+const integer = mie.f64.massExtinctionCoefficientRatio(2n, 1n, 1n);
+console.log(`${integer.num}/${integer.den}`);
+const ratio = mie.f64.massExtinctionCoefficientRatio({ num: 2n, den: 3n }, 1n, 1n);
+console.log(`${ratio.num}/${ratio.den}`);
+```
+
+```text
+1.5
+1.5
+3/2
+1/2
+```
+
+Unavailable forms:
+
+| Methods | Reason |
+| --- | --- |
+| `rayleighQScaBatchF32`, `rayleighQScaBatchRatio` | The current wasm ABI has no batch input or per-lane result binding. Use scalar calls. |
+| `rayleighQAbsBatchF32`, `rayleighQAbsBatchRatio` | The current wasm ABI has no batch input or per-lane result binding. Use scalar calls. |
+| `rayleighQExtBatchF32`, `rayleighQExtBatchRatio` | The current wasm ABI has no batch input or per-lane result binding. Use scalar calls. |
+
+The existing coefficient results and mean-efficiency array inputs retain both forms.
+The wrapper converts those inputs before the existing ABI call.
+
 The package has no fixed length unit. Use the same unit for radius and wavelength.
 A cross section has that unit squared.
 For a mass coefficient, use consistent units for radius and density.
