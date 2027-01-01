@@ -1075,6 +1075,64 @@ pub fn single_scattering_albedo_u(
     })
 }
 
+// Differentiate one node's normalized contribution, keeping the nominal mean
+// and common weight scale fixed. Their omitted derivatives cancel in the ratio.
+fn mean_node_u(
+    x: crate::uncertain::Measured<f64>,
+    w: crate::uncertain::Measured<f64>,
+    index: Complex<f64>,
+    [value, max_w, denominator]: [f64; 3],
+    work: &mut [Complex<f64>],
+    q: Efficiency<f64>,
+) -> Result<(f64, Option<crate::uncertain::Warning>), UncertainError> {
+    use crate::uncertain::{Warning, WarningKind};
+    let work = core::cell::RefCell::new(work);
+    let (mut std_dev, mut warning) = (0.0, None);
+    if w.value() > 0.0 && x.std_dev() > 0.0 {
+        let (sd, near) = crate::numeric_slope::std_devs(
+            |&[v]| {
+                q(v, index, &mut work.borrow_mut())
+                    .ok()
+                    .map(|qi| [(w.value() / max_w) * v * v * (qi - value) / denominator])
+            },
+            &["xs"],
+            &[x.value()],
+            &[x.std_dev()],
+        )?;
+        std_dev = sd[0];
+        warning = near;
+    } else if x.std_dev() > 0.0
+        && (crate::error::check_x(x.value() - 2.0 * x.std_dev()).is_err()
+            || crate::error::check_x(x.value() + 2.0 * x.std_dev()).is_err())
+    {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "xs",
+        });
+    }
+    if w.std_dev() > 0.0 {
+        let delta = q(x.value(), index, &mut work.borrow_mut())? - value;
+        // An invariant singleton has derivative zero even if u_w / max_w overflows.
+        if delta.abs() > 0.0 {
+            let part = (w.std_dev() / max_w) * x.value() * x.value() * delta / denominator;
+            std_dev = libm::hypot(std_dev, part);
+        }
+        let edge = w.value() - 2.0 * w.std_dev();
+        let only_weight = weights_without_node(denominator, w.value() / max_w, x.value());
+        if warning.is_none() && (edge < 0.0 || (edge <= 0.0 && only_weight)) {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "weights",
+            });
+        }
+    }
+    Ok((std_dev, warning))
+}
+
+fn weights_without_node(denominator: f64, weight: f64, x: f64) -> bool {
+    denominator <= weight * x * x
+}
+
 // The caller scratch holds the plain nodes and weights, so the value uses the
 // existing mean in exactly its original operation order.
 fn mean_u(
@@ -1085,7 +1143,7 @@ fn mean_u(
     work: &mut [Complex<f64>],
     q: Efficiency<f64>,
 ) -> Result<crate::uncertain::Uncertain<f64>, UncertainError> {
-    use crate::uncertain::{Uncertain, Warning, WarningKind};
+    use crate::uncertain::Uncertain;
     crate::error::check_len("xs", xs.len(), 1)?;
     if xs.len() != weights.len() {
         return Err(Error::InvalidInput {
@@ -1096,7 +1154,7 @@ fn mean_u(
     }
     crate::error::check_len("inputs", inputs.len(), xs.len().saturating_mul(2))?;
     let (plain_xs, rest) = inputs.split_at_mut(xs.len());
-    let plain_weights = &mut rest[..weights.len()];
+    let (plain_weights, _) = rest.split_at_mut(weights.len());
     for (out, x) in plain_xs.iter_mut().zip(xs) {
         *out = x.value();
     }
@@ -1110,38 +1168,14 @@ fn mean_u(
         .iter()
         .zip(plain_weights.iter())
         .fold(0.0, |sum, (&x, &w)| sum + (w / max_w) * x * x);
-    let work = core::cell::RefCell::new(work);
     let mut std_dev = 0.0;
     let mut warning = None;
-    for (x, w) in xs.iter().zip(weights) {
-        // d mean/d x_i = d [a_i (Q_i - mean)]/d x_i / sum(a).
-        // Hold max_w fixed: its derivative cancels in the normalized mean.
-        if w.value() > 0.0 && x.std_dev() > 0.0 {
-            let (sd, near) = crate::numeric_slope::std_devs(
-                |&[v]| {
-                    q(v, index, &mut work.borrow_mut())
-                        .ok()
-                        .map(|qi| [(w.value() / max_w) * v * v * (qi - value) / denominator])
-                },
-                &["xs"],
-                &[x.value()],
-                &[x.std_dev()],
-            )?;
-            std_dev = libm::hypot(std_dev, sd[0]);
-            warning = warning.or(near);
-        }
-        if w.std_dev() > 0.0 {
-            let qi = q(x.value(), index, &mut work.borrow_mut())?;
-            let part = (w.std_dev() / max_w) * x.value() * x.value() * (qi - value) / denominator;
-            std_dev = libm::hypot(std_dev, part);
-            if warning.is_none() && w.value() - 2.0 * w.std_dev() < 0.0 {
-                warning = Some(Warning {
-                    kind: WarningKind::NearLimit,
-                    input: "weights",
-                });
-            }
-        }
+    for (&x, &w) in xs.iter().zip(weights) {
+        let (sd, near) = mean_node_u(x, w, index, [value, max_w, denominator], work, q)?;
+        std_dev = libm::hypot(std_dev, sd);
+        warning = warning.or(near);
     }
+    let work = core::cell::RefCell::new(work);
     // Both index components are shared by every node, so differentiate the
     // whole mean before squaring rather than treating node responses as independent.
     let (sd, near) = crate::numeric_slope::std_devs(

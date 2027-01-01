@@ -194,3 +194,54 @@ fn invalid_buffers_domains_and_zero_weights_preserve_errors() {
         assert_eq!(result.warning.unwrap().kind, WarningKind::NearLimit);
     }
 }
+
+#[test]
+fn weight_scaling_and_boundary_warnings_are_consistent() {
+    for (_, form) in FORMS {
+        let exact = Measured::exact;
+        let mut work = [Complex::real(0.0); 128];
+        let xs = [measured(1.0, 0.001), measured(2.0, 0.001)];
+        let run = |scale: f64, work: &mut [Complex<f64>]| {
+            form(
+                &xs,
+                &[
+                    measured(0.3 * scale, 0.001 * scale),
+                    measured(0.7 * scale, 0.001 * scale),
+                ],
+                exact(1.5),
+                exact(0.1),
+                &mut [0.0; 4],
+                work,
+            )
+            .unwrap()
+        };
+        let base = run(1.0, &mut work);
+        for scale in [1e-200, 1e200] {
+            close(run(scale, &mut work).std_dev, base.std_dev);
+        }
+        let constant = form(
+            &[exact(1.0)],
+            &[measured(1e-300, 1e300)],
+            exact(1.5),
+            exact(0.1),
+            &mut [0.0; 2],
+            &mut work,
+        )
+        .unwrap();
+        assert_eq!(constant.std_dev.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(constant.warning.unwrap().input, "weights");
+        let edge = form(
+            &[
+                measured(ricemath_mie::MIN_SIZE_PARAMETER, 0.001),
+                exact(2.0),
+            ],
+            &[exact(0.0), exact(1.0)],
+            exact(1.5),
+            exact(0.1),
+            &mut [0.0; 4],
+            &mut work,
+        )
+        .unwrap();
+        assert_eq!(edge.warning.unwrap().input, "xs");
+    }
+}
