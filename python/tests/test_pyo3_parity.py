@@ -190,7 +190,7 @@ def run_import(path: Path, check: str) -> str:
 
     Print BACKEND and `check`.
     """
-    env = dict(os.environ, PYTHONPATH=str(path), PYTHONDONTWRITEBYTECODE="1", CHECK=check)
+    env = os.environ | {"PYTHONPATH": str(path), "PYTHONDONTWRITEBYTECODE": "1", "CHECK": check}
     result = subprocess.run(
         [
             sys.executable,
