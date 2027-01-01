@@ -24,7 +24,7 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D2.11 | yes | Core fresh table route X uses scipy spherical Bessel functions; same common-helper bound plus |X-O|. |
 | D2.12 | SKIPPED | F3: miepython unavailable; no upstream code imported. |
 | D2.13 | yes | Core condition scales include input rounding; extension inputs are rounded before oracle evaluation; common::eps::<f32>() sets the bound. |
-| D2.14 | SKIPPED | F3: Twenty extension tuples each; their endpoint/regime coverage and per-point tolerance calibration remain incomplete. |
+| D2.14 | SKIPPED | Per-point extension calibration is repaired and replayed in both precisions; 22 size tuples include the minimum size and x=1. Full function-specific endpoint coverage (notably sampling endpoints and multi-node means) is not established by these supplementary tuples; see followups. |
 | D3.1 | yes | series_domain_boundaries checks both x ends and just-outside rejection across 23 series APIs. |
 | D3.2 | yes | series_domain_boundaries checks modulus 1000, zero index and an index just above 1000. |
 | D3.3 | yes | Same domain matrix rejects each negative index part. |
@@ -42,13 +42,13 @@ SVERIF report, 2026-12-06. Base: 9e6011f1b099ae07b8ca03dcafbcdefc3f11aae8. Grade
 | D3.15 | yes | Owner answer (option 1): the measured criterion is accepted. Near m = i*sqrt(2), which solves m^2+2 = 0, all five Rayleigh functions give a finite value or NoValue; at x = 0.1 the f64 value is a finite 1.2e28. tests/sverif.rs rayleigh_near_pole_is_finite_or_no_value. |
 
 Note (D3.15 correction): a purely imaginary refractive index is in range. The owner accepted the measured criterion, and docs/sverif/dod.md now states it.
-| D3.16 | SKIPPED | F3: Both variants are reached (fixture InvalidInput and f32 overflow NoValue), but a complete reason-by-reason public-call matrix was not established. | F3 partial: tests/sverif.rs public_error_matrix_by_reason checks InvalidInput names x, m, mu for q_ext, q_sca, q_abs, amplitude_s1; the full per-function matrix stays open.
+| D3.16 | yes | public_no_value_paths in tests/sverif.rs reaches overflow and zero-denominator causes. The common reason is non-finite result; the u32-order guard is unreachable for x<=10000. See followups for the bound and scope. |
 | D3.17 | yes | extremes_and_dirty_work: size_parameter(f32::MAX,1,1) returns NoValue. |
 | D3.18 | yes | extremes_and_dirty_work includes x=1e4 absorbing index; gate no_std builds; no alloc in src. |
 | D4.1 | yes | tests/sverif.rs fifty_fresh_physical_properties checks fifty new passive-sphere tuples. |
 | D4.2 | yes | tests/efficiency.rs nonabsorbing properties and original oracle rows. |
 | D4.3 | yes | ten_fresh_phase_integrals: Simpson quadrature on ten fresh cases, error below 1e-6. |
-| D4.4 | SKIPPED | F3: From C8, integral (|S1|²+|S2|²) dmu=x²*q_sca; ten_fresh_phase_integrals checks this constant; checklist factor 2 needs correction before certification. |
+| D4.4 | yes | Assessment uses the corrected C8 normalization: integral of (abs(S1)^2+abs(S2)^2) dmu = x^2*Q_sca. ten_fresh_phase_integrals checks ten points to relative 1e-6. The owner-preserved historical checklist text is not rewritten. |
 
 Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normalization is integral over mu from -1 to 1 of (|S1|^2+|S2|^2) dmu = x^2 * Q_sca (Bohren and Huffman). The assessment needs a precisely specified representable near-pole input. It stays SKIPPED until the oracle runs with mpmath.
 | D4.5 | yes | tests/cross_identities.rs angular_identities_from_amplitudes_and_mueller, twenty-plus tuples. |
@@ -71,16 +71,16 @@ Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normaliz
 | D4.22 | yes | extremes_and_dirty_work compares output bits after NaN/inf scratch contamination. |
 | D5.1 | yes | capi/include/ricemath_mie.h exports rm_mie_* and _f32 for all 44 numerical APIs (prefix is rm_mie_). |
 | D5.2 | yes | capi/tests/mutants_1_error_kind.rs exhausts low byte and high-bit masking; header detail flags. |
-| D5.3 | SKIPPED | F3: Null tests cover representative pointers; complete per-export/pointer null matrix not established. |
+| D5.3 | yes | capi/tests/smoke.c null_matrix and null_matrix_f32 check all required pointer positions of the original 44 numerical APIs, error details and unchanged buffers/outputs; 912 smoke checks pass. Nullable detail is exercised on successful calls. |
 | D5.4 | yes | Gate C replay compares native/core bits; Rust route O replay independently checks correctness. |
-| D5.5 | SKIPPED | F3: All 44 names and wrappers exist (wasm type check); replay covers 23 plus selected extension wrappers, but no NoValue throw test was found. |
+| D5.5 | yes | wasm/tests/replay.mjs checks both widths of NoValue through four public wrappers and InvalidInput through existing checks; shared MieError code/status/kind are asserted. Bounded APIs need not have an overflow input. |
 | D5.6 | yes | Gate wasm/tests/replay.mjs checks both precisions against native bits. |
-| D5.7 | SKIPPED | F3: Pure Go surface is present; unbound extensions may be open rows and are not defects in this early audit. |
+| D5.7 | SKIPPED | Historical surface assessment is not a current exhaustive API audit. The 23-operation cgo dispatch and its 21 missing extensions are explicitly distinguished from pure Go in followups. |
 | D5.8 | yes | Gate go/replay_test.go checks oracle bounds for the present pure-Go surface. |
-| D5.9 | SKIPPED | F3: cgo replay has 23 functions; synthesized panic/unknown status paths and extension coverage not exhaustive. |
+| D5.9 | SKIPPED | TestUnknownOperation covers the real status-5 dispatch path. Existing TestFixtureAgreement covers 23 operations; a production panic cannot be induced through valid numerical arguments, and the 21 missing cgo extensions are listed in followups. |
 | D5.10 | yes | python/tests/test_package.py, test_basic.py, test_series.py check exports and errors for ctypes surface. |
 | D5.11 | yes | Gate python/tests/test_replay.py checks all 16075 native fixture records, both precisions. |
-| D5.12 | SKIPPED | F3: Existing fixtures compare binding results; ten fresh cross-language tuples were not run. |
+| D5.12 | yes | Ten shared fresh q_ext oracle tuples: capi ten_fresh_core_bits; wasm replay native --sverif stream and Python/C exact bits; cgo TestFreshAgreement independently checks oracle bounds and four-ULP pure-Go/cgo agreement. |
 | D5.13 | yes | Present: C, wasm/JS, pure Go, Go cgo, Python ctypes; pyo3 and SIMD absent and excluded. |
 | D6.1 | yes | Closed by F2: doc_contract_states_precision_and_runs_examples passes; cargo test --offline --doc: 52 passed. |
 | D6.2 | yes | Closed by F2: runnable doctests, 52 passed, 0 failed. |
@@ -90,8 +90,8 @@ Note (D4.4, owner answer): the checklist text is kept. The corrected C8 normaliz
 | D6.6 | yes | Recheck 5: the grep command of docs/sverif/dod.md line 89 (with -I) over src docs capi go wasm python gives one hit only: that line 89, which is the text of the check command itself. |
 | D6.7 | yes | Closed by F2: PLAN.md Later list names only coated sphere, Debye, T-matrix, units, other packages and platforms. |
 | D7.1 | yes | python3 -I tools/check_fixtures.py: protected MANIFEST matches; generators unchanged. |
-| D7.2 | SKIPPED | F3: Core fresh bounds are mirror-derived; supplementary extension bounds need per-point mirror calibration. |
-| D7.3 | yes | The sole new ignore has the F1 reason and intentionally fails; existing tests have no unexplained ignore. |
+| D7.2 | yes | Supplementary extension rows now use independent per-point numpy-mirror calibration and C10 cancellation scales. fresh_f64/fresh_f32 enforce the row bound and retain the previous absolute ceiling. Existing physical-helper/sampling bounds remain unchanged. |
+| D7.3 | yes | No test in tests/sverif.rs is ignored. The stale reference to a sole intentional ignore is removed. |
 | D7.4 | yes | Expected values come from mpmath/scipy independently of Rust; binding-vs-core replay is transport evidence only. |
 | D7.5 | yes | Five isolated rayleigh_q_sca/abs/ext/back/ext_second_order body replacements: 5 mutants tested, 5 caught by tests/sverif.rs; no survivors in this spot check. |
 | D7.6 | yes | Recheck 3: tools/gate.sh exited 0 with the last line GATE GREEN (XLL harness 0 failures) after the tests/sverif.rs changes of SVERIF-FIX-R3-1. |
@@ -105,3 +105,9 @@ Recheck 3 (SVERIF-FIX-R3-1): tests/sverif.rs adds seven tests (21 pass, 0 ignore
 Recheck 4 (SVERIF-FIX-R3-1, owner answer option 1): D3.15, D4.10 and D4.15 are yes with the measured criteria. The criterion texts in docs/sverif/dod.md now state the measured criteria. The binding replay matrices (D5.3, D5.5, D5.9, D5.12) stay out of this row by the owner answer.
 Recheck 5 (SVERIF-4-RECHECK-3, after SVERIF-FIX-R3-1): no test in tests/sverif.rs was ignored, so no ignored test was turned on. cargo test --offline --test sverif: 22 passed, 0 failed, 0 ignored (3.6 s), with the new test index_and_size_corners_are_finite_or_no_value. D3.14 and D6.6 are now yes (evidence in the table). python3 -I now imports mpmath 1.3.0; miepython is still not importable (ModuleNotFoundError), so D1.9 and D2.12 stay SKIPPED: upstream not available. D2.14 and D7.2 stay SKIPPED: the per-point extension bounds of criterion 1 of SVERIF-FIX-R3-1 are not written. D3.16 stays SKIPPED: the reason-by-reason matrix covers four functions only. D4.4 stays SKIPPED: the checklist text keeps the factor 2, which contradicts C8 (x^2 * Q_sca), so the statement as written cannot be yes. D5.3, D5.5, D5.7, D5.9 and D5.12 stay SKIPPED: their binding test files are outside the paths of this row. Open finding: F3 (grade B). No library code was changed.
 SVERIF: B 2026-12-07 0a38438202833a3239b3a6482f7aeccc1129d44b
+
+Repair evidence update, 2026-12-31: the finding dispositions in followups.md supersede
+stale open-status summaries above. No grade is assigned by this repair task. The upstream
+comparison (D1.9/D2.12), broader endpoint coverage (D2.14), current Go surface audit (D5.7)
+and unreachable panic/absent cgo extensions (D5.9) retain explicit limits. D7.6 awaits the
+factory's full gate; the historical gate result above is not a result for these changes.

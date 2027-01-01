@@ -10,3 +10,4 @@ C smoke passes 912 checks, including every required pointer of the original 44 n
 The extension replay is being checked with spec term sizes; refactored its endpoint calibration to comply with the existing lint limits.
 Both extension replays now pass with cancellation-aware scales. Preserved the former absolute ceiling as an additional constraint. C matrix is green; corrected the wasm overflow test to use an in-range index.
 Added ten shared fresh q_ext tuples through native core, C, wasm, Python and pure Go/cgo, with exact bits for bindings and a four-ULP Go allowance. Added real cgo unknown-operation checks.
+Documented every open finding with repaired evidence or a precise remaining limit; preserved historical task descriptions and the owner-preserved checklist. No grade assigned and no new upstream source claimed.
