@@ -243,6 +243,8 @@ Not in this language: Complex::new, Complex::real, Complex::conj, Complex::norm_
 ```c
 int32_t rm_mie_terms(double x, size_t *out, rm_mie_error_detail *detail);
 int32_t rm_mie_terms_f32(float x, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_terms_ratio(rm_ratio x, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_terms_i64(int64_t x, size_t *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -286,6 +288,8 @@ int main(void) {
 ```c
 int32_t rm_mie_work_len(double x, size_t *out, rm_mie_error_detail *detail);
 int32_t rm_mie_work_len_f32(float x, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_work_len_ratio(rm_ratio x, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_work_len_i64(int64_t x, size_t *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -329,6 +333,8 @@ int main(void) {
 ```c
 int32_t rm_mie_coefficients(double x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
 int32_t rm_mie_coefficients_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *a, size_t a_len, rm_mie_complex_f32 *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_coefficients_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_coefficients_i64(int64_t x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -380,6 +386,8 @@ int main(void) {
 ```c
 int32_t rm_mie_internal_coefficients(double x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
 int32_t rm_mie_internal_coefficients_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *a, size_t a_len, rm_mie_complex_f32 *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_internal_coefficients_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
+int32_t rm_mie_internal_coefficients_i64(int64_t x, rm_mie_complex m, rm_mie_complex *a, size_t a_len, rm_mie_complex *b, size_t b_len, size_t *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -431,6 +439,8 @@ int main(void) {
 ```c
 int32_t rm_mie_q_ext(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_q_ext_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_ext_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_ext_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -479,6 +489,8 @@ int main(void) {
 ```c
 int32_t rm_mie_q_sca(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_q_sca_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_sca_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_sca_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -527,6 +539,8 @@ int main(void) {
 ```c
 int32_t rm_mie_q_abs(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_q_abs_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_abs_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_abs_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -575,6 +589,8 @@ int main(void) {
 ```c
 int32_t rm_mie_q_back(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_q_back_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_back_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_back_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -623,6 +639,8 @@ int main(void) {
 ```c
 int32_t rm_mie_q_pr(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_q_pr_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_pr_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_pr_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -671,6 +689,8 @@ int main(void) {
 ```c
 int32_t rm_mie_asymmetry(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_asymmetry_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_asymmetry_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_asymmetry_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -719,6 +739,8 @@ int main(void) {
 ```c
 int32_t rm_mie_lidar_ratio(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_lidar_ratio_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_lidar_ratio_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_lidar_ratio_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -767,6 +789,8 @@ int main(void) {
 ```c
 int32_t rm_mie_single_scattering_albedo(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_single_scattering_albedo_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_single_scattering_albedo_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_single_scattering_albedo_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -974,6 +998,8 @@ int main(void) {
 ```c
 int32_t rm_mie_amplitude_s1(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 int32_t rm_mie_amplitude_s1_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+int32_t rm_mie_amplitude_s1_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+int32_t rm_mie_amplitude_s1_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1023,6 +1049,8 @@ int main(void) {
 ```c
 int32_t rm_mie_amplitude_s2(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 int32_t rm_mie_amplitude_s2_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+int32_t rm_mie_amplitude_s2_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+int32_t rm_mie_amplitude_s2_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1072,6 +1100,8 @@ int main(void) {
 ```c
 int32_t rm_mie_forward_amplitude(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 int32_t rm_mie_forward_amplitude_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+int32_t rm_mie_forward_amplitude_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+int32_t rm_mie_forward_amplitude_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1120,6 +1150,8 @@ int main(void) {
 ```c
 int32_t rm_mie_back_amplitude(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 int32_t rm_mie_back_amplitude_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+int32_t rm_mie_back_amplitude_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
+int32_t rm_mie_back_amplitude_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, rm_mie_complex *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1168,6 +1200,8 @@ int main(void) {
 ```c
 int32_t rm_mie_q_ext_optical_theorem(double x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_q_ext_optical_theorem_f32(float x, rm_mie_complex_f32 m, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_ext_optical_theorem_ratio(rm_ratio x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_q_ext_optical_theorem_i64(int64_t x, rm_mie_complex m, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1216,6 +1250,8 @@ int main(void) {
 ```c
 int32_t rm_mie_mueller_s11(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_mueller_s11_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s11_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s11_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1265,6 +1301,8 @@ int main(void) {
 ```c
 int32_t rm_mie_mueller_s12(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_mueller_s12_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s12_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s12_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1314,6 +1352,8 @@ int main(void) {
 ```c
 int32_t rm_mie_mueller_s33(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_mueller_s33_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s33_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s33_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1363,6 +1403,8 @@ int main(void) {
 ```c
 int32_t rm_mie_mueller_s34(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_mueller_s34_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s34_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mueller_s34_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1412,6 +1454,8 @@ int main(void) {
 ```c
 int32_t rm_mie_phase_function(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_phase_function_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_phase_function_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_phase_function_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1461,6 +1505,8 @@ int main(void) {
 ```c
 int32_t rm_mie_linear_polarization(double x, rm_mie_complex m, double mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_linear_polarization_f32(float x, rm_mie_complex_f32 m, float mu, rm_mie_complex_f32 *work, size_t work_len, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_linear_polarization_ratio(rm_ratio x, rm_mie_complex m, rm_ratio mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_linear_polarization_i64(int64_t x, rm_mie_complex m, int64_t mu, rm_mie_complex *work, size_t work_len, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1510,6 +1556,8 @@ int main(void) {
 ```c
 int32_t rm_mie_henyey_greenstein_phase(double g, double mu, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_henyey_greenstein_phase_f32(float g, float mu, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_henyey_greenstein_phase_ratio(rm_ratio g, rm_ratio mu, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_henyey_greenstein_phase_i64(int64_t g, int64_t mu, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1554,6 +1602,8 @@ int main(void) {
 ```c
 int32_t rm_mie_henyey_greenstein_sample(double g, double u, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_henyey_greenstein_sample_f32(float g, float u, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_henyey_greenstein_sample_ratio(rm_ratio g, rm_ratio u, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_henyey_greenstein_sample_i64(int64_t g, int64_t u, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1598,6 +1648,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_phase(double mu, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_phase_f32(float mu, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_phase_ratio(rm_ratio mu, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_phase_i64(int64_t mu, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1641,6 +1693,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_phase_sample(double u, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_phase_sample_f32(float u, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_phase_sample_ratio(rm_ratio u, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_phase_sample_i64(int64_t u, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1684,6 +1738,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_q_sca(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_q_sca_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_sca_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_sca_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1729,6 +1785,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_q_abs(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_q_abs_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_abs_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_abs_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1774,6 +1832,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_q_ext(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_q_ext_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_ext_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_ext_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1819,6 +1879,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_q_back(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_q_back_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_back_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_back_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1864,6 +1926,8 @@ int main(void) {
 ```c
 int32_t rm_mie_rayleigh_q_ext_second_order(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_rayleigh_q_ext_second_order_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_ext_second_order_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_rayleigh_q_ext_second_order_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1909,6 +1973,8 @@ int main(void) {
 ```c
 int32_t rm_mie_anomalous_diffraction_q_ext(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_anomalous_diffraction_q_ext_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_anomalous_diffraction_q_ext_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_anomalous_diffraction_q_ext_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1954,6 +2020,8 @@ int main(void) {
 ```c
 int32_t rm_mie_anomalous_diffraction_q_abs(double x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_anomalous_diffraction_q_abs_f32(float x, rm_mie_complex_f32 m, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_anomalous_diffraction_q_abs_ratio(rm_ratio x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_anomalous_diffraction_q_abs_i64(int64_t x, rm_mie_complex m, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -1999,6 +2067,8 @@ int main(void) {
 ```c
 int32_t rm_mie_size_parameter(double radius, double wavelength, double n_medium, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_size_parameter_f32(float radius, float wavelength, float n_medium, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_size_parameter_ratio(rm_ratio radius, rm_ratio wavelength, rm_ratio n_medium, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_size_parameter_i64(int64_t radius, int64_t wavelength, int64_t n_medium, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2044,6 +2114,8 @@ int main(void) {
 ```c
 int32_t rm_mie_relative_index(rm_mie_complex m, double n_medium, rm_mie_complex *out, rm_mie_error_detail *detail);
 int32_t rm_mie_relative_index_f32(rm_mie_complex_f32 m, float n_medium, rm_mie_complex_f32 *out, rm_mie_error_detail *detail);
+int32_t rm_mie_relative_index_ratio(rm_mie_complex m, rm_ratio n_medium, rm_mie_complex *out, rm_mie_error_detail *detail);
+int32_t rm_mie_relative_index_i64(rm_mie_complex m, int64_t n_medium, rm_mie_complex *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2089,6 +2161,8 @@ int main(void) {
 ```c
 int32_t rm_mie_cross_section(double q, double radius, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_cross_section_f32(float q, float radius, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_cross_section_ratio(rm_ratio q, rm_ratio radius, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_cross_section_i64(int64_t q, int64_t radius, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2133,6 +2207,8 @@ int main(void) {
 ```c
 int32_t rm_mie_radius_from_size_parameter(double x, double wavelength, double n_medium, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_radius_from_size_parameter_f32(float x, float wavelength, float n_medium, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_radius_from_size_parameter_ratio(rm_ratio x, rm_ratio wavelength, rm_ratio n_medium, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_radius_from_size_parameter_i64(int64_t x, int64_t wavelength, int64_t n_medium, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2178,6 +2254,8 @@ int main(void) {
 ```c
 int32_t rm_mie_wavelength_from_size_parameter(double x, double radius, double n_medium, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_wavelength_from_size_parameter_f32(float x, float radius, float n_medium, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_wavelength_from_size_parameter_ratio(rm_ratio x, rm_ratio radius, rm_ratio n_medium, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_wavelength_from_size_parameter_i64(int64_t x, int64_t radius, int64_t n_medium, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2223,6 +2301,8 @@ int main(void) {
 ```c
 int32_t rm_mie_efficiency_from_cross_section(double c, double radius, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_efficiency_from_cross_section_f32(float c, float radius, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_efficiency_from_cross_section_ratio(rm_ratio c, rm_ratio radius, double *out, rm_mie_error_detail *detail);
+int32_t rm_mie_efficiency_from_cross_section_i64(int64_t c, int64_t radius, double *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2267,6 +2347,8 @@ int main(void) {
 ```c
 int32_t rm_mie_mass_extinction_coefficient(double q_ext, double radius, double density, double *out, rm_mie_error_detail *detail);
 int32_t rm_mie_mass_extinction_coefficient_f32(float q_ext, float radius, float density, float *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mass_extinction_coefficient_ratio(rm_ratio q_ext, rm_ratio radius, rm_ratio density, rm_ratio *out, rm_mie_error_detail *detail);
+int32_t rm_mie_mass_extinction_coefficient_i64(int64_t q_ext, int64_t radius, int64_t density, rm_ratio *out, rm_mie_error_detail *detail);
 ```
 
 **Inputs:**
@@ -2502,6 +2584,68 @@ Pointers are required even at length zero, except `detail`, which may be null.
 Output arrays, work buffers, `out` and `detail` must not overlap one another.
 The library checks null pointers and lengths; it cannot check pointer validity
 or overlap. Do not give a length whose byte extent exceeds `isize::MAX`.
+
+### Number forms
+
+A function with a real input comes in four forms.
+
+- `rm_mie_NAME` takes `double`. `rm_mie_NAME_f32` takes and gives `float`.
+- `rm_mie_NAME_ratio` takes an `rm_ratio` for each real input. The type is
+  `struct rm_ratio { int64_t num; int64_t den; }`: the number `num / den`. A `den` of 0 is an
+  error. The library rounds each ratio one time to `double` and gives what the plain function gives.
+  A function with an exact result, `rm_mie_mass_extinction_coefficient_ratio`, gives an `rm_ratio`.
+  When that result does not fit in two `int64_t`, the call is an error (`RM_MIE_NO_VALUE`).
+- `rm_mie_NAME_i64` takes an `int64_t` for each real input and gives what `_ratio` gives.
+  Use it for whole numbers above 2^53. C changes an `int64_t` to `double` with no message, and it
+  rounds such a number. The `_i64` form gives an error (`RM_MIE_INVALID_INPUT`) for a whole number
+  that `double` cannot hold, for example 2^53 + 1. An `int32_t` goes into `_i64` with no loss.
+
+A complex input stays an `rm_mie_complex`. The declarations are in the **Call** block of each function.
+
+```c
+#include "ricemath_mie.h"
+#include <stdint.h>
+#include <stdio.h>
+int main(void) {
+    rm_mie_error_detail detail;
+    float single = 0;
+    double plain = 0, exact_int = 0, too_big = 0;
+    rm_ratio mass = {0, 1};
+    rm_ratio half = {1, 2};
+    rm_ratio index = {133, 100};
+    rm_ratio q = {2, 1};
+    rm_ratio radius = {1, 1000000};
+    rm_ratio density = {1500, 1};
+    int32_t code = rm_mie_size_parameter_f32(0.5f, 0.5f, 1.33f, &single, &detail);
+    if (code != 0) return 1;
+    printf("f32 %.5f\n", (double)single);
+    code = rm_mie_size_parameter_ratio(half, half, index, &plain, &detail);
+    if (code != 0) return 1;
+    printf("ratio %.6f\n", plain);
+    code = rm_mie_size_parameter_i64(1, 2, 1, &exact_int, &detail);
+    if (code != 0) return 1;
+    printf("i64 %.6f\n", exact_int);
+    code = rm_mie_size_parameter_i64(9007199254740993, 1, 1, &too_big, &detail);
+    printf("2^53+1 %d %s\n", (int)rm_mie_error_kind(code), detail.field);
+    code = rm_mie_mass_extinction_coefficient_ratio(q, radius, density, &mass, &detail);
+    if (code != 0) return 1;
+    printf("exact %lld/%lld\n", (long long)mass.num, (long long)mass.den);
+    return 0;
+}
+```
+
+```text
+f32 8.35664
+ratio 8.356636
+i64 3.141593
+2^53+1 1 radius
+exact 1000/1
+```
+
+These functions have no `_ratio` and `_i64` form in C: `rm_mie_mean_q_ext`, `rm_mie_mean_q_sca`
+and `rm_mie_mean_q_abs` take arrays of real numbers, and the form needs a work array of `double`
+that these calls do not have (the library allocates nothing). The functions for numbers with an
+uncertainty (see below) and the functions that have no real input have no such form.
 
 Input conventions:
 
