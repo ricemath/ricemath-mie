@@ -166,11 +166,7 @@ def tests_text() -> str:
     """Return capi/tests/forms_generated.rs: one call of each form with the example of the list."""
     lines = [f"// {MARK} Change docs/number-forms.tsv or the tool.",
              "//! One call of each `_ratio` and `_i64` form with the example of the list, compared with the plain function.",
-             "", "#![allow(clippy::float_cmp)]".replace("#![allow(clippy::float_cmp)]", ""),
-             "use ricemath_mie::Complex;", "use ricemath_mie_capi::*;", "",
-             "pub const NAMES: &[&str] = &["]
-    lines += [f'    "{n}",' for _, n, *_ in selected()]
-    lines += ["];", ""]
+             "", "#[rustfmt::skip]", "mod cases {", "use ricemath_mie::Complex;", "use ricemath_mie_capi::*;", ""]
     for module, name, doc, ratio, args, example in selected():
         values = split(example)
         reals = [number(v) for v in values if not v.startswith(("Complex", "&"))]
@@ -219,7 +215,8 @@ def tests_text() -> str:
                 plain_call = None
             lines.append(f"#[test]\nfn {name}_{form}() {{\n    // SAFETY: each pointer is valid for its length.\n    unsafe {{\n"
                          f"        let mut detail = core::mem::zeroed::<RmMieErrorDetail>();\n"
-                         f"        let mut out_a = {zero};\n        let mut out_b = {zero};\n" + bufs)
+                         f"        let mut out_a = {zero};\n"
+                         + ("" if ratio == "exact" else f"        let mut out_b = {zero};\n") + bufs)
             call_text = f"rm_mie_{name}_{form}({', '.join(call)}, &mut detail)"
             lines.append(f"        let code_a = {call_text};")
             if plain_call:
@@ -228,7 +225,7 @@ def tests_text() -> str:
             else:
                 lines.append("        assert_eq!(code_a, 0);\n        assert!(out_a.den > 0);")
             lines.append("    }\n}\n")
-    return "\n".join(lines)
+    return "\n".join(lines) + "}\n"
 
 
 def main() -> int:
