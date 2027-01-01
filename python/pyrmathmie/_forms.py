@@ -119,7 +119,12 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
             if description["f32"] == "-":
                 msg = "this function has no f32 form"
                 raise TypeError(msg)
-            return single(*map(float if "c" not in description["kinds"] else lambda v: v, values))
+            return single(
+                *[
+                    float(v) if k == "s" else v
+                    for v, k in zip(values, description["kinds"], strict=True)
+                ]
+            )
         if any(isinstance(v, int | Fraction) for v in reals):
             rounded = description["ratio"] != "exact" or any(isinstance(v, float) for v in reals)
             if rounded:
