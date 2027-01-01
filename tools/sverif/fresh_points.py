@@ -5,6 +5,7 @@ import importlib
 import multiprocessing
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import SupportsFloat, cast
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,8 +26,9 @@ def emit(name: str, args: list, value: object, scale: SupportsFloat, k: int=16,
 def calibrated(name: str, args: list, value: object, measured: object, *, single: bool,
                **options: object) -> str:
     """Use the spec mirror rule: four measured errors, rounded up to a power of two."""
-    scale = max(abs(value) + abs(options.get("term_size", 0)), mp.mpf("1e-300"))
-    error = abs(mp.mpc(complex(measured)) - value)
+    oracle = mp.mpc(value)
+    scale = max(abs(oracle) + abs(mp.mpc(options.get("term_size", 0))), mp.mpf("1e-300"))
+    error = abs(mp.mpc(measured) - oracle)
     eps = mp.mpf(2) ** (-23 if single else -52)
     k = max(16, G.pow2_at_least(float(4 * error / (eps * scale))))
     return emit(name, args, value, scale, k, selection=options.get("selection", (0, "-")))
@@ -59,7 +61,7 @@ def extras(*, single: bool) -> list[str]:
                     term_size=(abs(value) * (term_sizes["q_ext"] / abs(v["q_ext"])
                         + term_sizes["q_back"] / abs(v["q_back"])))
                     if name == "lidar_ratio" else 0))
-        rows += edges(x, re, im, a, b, r, v, ma, mb, single=single)
+        rows += edges(x, re, im, SimpleNamespace(a=a, b=b, r=r, v=v, ma=ma, mb=mb), single=single)
         internal = EXT["gen_internal_coefficients"].mirror(typ, x, complex(m))
         for n in (1, 2):
             for part, value in zip(("c", "d"), EXT["gen_internal_coefficients"].oracle(x,
@@ -89,6 +91,10 @@ def sampling_endpoints(*, single: bool) -> list[str]:
         points = [(g, u) for g in (-0.9375, 0.0, 0.9375) for u in (0.0, 1.0)]
         if kind == 0:
             points = [(g, mu) for g in (-0.9375, 0.0, 0.9375) for mu in (-1.0, 1.0)]
+        if kind == 2:
+            points = [(0.0, -1.0), (0.0, 1.0)]
+        if kind == 3:
+            points = [(0.0, 0.0), (0.0, 1.0)]
         for first, second in points:
             # Rayleigh phase uses mu and Rayleigh sampling uses u, not g.
             value = EXT["gen_phase_sampling"].o_value(kind, first, second)
@@ -96,9 +102,9 @@ def sampling_endpoints(*, single: bool) -> list[str]:
             args = [first, second] if kind < 2 else [second]
             rows.append(calibrated(name, args, value, measured, single=single, term_size=1))
     return rows
-def edges(x: float, re: float, im: float, *values: object, single: bool) -> list[str]:
+def edges(x: float, re: float, im: float, data: SimpleNamespace, *, single: bool) -> list[str]:
     """Calibrate endpoint sums with the C10 absolute term-size scale."""
-    a, b, r, v, ma, mb = values
+    a, b, r, v, ma, mb = data.a, data.b, data.r, data.v, data.ma, data.mb
     typ = np.float32 if single else np.float64
     rows = []
     for name, mu in (("forward_amplitude", 1), ("back_amplitude", -1)):
