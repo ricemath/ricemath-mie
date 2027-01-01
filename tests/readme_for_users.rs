@@ -29,9 +29,10 @@ fn sections_come_in_order() {
         "## Quick start",
         "## Functions",
         "## Errors",
-        "## Number types",
         "## Accuracy",
         "## Sources",
+        "## Numbers with an uncertainty",
+        "## Number types",
         "## Release notes",
         "## Help",
     ] {

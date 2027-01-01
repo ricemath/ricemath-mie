@@ -3280,24 +3280,6 @@ The method is the propagation of uncertainty.
 - Overflow can return `NoValue`.
 - Undefined phase or polarization at zero scattering or zero intensity also returns `NoValue`. A Rayleigh pole can do the same.
 
-## Number types
-
-All numerical functions support `f32` and `f64` through the sealed `Float` trait.
-To select single precision, use an input suffix such as `1.0_f32`.
-The crate allocates nothing. Callers can supply fixed arrays instead of the buffer in the examples.
-Transcendental operations use `libm` with and without `std`.
-
-Precision rule for `f32`: every operation runs in `f32`.
-Constants are rounded once, sums are ascending and `libm` calls are `f32` calls.
-Only the term count `terms(x)` is calculated in `f64`.
-Each function states this in its `# Precision` rustdoc section and has a runnable example.
-
-Extensions and their limits:
-
-- `internal_coefficients` gives `c_n` and `d_n` for the same range as `coefficients`.
-- `henyey_greenstein_sample` and `rayleigh_phase_sample` are closed-form inverse CDFs (inverse cumulative distribution functions). No closed form exists for the Mie phase function.
-- `mean_q_ext`, `mean_q_sca` and `mean_q_abs` sum over nodes and weights that the caller gives. They do not make nodes and do not estimate the quadrature error.
-
 ## Accuracy
 
 [The validation report](https://github.com/ricemath/ricemath-mie/blob/main/docs/validation-report.json) covers 47 functions in `f64` and `f32`: 94 entries.
@@ -3341,6 +3323,28 @@ The result then has its own standard deviation. The value is the same as the pla
 | gives `7.596942` | gives `7.596942` with `std_dev` `0.077215` |
 
 Read more in [Numbers with an uncertainty](https://github.com/ricemath/ricemath-mie/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Number types
+
+`name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured values; and `name_ratio` takes integers or exact ratios. When a function has an exact rational formula, its ratio form returns an exact `Fraction`; other ratio forms round each ratio once and return the plain `f64` result. A 64-bit integer that `f64` cannot represent exactly is an error. The full list is in `docs/number-forms.tsv`.
+
+For example, `rayleigh_phase(0.0)` gives `0.75`, and `rayleigh_phase_f32(0.0_f32)` gives `0.75`. `rayleigh_phase_u(Measured::exact(0.0))` gives value `0.75` with standard deviation `0.0`. `mass_extinction_coefficient_ratio(2, 1, 3)` gives the exact ratio `1/2`.
+
+All numerical functions support `f32` and `f64` through the sealed `Float` trait.
+To select single precision, use an input suffix such as `1.0_f32`.
+The crate allocates nothing. Callers can supply fixed arrays instead of the buffer in the examples.
+Transcendental operations use `libm` with and without `std`.
+
+Precision rule for `f32`: every operation runs in `f32`.
+Constants are rounded once, sums are ascending and `libm` calls are `f32` calls.
+Only the term count `terms(x)` is calculated in `f64`.
+Each function states this in its `# Precision` rustdoc section and has a runnable example.
+
+Extensions and their limits:
+
+- `internal_coefficients` gives `c_n` and `d_n` for the same range as `coefficients`.
+- `henyey_greenstein_sample` and `rayleigh_phase_sample` are closed-form inverse CDFs (inverse cumulative distribution functions). No closed form exists for the Mie phase function.
+- `mean_q_ext`, `mean_q_sca` and `mean_q_abs` sum over nodes and weights that the caller gives. They do not make nodes and do not estimate the quadrature error.
 
 ## Release notes
 

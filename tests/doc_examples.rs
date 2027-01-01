@@ -13,9 +13,10 @@ fn readme_sections_and_complete_root_function_index() {
         "## Quick start",
         "## Functions",
         "## Errors",
-        "## Number types",
         "## Accuracy",
         "## Sources",
+        "## Numbers with an uncertainty",
+        "## Number types",
         "## Release notes",
         "## Help",
     ] {
