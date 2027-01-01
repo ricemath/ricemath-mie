@@ -246,6 +246,24 @@ fn run() -> Check {
     if std::env::args().any(|a| a == "--excel") {
         return extended::<f64>(&mut io::stdout().lock());
     }
+    if std::env::args().any(|a| a == "--sverif") {
+        let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+        let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+        let columns: Vec<_> = lines.next().ok_or("missing header")?.split('\t').collect();
+        let mut out = io::stdout().lock();
+        let mut count = 0;
+        for line in lines
+            .filter(|line| line.starts_with("f64\tq_ext\t"))
+            .take(10)
+        {
+            let fields: Vec<_> = line.split('\t').collect();
+            check_row::<f64>(&columns, &fields, "sverif", &mut out)?;
+            count += 1;
+        }
+        equal(count, 10, "fresh tuples")?;
+        writeln!(out, "END {count}")?;
+        return Ok(());
+    }
     // Check the added export without changing the shared fixture stream.
     for x in [2_f64.powi(-20), 2.0, 100.0] {
         let args = [x, 1.5, 0.01];

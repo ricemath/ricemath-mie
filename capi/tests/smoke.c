@@ -107,10 +107,137 @@ static void details(void) {
     CHECK(d.code == 1283 && strcmp(d.reason, "the pointer is null") == 0);
     CHECK(rm_mie_q_ext(2, m, work, 30, &out, &d) == 0); CHECK(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0);
 }
+/* Every required pointer in the original 44-function surface, in both widths.
+ * detail is deliberately nullable; the existing success calls exercise NULL detail.
+ * Given a null pointer, the ABI must report its position before writing any output. */
+/* Check components, including zero signs, without comparing struct padding. */
+#define NULL_STATE(S, T, C) \
+typedef struct { \
+    C work[30]; \
+    C a[30]; \
+    C b[30]; \
+    C m; \
+    T xs[1]; \
+    T ws[1]; \
+    T out; \
+    C z; \
+    size_t count; \
+    rm_mie_error_detail d; \
+} NullState##S; \
+static int null_buffer_zero##S(const C *buffer) { \
+    for (size_t i = 0; i < 30; ++i) { \
+        if (buffer[i].re != (T)0 || signbit(buffer[i].re) || \
+            buffer[i].im != (T)0 || signbit(buffer[i].im)) { return 0; } \
+    } \
+    return 1; \
+} \
+static void null_verify##S(const NullState##S *state, int status, int position) { \
+    CHECK(status == RM_MIE_NULL_POINTER + 256 * position); \
+    CHECK(state->d.code == RM_MIE_NULL_POINTER + 256 * position); \
+    CHECK(state->out == (T)9 && state->z.re == (T)9 && state->z.im == (T)9 && state->count == 9); \
+    CHECK(null_buffer_zero##S(state->work)); \
+    CHECK(null_buffer_zero##S(state->a) && null_buffer_zero##S(state->b)); \
+}
+NULL_STATE(, double, rm_mie_complex)
+NULL_STATE(_f32, float, rm_mie_complex_f32)
+#define NULL_SETUP(S, T) \
+    typedef T Scalar; \
+    NullState##S state = {.m = {(T)1.5, (T)0.01}, .xs = {(T)2}, .ws = {(T)1}, \
+                         .out = (T)9, .z = {(T)9, (T)9}, .count = 9};
+/* Separate the call from verification: C does not order function arguments. */
+#define NULL_RESULT(EXPR, POSITION, S) do { \
+    const int status = (EXPR); \
+    null_verify##S(&state, status, POSITION); \
+} while (0)
+#define NULL_PLAIN1(F, S) NULL_RESULT(F##S((Scalar)0.5, NULL, &state.d), 2, S);
+#define NULL_PLAIN2(F, S) NULL_RESULT(F##S((Scalar)0.5, (Scalar)1, NULL, &state.d), 3, S);
+#define NULL_PLAIN3(F, S) NULL_RESULT(F##S((Scalar)0.5, (Scalar)1, (Scalar)1, NULL, &state.d), 4, S);
+#define NULL_RAY(F, S) NULL_RESULT(F##S((Scalar)0.5, state.m, NULL, &state.d), 3, S);
+#define NULL_WORK(F, S, O) \
+    NULL_RESULT(F##S((Scalar)2, state.m, NULL, 30, O, &state.d), 3, S); \
+    NULL_RESULT(F##S((Scalar)2, state.m, state.work, 30, NULL, &state.d), 5, S);
+#define NULL_ANGLE(F, S, O) \
+    NULL_RESULT(F##S((Scalar)2, state.m, (Scalar)0.5, NULL, 30, O, &state.d), 4, S); \
+    NULL_RESULT(F##S((Scalar)2, state.m, (Scalar)0.5, state.work, 30, NULL, &state.d), 6, S);
+#define NULL_COEFF(F, S) \
+    NULL_RESULT(F##S((Scalar)2, state.m, NULL, 30, state.b, 30, &state.count, &state.d), 3, S); \
+    NULL_RESULT(F##S((Scalar)2, state.m, state.a, 30, NULL, 30, &state.count, &state.d), 5, S); \
+    NULL_RESULT(F##S((Scalar)2, state.m, state.a, 30, state.b, 30, NULL, &state.d), 7, S);
+#define NULL_MEAN(F, S) \
+    NULL_RESULT(F##S(NULL, 1, state.ws, 1, state.m, state.work, 30, &state.out, &state.d), 1, S); \
+    NULL_RESULT(F##S(state.xs, 1, NULL, 1, state.m, state.work, 30, &state.out, &state.d), 3, S); \
+    NULL_RESULT(F##S(state.xs, 1, state.ws, 1, state.m, NULL, 30, &state.out, &state.d), 6, S); \
+    NULL_RESULT(F##S(state.xs, 1, state.ws, 1, state.m, state.work, 30, NULL, &state.d), 8, S);
+#define NULL_PLAIN_MATRIX(S, T) \
+static void null_plain##S(void) { \
+    NULL_SETUP(S, T) \
+    NULL_PLAIN1(rm_mie_terms, S) NULL_PLAIN1(rm_mie_work_len, S) \
+    NULL_PLAIN1(rm_mie_rayleigh_phase, S) NULL_PLAIN1(rm_mie_rayleigh_phase_sample, S) \
+    NULL_PLAIN2(rm_mie_cross_section, S) NULL_PLAIN2(rm_mie_efficiency_from_cross_section, S) \
+    NULL_PLAIN2(rm_mie_henyey_greenstein_phase, S) NULL_PLAIN2(rm_mie_henyey_greenstein_sample, S) \
+    NULL_PLAIN3(rm_mie_size_parameter, S) NULL_PLAIN3(rm_mie_radius_from_size_parameter, S) \
+    NULL_PLAIN3(rm_mie_wavelength_from_size_parameter, S) NULL_PLAIN3(rm_mie_mass_extinction_coefficient, S) \
+    NULL_RESULT(rm_mie_relative_index##S(state.m, (Scalar)1, NULL, &state.d), 3, S); \
+}
+#define NULL_RAY_MATRIX(S, T) \
+static void null_ray##S(void) { \
+    NULL_SETUP(S, T) \
+    NULL_RAY(rm_mie_rayleigh_q_sca, S) NULL_RAY(rm_mie_rayleigh_q_abs, S) \
+    NULL_RAY(rm_mie_rayleigh_q_ext, S) NULL_RAY(rm_mie_rayleigh_q_back, S) \
+    NULL_RAY(rm_mie_rayleigh_q_ext_second_order, S) \
+    NULL_RAY(rm_mie_anomalous_diffraction_q_ext, S) NULL_RAY(rm_mie_anomalous_diffraction_q_abs, S) \
+}
+#define NULL_WORK_MATRIX(S, T) \
+static void null_work##S(void) { \
+    NULL_SETUP(S, T) \
+    NULL_WORK(rm_mie_q_ext, S, &state.out) NULL_WORK(rm_mie_q_sca, S, &state.out) \
+    NULL_WORK(rm_mie_q_abs, S, &state.out) NULL_WORK(rm_mie_q_back, S, &state.out) \
+    NULL_WORK(rm_mie_asymmetry, S, &state.out) NULL_WORK(rm_mie_q_pr, S, &state.out) \
+    NULL_WORK(rm_mie_lidar_ratio, S, &state.out) NULL_WORK(rm_mie_single_scattering_albedo, S, &state.out) \
+    NULL_WORK(rm_mie_q_ext_optical_theorem, S, &state.out) \
+}
+#define NULL_EDGE_MATRIX(S, T) \
+static void null_edge##S(void) { \
+    NULL_SETUP(S, T) \
+    NULL_WORK(rm_mie_forward_amplitude, S, &state.z) NULL_WORK(rm_mie_back_amplitude, S, &state.z) \
+}
+#define NULL_ANGLE_MATRIX(S, T) \
+static void null_angle##S(void) { \
+    NULL_SETUP(S, T) \
+    NULL_ANGLE(rm_mie_amplitude_s1, S, &state.z) NULL_ANGLE(rm_mie_amplitude_s2, S, &state.z) \
+    NULL_ANGLE(rm_mie_mueller_s11, S, &state.out) NULL_ANGLE(rm_mie_mueller_s12, S, &state.out) \
+    NULL_ANGLE(rm_mie_mueller_s33, S, &state.out) NULL_ANGLE(rm_mie_mueller_s34, S, &state.out) \
+    NULL_ANGLE(rm_mie_phase_function, S, &state.out) NULL_ANGLE(rm_mie_linear_polarization, S, &state.out) \
+}
+#define NULL_ARRAYS_MATRIX(S, T) \
+static void null_arrays##S(void) { \
+    NULL_SETUP(S, T) \
+    NULL_COEFF(rm_mie_coefficients, S) NULL_COEFF(rm_mie_internal_coefficients, S) \
+    NULL_MEAN(rm_mie_mean_q_ext, S) NULL_MEAN(rm_mie_mean_q_sca, S) NULL_MEAN(rm_mie_mean_q_abs, S) \
+}
+#define NULL_MATRIX(S, T) \
+static void null_matrix##S(void) { \
+    null_plain##S(); null_ray##S(); null_work##S(); null_edge##S(); null_angle##S(); null_arrays##S(); \
+}
+NULL_PLAIN_MATRIX(, double)
+NULL_RAY_MATRIX(, double)
+NULL_WORK_MATRIX(, double)
+NULL_EDGE_MATRIX(, double)
+NULL_ANGLE_MATRIX(, double)
+NULL_ARRAYS_MATRIX(, double)
+NULL_MATRIX(, double)
+NULL_PLAIN_MATRIX(_f32, float)
+NULL_RAY_MATRIX(_f32, float)
+NULL_WORK_MATRIX(_f32, float)
+NULL_EDGE_MATRIX(_f32, float)
+NULL_ANGLE_MATRIX(_f32, float)
+NULL_ARRAYS_MATRIX(_f32, float)
+NULL_MATRIX(_f32, float)
+
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer",
                                        "panic", "unknown_error"};
-    properties(); properties_f32(); suite(); suite_f32(); extra(); extra_f32(); details();
+    properties(); properties_f32(); suite(); suite_f32(); extra(); extra_f32(); details(); null_matrix(); null_matrix_f32();
     for (int32_t k = 0; k < 6; ++k) { CHECK(strcmp(rm_mie_error_kind_name(k), names[k]) == 0); }
     CHECK(rm_mie_error_kind(1283) == 3); CHECK(strcmp(rm_mie_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_mie_version()) > 0);
