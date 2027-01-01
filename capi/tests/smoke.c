@@ -111,27 +111,27 @@ static void details(void) {
  * detail is deliberately nullable; the existing success calls exercise NULL detail.
  * Given a null pointer, the ABI must report its position before writing any output. */
 #define NULL_RESULT(EXPR, POSITION) do { \
-    out = (T)9; z.re = (T)9; z.im = (T)9; count = 9; \
+    out = (Scalar)9; z.re = (Scalar)9; z.im = (Scalar)9; count = 9; \
     CHECK((EXPR) == RM_MIE_NULL_POINTER + 256 * (POSITION)); \
     CHECK(d.code == RM_MIE_NULL_POINTER + 256 * (POSITION)); \
-    CHECK(out == (T)9 && z.re == (T)9 && z.im == (T)9 && count == 9); \
+    CHECK(out == (Scalar)9 && z.re == (Scalar)9 && z.im == (Scalar)9 && count == 9); \
     CHECK(memcmp(work, zero, sizeof(work)) == 0); \
     CHECK(memcmp(a, zero, sizeof(a)) == 0 && memcmp(b, zero, sizeof(b)) == 0); \
 } while (0)
-#define NULL_PLAIN1(F, S) NULL_RESULT(F##S((T)0.5, NULL, &d), 2);
-#define NULL_PLAIN2(F, S) NULL_RESULT(F##S((T)0.5, (T)1, NULL, &d), 3);
-#define NULL_PLAIN3(F, S) NULL_RESULT(F##S((T)0.5, (T)1, (T)1, NULL, &d), 4);
-#define NULL_RAY(F, S) NULL_RESULT(F##S((T)0.5, m, NULL, &d), 3);
+#define NULL_PLAIN1(F, S) NULL_RESULT(F##S((Scalar)0.5, NULL, &d), 2);
+#define NULL_PLAIN2(F, S) NULL_RESULT(F##S((Scalar)0.5, (Scalar)1, NULL, &d), 3);
+#define NULL_PLAIN3(F, S) NULL_RESULT(F##S((Scalar)0.5, (Scalar)1, (Scalar)1, NULL, &d), 4);
+#define NULL_RAY(F, S) NULL_RESULT(F##S((Scalar)0.5, m, NULL, &d), 3);
 #define NULL_WORK(F, S, O) \
-    NULL_RESULT(F##S((T)2, m, NULL, 30, O, &d), 3); \
-    NULL_RESULT(F##S((T)2, m, work, 30, NULL, &d), 5);
+    NULL_RESULT(F##S((Scalar)2, m, NULL, 30, O, &d), 3); \
+    NULL_RESULT(F##S((Scalar)2, m, work, 30, NULL, &d), 5);
 #define NULL_ANGLE(F, S, O) \
-    NULL_RESULT(F##S((T)2, m, (T)0.5, NULL, 30, O, &d), 4); \
-    NULL_RESULT(F##S((T)2, m, (T)0.5, work, 30, NULL, &d), 6);
+    NULL_RESULT(F##S((Scalar)2, m, (Scalar)0.5, NULL, 30, O, &d), 4); \
+    NULL_RESULT(F##S((Scalar)2, m, (Scalar)0.5, work, 30, NULL, &d), 6);
 #define NULL_COEFF(F, S) \
-    NULL_RESULT(F##S((T)2, m, NULL, 30, b, 30, &count, &d), 3); \
-    NULL_RESULT(F##S((T)2, m, a, 30, NULL, 30, &count, &d), 5); \
-    NULL_RESULT(F##S((T)2, m, a, 30, b, 30, NULL, &d), 7);
+    NULL_RESULT(F##S((Scalar)2, m, NULL, 30, b, 30, &count, &d), 3); \
+    NULL_RESULT(F##S((Scalar)2, m, a, 30, NULL, 30, &count, &d), 5); \
+    NULL_RESULT(F##S((Scalar)2, m, a, 30, b, 30, NULL, &d), 7);
 #define NULL_MEAN(F, S) \
     NULL_RESULT(F##S(NULL, 1, ws, 1, m, work, 30, &out, &d), 1); \
     NULL_RESULT(F##S(xs, 1, NULL, 1, m, work, 30, &out, &d), 3); \
@@ -139,16 +139,17 @@ static void details(void) {
     NULL_RESULT(F##S(xs, 1, ws, 1, m, work, 30, NULL, &d), 8);
 #define NULL_MATRIX(S, T, C) \
 static void null_matrix##S(void) { \
+    typedef T Scalar; \
     C work[30] = {{0}}, a[30] = {{0}}, b[30] = {{0}}; const C zero[30] = {{0}}; \
-    const C m = {(T)1.5, (T)0.01}; const T xs[1] = {(T)2}, ws[1] = {(T)1}; \
-    T out = (T)9; C z = {(T)9, (T)9}; size_t count = 9; rm_mie_error_detail d = {0}; \
+    const C m = {(Scalar)1.5, (Scalar)0.01}; const T xs[1] = {(Scalar)2}, ws[1] = {(Scalar)1}; \
+    T out = (Scalar)9; C z = {(Scalar)9, (Scalar)9}; size_t count = 9; rm_mie_error_detail d = {0}; \
     NULL_PLAIN1(rm_mie_terms, S) NULL_PLAIN1(rm_mie_work_len, S) \
     NULL_PLAIN1(rm_mie_rayleigh_phase, S) NULL_PLAIN1(rm_mie_rayleigh_phase_sample, S) \
     NULL_PLAIN2(rm_mie_cross_section, S) NULL_PLAIN2(rm_mie_efficiency_from_cross_section, S) \
     NULL_PLAIN2(rm_mie_henyey_greenstein_phase, S) NULL_PLAIN2(rm_mie_henyey_greenstein_sample, S) \
     NULL_PLAIN3(rm_mie_size_parameter, S) NULL_PLAIN3(rm_mie_radius_from_size_parameter, S) \
     NULL_PLAIN3(rm_mie_wavelength_from_size_parameter, S) NULL_PLAIN3(rm_mie_mass_extinction_coefficient, S) \
-    NULL_RESULT(rm_mie_relative_index##S(m, (T)1, NULL, &d), 3); \
+    NULL_RESULT(rm_mie_relative_index##S(m, (Scalar)1, NULL, &d), 3); \
     NULL_RAY(rm_mie_rayleigh_q_sca, S) NULL_RAY(rm_mie_rayleigh_q_abs, S) \
     NULL_RAY(rm_mie_rayleigh_q_ext, S) NULL_RAY(rm_mie_rayleigh_q_back, S) \
     NULL_RAY(rm_mie_rayleigh_q_ext_second_order, S) \
