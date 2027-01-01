@@ -138,7 +138,7 @@ subnormal_index_never_returns_nonfinite_ok {let mut w = common::work(1.0); let r
 subnormal_coefficients_are_finite_or_error {let mut a = common::work(1.0); let mut b = a.clone(); let result = coefficients(1.0, Complex::real(f64::from_bits(1)), &mut a, &mut b); assert!( matches!(result, Err(Error::NoValue { .. })) || (result.is_ok() && a.iter().chain(&b).all(|v| v.is_finite())), "result {result:?}, a1 {:?}, b1 {:?}", a[0], b[0] ); }
 fifty_fresh_physical_properties {for j in 0..50 { let x = 0.0073 + 0.137*f64::from(j); let m=Complex::new(1.473,0.073); let mut w=common::work(x); let ext=q_ext(x,m,&mut w).unwrap(); let sca=q_sca(x,m,&mut w).unwrap(); let abs=q_abs(x,m,&mut w).unwrap(); let g=asymmetry(x,m,&mut w).unwrap(); let unit=64.0*f64::EPSILON*ext.abs().max(sca); assert!(sca>=0.0 && ext+unit>=sca && abs>=-unit); assert!(common::within((abs-(ext-sca)).abs(),unit)); assert!((-1.0..=1.0).contains(&g)); assert!(common::within((q_pr(x,m,&mut w).unwrap()-(ext-g*sca)).abs(),unit)); let mu=-0.97+1.93*f64::from(j)/49.0; let a=mueller_s11(x,m,mu,&mut w).unwrap(); let b=mueller_s12(x,m,mu,&mut w).unwrap(); let c=mueller_s33(x,m,mu,&mut w).unwrap(); let d=mueller_s34(x,m,mu,&mut w).unwrap(); assert!(common::within((a*a-b*b-c*c-d*d).abs(),64.0*f64::EPSILON*a*a)); }}
 ten_fresh_phase_integrals {for j in 0..10 { let x=0.137+0.213*f64::from(j); let m=Complex::new(1.473,0.073); let mut w=common::work(x); let mut phase=0.0; let mut intensity=0.0; for k in 0..=256 {let mu=-1.0+f64::from(k)/128.0; let weight=if k==0 || k==256 {1.0} else if k%2==0 {2.0} else {4.0}; phase+=weight*phase_function(x,m,mu,&mut w).unwrap(); intensity+=weight*(amplitude_s1(x,m,mu,&mut w).unwrap().norm_sqr()+amplitude_s2(x,m,mu,&mut w).unwrap().norm_sqr()); } assert!((2.0*core::f64::consts::PI*phase/384.0-1.0).abs()<1e-6); let target=x*x*q_sca(x,m,&mut w).unwrap(); assert!((intensity/384.0/target-1.0).abs()<1e-6); }}
-report_and_followup_contract {let report=std::fs::read_to_string("docs/sverif/report.md").unwrap(); for line in std::fs::read_to_string("docs/sverif/dod.md").unwrap().lines().filter(|l| l.starts_with("| D")) {let id=line.split('|').nth(1).unwrap().trim(); assert!(report.lines().any(|r| r.starts_with(&format!("| {id} |")) && ["| yes |", "| no |", "| SKIPPED |"].iter().any(|status| r.contains(status))), "{id}");} let tail:Vec<_>=report.lines().rev().find(|line| line.starts_with("SVERIF:")).unwrap().split_whitespace().collect(); assert_eq!(tail.len(),4); assert_eq!(tail[0],"SVERIF:"); assert!(["A","B","C","D","F"].contains(&tail[1])); assert_eq!(tail[3].len(),40); let followups=std::fs::read_to_string("docs/sverif/followups.md").unwrap(); assert!((1..=6).contains(&followups.matches("KEY_TAIL: SVERIF-FIX-").count())); for block in followups.split("KEY_TAIL:").skip(1) {assert!(block.contains("SIZE: m") && block.contains("DEPENDS_ON: none") && block.contains("CRITERIA:") && block.contains("Given") && block.contains("When") && block.contains("Then"));}}
+
 series_domain_boundaries {for name in "q_ext q_sca q_abs q_back asymmetry q_pr amplitude_s1 amplitude_s2 mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization coefficients forward_amplitude back_amplitude q_ext_optical_theorem lidar_ratio single_scattering_albedo mean_q_ext mean_q_sca mean_q_abs".split_whitespace() {for x in [MIN_SIZE_PARAMETER,MAX_SIZE_PARAMETER] {assert!(call(name,&[x,1.473,0.073,0.137],1,"a").is_ok(), "{name} {x}");} for x in [MIN_SIZE_PARAMETER/2.0,MAX_SIZE_PARAMETER*1.0001,0.0,-1.0] {assert!(matches!(call(name,&[x,1.473,0.073,0.137],1,"a"),Err(Error::InvalidInput {name:"x",..})), "{name} {x}");} assert!(call(name,&[1.0,1000.0,0.0,0.137],1,"a").is_ok(),"{name} modulus=1000"); for (re,im) in [(0.0,0.0),(-0.1,0.0),(1.5,-0.1),(1000.0001,0.0)] {assert!(matches!(call(name,&[1.0,re,im,0.137],1,"a"),Err(Error::InvalidInput {name:"m",..})), "{name} {re} {im}");}}}
 angle_domain_boundaries {for name in "amplitude_s1 amplitude_s2 mueller_s11 mueller_s12 mueller_s33 mueller_s34 phase_function linear_polarization".split_whitespace() {for mu in [-1.0,1.0] {assert!(call(name,&[1.137,1.473,0.073,mu],1,"a").is_ok());} for mu in [-1.0-f64::EPSILON,1.0+f64::EPSILON] {assert!(matches!(call(name,&[1.137,1.473,0.073,mu],1,"a"),Err(Error::InvalidInput {name:"mu",..})),"{name} {mu}");}}}
 doc_contract_states_precision_and_runs_examples {let mut count=0; for entry in std::fs::read_dir("src").unwrap() {let path=entry.unwrap().path(); if !path.is_file() {continue;} let text=std::fs::read_to_string(&path).unwrap(); let lines:Vec<_>=text.lines().collect(); for (i,l) in lines.iter().enumerate() {if !(l.starts_with("pub fn ")||l.starts_with("pub const fn ")) {continue;} let mut j=i; while j>0 && (lines[j-1].starts_with("///")||lines[j-1].starts_with("#[")) {j-=1;} let doc=lines[j..i].join("\n"); let p=doc.find("/// # Precision").unwrap_or_else(|| panic!("{} line {}: no # Precision", path.display(), i+1)); let e=doc.find("/// # Examples").unwrap_or_else(|| panic!("{} line {}: no # Examples", path.display(), i+1)); assert!(p<e && doc[p..e].contains("f32"), "{} line {}", path.display(), i+1); let after=&doc[e..]; let fence=after.lines().find(|x| x.starts_with("/// ```")).unwrap(); assert!(fence=="/// ```" || fence=="/// ```rust", "{fence}"); count+=1;}} assert_eq!(count,103); }
@@ -210,5 +210,68 @@ fn extension_reference_coverage() {
         assert!(rows.iter().any(|row| row[1] == "rayleigh_q_back"
             && common::num(row[2]).to_bits() == MIN_SIZE_PARAMETER.to_bits()
             && common::num(row[12]) < 1.0));
+    }
+}
+
+#[test]
+fn report_and_followup_contract() {
+    let report = std::fs::read_to_string("docs/sverif/report.md").unwrap();
+    let dod = std::fs::read_to_string("docs/sverif/dod.md").unwrap();
+    for line in dod.lines().filter(|line| line.starts_with("| D")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        assert!(
+            report
+                .lines()
+                .any(|row| row.starts_with(&format!("| {id} |"))
+                    && ["| yes |", "| no |", "| SKIPPED |"]
+                        .iter()
+                        .any(|status| row.contains(status))),
+            "{id}"
+        );
+    }
+    // The terminal grade must reflect every explicitly open finding, including limits.
+    let tail: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(tail.len(), 4, "the last line must contain the verdict");
+    assert_eq!(tail[0], "SVERIF:");
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut lowest = 0;
+    let mut findings = 0;
+    for line in report
+        .lines()
+        .filter(|line| line.starts_with('F') && line.contains(" — "))
+    {
+        let fields: Vec<_> = line.split(" — ").collect();
+        findings += 1;
+        if fields[1] == "closed" {
+            assert!(
+                fields[2].contains("Evidence:"),
+                "closed finding needs evidence: {line}"
+            );
+        } else {
+            let rank = grades.iter().position(|grade| *grade == fields[1]).unwrap();
+            assert!(fields[2].starts_with("open"), "{line}");
+            lowest = lowest.max(rank);
+        }
+    }
+    assert!(findings >= 3);
+    assert_eq!(tail[1], grades[lowest]);
+    assert_eq!(tail[2].len(), 10);
+    assert_eq!(tail[3].len(), 40);
+    assert!(tail[3].chars().all(|c| c.is_ascii_hexdigit()));
+    let followups = std::fs::read_to_string("docs/sverif/followups.md").unwrap();
+    if lowest == 0 {
+        assert_eq!(followups.trim(), "No follow-up rows: grade A.");
+    } else {
+        assert!((1..=6).contains(&followups.matches("KEY_TAIL: SVERIF-FIX-").count()));
+        for block in followups.split("KEY_TAIL:").skip(1) {
+            assert!(
+                block.contains("SIZE: m")
+                    && block.contains("DEPENDS_ON: none")
+                    && block.contains("CRITERIA:")
+                    && block.contains("Given")
+                    && block.contains("When")
+                    && block.contains("Then")
+            );
+        }
     }
 }

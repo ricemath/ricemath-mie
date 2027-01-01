@@ -1,0 +1,1 @@
+- Rechecked SVERIF repairs with Rust, C, wasm, Go and Python evidence; retained grade B for upstream, cgo and calibration limits, replaced stale follow-ups, and added a terminal-grade report check.
