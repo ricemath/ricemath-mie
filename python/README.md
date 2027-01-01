@@ -973,11 +973,43 @@ An argument of a wrong type, for example a string, raises `TypeError`.
 
 ## Number types
 
-- Real arguments accept `float` and `int`. The index `m` also accepts `complex`.
-- Functions return `float`, `complex` or `int` values. `coefficients` returns two lists of `complex` values.
-- Each `_f32` function rounds its inputs to single precision (32 bits) and calculates in single precision. It then returns Python numbers. Counts stay integers.
-- The time convention is `exp(-i omega t)`. Absorption has a positive imaginary index.
-- Rayleigh functions need finite `x > 0`. Use them only where the small-sphere approximation applies.
+Use the same function name for these number types:
+
+| Inputs in real argument positions | Calculation | Example | Output |
+| --- | --- | --- | --- |
+| All `float` | The usual double precision calculation | `mie.terms(1.0)` | `12` |
+| `int` | The ratio calculation, with checked integers | `mie.terms(1)` | `12` |
+| `fractions.Fraction` | The ratio calculation | `mie.terms(Fraction(1, 1))` | `12` |
+| All `numpy.float32` | The single precision calculation | `mie.terms(np.float32(1.0))` | `12` |
+
+For the examples above, use `from fractions import Fraction` and `import numpy as np`
+for the rows that need them. The package does not import NumPy. It recognizes
+`numpy.float32` after you import NumPy yourself. The complex index `m` is separate
+from the real argument positions and still accepts `complex` or `float`.
+
+A `float` beside an integer or fraction selects the usual double precision calculation.
+Integers in that call are checked before conversion. An integer that double precision
+cannot hold exactly, such as `2**53 + 1`, raises `ValueError` in a rounded calculation.
+Ratios have signed 64-bit numerators and positive signed 64-bit denominators. Larger
+ratios raise `ValueError`. `Fraction(1, 0)` raises `ZeroDivisionError` before a call.
+A fraction is rounded once for a calculation whose result is floating point.
+An exact ratio result is returned as a `Fraction`; none of the currently exposed
+operations has an exact ratio result. `bool` is refused with `TypeError`.
+
+The existing `_f32` names remain available. They round inputs to single precision
+and return Python numbers. An input above the range of single precision is refused
+by the input checks. Counts remain integers. `coefficients` returns two lists of
+complex values, with call-local work storage for every form.
+
+These catalogue operations have no Python forms because the current package has
+no public binding for them:
+
+`forward_amplitude`, `back_amplitude`, `q_ext_optical_theorem`, `lidar_ratio`, `internal_coefficients`, `single_scattering_albedo`, `anomalous_diffraction_q_ext`, `anomalous_diffraction_q_abs`, `henyey_greenstein_phase`, `henyey_greenstein_sample`, `rayleigh_phase`, `rayleigh_phase_sample`, `radius_from_size_parameter`, `wavelength_from_size_parameter`, `efficiency_from_cross_section`, `mass_extinction_coefficient`, `rayleigh_q_back`, `rayleigh_q_ext_second_order`.
+
+The array operations `rayleigh_q_sca_batch`, `rayleigh_q_abs_batch`, `rayleigh_q_ext_batch`, `mean_q_ext`, `mean_q_sca`, `mean_q_abs` have no Python forms: this package exposes scalar inputs only and has no array buffer binding for these operations.
+
+The time convention is `exp(-i omega t)`. Absorption has a positive imaginary index.
+Rayleigh functions need finite `x > 0`; use them where the small-sphere approximation applies.
 
 ## Accuracy
 

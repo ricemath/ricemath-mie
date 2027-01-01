@@ -641,7 +641,7 @@ mkdir -p target/wheel-run
 (
   cd target/wheel-run
   unset RICEMATH_MIE_LIB PYTHONPATH
-  ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmathmie; n = sys.modules.get("pyrmathmie._native_pyo3"); p = pathlib.Path(getattr(n, "__file__", "")).resolve(); sys.exit(0 if pyrmathmie.BACKEND == "pyo3" and "wheel-venv" in p.parts and p.name.startswith("_native_pyo3.") and p.suffix == ".so" else f"pyrmathmie uses {pyrmathmie.BACKEND} from {p}")'
+  ../wheel-venv/bin/python -c 'import pathlib, struct, sys, sysconfig, pyrmathmie; n = sys.modules.get("pyrmathmie._native_pyo3"); p = pathlib.Path(getattr(n, "__file__", "")).resolve(); site = pathlib.Path(sysconfig.get_paths()["platlib"]).resolve(); sys.exit(0 if pyrmathmie.BACKEND == "pyo3" and p.is_relative_to(site) and struct.pack("d", pyrmathmie.q_ext(2.0, 1.5)) == struct.pack("d", n.q_ext(2.0, 1.5)) else "the installed compiled module is not in use")'
   # The wheel holds no C library, so the ctypes backend case of the replay does not run here.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_MIE_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider -k 'not ctypes' "$OLDPWD/python/tests/test_replay.py"

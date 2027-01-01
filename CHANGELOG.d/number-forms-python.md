@@ -1,0 +1,1 @@
+- Python plain names select the existing f64, f32, or C ratio calculation from real argument types; integer conversion is checked, bool is refused, and NumPy is never imported implicitly. Generated form descriptions and coverage tests follow the number-form catalogue.

@@ -47,7 +47,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmathmie"],
-        env={**os.environ, "RICEMATH_MIE_LIB": missing},
+        env=os.environ | {"RICEMATH_MIE_LIB": missing},
         capture_output=True,
         text=True,
         check=False,
