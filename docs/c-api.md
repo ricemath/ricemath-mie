@@ -2585,7 +2585,7 @@ Output arrays, work buffers, `out` and `detail` must not overlap one another.
 The library checks null pointers and lengths; it cannot check pointer validity
 or overlap. Do not give a length whose byte extent exceeds `isize::MAX`.
 
-### Number forms
+**Number forms:**
 
 A function with a real input comes in four forms.
 
