@@ -13,8 +13,8 @@ fn named_functions_have_completed_uncertainty_marks() {
         ("efficiency", "mean_q_sca"),
         ("efficiency", "mean_q_abs"),
     ] {
-        let text = std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv")))
-            .expect("module number-form list");
+        let text =
+            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
         let headings: Vec<_> = text.lines().next().unwrap().split('\t').collect();
         let reason = headings.iter().position(|h| *h == "reason").unwrap();
         let row = text

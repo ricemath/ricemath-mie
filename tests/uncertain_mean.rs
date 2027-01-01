@@ -105,7 +105,7 @@ fn draw(state: &mut u64) -> f64 {
     *state ^= *state << 13;
     *state ^= *state >> 7;
     *state ^= *state << 17;
-    let unit = (*state >> 11) as f64 / ((1_u64 << 53) as f64);
+    let unit = f64::from(u32::try_from(*state >> 32).unwrap()) / 4_294_967_296.0;
     (2.0 * unit - 1.0) * 3.0_f64.sqrt()
 }
 
